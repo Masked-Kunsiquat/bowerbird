@@ -19,6 +19,11 @@ concurrency:
 permissions:
   contents: read
 
+# The runners have 16 GB; gradle.properties keeps to 2 GB for a laptop, and packaging the release
+# has run out of that. This wins over it. The Kotlin daemon takes the same limit, so the two may use 8 GB.
+env:
+  GRADLE_OPTS: '-Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"'
+
 jobs:
   ios-compile:
     runs-on: ubuntu-latest

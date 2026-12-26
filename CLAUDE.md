@@ -75,7 +75,7 @@ Then check that the debug APK requests no network permission (no output and exit
 )
 ```
 
-Gradle's build cache and configuration cache are on (`gradle.properties`, #87): unchanged tasks come back `FROM-CACHE`, even after a clean or a branch switch. Build logic must stay configuration-cache safe: read project state at configuration time and hand tasks providers, never `project` at execution time; a run that reports configuration cache problems is a failure to fix, not to suppress. Locally, Gradle runs with `--max-workers=2` and Android Studio closed (the machine has 16 GB).
+Gradle's build cache and configuration cache are on (`gradle.properties`, #87): unchanged tasks come back `FROM-CACHE`, even after a clean or a branch switch. Build logic must stay configuration-cache safe: read project state at configuration time and hand tasks providers, never `project` at execution time; a run that reports configuration cache problems is a failure to fix, not to suppress. Locally, Gradle runs with `--max-workers=2` and Android Studio closed (the machine has 16 GB). `gradle.properties` limits it to 2 GB for the same reason; the workflows raise that to 4 GB (`GRADLE_OPTS`).
 
 **Formatting:** ktlint through Spotless (#152, rules in `.editorconfig`, lines up to 160 characters). Run `./gradlew spotlessApply` before committing Kotlin; CI's `lint` job fails on `spotlessCheck`.
 
