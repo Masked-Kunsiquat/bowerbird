@@ -9,14 +9,17 @@
 A face is all you need. Everything after it is optional.
 
 ![A check-in with a face, energy and two trackers chosen](../images/checkin.png){ .phone }
+/// caption
+A check-in with a face, energy and two trackers
+///
 
 You can also press and hold the Lattice icon on your home screen and choose **Check in**.
 
 ## A quick note
 
-Type in **Write something…** at the bottom of the Journal tab and tap the arrow to save. If you tap a face while there's text in the box, the note keeps that mood.
+Type in **Write something…** at the bottom of the Journal tab and tap the arrow :lattice-send: to save. If you tap a face while there's text in the box, the note keeps that mood.
 
-For more room, photos, trackers or a different time, tap the two arrows beside the box.
+For more room, photos, trackers or a different time, tap the two arrows :lattice-open_in_full: beside the box.
 
 ## Names, tags and places
 
@@ -33,10 +36,10 @@ When you write a name Lattice doesn't know, it asks whether to add that person.
 
 ## The tabs
 
-- **Journal:** your timeline, newest at the bottom, with the last seven days' moods on top.
-- **People:** everyone you've added, and today's reminders.
-- **Insights:** patterns, once you have a few weeks of entries with a mood or energy.
-- **Settings:** trackers, mood faces, labels, reminders, suggestions and backups.
+- :lattice-book_2: **Journal:** your timeline, newest at the bottom, with the last seven days' moods on top.
+- :lattice-group: **People:** everyone you've added, and today's reminders.
+- :lattice-bar_chart: **Insights:** patterns, once you have a few weeks of entries with a mood or energy.
+- :lattice-settings: **Settings:** trackers, mood faces, labels, reminders, suggestions and backups.
 
 ## Next
 

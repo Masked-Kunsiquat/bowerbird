@@ -14,14 +14,14 @@ Lattice starts with twelve: Sleep, Coffee, Alcohol, Exercise, Walk, Outside, Wor
 
 **Settings → Tracker board** has two lists.
 
-- **On the entry page:** drag the handle to reorder. The first seven show at once.
+- **On the entry page:** drag the handle :lattice-drag_indicator: to reorder. The first seven show at once.
 - **Not on the entry page:** you can still type these in your text. They just have no tile.
 
-The ⊖ and ⊕ buttons move a tracker between the two.
+The minus :lattice-do_not_disturb_on: and plus :lattice-add_circle: buttons move a tracker between the two.
 
 ## Add or change one
 
-Tap **Add tracker**, or tap a tracker to edit it. Tap the emoji to choose another.
+Tap :lattice-add: **Add tracker**, or tap a tracker to edit it. Tap the emoji to choose another.
 
 - **Name** is what you see. Change it whenever you like.
 - **Tag** is what you type in an entry, such as `#coffee`. It can't change later, because your entries use it.

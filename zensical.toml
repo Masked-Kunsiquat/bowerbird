@@ -31,7 +31,10 @@ nav = [
   { "Developers" = "developers/index.md" },
 ]
 
-extra_css = ["stylesheets/extra.css"]
+# The lightbox (GLightbox 3.3.1, MIT, unchanged from npm) comes with the site: without this copy, Zensical
+# would load it from unpkg.com.
+extra_css = ["stylesheets/extra.css", "vendor/glightbox/glightbox.min.css"]
+extra_javascript = ["vendor/glightbox/glightbox.min.js"]
 
 [project.theme]
 language = "en"
@@ -65,7 +68,18 @@ toggle.name = "Switch to light"
 
 [project.markdown_extensions.admonition]
 [project.markdown_extensions.attr_list]
+[project.markdown_extensions.md_in_html]
 [project.markdown_extensions.tables]
 [project.markdown_extensions.toc]
 permalink = true
+[project.markdown_extensions.pymdownx.blocks.caption]
 [project.markdown_extensions.pymdownx.superfences]
+
+# Icons as `:lattice-edit:`, drawn into the page. docs/icons/lattice holds the app's own, as SVG.
+[project.markdown_extensions.pymdownx.emoji]
+emoji_generator = "zensical.extensions.emoji.to_svg"
+emoji_index = "zensical.extensions.emoji.twemoji"
+options.custom_icons = ["docs/icons"]
+
+# A tap on a screenshot shows it large.
+[project.plugins.glightbox]

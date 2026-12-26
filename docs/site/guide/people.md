@@ -1,15 +1,26 @@
 # People
 
+<div class="phones" markdown>
+
 ![The people list, with photos and initials](../images/people.png){ .phone }
+/// caption
+Everyone you've added
+///
+
 ![A person's page: photo, labels, last seen, notes and gift ideas](../images/person.png){ .phone }
+/// caption
+Someone's page
+///
+
+</div>
 
 ## Add someone
 
-On the **People** tab, tap **Add person**. Give them a name and a handle, which is what you type after `@`. A handle can hold letters, digits and `_`.
+On the **People** tab, tap :lattice-add: **Add person**. Give them a name and a handle, which is what you type after `@`. A handle can hold letters, digits and `_`.
 
 Entries that already mention the handle are linked to them right away. If you change a handle later, the old one still works, so nothing you've written loses its link.
 
-The arrows beside the search box sort the list: recently seen, longest ago, A–Z or Z–A. Lattice remembers your choice.
+The arrows :lattice-swap_vert: beside the search box sort the list: recently seen, longest ago, A–Z or Z–A. Lattice remembers your choice.
 
 ## Their page
 
@@ -21,7 +32,7 @@ The arrows beside the search box sort the list: recently seen, longest ago, A–
 - **Gift ideas:** an idea becomes "bought", then "given". Past gifts stay on the page, so you can see what you've already given.
 - **With and Mentioned:** the entries behind it all.
 
-Tap **+** on the About card to add a date, a detail or a gift idea. Links and staying in touch are in the ⋮ menu.
+Tap the plus :lattice-add: on the About card to add a date, a detail or a gift idea. Links and staying in touch are in the menu :lattice-more_vert: at the top.
 
 ## Dates
 
@@ -29,7 +40,7 @@ A date can repeat every year or happen once. **Heads-up** is how many days befor
 
 ## Stay in touch
 
-Choose **Stay in touch…** in the ⋮ menu and a number of weeks, from 1 to 52. Lattice reminds you when it has been that long since you were *with* them. A mention doesn't count.
+Choose **Stay in touch…** in that menu and a number of weeks, from 1 to 52. Lattice reminds you when it has been that long since you were *with* them. A mention doesn't count.
 
 ## Today
 
