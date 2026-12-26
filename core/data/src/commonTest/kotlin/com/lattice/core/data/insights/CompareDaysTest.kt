@@ -66,6 +66,12 @@ class CompareDaysTest {
         assertTrue(claims.today < 0.09, "claimed ${claims.today}")
     }
 
+    @Test fun norWhenOnlyEveryFourthDayIsWritten() {
+        val claims = claims(r = 0.9, streak = 0.97, written = { it % 4 == 0 })
+        assertTrue(claims.before > 0.2, "${claims.before}")
+        assertTrue(claims.today < 0.09, "claimed ${claims.today}")
+    }
+
     @Test fun aRealDifferenceIsStillFound() {
         assertTrue(claims(r = 0.5, streak = 0.8, effect = 0.5).today > 0.75)
         assertTrue(claims(r = 0.0, streak = 0.8, effect = 0.5).today > 0.95)
@@ -90,7 +96,7 @@ class CompareDaysTest {
 
     @Test fun whatCarriesOverIsReadFromTheDays() {
         for (r in listOf(0.0, 0.3, 0.7)) {
-            val residuals = moods(3000, r)
+            val residuals = moods(10_000, r)
             assertEquals(r, carryOver(residuals), 0.07)
             // Only days two apart are left, which share r squared.
             assertEquals(r * r, carryOver(residuals.filterIndexed { i, _ -> i % 2 == 0 }).let { it * it }, 0.07)
@@ -102,6 +108,20 @@ class CompareDaysTest {
         val days = moods(60, r = 0.3)
         val far = days.take(29) + DayValue(LocalDate(999_999, 1, 1), 0.2)
         assertTrue(compareDays(far, days.drop(30) + DayValue(LocalDate(-999_999, 1, 1), 0.1))!!.p in 0.0..1.0)
+    }
+
+    /** One half of a month a climb, the other flat: that is about one piece of evidence, however far apart the halves are. */
+    @Test fun aClimbAndAFlatStretchAreNotAClaim() {
+        val days = List(28) { i -> DayValue(start.plus(DatePeriod(days = i)), if (i < 14) 0.2 + 0.5 * i / 13 else 0.0) }
+        assertTrue(welch(days.take(14).map { it.value }, days.drop(14).map { it.value })!!.p < 0.001)
+        assertEquals(0.115, compareDays(days.take(14), days.drop(14))!!.p, 0.002)
+    }
+
+    @Test fun theSameDateTwiceIsNotADayApart() {
+        val days = moods(60, r = 0.6)
+        val twice = days + days.take(20).map { it.copy(value = it.value + 0.1) }
+        assertEquals(carryOver(days), carryOver(twice), 0.25)
+        assertTrue(compareDays(twice, moods(30, r = 0.6))!!.p in 0.0..1.0)
     }
 
     @Test fun nothingToCompareIsNull() {

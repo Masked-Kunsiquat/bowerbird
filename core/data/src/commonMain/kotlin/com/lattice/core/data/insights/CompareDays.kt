@@ -29,16 +29,18 @@ fun compareDays(with: List<DayValue>, without: List<DayValue>): Welch? {
 }
 
 /**
- * Calls [block] with every two of these days that are 1 to [maxGap] days apart. It looks only at days that
- * are there, never at the calendar between them: an imported entry may carry any date at all.
+ * Calls [block] with every two of these days that are 1 to [maxGap] days apart, or only with each day's next
+ * [neighbors] ones. It looks only at days that are there, never at the calendar between them: an imported
+ * entry may carry any date at all.
  */
-private inline fun List<DayValue>.pairs(maxGap: Int, block: (gap: Int, product: Double) -> Unit) {
+private inline fun List<DayValue>.pairs(maxGap: Int, neighbors: Int = size, block: (gap: Int, product: Double) -> Unit) {
     val sorted = sortedBy { it.date }
     val days = sorted.map { it.date.toEpochDays().toLong() }
     for (i in sorted.indices) {
         var k = i + 1
-        while (k < sorted.size && days[k] - days[i] <= maxGap) {
-            block((days[k] - days[i]).toInt(), sorted[i].value * sorted[k].value)
+        while (k < sorted.size && k - i <= neighbors && days[k] - days[i] <= maxGap) {
+            val gap = (days[k] - days[i]).toInt()
+            if (gap > 0) block(gap, sorted[i].value * sorted[k].value)
             k++
         }
     }
@@ -46,9 +48,10 @@ private inline fun List<DayValue>.pairs(maxGap: Int, block: (gap: Int, product: 
 
 /**
  * How alike two days in a row are, from 0 (not at all) to [MAX_CARRY_OVER], as the correlation r for which
- * pairs one to [MAX_GAP] days apart are as alike as r, r² and r³ say. More than one gap, so writing every
- * other day still shows it. [residuals] are the days less their side's mean. A small sample
- * reads too low, by about (1 + 3r) / n (Kendall 1954), which is added back.
+ * days and their next [NEIGHBORS] ones are as alike as their dates say: r a day apart, r² two days apart.
+ * The next ones that were written, not the next on the calendar, so writing twice a week still shows it.
+ * [residuals] are the days less their side's mean. A small sample reads too low, by about (1 + 3r) / n
+ * (Kendall 1954), which is added back.
  */
 internal fun carryOver(residuals: List<DayValue>): Double {
     val n = residuals.size
@@ -56,7 +59,7 @@ internal fun carryOver(residuals: List<DayValue>): Double {
     if (n == 0 || variance == 0.0) return 0.0
     val pairs = IntArray(MAX_GAP + 1)
     var alike = 0.0
-    residuals.pairs(MAX_GAP) { gap, product ->
+    residuals.pairs(MAX_GAP, NEIGHBORS) { gap, product ->
         pairs[gap]++
         alike += product / variance
     }
@@ -82,7 +85,10 @@ private fun inflation(weights: List<DayValue>, r: Double): Double {
     return maxOf(1.0, total / independent)
 }
 
-private const val MAX_GAP = 3
+private const val NEIGHBORS = 3
+
+/** Days further apart than this say nothing about a day-to-day carry-over. */
+private const val MAX_GAP = 30
 private const val MAX_CARRY_OVER = 0.95
 private const val HALVINGS = 30
 private const val NEGLIGIBLE = 0.005

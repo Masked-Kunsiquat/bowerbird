@@ -25,8 +25,8 @@ internal fun welch(with: Sample, without: Sample, inflation: Double): Welch? {
     if (independent.isNaN() || independent < MIN_STANDARD_ERROR) return null
     val se = independent * sqrt(inflation)
     val df = (a + b) * (a + b) / (a * a / (with.size - 1) + b * b / (without.size - 1))
-    // As many fewer independent values, but never so few that the interval says nothing at all.
-    val t = if (inflation > 1) maxOf(df / inflation, minOf(df, MIN_INFLATED_DF)) else df
+    // As many fewer independent values. One is the fewest there can be; the t distribution loses all meaning below it.
+    val t = maxOf(df / inflation, 1.0)
     val estimate = with.mean - without.mean
     val half = StudentT.quantile(0.975, t) * se
     val p = 2 * (1 - StudentT.cdf(abs(estimate) / se, t))
@@ -34,7 +34,6 @@ internal fun welch(with: Sample, without: Sample, inflation: Double): Welch? {
 }
 
 private const val MIN_STANDARD_ERROR = 1e-9
-private const val MIN_INFLATED_DF = 3.0
 
 /** Values with their mean and sample variance (n − 1). */
 internal class Sample(values: List<Double>) {
