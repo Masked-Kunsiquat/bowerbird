@@ -7,7 +7,7 @@ description: Write database migrations and seed data for the Closet app. Use whe
 
 ## Migration Conventions
 
-Full conventions and checklist: `app-android/core/data/src/commonMain/kotlin/com/closet/core/data/migrations/AGENTS.md`
+Full conventions and checklist: `hangr/core/data/src/commonMain/kotlin/com/closet/core/data/migrations/AGENTS.md`
 
 ### Key Rules
 - Migrations are `Migration(from, to)` objects in `commonMain` (`migrations/` package), registered with `.addMigrations()` in `configureClosetDatabase()` (`ClothingDatabase.kt`)

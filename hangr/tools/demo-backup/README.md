@@ -21,7 +21,7 @@ photos are unclear, so they stay on your machine.
 
 ## Run
 
-From `app-android/`:
+From `hangr/`:
 
 ```
 ./gradlew :tools:demo-backup:run --args="--dataset <dir> --out <file.hangr> [--count 300] [--seed 42] [--no-history]"

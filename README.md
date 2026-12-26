@@ -45,6 +45,8 @@ features/insights  the Insights tab
 features/settings  settings, reminders, data
 ```
 
+[`hangr/`](hangr/README.md) is another app, a digital wardrobe, that shares this repository but not the build or the data.
+
 ## Building
 
 ```bash

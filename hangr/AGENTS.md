@@ -21,7 +21,7 @@ These files define canonical data — always consult them before generating seed
 
 - `.claude/skills/closet-migrations/SKILL.md` — migration conventions, categories (with sort_order), seasons, occasions
 - `.claude/skills/closet-migrations/reference.md` — full subcategory list, materials, patterns, all size systems and values
-- `app-android/CLAUDE.md` — full project guidance, architecture, module structure, key files
+- `CLAUDE.md` — full project guidance, architecture, module structure, key files
 
 ## Absolute Rules
 - Never store derived fields. Wear Count and Cost Per Wear are always computed at query time.
@@ -31,4 +31,4 @@ These files define canonical data — always consult them before generating seed
 - Use versioned Room migrations — never edit an applied migration, always add a new one.
 - Every manual `migrate()` must `DROP INDEX IF EXISTS one_ootd_per_day` unconditionally at the top.
 - Prefer `INSERT OR IGNORE` for seed data.
-- All app code lives in `app-android/`. Run all commands from that directory.
+- hangr is the folder `hangr/` of the repository. Run all commands from there; paths here are relative to it.

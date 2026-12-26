@@ -25,8 +25,5 @@ else
   done <<<"$files"
 fi
 
-# Until hangr has moved in (#234) there is nothing to check.
-if [ ! -d "$(git rev-parse --show-toplevel)/hangr" ]; then hangr=false; fi
-
 echo "lattice=$lattice"
 echo "hangr=$hangr"

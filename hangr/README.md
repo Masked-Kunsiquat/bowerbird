@@ -26,7 +26,7 @@ The project follows **MVVM + Clean Architecture** principles and is modularized 
 
 ### Module Structure
 
-All app code lives in `app-android/`.
+hangr lives in the `hangr/` folder of the Lattice repository, with its own Gradle build.
 
 - `:app`: Application entry point and navigation graph.
 - `:core:data`: Database, repositories, entities, and data models.
@@ -53,7 +53,7 @@ The app supports two distribution flavors:
 
 ### Building
 
-Run all Gradle commands from the `app-android/` directory.
+Run all Gradle commands from the `hangr/` directory.
 
 ```bash
 ./gradlew assembleFullDebug   # full-flavor debug APK
@@ -63,7 +63,7 @@ Run all Gradle commands from the `app-android/` directory.
 
 ### Database Migrations
 
-Database migrations are strictly tracked. If you modify the schema, follow the checklist in `app-android/core/data/src/main/kotlin/com/closet/core/data/migrations/AGENTS.md` and run migration tests:
+Database migrations are strictly tracked. If you modify the schema, follow the checklist in `core/data/src/commonMain/kotlin/com/closet/core/data/migrations/AGENTS.md` and run migration tests:
 
 ```bash
 ./gradlew connectedAndroidTest
@@ -71,4 +71,4 @@ Database migrations are strictly tracked. If you modify the schema, follow the c
 
 ## Contributing
 
-Refer to `app-android/CLAUDE.md` for development guidelines, coding standards, and architectural patterns.
+Refer to `CLAUDE.md` for development guidelines, coding standards, and architectural patterns.
