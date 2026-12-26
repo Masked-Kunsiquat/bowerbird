@@ -16,7 +16,7 @@ Your week, newest at the bottom
 
 ![A check-in: a face, energy, trackers and people](images/checkin.png){ .phone }
 /// caption
-A check-in: only the face is needed
+A check-in: a face is enough
 ///
 
 </div>
@@ -66,4 +66,4 @@ A check-in: only the face is needed
 3. [Set up a backup](guide/backups.md). Your journal is only on your phone, so nobody else can bring it back.
 
 !!! note
-    This guide describes version 0.4.0. The screenshots show an invented journal.
+    This guide describes version 0.5.0. The screenshots show an invented journal.

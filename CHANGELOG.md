@@ -8,10 +8,18 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ## [Unreleased]
 
+---
+
+## [0.5.0] — 2026-12-26
+
+**Backups you can keep anywhere, and one page for everything you log.** Lock your backups with a password and they're safe in a cloud folder. Check-ins and entries are now the same thing.
+
+> **Export a backup before you update**, as before any update. And keep your recovery code somewhere other than your phone: without it and the password, nobody can open an encrypted backup, Lattice included.
+
 ### Added
 - **Encrypted backups:** choose a password and keep the recovery code. From then on the daily backup is locked, and either one opens it. Backups you made before stay readable by anyone who has the file; Lattice offers to delete the ones in your backup folder. It's optional, and a plain export stays available behind a warning.
 - **Share a backup** straight to a cloud app or anywhere else, once it's encrypted.
-- **Moving to a new phone:** with encryption on, Android's own backup and phone-to-phone transfer can bring an encrypted copy along, and Lattice asks for the password or recovery code on the new phone. A large journal can arrive without its photos, so keep a backup of your own too (see the guide).
+- **Moving to a new phone:** with encryption on, Android's own backup and phone-to-phone transfer can bring an encrypted copy along, and Lattice asks for the password or recovery code on the new phone. A large journal can arrive without its photos, so keep a backup of your own too (see the guide). This hasn't been tried between two real phones yet, so look through your journal on the new one before you erase the old one.
 - **Trackers and people on anything you write**, not only on a check-in.
 - **Names in a check-in's text:** type `@` for suggestions, see how the text will show, and add someone new after saving.
 
