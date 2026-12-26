@@ -1,0 +1,40 @@
+name: Changed apps
+
+# Says which app a pull request changes, so that ci.yml, ios-compile.yml and hangr.yml each run
+# only when their app did. The rules are in tools/changed_apps.sh. A push to main checks everything.
+#
+# Never use a path filter on those workflows instead: a required check that doesn't start is
+# waited for forever. Their last job always runs, and passes when its app didn't change.
+on:
+  workflow_call:
+    outputs:
+      lattice:
+        description: "true when Lattice's checks are needed"
+        value: ${{ jobs.find.outputs.lattice }}
+      hangr:
+        description: "true when hangr's checks are needed"
+        value: ${{ jobs.find.outputs.hangr }}
+
+permissions:
+  contents: read
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      lattice: ${{ steps.apps.outputs.lattice }}
+      hangr: ${{ steps.apps.outputs.hangr }}
+    steps:
+      # A pull request is checked out as its merge into main: the first parent is main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Find the changed apps
+        id: apps
+        run: |
+          set -o pipefail
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then range=(HEAD^1 HEAD); else range=(); fi
+          bash tools/changed_apps.sh "${range[@]}" | tee -a "$GITHUB_OUTPUT"

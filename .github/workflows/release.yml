@@ -101,7 +101,8 @@ jobs:
   # ── 3. Publish GitHub Release ───────────────────────────────────────────────
   release:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Not a manual run, which may be started on a tag too.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
