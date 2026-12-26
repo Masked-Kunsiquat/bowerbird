@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
 class JournalRepositoryTest {
 
@@ -92,7 +93,7 @@ class JournalRepositoryTest {
     @Test fun localDateIsFixedAtWriteTime() = runTest {
         // 2026-12-05T03:30Z written in America/Chicago is 2026-12-04
         val at = Instant.parse("2026-12-05T03:30:00Z")
-        val chicagoJournal = JournalRepository(f.db, FixedAppClock(at, TimeZone.of("America/Chicago")), InMemoryPhotoStore())
+        val chicagoJournal = JournalRepository(f.db, FixedAppClock(at, TimeZoneContext.System.get("America/Chicago")), InMemoryPhotoStore())
         val utcJournal = JournalRepository(f.db, FixedAppClock(at, TimeZone.UTC), InMemoryPhotoStore())
         val draft = EntryDraft("", Mood(0.0, null), taps = emptyList(), with = emptyList())
         val id = (chicagoJournal.saveEntry(null, draft) as DataResult.Success).data
@@ -173,7 +174,7 @@ class JournalRepositoryTest {
         val utc = JournalRepository(f.db, FixedAppClock(at, TimeZone.UTC), InMemoryPhotoStore())
         val id = ok(utc.saveEntry(null, EntryDraft("x", null, at)))
         // Edited after moving to Chicago: the same instant there is the 4th, but the date must not shift.
-        val chicago = JournalRepository(f.db, FixedAppClock(at, TimeZone.of("America/Chicago")), InMemoryPhotoStore())
+        val chicago = JournalRepository(f.db, FixedAppClock(at, TimeZoneContext.System.get("America/Chicago")), InMemoryPhotoStore())
         chicago.saveEntry(id, EntryDraft("x edited", null, at))
         assertEquals(LocalDate(2026, 12, 5), chicago.item(id).first()!!.localDate)
     }

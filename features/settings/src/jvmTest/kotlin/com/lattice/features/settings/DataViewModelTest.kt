@@ -51,12 +51,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DataViewModelTest {
     // 03:30 UTC on Dec 5 is still Dec 4 in Chicago: the file name follows the clock's zone.
-    private val clock = FixedAppClock(Instant.parse("2026-12-05T03:30:00Z"), TimeZone.of("America/Chicago"))
+    private val clock = FixedAppClock(Instant.parse("2026-12-05T03:30:00Z"), TimeZoneContext.System.get("America/Chicago"))
     private lateinit var db: LatticeDatabase
     private lateinit var journal: JournalRepository
     private lateinit var personPhotos: PersonPhotoRepository

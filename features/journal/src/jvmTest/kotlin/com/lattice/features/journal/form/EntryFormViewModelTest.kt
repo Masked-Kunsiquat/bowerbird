@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
 /** A new entry's form: what each part does, and what a save writes. */
 class EntryFormViewModelTest : EntryFormTest() {
@@ -297,7 +298,7 @@ class EntryFormViewModelTest : EntryFormTest() {
 
     /** Before the first emission the chips are live, so the state starts in the clock's zone. */
     @Test fun theFirstFrameHasTheClocksZoneAndWhatTheFormWasOpenedWith() {
-        val berlin = TimeZone.of("Europe/Berlin")
+        val berlin = TimeZoneContext.System.get("Europe/Berlin")
         val zoned = object : AppClock {
             override fun now() = Instant.parse("2026-12-03T10:00:00Z")
             override fun timeZone() = berlin
