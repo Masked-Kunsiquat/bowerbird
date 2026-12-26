@@ -27,7 +27,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,10 +36,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.lattice.core.data.db.GiftStatus
 import com.lattice.core.data.insights.PersonLine
-import com.lattice.core.data.model.Detail
-import com.lattice.core.data.model.Gift
-import com.lattice.core.data.model.PersonDate
-import com.lattice.core.data.model.PersonLinkView
 import com.lattice.core.data.search.PersonFilter
 import com.lattice.core.data.search.SearchFilter
 import com.lattice.core.ui.components.ConfirmDialog
@@ -58,8 +53,6 @@ import com.lattice.features.people.PersonUiState
 import com.lattice.features.people.rememberDialogSession
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.delete
-import com.lattice.features.people.resources.detail_add_to
-import com.lattice.features.people.resources.detail_edit
 import com.lattice.features.people.resources.edit
 import com.lattice.features.people.resources.menu_add_gift
 import com.lattice.features.people.resources.menu_add_link
@@ -82,9 +75,6 @@ import com.lattice.features.people.resources.photo_remove_text
 import com.lattice.features.people.resources.photo_remove_title
 import com.lattice.features.people.resources.photo_replace
 import com.lattice.features.people.resources.photo_view
-import com.lattice.features.people.resources.unlink
-import com.lattice.features.people.resources.unlink_text
-import com.lattice.features.people.resources.unlink_title
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
@@ -142,64 +132,6 @@ interface PersonActions {
     /** Every [weeks] weeks (1–52), or null for off. */
     fun setStayInTouch(weeks: Int?, onDone: (saved: Boolean) -> Unit = {})
 }
-
-/** The open memory dialog, if any. */
-private sealed interface MemoryDialog {
-    data class AddDetail(val categoryId: Long) : MemoryDialog
-    data class EditDetail(val detail: Detail) : MemoryDialog
-    data object AddDate : MemoryDialog
-    data class EditDate(val date: PersonDate) : MemoryDialog
-    data object AddGift : MemoryDialog
-    data class EditGift(val gift: Gift) : MemoryDialog
-    data object Labels : MemoryDialog
-    data object AddLink : MemoryDialog
-    data class EditLink(val link: PersonLinkView) : MemoryDialog
-    data class Unlink(val link: PersonLinkView) : MemoryDialog
-    data object StayInTouch : MemoryDialog
-}
-
-/**
- * Keeps the open dialog across rotation as its kind and row id. On restore the row is looked up in
- * [state] again, so the dialog shows the current row; a row that is gone meanwhile closes it.
- */
-private fun memoryDialogSaver(state: PersonUiState): Saver<MemoryDialog?, Any> = Saver(
-    save = { d ->
-        when (d) {
-            null -> null
-            is MemoryDialog.AddDetail -> arrayListOf<Any>("AddDetail", d.categoryId)
-            is MemoryDialog.EditDetail -> arrayListOf<Any>("EditDetail", d.detail.id)
-            MemoryDialog.AddDate -> arrayListOf<Any>("AddDate")
-            is MemoryDialog.EditDate -> arrayListOf<Any>("EditDate", d.date.id)
-            MemoryDialog.AddGift -> arrayListOf<Any>("AddGift")
-            is MemoryDialog.EditGift -> arrayListOf<Any>("EditGift", d.gift.id)
-            MemoryDialog.Labels -> arrayListOf<Any>("Labels")
-            MemoryDialog.AddLink -> arrayListOf<Any>("AddLink")
-            is MemoryDialog.EditLink -> arrayListOf<Any>("EditLink", d.link.linkId)
-            is MemoryDialog.Unlink -> arrayListOf<Any>("Unlink", d.link.linkId)
-            MemoryDialog.StayInTouch -> arrayListOf<Any>("StayInTouch")
-        }
-    },
-    restore = { saved ->
-        val parts = saved as List<*>
-        val id = parts.getOrNull(1) as? Long
-        val memory = state.memory
-        val links = state.relationships?.links.orEmpty()
-        when (parts.firstOrNull()) {
-            "AddDetail" -> id?.let { MemoryDialog.AddDetail(it) }
-            "EditDetail" -> memory?.categories?.flatMap { it.details }?.firstOrNull { it.id == id }?.let { MemoryDialog.EditDetail(it) }
-            "AddDate" -> MemoryDialog.AddDate
-            "EditDate" -> memory?.dates?.map { it.date }?.firstOrNull { it.id == id }?.let { MemoryDialog.EditDate(it) }
-            "AddGift" -> MemoryDialog.AddGift
-            "EditGift" -> memory?.let { it.openGifts + it.giftHistory }?.firstOrNull { it.id == id }?.let { MemoryDialog.EditGift(it) }
-            "Labels" -> MemoryDialog.Labels
-            "AddLink" -> MemoryDialog.AddLink
-            "EditLink" -> links.firstOrNull { it.linkId == id }?.let { MemoryDialog.EditLink(it) }
-            "Unlink" -> links.firstOrNull { it.linkId == id }?.let { MemoryDialog.Unlink(it) }
-            "StayInTouch" -> MemoryDialog.StayInTouch
-            else -> null
-        }
-    },
-)
 
 /** How many entries each tab shows before "See all N in search" (#129): the last few times. */
 internal const val PREVIEW = 5
@@ -283,19 +215,14 @@ fun PersonContent(
             editing = false
         },
     )
-    val saving = dialogs.saving
 
     fun openDialog(d: MemoryDialog) = dialogs.open { dialog = d }
-
-    fun closeDialog() = dialogs.close()
 
     /** The rename dialog is one more dialog, so its save closes it even after a rotation (#141). */
     fun openRename() {
         actions.clearEditError()
         dialogs.open { editing = true }
     }
-
-    fun save(run: (onDone: (saved: Boolean) -> Unit) -> Unit) = dialogs.save(run)
 
     SubPageScaffold(
         modifier = modifier,
@@ -484,155 +411,16 @@ fun PersonContent(
     }
 
     val name = page?.person?.displayName.orEmpty()
-    val visibleCategories = memory?.categories?.map { it.category }.orEmpty()
-    when (val d = dialog) {
-        null -> Unit
-
-        is MemoryDialog.AddDetail -> DetailDialog(
-            title = stringResource(Res.string.detail_add_to, visibleCategories.firstOrNull { it.id == d.categoryId }?.name.orEmpty()),
-            categories = visibleCategories,
-            initialCategoryId = d.categoryId,
-            initialText = "",
-            error = messageText,
-            saving = saving,
-            onSave = { categoryId, text -> save { done -> actions.addDetail(categoryId, text, done) } },
-            onDelete = null,
-            onDismiss = ::closeDialog,
-        )
-
-        is MemoryDialog.EditDetail -> DetailDialog(
-            title = stringResource(Res.string.detail_edit),
-            categories = visibleCategories,
-            initialCategoryId = d.detail.categoryId,
-            initialText = d.detail.text,
-            error = messageText,
-            saving = saving,
-            onSave = { categoryId, text -> save { done -> actions.editDetail(d.detail.id, text, categoryId, done) } },
-            onDelete = {
-                actions.deleteDetail(d.detail.id)
-                closeDialog()
-            },
-            onDismiss = ::closeDialog,
-            onOpenEntry = d.detail.sourceEntryId?.let { entryId ->
-                {
-                    closeDialog()
-                    onOpenEntry(entryId)
-                }
-            },
-        )
-
-        MemoryDialog.AddDate -> DateDialog(
-            initial = null,
-            defaultMonth = today.month.ordinal + 1,
-            error = messageText,
-            saving = saving,
-            onSave = { label, month, day, year, yearly, headsUp ->
-                save { done -> actions.addDate(label, month, day, year, yearly, headsUp, done) }
-            },
-            onDelete = null,
-            onDismiss = ::closeDialog,
-        )
-
-        is MemoryDialog.EditDate -> DateDialog(
-            initial = d.date,
-            defaultMonth = d.date.month,
-            error = messageText,
-            saving = saving,
-            onSave = { label, month, day, year, yearly, headsUp ->
-                save { done -> actions.editDate(d.date.id, label, month, day, year, yearly, headsUp, done) }
-            },
-            onDelete = {
-                actions.deleteDate(d.date.id)
-                closeDialog()
-            },
-            onDismiss = ::closeDialog,
-        )
-
-        MemoryDialog.AddGift -> GiftDialog(
-            personName = name,
-            initial = null,
-            today = today,
-            givenBefore = actions::givenBefore,
-            error = messageText,
-            saving = saving,
-            onSave = { text, occasion, _, _, _ -> save { done -> actions.addGift(text, occasion, done) } },
-            onDelete = null,
-            onDismiss = ::closeDialog,
-        )
-
-        is MemoryDialog.EditGift -> GiftDialog(
-            personName = name,
-            initial = d.gift,
-            today = today,
-            givenBefore = null,
-            error = messageText,
-            saving = saving,
-            onSave = { text, occasion, status, bought, given ->
-                save { done -> actions.editGift(d.gift.id, text, occasion, status, bought, given, done) }
-            },
-            onDelete = {
-                actions.deleteGift(d.gift.id)
-                closeDialog()
-            },
-            onDismiss = ::closeDialog,
-        )
-
-        MemoryDialog.Labels -> LabelsDialog(
-            all = state.allLabels,
-            initial = relationships?.labels.orEmpty().mapTo(HashSet()) { it.id },
-            error = messageText,
-            saving = saving,
-            onSave = { ids -> save { done -> actions.setLabels(ids, done) } },
-            onManage = {
-                closeDialog()
-                onManageLabels()
-            },
-            onDismiss = ::closeDialog,
-        )
-
-        MemoryDialog.AddLink -> {
-            val linked = relationships?.links.orEmpty().mapTo(HashSet()) { it.otherId }
-            LinkDialog(
-                personName = name,
-                candidates = state.others.filter { it.id !in linked },
-                editing = null,
-                error = messageText,
-                saving = saving,
-                onSave = { otherId, otherIs, personIs -> save { done -> actions.link(otherId, otherIs, personIs, done) } },
-                onDismiss = ::closeDialog,
-            )
-        }
-
-        is MemoryDialog.EditLink -> LinkDialog(
-            personName = name,
-            candidates = emptyList(),
-            editing = d.link,
-            error = messageText,
-            saving = saving,
-            onSave = { _, otherIs, personIs -> save { done -> actions.editLink(d.link.linkId, otherIs, personIs, done) } },
-            onDismiss = ::closeDialog,
-        )
-
-        is MemoryDialog.Unlink -> ConfirmDialog(
-            title = stringResource(Res.string.unlink_title, d.link.otherName),
-            text = stringResource(Res.string.unlink_text, name, d.link.otherName),
-            onConfirm = {
-                actions.unlink(d.link.linkId)
-                closeDialog()
-            },
-            onDismiss = ::closeDialog,
-            confirmText = stringResource(Res.string.unlink),
-        )
-
-        MemoryDialog.StayInTouch -> StayInTouchDialog(
-            personName = name,
-            current = state.stayInTouch,
-            error = messageText,
-            saving = saving,
-            onSave = { weeks -> save { done -> actions.setStayInTouch(weeks, done) } },
-            onDismiss = ::closeDialog,
-        )
-    }
+    MemoryDialogs(
+        dialog,
+        dialogs,
+        state,
+        actions,
+        today,
+        error = messageText,
+        onOpenEntry = onOpenEntry,
+        onManageLabels = onManageLabels,
+    )
 
     if (editing && page != null) {
         PersonEditDialog(
@@ -641,9 +429,9 @@ fun PersonContent(
             initialHandle = page.handles.firstOrNull()?.handle.orEmpty(),
             error = editError,
             onChange = actions::clearEditError,
-            saving = saving,
-            onSave = { newName, handle -> save { done -> actions.save(newName, handle, done) } },
-            onDismiss = ::closeDialog,
+            saving = dialogs.saving,
+            onSave = { newName, handle -> dialogs.save { done -> actions.save(newName, handle, done) } },
+            onDismiss = dialogs::close,
         )
     }
     if (confirmDelete) {
