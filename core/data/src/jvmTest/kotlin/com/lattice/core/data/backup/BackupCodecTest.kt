@@ -12,6 +12,8 @@ import com.lattice.core.data.mood.Mood
 import com.lattice.core.data.repository.NOON
 import com.lattice.core.data.repository.RepoFixture
 import com.lattice.core.data.repository.ok
+import com.lattice.core.data.time.ENTRY_YEARS
+import com.lattice.core.data.time.instantIn
 import com.lattice.core.data.util.DataResult
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -24,6 +26,10 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZoneContext
 
 class BackupCodecTest {
     private lateinit var f: RepoFixture
@@ -367,6 +373,46 @@ class BackupCodecTest {
         assertFailsWith<BackupFormatException> {
             BackupCodec.decode(encodeWithDate(goodDate.copy(year = null, repeatsYearly = false)))
         }
+    }
+
+    private fun BackupDocument.dated(date: LocalDate, at: Long) =
+        copy(entries = entries.mapIndexed { i, e -> if (i == 0) e.copy(localDate = date.toString(), occurredAt = at) else e })
+
+    @Test fun anEntryAThousandYearsOffIsDamaged() = runTest {
+        val doc = backup.snapshot()
+        val today = LocalDate(2026, 12, 4)
+        val now = NOON.toEpochMilliseconds()
+        listOf(
+            doc.dated(LocalDate(900_000, 1, 1), now),
+            doc.dated(LocalDate(-900_000, 1, 1), now),
+            doc.dated(LocalDate(1899, 12, 31), now),
+            doc.dated(LocalDate(2101, 1, 1), now),
+            // The time alone, with a date that looks fine.
+            doc.dated(today, Long.MAX_VALUE),
+            doc.dated(today, Long.MIN_VALUE),
+        ).forEach { bad ->
+            val e = assertFailsWith<BackupFormatException>("${bad.entries.first()}") { BackupCodec.decode(BackupCodec.encode(bad)) }
+            assertEquals(BackupProblem.DAMAGED, e.problem)
+        }
+    }
+
+    /** Whatever the date picker lets someone choose must come back from their backup, in any time zone. */
+    @Test fun everyDateTheAppCanWriteIsRead() = runTest {
+        for (zone in listOf("Pacific/Kiritimati", "Etc/GMT+12").map { TimeZoneContext.System.get(it) }) {
+            for (date in listOf(LocalDate(ENTRY_YEARS.first, 1, 1), LocalDate(ENTRY_YEARS.last, 12, 31))) {
+                for (time in listOf(LocalTime(0, 0), LocalTime(23, 59))) {
+                    val doc = backup.snapshot().dated(date, LocalDateTime(date, time).instantIn(zone).toEpochMilliseconds())
+                    assertEquals(doc, BackupCodec.decode(BackupCodec.encode(doc)))
+                }
+            }
+        }
+    }
+
+    @Test fun aStayInTouchFromAnImpossibleTimeIsDamaged() = runTest {
+        val doc = backup.snapshot()
+        val bad = doc.copy(stayInTouch = listOf(StayInTouchRow(doc.people.first().id, 4, Long.MAX_VALUE)))
+        val e = assertFailsWith<BackupFormatException> { BackupCodec.decode(BackupCodec.encode(bad)) }
+        assertEquals(BackupProblem.DAMAGED, e.problem)
     }
 
     @Test fun rejectsEveryWeeksZero() = runTest {

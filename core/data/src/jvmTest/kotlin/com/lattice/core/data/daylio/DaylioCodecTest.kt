@@ -54,6 +54,22 @@ class DaylioCodecTest {
     }
 
     @Test
+    fun refusesAnEntryFromAnImpossibleTime() {
+        val base = entry(1, 1_650_000_000_000L)
+        listOf(
+            base.copy(datetime = Long.MAX_VALUE),
+            base.copy(datetime = Long.MIN_VALUE),
+            base.copy(datetime = -3_000_000_000_000L), // 1874
+            base.copy(datetime = 4_200_000_000_000L), // 2103
+            // The two add up to a fine date, but the entry would be saved at the absurd moment.
+            base.copy(datetime = base.datetime + YEARS_1000, timeZoneOffset = -YEARS_1000),
+        ).forEach { bad ->
+            val e = assertFailsWith<DaylioFormatException>("$bad") { DaylioCodec.decode(bytes(document(entries = listOf(bad)))) }
+            assertEquals(DaylioProblem.DAMAGED, e.problem)
+        }
+    }
+
+    @Test
     fun refusesMissingRequiredField() {
         val obj = JsonObject(jsonOf(document()).filterKeys { it != "dayEntries" })
         val e = assertFailsWith<DaylioFormatException> { DaylioCodec.decode(bytes(obj)) }
@@ -84,5 +100,9 @@ class DaylioCodecTest {
             setOf(DaylioProblem.NOT_A_BACKUP, DaylioProblem.DAMAGED, DaylioProblem.ALREADY_IMPORTED, DaylioProblem.TOO_MUCH_PHOTO_DATA),
             DaylioProblem.entries.filter { it.aboutTheFile }.toSet(),
         )
+    }
+
+    private companion object {
+        const val YEARS_1000 = 31_556_952_000_000L
     }
 }
