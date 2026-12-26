@@ -19,7 +19,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -29,10 +28,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lattice.core.ui.components.SectionCard
+import com.lattice.core.ui.components.ShowMessage
 import com.lattice.core.ui.components.StatusKind
 import com.lattice.core.ui.components.StatusLine
 import com.lattice.core.ui.components.SubPageScaffold
-import com.lattice.core.ui.text.resolve
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.resources.Res
@@ -53,12 +52,7 @@ fun SuggestionsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(state.message) {
-        val m = state.message ?: return@LaunchedEffect
-        // Acknowledge only once shown: clearing first would change this key and cancel the snackbar.
-        snackbar.showSnackbar(m.resolve())
-        viewModel.messageShown()
-    }
+    ShowMessage(snackbar, state.message?.text(), viewModel::messageShown)
     SuggestionsContent(state, viewModel, onBack, modifier, snackbar)
 }
 

@@ -62,6 +62,10 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
+        jvmMain.dependencies {
+            // The view model fixtures every UI module's tests share (`testing`).
+            implementation(libs.jetbrains.lifecycle.viewmodel)
+        }
         jvmTest.dependencies {
             // Headless Compose UI tests (runComposeUiTest) on the desktop JVM.
             implementation(libs.compose.mp.ui.test)

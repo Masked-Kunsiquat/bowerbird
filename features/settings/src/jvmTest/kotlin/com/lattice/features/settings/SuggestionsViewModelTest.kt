@@ -5,6 +5,8 @@ import com.lattice.core.ai.NanoInitializer
 import com.lattice.core.ai.NanoSetupProblem
 import com.lattice.core.data.settings.SuggestionSettings
 import com.lattice.core.data.testing.InMemorySuggestionSettings
+import com.lattice.core.ui.testing.TestViewModels
+import com.lattice.core.ui.testing.english
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test

@@ -48,15 +48,15 @@ private class RecordingCategories(
     private val parkSaves: Boolean = false,
 ) : CategoriesActions {
     val calls = mutableListOf<String>()
-    val parked = mutableListOf<() -> Unit>()
-    private fun finish(onDone: () -> Unit) {
-        if (parkSaves) parked += onDone else onDone()
+    val parked = mutableListOf<(Boolean) -> Unit>()
+    private fun finish(onDone: (Boolean) -> Unit) {
+        if (parkSaves) parked += onDone else onDone(true)
     }
-    override fun add(name: String, onDone: () -> Unit) {
+    override fun add(name: String, onDone: (Boolean) -> Unit) {
         calls += "add($name)"
         finish(onDone)
     }
-    override fun rename(id: Long, name: String, onDone: () -> Unit) {
+    override fun rename(id: Long, name: String, onDone: (Boolean) -> Unit) {
         calls += "rename($id,$name)"
         finish(onDone)
     }
@@ -326,7 +326,7 @@ class CategoriesContentTest {
         onNodeWithTag("category-4").performClick()
         onNodeWithTag("name-field").performTextReplacement("Interests")
         // The first save finishes now: Rename must stay open with its draft.
-        actions.parked.single()()
+        actions.parked.single()(true)
         waitForIdle()
         onNodeWithTag("name-field").assertTextContains("Interests")
     }

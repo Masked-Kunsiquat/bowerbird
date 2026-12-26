@@ -13,6 +13,7 @@ import com.lattice.core.data.photos.PhotoProcessor
 import com.lattice.core.data.photos.PhotoSwap
 import com.lattice.core.data.photos.PhotoVariant
 import com.lattice.core.data.photos.SquareCrop
+import com.lattice.core.data.photos.isPhotoName
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.util.AppError
 import com.lattice.core.data.util.DataResult
@@ -322,12 +323,12 @@ class ZipBackupTransfer(
                 wanted = names
                 continue
             }
-            val name = PHOTO_ENTRY.matchEntire(path)?.groupValues?.get(1)
-                ?.takeUnless { entry.isDirectory }
+            val name = path.removePrefix(PHOTOS_PREFIX).removeSuffix(JPG)
+                .takeIf { path == PHOTOS_PREFIX + it + JPG && isPhotoName(it) && !entry.isDirectory }
                 ?: throw BackupFormatException(BackupProblem.UNEXPECTED_ENTRY)
             if (name in sizes || name in unusable) throw BackupFormatException(BackupProblem.DAMAGED_ZIP)
             // Every image is read here, with the cap, and over it the import is refused: an entry left
-            // unread would be inflated in full, uncapped, by the next nextEntry (code scanning alert #1).
+            // unread would be inflated in full, uncapped, by the next nextEntry (code scanning alert 1).
             val bytes = unpacked(zip.readCapped(imageCap) ?: throw BackupFormatException(BackupProblem.IMAGE_TOO_LARGE))
             if (wanted != null && name !in wanted) continue // an image no row lists: ignored
             val processed = process(bytes)
@@ -576,8 +577,6 @@ class ZipBackupTransfer(
         private const val JSON_ENTRY = "backup.json"
         private const val PHOTOS_PREFIX = "photos/"
         private const val JPG = ".jpg"
-        private val PHOTO_ENTRY =
-            Regex("photos/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\\.jpg")
     }
 }
 

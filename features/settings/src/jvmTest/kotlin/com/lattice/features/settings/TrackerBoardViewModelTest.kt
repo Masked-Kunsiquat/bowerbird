@@ -6,9 +6,11 @@ import com.lattice.core.data.db.LatticeDatabase
 import com.lattice.core.data.db.TrackerKind
 import com.lattice.core.data.db.testing.inMemoryLatticeDatabase
 import com.lattice.core.data.repository.TrackerRepository
+import com.lattice.core.data.testing.await
 import com.lattice.core.data.util.AppError
 import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
+import com.lattice.core.ui.testing.TestViewModels
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -23,10 +25,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withTimeout
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrackerBoardViewModelTest {
@@ -50,8 +50,6 @@ class TrackerBoardViewModelTest {
         db.close()
         Dispatchers.resetMain()
     }
-
-    private fun <T> await(block: suspend () -> T): T = runBlocking { withTimeout(10_000) { block() } }
 
     private fun id(tag: String): Long = await { trackers.all().first().single { it.tag == tag }.id }
 

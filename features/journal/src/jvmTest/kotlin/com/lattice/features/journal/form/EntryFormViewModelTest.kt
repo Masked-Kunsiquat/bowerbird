@@ -9,8 +9,9 @@ import com.lattice.core.data.mood.EnergyStep
 import com.lattice.core.data.mood.Face
 import com.lattice.core.data.mood.Mood
 import com.lattice.core.data.repository.MomentLine
+import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.AppClock
-import com.lattice.features.journal.english
+import com.lattice.core.ui.testing.english
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -8,6 +8,7 @@ import com.lattice.core.data.db.testing.inMemoryLatticeDatabase
 import com.lattice.core.data.model.EntryDraft
 import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
+import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.util.DataResult
 import kotlin.test.AfterTest
@@ -24,8 +25,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.TimeZone
 
 private const val KEY = "form_saving"
@@ -54,8 +53,6 @@ class SaveSettlerTest {
     }
 
     private fun settler(handle: SavedStateHandle) = SaveSettler(journal, handle, clock, KEY, scope) { steps.trySend(it) }
-
-    private fun <T> await(block: suspend () -> T): T = runBlocking { withTimeout(10_000) { block() } }
 
     private fun nextStep() = await { steps.receive() }
 

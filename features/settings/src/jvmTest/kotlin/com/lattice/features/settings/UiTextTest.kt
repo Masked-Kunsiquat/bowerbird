@@ -2,6 +2,7 @@ package com.lattice.features.settings
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.lattice.core.ui.testing.english
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.resolve
 import com.lattice.core.ui.text.text

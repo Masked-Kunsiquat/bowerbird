@@ -23,7 +23,7 @@ import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.repository.TrackerRepository
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.time.untilDayCheck
+import com.lattice.core.data.time.days
 import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.components.MomentUi
 import com.lattice.core.ui.text.UiText
@@ -46,7 +46,6 @@ import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -59,7 +58,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -349,13 +347,7 @@ class EntryFormViewModel(
      * entry would be saved on.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val days = dayCheck.transformLatest {
-        while (true) {
-            emit(clock.today())
-            // Until midnight, at most a minute (a clock or zone change shows), at least 50 ms (no spin).
-            delay(untilDayCheck(clock.now(), clock.timeZone()))
-        }
-    }
+    private val days = dayCheck.flatMapLatest { clock.days() }
 
     /** Today and its earlier tracker events; the day is also read again on every form change. */
     @OptIn(ExperimentalCoroutinesApi::class)

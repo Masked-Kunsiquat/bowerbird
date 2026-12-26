@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lattice.core.ui.components.SectionCard
+import com.lattice.core.ui.components.ShowMessage
 import com.lattice.core.ui.components.StatusCard
 import com.lattice.core.ui.components.StatusKind
 import com.lattice.core.ui.components.SubPageScaffold
@@ -49,7 +50,7 @@ import com.lattice.core.ui.components.rememberClockTimePickerState
 import com.lattice.core.ui.platform.AlwaysGrantedNotifications
 import com.lattice.core.ui.platform.NotificationAccess
 import com.lattice.core.ui.text.formatShortDate
-import com.lattice.core.ui.text.resolve
+import com.lattice.core.ui.text.text
 import com.lattice.core.ui.text.timeText
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.resources.Res
@@ -106,12 +107,7 @@ fun RemindersScreen(
         }
     }
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(state.message) {
-        val m = state.message ?: return@LaunchedEffect
-        // Acknowledge only once shown: clearing first would change this key and cancel the snackbar.
-        snackbar.showSnackbar(m.resolve())
-        viewModel.messageShown()
-    }
+    ShowMessage(snackbar, state.message?.text(), viewModel::messageShown)
     RemindersContent(state, viewModel, onBack, modifier, onOpenSettings = { currentAccess.openSystemSettings() }, snackbar = snackbar)
 }
 

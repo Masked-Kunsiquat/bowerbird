@@ -41,6 +41,7 @@ import com.lattice.core.ui.components.EmptyState
 import com.lattice.core.ui.components.FoldButton
 import com.lattice.core.ui.components.PersonFace
 import com.lattice.core.ui.components.SectionCard
+import com.lattice.core.ui.components.ShowMessage
 import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.formatShortDate
@@ -115,12 +116,7 @@ fun TodayContent(
 ) {
     val messageText = message?.text()
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(messageText) {
-        if (messageText != null) {
-            snackbar.showSnackbar(messageText)
-            onMessageShown()
-        }
-    }
+    ShowMessage(snackbar, messageText, onMessageShown)
     var snoozedOpen by rememberSaveable { mutableStateOf(false) }
     SubPageScaffold(
         modifier = modifier,

@@ -115,7 +115,7 @@ fun planToday(
     }.sortedWith(compareBy<DateItem> { it.daysUntil }.thenBy { it.dateId })
 
     val touchItems = touches.mapNotNull { t ->
-        val dueOn = (t.lastWith ?: t.enabledOn).plus(t.everyWeeks * 7, DateTimeUnit.DAY)
+        val dueOn = touchDueOn(t.lastWith, t.enabledOn, t.everyWeeks)
         if (today < dueOn) return@mapNotNull null
         TouchItem(t.personId, t.personName, t.everyWeeks, t.lastWith, dueOn, t.opener)
     }.sortedWith(compareBy<TouchItem> { it.dueOn }.thenBy { it.personId })
@@ -139,3 +139,7 @@ fun planToday(
     }
     return TodayPlan(items, notify, snoozed)
 }
+
+/** When staying in touch is due: [everyWeeks] after the last time together, or after it was turned on. */
+internal fun touchDueOn(lastWith: LocalDate?, enabledOn: LocalDate, everyWeeks: Int): LocalDate =
+    (lastWith ?: enabledOn).plus(everyWeeks * 7, DateTimeUnit.DAY)

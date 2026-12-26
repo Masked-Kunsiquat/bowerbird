@@ -634,11 +634,6 @@ private fun WorkingBar(tag: String) {
     LinearProgressIndicator(Modifier.fillMaxWidth().testTag(tag))
 }
 
-@Composable
-private fun Muted(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
 /** The last path segment of a tree URI, decoded a little for display (`.../tree/primary%3ADownload%2FX` gives `Download/X`). */
 private fun folderLabel(uri: String): String =
     uri.substringAfterLast('/').replace("%3A", ":").replace("%2F", "/").substringAfter(':')

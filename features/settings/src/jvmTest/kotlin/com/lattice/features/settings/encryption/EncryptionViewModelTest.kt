@@ -3,9 +3,9 @@ package com.lattice.features.settings.encryption
 import com.lattice.core.data.backup.BackupFormatException
 import com.lattice.core.data.backup.BackupProblem
 import com.lattice.core.data.backup.EncryptionState
+import com.lattice.core.ui.testing.english
 import com.lattice.features.settings.FakeAutoBackupSettings
 import com.lattice.features.settings.FakePhoneBackup
-import com.lattice.features.settings.english
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test

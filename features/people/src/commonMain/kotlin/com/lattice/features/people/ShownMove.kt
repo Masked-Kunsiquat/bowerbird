@@ -17,6 +17,3 @@ internal fun fullIndexForShownMove(all: List<DetailCategory>, shownOrder: List<L
     val rest = all.map { it.id }.filter { it != id }
     return if (to > from) rest.indexOf(shownOrder[to - 1]) + 1 else rest.indexOf(shownOrder[to + 1])
 }
-
-/** This list with the item at [from] moved to [to]. */
-internal fun <T> List<T>.moved(from: Int, to: Int): List<T> = toMutableList().apply { add(to, removeAt(from)) }

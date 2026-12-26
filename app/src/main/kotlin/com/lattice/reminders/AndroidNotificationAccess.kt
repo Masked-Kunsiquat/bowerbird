@@ -2,14 +2,11 @@ package com.lattice.reminders
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import com.lattice.core.ui.platform.NotificationAccess
 
 /**
@@ -26,11 +23,7 @@ class AndroidNotificationAccess(private val activity: ComponentActivity) : Notif
             callback?.invoke(isGranted())
         }
 
-    override fun isGranted(): Boolean {
-        val permitted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        return permitted && NotificationManagerCompat.from(activity).areNotificationsEnabled()
-    }
+    override fun isGranted(): Boolean = ReminderNotifications.canPost(activity)
 
     override fun request(onResult: (Boolean) -> Unit) {
         if (isGranted()) {

@@ -15,7 +15,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -27,9 +26,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lattice.core.data.mood.Face
 import com.lattice.core.data.mood.MoodFaceStyle
 import com.lattice.core.ui.components.SectionCard
+import com.lattice.core.ui.components.ShowMessage
 import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.components.face.MoodFace
-import com.lattice.core.ui.text.resolve
+import com.lattice.core.ui.text.text
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.mood_faces_about
@@ -49,12 +49,7 @@ fun MoodFacesScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(state.message) {
-        val m = state.message ?: return@LaunchedEffect
-        // Acknowledge only once shown: clearing first would change this key and cancel the snackbar.
-        snackbar.showSnackbar(m.resolve())
-        viewModel.messageShown()
-    }
+    ShowMessage(snackbar, state.message?.text(), viewModel::messageShown)
     MoodFacesContent(state, viewModel, onBack, modifier, snackbar)
 }
 

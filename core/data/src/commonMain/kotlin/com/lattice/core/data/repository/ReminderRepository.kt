@@ -9,6 +9,7 @@ import com.lattice.core.data.reminders.TodayPlan
 import com.lattice.core.data.reminders.TouchInput
 import com.lattice.core.data.reminders.dateKey
 import com.lattice.core.data.reminders.planToday
+import com.lattice.core.data.reminders.touchDueOn
 import com.lattice.core.data.reminders.touchKey
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.util.AppError
@@ -74,7 +75,7 @@ class ReminderRepository(
     fun stayInTouch(personId: Long): Flow<StayInTouchView?> = dao.touchRow(personId).map { row ->
         row?.let {
             val input = it.toInput(clock.timeZone())
-            val dueOn = (input.lastWith ?: input.enabledOn).plus(input.everyWeeks * 7, DateTimeUnit.DAY)
+            val dueOn = touchDueOn(input.lastWith, input.enabledOn, input.everyWeeks)
             StayInTouchView(input.everyWeeks, input.lastWith, dueOn, clock.today() >= dueOn)
         }
     }

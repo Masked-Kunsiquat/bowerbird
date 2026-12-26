@@ -15,7 +15,7 @@ app/          Android start-up: LatticeApp (startKoin), MainActivity (reads the 
 shared/       KMP/CMP root: App()
 architecture/ JVM, tests only: the house rules as tests (HouseRulesTest); nothing of it ships
 core/ai/      KMP: Nano types copied from hangr, DetailSuggester contract, DetailPrompt, grounding (no Compose, no Android APIs)
-core/data/    KMP: AppClock (and `time/untilDayCheck`: how long a screen showing "today" waits before reading the day again, until midnight and at most a minute), DataResult, AppError, Room, export/import, photo storage, mood/ (`Face`, `Face.ofDay`: a day's face, a tie going to its last mood), daylio/ (Daylio import), search/ (SearchFilter, SearchRepository, highlight), insights/ (per-day facts and statistics), tokens/ (the `@ # ~ +` tokens in a text, and rendering them), reminders/ (what the digest says and when), settings/ (the settings contracts the app implements), Koin data module (dataModule = commonDataModule + androidDataModule)
+core/data/    KMP: AppClock (and `days()`: today for a screen that stays open, read again at midnight and at least every minute), DataResult, AppError, Room, export/import, photo storage, mood/ (`Face`, `Face.ofDay`: a day's face, a tie going to its last mood), daylio/ (Daylio import), search/ (SearchFilter, SearchRepository, highlight), insights/ (per-day facts and statistics), tokens/ (the `@ # ~ +` tokens in a text, and rendering them), reminders/ (what the digest says and when), settings/ (the settings contracts the app implements), Koin data module (dataModule = commonDataModule + androidDataModule)
 core/sample/  KMP: debug-only sample-data seeder (seedSampleData, SeedClock): 8 weeks of invented history through the real repositories; app depends on it with debugImplementation only
 core/ui/      KMP/CMP: LatticeTheme, the shared components, icons, text and date helpers (details: core-ui.md)
 features/journal/  KMP/CMP: the timeline and its composer, search, the entry form and read view (journal.md)
@@ -79,7 +79,7 @@ Gradle's build cache and configuration cache are on (`gradle.properties`, #87): 
 
 **Formatting:** ktlint through Spotless (#152, rules in `.editorconfig`, lines up to 160 characters). Run `./gradlew spotlessApply` before committing Kotlin; CI's `lint` job fails on `spotlessCheck`.
 
-Test rules and anything that could lose or expose data thoroughly. For a screen, test what it must do (what it saves, what it asks before deleting, what a screen reader hears), not how it looks: such tests only break at the next redesign.
+Test rules and anything that could lose or expose data thoroughly. For a screen, test what it must do (what it saves, what it asks before deleting, what a screen reader hears), not how it looks: such tests only break at the next redesign. What several modules' tests need lives in `jvmMain` `testing` packages, left out of the coverage report: core/data (`await`, in-memory stores), core/ui (`TestViewModels`, `english()`).
 
 Coverage (#75) is a report, never a gate: Kover (applied to every KMP module from the root `build.gradle.kts`, with generated code and the test fixtures excluded) merges the JVM tests into `./gradlew :koverHtmlReport :koverXmlReport` (`build/reports/kover/`), and `python -I tools/coverage_summary.py build/reports/kover/report.xml` prints the per-module table. CI's `test` job writes that table to the run summary and uploads the report as the `coverage` artifact. Add no verify rules or thresholds.
 

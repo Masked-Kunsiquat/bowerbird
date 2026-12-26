@@ -1,4 +1,4 @@
-package com.lattice.features.journal
+package com.lattice.core.ui.testing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,7 +15,7 @@ import kotlinx.coroutines.withTimeout
  * `resetMain()` and leaks an uncaught exception into a later test. Call it in tearDown, before
  * closing the database and resetting Main.
  */
-internal class TestViewModels {
+class TestViewModels {
     private val jobs = mutableListOf<Job>()
 
     fun <T : ViewModel> track(vm: T): T {

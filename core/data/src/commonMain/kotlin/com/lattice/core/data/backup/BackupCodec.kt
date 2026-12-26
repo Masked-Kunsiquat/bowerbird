@@ -1,6 +1,7 @@
 package com.lattice.core.data.backup
 
 import com.lattice.core.data.db.EntryKind
+import com.lattice.core.data.photos.isPhotoName
 import com.lattice.core.data.reminders.DateMath
 import com.lattice.core.data.repository.isTokenName
 import kotlinx.datetime.LocalDate
@@ -154,8 +155,6 @@ object BackupCodec {
      */
     private fun isParsedName(name: String): Boolean = isTokenName(name.replace("i\u0307", "i"))
 
-    private val PHOTO_FILE_NAME = Regex("^[0-9a-f-]{36}$")
-
     private fun damaged(detail: String): Nothing = throw BackupFormatException(BackupProblem.DAMAGED, detail)
 
     /** The ids of one list, refused unless every id is positive, at most [MAX_BACKUP_ID], and none repeats. */
@@ -213,7 +212,7 @@ object BackupCodec {
         if (doc.photos.map { it.fileName }.toSet().size != doc.photos.size) damaged("a photo file name is repeated")
         for (r in doc.photos) {
             if (r.entryId !in entryIds) damaged("photo ${r.id} points at a missing entry")
-            if (!PHOTO_FILE_NAME.matches(r.fileName)) damaged("photo ${r.id} has an invalid file name")
+            if (!isPhotoName(r.fileName)) damaged("photo ${r.id} has an invalid file name")
             if (r.position < 0) damaged("photo ${r.id} has a negative position")
             if (r.width <= 0 || r.height <= 0) damaged("photo ${r.id} has an invalid size")
         }
@@ -226,7 +225,7 @@ object BackupCodec {
         if (names.toSet().size != names.size) damaged("a photo file name is repeated")
         for (r in doc.personPhotos) {
             if (r.personId !in personIds) damaged("a person photo points at a missing person")
-            if (!PHOTO_FILE_NAME.matches(r.fileName)) damaged("a person photo has an invalid file name")
+            if (!isPhotoName(r.fileName)) damaged("a person photo has an invalid file name")
             if (r.width <= 0 || r.height <= 0) damaged("a person photo has an invalid size")
         }
     }

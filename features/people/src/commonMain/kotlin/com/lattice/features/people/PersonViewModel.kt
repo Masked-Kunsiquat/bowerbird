@@ -19,7 +19,6 @@ import com.lattice.core.data.repository.StayInTouchView
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.text.UiText
-import com.lattice.core.ui.text.refusalText
 import com.lattice.core.ui.text.uiText
 import com.lattice.features.people.page.PersonActions
 import com.lattice.features.people.resources.Res
@@ -179,18 +178,8 @@ class PersonViewModel(
 
     // --- Memory ---
 
-    /**
-     * Runs [step]. A failure becomes [message]: a validation error's own words, else [fallback].
-     * [onDone] answers whether it was saved.
-     */
-    private fun perform(fallback: UiText, onDone: (saved: Boolean) -> Unit = {}, step: suspend () -> DataResult<*>) {
-        viewModelScope.launch { report(step(), fallback, onDone) }
-    }
-
-    private fun report(result: DataResult<*>, fallback: UiText, onDone: (saved: Boolean) -> Unit) {
-        if (result is DataResult.Error) _message.value = result.throwable.refusalText(fallback)
-        onDone(result !is DataResult.Error)
-    }
+    private fun perform(fallback: UiText, onDone: (saved: Boolean) -> Unit = {}, step: suspend () -> DataResult<*>) =
+        performStep(_message, fallback, onDone, step)
 
     private val addLock = Mutex()
 
@@ -199,9 +188,8 @@ class PersonViewModel(
      * running, so it always answers its dialog (#139). A double tap within one dialog never gets
      * here twice: the page lets each dialog start one save at a time.
      */
-    private fun performAdd(fallback: UiText, onDone: (saved: Boolean) -> Unit, step: suspend () -> DataResult<*>) {
-        viewModelScope.launch { report(addLock.withLock { step() }, fallback, onDone) }
-    }
+    private fun performAdd(fallback: UiText, onDone: (saved: Boolean) -> Unit, step: suspend () -> DataResult<*>) =
+        perform(fallback, onDone) { addLock.withLock { step() } }
 
     private inline fun withPerson(block: (Long) -> Unit) {
         personId.value?.let(block)

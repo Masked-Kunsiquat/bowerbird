@@ -12,10 +12,11 @@ import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.repository.TrackerRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.testing.InMemoryReminderSettings
+import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.data.util.DataResult
-import com.lattice.features.journal.TestViewModels
+import com.lattice.core.ui.testing.TestViewModels
 import com.lattice.features.journal.moment.SaveMoments
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -28,10 +29,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withTimeout
 
 /** What the entry form's view model tests share: a journal in memory at noon on 4 December 2026, and forms opened on it. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -81,8 +80,6 @@ abstract class EntryFormTest {
 
     protected fun edit(id: Long, handle: SavedStateHandle = SavedStateHandle(), photos: PhotoStore = store) =
         form(FormStart(entryId = id, writing = true), handle, photos)
-
-    protected fun <T> await(block: suspend () -> T): T = runBlocking { withTimeout(10_000) { block() } }
 
     protected fun <T> ok(r: DataResult<T>): T = (r as DataResult.Success).data
 

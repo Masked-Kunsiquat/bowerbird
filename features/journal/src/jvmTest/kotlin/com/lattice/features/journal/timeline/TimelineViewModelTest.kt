@@ -7,9 +7,10 @@ import com.lattice.core.data.mood.Face
 import com.lattice.core.data.mood.Mood
 import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
+import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.features.journal.TestViewModels
+import com.lattice.core.ui.testing.TestViewModels
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -23,10 +24,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 
@@ -53,8 +52,6 @@ class TimelineViewModelTest {
         db.close()
         Dispatchers.resetMain()
     }
-
-    private fun <T> await(block: suspend () -> T): T = runBlocking { withTimeout(10_000) { block() } }
 
     private fun add(at: String, mood: Mood?, text: String = "x") {
         await { journal.saveEntry(null, EntryDraft(text, mood, Instant.parse(at))) }

@@ -19,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -42,7 +41,9 @@ import com.lattice.core.ui.components.CardEdge
 import com.lattice.core.ui.components.CardTop
 import com.lattice.core.ui.components.ConfirmDialog
 import com.lattice.core.ui.components.ReorderMove
+import com.lattice.core.ui.components.ShowMessage
 import com.lattice.core.ui.components.cardPart
+import com.lattice.core.ui.components.moved
 import com.lattice.core.ui.components.rememberReorderState
 import com.lattice.core.ui.components.reorderHandle
 import com.lattice.core.ui.components.reorderItem
@@ -85,8 +86,8 @@ import org.jetbrains.compose.resources.stringResource
 
 /** What the categories tab can do. [CategoriesViewModel] implements it; tests pass a fake. */
 interface CategoriesActions {
-    fun add(name: String, onDone: () -> Unit = {})
-    fun rename(id: Long, name: String, onDone: () -> Unit = {})
+    fun add(name: String, onDone: (saved: Boolean) -> Unit = {})
+    fun rename(id: Long, name: String, onDone: (saved: Boolean) -> Unit = {})
     fun setHidden(id: Long, hidden: Boolean)
 
     /** Moves the category to [toIndex] in the list; [onFailed] runs if the move could not be saved. */
@@ -114,18 +115,20 @@ class CategoriesViewModel(private val memory: PersonMemoryRepository) : ViewMode
         _message.value = null
     }
 
-    override fun add(name: String, onDone: () -> Unit) = performStep(_message, uiText(Res.string.people_could_not_save), onDone) { memory.addCategory(name) }
+    override fun add(name: String, onDone: (saved: Boolean) -> Unit) = performStep(_message, uiText(Res.string.people_could_not_save), onDone) {
+        memory.addCategory(name)
+    }
 
-    override fun rename(id: Long, name: String, onDone: () -> Unit) =
+    override fun rename(id: Long, name: String, onDone: (saved: Boolean) -> Unit) =
         performStep(_message, uiText(Res.string.people_could_not_save), onDone) { memory.renameCategory(id, name) }
 
     override fun setHidden(id: Long, hidden: Boolean) =
-        performStep(_message, uiText(Res.string.people_could_not_save), {}) { memory.setCategoryHidden(id, hidden) }
+        performStep(_message, uiText(Res.string.people_could_not_save)) { memory.setCategoryHidden(id, hidden) }
 
     override fun move(id: Long, toIndex: Int, onFailed: () -> Unit) =
-        performStep(_message, uiText(Res.string.people_could_not_save), {}, onFailed) { memory.moveCategory(id, toIndex) }
+        performStep(_message, uiText(Res.string.people_could_not_save), { saved -> if (!saved) onFailed() }) { memory.moveCategory(id, toIndex) }
 
-    override fun delete(id: Long) = performStep(_message, uiText(Res.string.people_could_not_delete), {}) { memory.deleteCategory(id) }
+    override fun delete(id: Long) = performStep(_message, uiText(Res.string.people_could_not_delete)) { memory.deleteCategory(id) }
 
     override suspend fun detailCount(id: Long): DataResult<Int> = memory.detailCount(id)
 }
@@ -179,39 +182,14 @@ fun CategoriesContent(
     val scope = rememberCoroutineScope()
     var dialog by rememberSaveable(stateSaver = categoryDialogSaver(categories)) { mutableStateOf<CategoryDialog?>(null) }
 
-    LaunchedEffect(messageText, dialog == null) {
-        if (messageText != null && dialog == null) {
-            snackbar.showSnackbar(messageText)
-            onMessageShown()
-        }
-    }
+    ShowMessage(snackbar, messageText, onMessageShown, inDialog = dialog != null)
 
-    // Bumped every time a dialog opens or closes, so a save that finishes late can tell whether
-    // the dialog that started it is still the one on screen.
-    var dialogToken by rememberSaveable { mutableIntStateOf(0) }
+    val dialogs = rememberDialogSession(dialogSaves, onMessageShown, hide = { dialog = null })
+    val saving = dialogs.saving
 
-    fun open(next: CategoryDialog) {
-        onMessageShown()
-        dialogToken++
-        dialog = next
-    }
+    fun open(next: CategoryDialog) = dialogs.open { dialog = next }
 
-    fun close() {
-        dialogToken++
-        dialog = null
-        onMessageShown()
-    }
-
-    /**
-     * Closes the dialog open right now when its save finishes; a no-op once that dialog is gone or
-     * replaced. It goes through [dialogSaves] (owned by the ViewModel), so it still reaches the
-     * dialog after a rotation rebuilt the screen.
-     */
-    fun closer(): () -> Unit {
-        val started = dialogToken
-        return { dialogSaves.finish(started) }
-    }
-    CloseOnSave(dialogSaves, dialogToken) { close() }
+    fun close() = dialogs.close()
 
     /** Asks how many details go with [category], then confirms; an unknown count must not read as "no details". */
     fun requestDelete(category: DetailCategory) {
@@ -346,8 +324,9 @@ fun CategoriesContent(
             title = stringResource(Res.string.categories_add),
             initial = "",
             error = messageText,
-            onSave = { name -> actions.add(name, closer()) },
+            onSave = { name -> dialogs.save { done -> actions.add(name, done) } },
             onDismiss = ::close,
+            saving = saving,
         )
 
         is CategoryDialog.Rename -> {
@@ -356,7 +335,7 @@ fun CategoriesContent(
                 title = stringResource(Res.string.categories_rename),
                 initial = d.category.name,
                 error = messageText,
-                onSave = { name -> actions.rename(d.category.id, name, closer()) },
+                onSave = { name -> dialogs.save { done -> actions.rename(d.category.id, name, done) } },
                 onDismiss = ::close,
                 builtInNote = if (own) null else stringResource(Res.string.categories_builtin_note),
                 onDelete = if (own) {
@@ -370,6 +349,7 @@ fun CategoriesContent(
                     null
                 },
                 deleteTag = "category-delete-${d.category.id}",
+                saving = saving,
             )
         }
 

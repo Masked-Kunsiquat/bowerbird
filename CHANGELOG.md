@@ -25,6 +25,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ### Fixed
 - **Insights claims less by luck.** A mood often lasts for days, and so does a sick week or a visit, but every day counted as separate evidence. When your moods tend to last, days in a row now count for less, so some rows may move to "No clear difference". The same goes for the mood line on a person's page.
+- **Labels and categories:** a quick double tap on Save no longer saves twice.
 - **A photo picked for someone** could end up in a new entry instead, if you opened the check-in reminder while still choosing it. It now always goes where you asked for it.
 - **Choosing a new backup folder** while a backup to the old one is still failing no longer switches automatic backup off.
 
