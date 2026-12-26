@@ -1,8 +1,11 @@
 # Search
 
-Tap the magnifying glass on the Journal tab.
+Tap the magnifying glass :lattice-search: on the Journal tab.
 
 ![Search results for moods from Good to Great](../images/search.png){ .phone }
+/// caption
+Moods from Good to Great
+///
 
 ## Words
 

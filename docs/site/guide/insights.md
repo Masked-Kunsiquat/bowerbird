@@ -3,6 +3,9 @@
 Insights compares your days and shows what tends to go with better or worse ones. It is worked out on your phone.
 
 ![Insights: sleeping 7.5 hours or more tends to go with better mood](../images/insights.png){ .phone }
+/// caption
+Sleeping 7.5 hours or more tends to go with better mood
+///
 
 Choose a span (90 days, a year or all time) and whether to look at **mood** or **energy**.
 

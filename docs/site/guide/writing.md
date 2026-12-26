@@ -15,9 +15,12 @@ Tap a face on the Journal tab to check in. The page shows everything:
 
 ## Start with words
 
-Use the box at the bottom of the Journal tab for something short. For more room, tap the two arrows beside it: your text comes first, then the mood and photos. **Trackers and people** opens the rest.
+Use the box at the bottom of the Journal tab for something short. For more room, tap the two arrows :lattice-open_in_full: beside it: your text comes first, then the mood and photos. **Trackers and people** opens the rest.
 
 ![An entry started with words, with a mood under it](../images/writing.png){ .phone }
+/// caption
+An entry started with words
+///
 
 Type `@` and pick a person from the list. "Shows as" previews how your text will look in the timeline, with names instead of `@handles`.
 
@@ -34,7 +37,7 @@ Lattice makes its own copy of each photo you add. The copy is at most 2048 pixel
 
 ## Read, change and delete
 
-Tap anything in the timeline to read it. The pencil opens it for editing. **Delete** is in the ⋮ menu of the editing page, and asks first. A deleted entry can't be brought back, except from a [backup](backups.md).
+Tap anything in the timeline to read it. The pencil :lattice-edit: opens it for editing. **Delete** is in the menu :lattice-more_vert: of the editing page, and asks first. A deleted entry can't be brought back, except from a [backup](backups.md).
 
 If Android closes Lattice while you're writing, your unsaved text is normally there when you come back.
 
