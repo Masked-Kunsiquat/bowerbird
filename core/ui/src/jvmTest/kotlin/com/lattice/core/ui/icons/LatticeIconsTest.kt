@@ -88,7 +88,8 @@ class LatticeIconsTest {
         val literal = Regex(""""((?:[^"\\]|\\.){1,12})"""")
         val root = File("../..")
         val sep = File.separator
-        val all = listOf("features", "core", "shared", "app").flatMap { File(root, it).walk().toList() }.filter { "${sep}build$sep" !in it.path }
+        // Never into a build folder: they hold thirty times as many files as the sources (#161).
+        val all = listOf("features", "core", "shared", "app").flatMap { dir -> File(root, dir).walk().onEnter { it.name != "build" }.toList() }
         val code = all.filter { f -> f.extension == "kt" && listOf("commonMain", "androidMain", "main").any { "${sep}src$sep$it$sep" in f.path } }
         val strings = all.filter { it.name == "strings.xml" && "${sep}values$sep" in it.path }
         assertTrue(code.size > 50 && strings.size >= 6, "found ${code.size} sources, ${strings.size} string files")
