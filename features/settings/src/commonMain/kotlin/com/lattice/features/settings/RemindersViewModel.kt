@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.settings.ReminderScheduleException
 import com.lattice.core.data.settings.ReminderSettings
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.time.untilDayCheck
+import com.lattice.core.data.time.days
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.uiText
 import com.lattice.features.settings.resources.Res
@@ -13,7 +13,6 @@ import com.lattice.features.settings.resources.reminders_schedule_failed
 import com.lattice.features.settings.resources.settings_save_failed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,7 +22,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DatePeriod
@@ -79,12 +77,7 @@ class RemindersViewModel(
 
     // Read again on resume and, while the page is open, at each midnight and at least every minute:
     // a pause that ends while the page stays open gives way to the pause chips with no tap.
-    private val today: Flow<LocalDate> = dayCheck.transformLatest {
-        while (true) {
-            emit(clock.today())
-            delay(untilDayCheck(clock.now(), clock.timeZone()))
-        }
-    }.distinctUntilChanged()
+    private val today: Flow<LocalDate> = dayCheck.flatMapLatest { clock.days() }.distinctUntilChanged()
 
     // Each Retry re-subscribes to the preferences.
     private val attempt = MutableStateFlow(0)

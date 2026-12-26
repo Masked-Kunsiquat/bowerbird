@@ -18,9 +18,10 @@ import com.lattice.core.data.search.SearchRepository
 import com.lattice.core.data.search.TrackerCondition
 import com.lattice.core.data.search.TrackerTest
 import com.lattice.core.data.testing.InMemoryPhotoStore
+import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.data.util.DataResult
-import com.lattice.features.journal.TestViewModels
+import com.lattice.core.ui.testing.TestViewModels
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -35,10 +36,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -73,8 +72,6 @@ class SearchViewModelTest {
 
     private fun vm(handle: SavedStateHandle = SavedStateHandle()): SearchViewModel =
         vms.track(SearchViewModel(handle, search, people, TrackerRepository(db), clock, journal)).also { it.state.onEach { }.launchIn(scope) }
-
-    private fun <T> await(block: suspend () -> T): T = runBlocking { withTimeout(10_000) { block() } }
 
     private fun <T> ok(r: DataResult<T>): T = (r as DataResult.Success).data
 

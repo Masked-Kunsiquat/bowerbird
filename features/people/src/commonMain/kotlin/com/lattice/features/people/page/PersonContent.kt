@@ -22,8 +22,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,16 +45,17 @@ import com.lattice.core.data.search.PersonFilter
 import com.lattice.core.data.search.SearchFilter
 import com.lattice.core.ui.components.ConfirmDialog
 import com.lattice.core.ui.components.LocalPersonPhotos
+import com.lattice.core.ui.components.ShowMessage
 import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.theme.Spacing
-import com.lattice.features.people.CloseOnSave
 import com.lattice.features.people.DialogSaves
 import com.lattice.features.people.EditError
 import com.lattice.features.people.PersonEditDialog
 import com.lattice.features.people.PersonUiState
+import com.lattice.features.people.rememberDialogSession
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.delete
 import com.lattice.features.people.resources.detail_add_to
@@ -274,60 +273,29 @@ fun PersonContent(
     // Saveable (as kind and id), so a rotation keeps the dialog and what was typed in it.
     var dialog by rememberSaveable(stateSaver = memoryDialogSaver(state)) { mutableStateOf<MemoryDialog?>(null) }
 
-    LaunchedEffect(messageText, dialog == null) {
-        if (messageText != null && dialog == null) {
-            snackbar.showSnackbar(messageText)
-            onMessageShown()
-        }
-    }
+    ShowMessage(snackbar, messageText, onMessageShown, inDialog = dialog != null)
 
-    // Bumped whenever a dialog opens or closes, so a save that finishes late can tell whether the
-    // dialog that started it is still the one on screen.
-    var dialogToken by rememberSaveable { mutableIntStateOf(0) }
+    val dialogs = rememberDialogSession(
+        dialogSaves,
+        onMessageShown,
+        hide = {
+            dialog = null
+            editing = false
+        },
+    )
+    val saving = dialogs.saving
 
-    fun openDialog(d: MemoryDialog) {
-        onMessageShown()
-        dialogToken++
-        dialog = d
-    }
+    fun openDialog(d: MemoryDialog) = dialogs.open { dialog = d }
 
-    fun closeDialog() {
-        dialogToken++
-        dialog = null
-        editing = false
-        onMessageShown()
-    }
+    fun closeDialog() = dialogs.close()
 
-    /** The rename dialog is one more dialog: its own token, so its save closes it even after a rotation (#141). */
+    /** The rename dialog is one more dialog, so its save closes it even after a rotation (#141). */
     fun openRename() {
         actions.clearEditError()
-        onMessageShown()
-        dialogToken++
-        editing = true
+        dialogs.open { editing = true }
     }
 
-    /**
-     * Closes the dialog open right now when its save finishes; a no-op once that dialog is gone or
-     * replaced. It goes through [dialogSaves] (owned by the ViewModel), so it still reaches the
-     * dialog after a rotation rebuilt the page.
-     */
-    fun closer(): (Boolean) -> Unit {
-        val started = dialogToken
-        // A message still showing belongs to the last try: cleared, so this try's failure shows.
-        onMessageShown()
-        dialogSaves.start(started)
-        return { saved -> if (saved) dialogSaves.finish(started) else dialogSaves.failed(started) }
-    }
-
-    /** Starts the open dialog's save, once: a second tap before the dialog redraws does nothing. */
-    fun save(run: (onDone: (saved: Boolean) -> Unit) -> Unit) {
-        if (dialogToken in dialogSaves.saving.value) return
-        run(closer())
-    }
-    CloseOnSave(dialogSaves, dialogToken) { closeDialog() }
-    // While its save runs, the open dialog waits (#139); only its own failure lets it try again.
-    val savingTokens by dialogSaves.saving.collectAsState()
-    val saving = dialogToken in savingTokens
+    fun save(run: (onDone: (saved: Boolean) -> Unit) -> Unit) = dialogs.save(run)
 
     SubPageScaffold(
         modifier = modifier,

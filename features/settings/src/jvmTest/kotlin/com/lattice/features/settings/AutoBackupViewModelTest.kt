@@ -3,6 +3,7 @@ package com.lattice.features.settings
 import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.ui.components.StatusKind
+import com.lattice.core.ui.testing.english
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test

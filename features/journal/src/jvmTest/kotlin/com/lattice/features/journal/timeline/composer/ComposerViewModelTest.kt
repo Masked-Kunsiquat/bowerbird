@@ -12,11 +12,12 @@ import com.lattice.core.data.repository.MomentLine
 import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.testing.InMemoryReminderSettings
+import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.data.util.DataResult
+import com.lattice.core.ui.testing.TestViewModels
+import com.lattice.core.ui.testing.english
 import com.lattice.core.ui.text.uiText
-import com.lattice.features.journal.TestViewModels
-import com.lattice.features.journal.english
 import com.lattice.features.journal.moment.SaveMoments
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.message_could_not_save
@@ -40,10 +41,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withTimeout
 
 /** The composer's state: saving in place, its draft and save marker, the unknown-handle prompts (#129). */
 class ComposerViewModelTest {
@@ -67,8 +66,6 @@ class ComposerViewModelTest {
         db.close()
         Dispatchers.resetMain()
     }
-
-    private fun <T> await(block: suspend () -> T): T = runBlocking { withTimeout(10_000) { block() } }
 
     private fun composer(
         handle: SavedStateHandle = SavedStateHandle(),

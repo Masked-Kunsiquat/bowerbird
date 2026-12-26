@@ -211,11 +211,6 @@ private fun BackupSubtitle(backup: BackupSummary?, today: LocalDate) {
     }
 }
 
-@Composable
-private fun Muted(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
 /**
  * One link: [title] over [subtitle] and a decorative ›, one tap target read as a button. The text
  * takes the room the › leaves, so a long subtitle wraps instead of pushing the › off the row.

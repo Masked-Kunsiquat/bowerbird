@@ -109,6 +109,7 @@ kover {
                     // Test fixtures that live in main source sets (inMemoryLatticeDatabase and friends).
                     "com.lattice.core.data.testing",
                     "com.lattice.core.data.db.testing",
+                    "com.lattice.core.ui.testing",
                 )
             }
         }

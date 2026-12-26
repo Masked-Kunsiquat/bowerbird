@@ -57,6 +57,7 @@ import com.lattice.core.ui.components.FoldButton
 import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.components.TRACKERS_SHOWN
 import com.lattice.core.ui.components.cardPart
+import com.lattice.core.ui.components.moved
 import com.lattice.core.ui.components.rememberReorderState
 import com.lattice.core.ui.components.reorderHandle
 import com.lattice.core.ui.components.reorderItem
@@ -237,7 +238,7 @@ internal fun TrackerBoardContent(
                                     // One save per drag, on release, with the board's ids in their new order;
                                     // only if the move still fits the order shown.
                                     if (storedIds.getOrNull(move.from) == move.key && move.to in storedIds.indices) {
-                                        val ids = storedIds.toMutableList().apply { add(move.to, removeAt(move.from)) }
+                                        val ids = storedIds.moved(move.from, move.to)
                                         dropped = ids
                                         droppedSaved = false
                                         // A failed save shows the stored order again.

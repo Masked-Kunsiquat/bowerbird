@@ -11,6 +11,7 @@ import com.lattice.core.data.model.WithPerson
 import com.lattice.core.data.mood.EnergyStep
 import com.lattice.core.data.mood.Face
 import com.lattice.core.data.mood.Mood
+import com.lattice.core.data.testing.await
 import com.lattice.features.journal.saving.SaveMarker
 import kotlin.test.Test
 import kotlin.test.assertEquals

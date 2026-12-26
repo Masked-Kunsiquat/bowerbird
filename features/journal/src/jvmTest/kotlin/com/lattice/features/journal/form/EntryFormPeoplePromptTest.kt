@@ -1,10 +1,11 @@
 package com.lattice.features.journal.form
 
 import com.lattice.core.data.mood.Face
+import com.lattice.core.data.testing.await
 import com.lattice.core.data.util.AppError
 import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
-import com.lattice.features.journal.english
+import com.lattice.core.ui.testing.english
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

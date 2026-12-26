@@ -9,9 +9,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
@@ -27,6 +25,7 @@ import com.lattice.core.ui.components.AddButton
 import com.lattice.core.ui.components.CardBottom
 import com.lattice.core.ui.components.CardTop
 import com.lattice.core.ui.components.ConfirmDialog
+import com.lattice.core.ui.components.ShowMessage
 import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
@@ -51,8 +50,8 @@ import org.jetbrains.compose.resources.stringResource
 
 /** What the labels tab can do. [LabelsViewModel] implements it; tests pass a fake. */
 interface LabelsActions {
-    fun add(name: String, onDone: () -> Unit = {})
-    fun rename(id: Long, name: String, onDone: () -> Unit = {})
+    fun add(name: String, onDone: (saved: Boolean) -> Unit = {})
+    fun rename(id: Long, name: String, onDone: (saved: Boolean) -> Unit = {})
 
     /** Only for a custom label; it is removed from everyone who has it. */
     fun delete(id: Long)
@@ -72,14 +71,14 @@ class LabelsViewModel(private val relationships: RelationshipRepository) : ViewM
         _message.value = null
     }
 
-    override fun add(name: String, onDone: () -> Unit) = performStep(_message, uiText(Res.string.people_could_not_save), onDone) {
+    override fun add(name: String, onDone: (saved: Boolean) -> Unit) = performStep(_message, uiText(Res.string.people_could_not_save), onDone) {
         relationships.addLabel(name)
     }
 
-    override fun rename(id: Long, name: String, onDone: () -> Unit) =
+    override fun rename(id: Long, name: String, onDone: (saved: Boolean) -> Unit) =
         performStep(_message, uiText(Res.string.people_could_not_save), onDone) { relationships.renameLabel(id, name) }
 
-    override fun delete(id: Long) = performStep(_message, uiText(Res.string.people_could_not_delete), {}) { relationships.deleteLabel(id) }
+    override fun delete(id: Long) = performStep(_message, uiText(Res.string.people_could_not_delete)) { relationships.deleteLabel(id) }
 }
 
 private sealed interface LabelDialog {
@@ -128,39 +127,14 @@ fun LabelsContent(
     val messageText = message?.text()
     var dialog by rememberSaveable(stateSaver = labelDialogSaver(labels)) { mutableStateOf<LabelDialog?>(null) }
 
-    LaunchedEffect(messageText, dialog == null) {
-        if (messageText != null && dialog == null) {
-            snackbar.showSnackbar(messageText)
-            onMessageShown()
-        }
-    }
+    ShowMessage(snackbar, messageText, onMessageShown, inDialog = dialog != null)
 
-    // Bumped whenever a dialog opens or closes, so a save that finishes late can tell whether the
-    // dialog that started it is still the one on screen.
-    var dialogToken by rememberSaveable { mutableIntStateOf(0) }
+    val dialogs = rememberDialogSession(dialogSaves, onMessageShown, hide = { dialog = null })
+    val saving = dialogs.saving
 
-    fun open(d: LabelDialog) {
-        onMessageShown()
-        dialogToken++
-        dialog = d
-    }
+    fun open(next: LabelDialog) = dialogs.open { dialog = next }
 
-    fun close() {
-        dialogToken++
-        dialog = null
-        onMessageShown()
-    }
-
-    /**
-     * Closes the dialog open right now when its save finishes; a no-op once that dialog is gone or
-     * replaced. It goes through [dialogSaves] (owned by the ViewModel), so it still reaches the
-     * dialog after a rotation rebuilt the screen.
-     */
-    fun closer(): () -> Unit {
-        val started = dialogToken
-        return { dialogSaves.finish(started) }
-    }
-    CloseOnSave(dialogSaves, dialogToken) { close() }
+    fun close() = dialogs.close()
 
     LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(Spacing.screen)) {
         item(key = "top") { CardTop(null) }
@@ -183,8 +157,8 @@ fun LabelsContent(
         null -> Unit
 
         LabelDialog.Add -> NameDialog(stringResource(Res.string.labels_add), "", messageText, onSave = { name ->
-            actions.add(name, closer())
-        }, onDismiss = ::close)
+            dialogs.save { done -> actions.add(name, done) }
+        }, onDismiss = ::close, saving = saving)
 
         is LabelDialog.Rename -> {
             val own = d.label.builtinKey == null
@@ -192,7 +166,7 @@ fun LabelsContent(
                 stringResource(Res.string.labels_rename),
                 d.label.name,
                 messageText,
-                onSave = { name -> actions.rename(d.label.id, name, closer()) },
+                onSave = { name -> dialogs.save { done -> actions.rename(d.label.id, name, done) } },
                 onDismiss = ::close,
                 builtInNote = if (own) null else stringResource(Res.string.labels_builtin_note),
                 onDelete = if (own) {
@@ -206,6 +180,7 @@ fun LabelsContent(
                     null
                 },
                 deleteTag = "label-delete-${d.label.id}",
+                saving = saving,
             )
         }
 

@@ -2,8 +2,8 @@ package com.lattice.features.settings.faces
 
 import com.lattice.core.data.mood.MoodFaceStyle
 import com.lattice.core.data.testing.InMemoryAppearanceSettings
-import com.lattice.features.settings.TestViewModels
-import com.lattice.features.settings.english
+import com.lattice.core.ui.testing.TestViewModels
+import com.lattice.core.ui.testing.english
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test

@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.lattice.core.data.testing.InMemoryReminderSettings
 import com.lattice.core.data.time.FixedAppClock
+import com.lattice.core.ui.testing.TestViewModels
 import com.lattice.core.ui.theme.LatticeTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -28,10 +28,10 @@ import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.photos.LocalPhotoPicker
 import com.lattice.core.ui.photos.PhotoPicker
 import com.lattice.core.ui.photos.PickedPhotoInbox
+import com.lattice.core.ui.testing.TestViewModels
 import com.lattice.core.ui.theme.LatticeTheme
 import com.lattice.features.people.PersonScreen
 import com.lattice.features.people.PersonViewModel
-import com.lattice.features.people.TestViewModels
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test

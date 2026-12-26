@@ -76,8 +76,6 @@ class PhotoFiles(val root: File, private val clock: AppClock) {
     companion object {
         /** A file younger than this may belong to a photo that is still being saved (24 h). */
         const val SWEEP_GRACE_MS = 24L * 60 * 60 * 1000
-        private val UUID_NAME = Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
-        private fun isPhotoName(name: String) = UUID_NAME.matches(name)
         private const val TMP = ".tmp"
     }
 }

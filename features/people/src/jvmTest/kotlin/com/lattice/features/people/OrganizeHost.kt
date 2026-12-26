@@ -9,15 +9,15 @@ import com.lattice.core.ui.theme.LatticeTheme
 
 /** Labels actions that do nothing, for a test about the categories tab or the screen itself. */
 internal object NoLabels : LabelsActions {
-    override fun add(name: String, onDone: () -> Unit) = Unit
-    override fun rename(id: Long, name: String, onDone: () -> Unit) = Unit
+    override fun add(name: String, onDone: (Boolean) -> Unit) = Unit
+    override fun rename(id: Long, name: String, onDone: (Boolean) -> Unit) = Unit
     override fun delete(id: Long) = Unit
 }
 
 /** Categories actions that do nothing. */
 internal object NoCategories : CategoriesActions {
-    override fun add(name: String, onDone: () -> Unit) = Unit
-    override fun rename(id: Long, name: String, onDone: () -> Unit) = Unit
+    override fun add(name: String, onDone: (Boolean) -> Unit) = Unit
+    override fun rename(id: Long, name: String, onDone: (Boolean) -> Unit) = Unit
     override fun setHidden(id: Long, hidden: Boolean) = Unit
     override fun move(id: Long, toIndex: Int, onFailed: () -> Unit) = Unit
     override fun delete(id: Long) = Unit

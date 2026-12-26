@@ -6,7 +6,8 @@ import com.lattice.core.data.model.PhotoRef
 import com.lattice.core.data.mood.Face
 import com.lattice.core.data.photos.PhotoStore
 import com.lattice.core.data.photos.PhotoVariant
-import com.lattice.features.journal.english
+import com.lattice.core.data.testing.await
+import com.lattice.core.ui.testing.english
 import com.lattice.features.journal.photos.STAGED_PHOTOS_KEY
 import com.lattice.features.journal.photos.toSaved
 import kotlin.test.Test

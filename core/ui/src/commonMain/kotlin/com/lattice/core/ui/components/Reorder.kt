@@ -148,7 +148,8 @@ class ReorderState<K : Any>(val listState: LazyListState) {
     }
 }
 
-private fun <K> List<K>.moved(from: Int, to: Int): List<K> = toMutableList().apply { add(to, removeAt(from)) }
+/** This list with the item at [from] moved to [to]. */
+fun <T> List<T>.moved(from: Int, to: Int): List<T> = toMutableList().apply { add(to, removeAt(from)) }
 
 @Composable
 fun <K : Any> rememberReorderState(listState: LazyListState): ReorderState<K> = remember(listState) { ReorderState(listState) }

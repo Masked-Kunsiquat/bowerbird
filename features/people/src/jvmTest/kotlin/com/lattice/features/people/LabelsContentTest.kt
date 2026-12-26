@@ -2,6 +2,7 @@ package com.lattice.features.people
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -17,15 +18,15 @@ import kotlin.test.assertTrue
 private class RecordingLabels : LabelsActions {
     val calls = mutableListOf<String>()
     var parkSaves = false
-    val parked = mutableListOf<() -> Unit>()
-    private fun finish(onDone: () -> Unit) {
-        if (parkSaves) parked += onDone else onDone()
+    val parked = mutableListOf<(Boolean) -> Unit>()
+    private fun finish(onDone: (Boolean) -> Unit) {
+        if (parkSaves) parked += onDone else onDone(true)
     }
-    override fun add(name: String, onDone: () -> Unit) {
+    override fun add(name: String, onDone: (Boolean) -> Unit) {
         calls += "add($name)"
         finish(onDone)
     }
-    override fun rename(id: Long, name: String, onDone: () -> Unit) {
+    override fun rename(id: Long, name: String, onDone: (Boolean) -> Unit) {
         calls += "rename($id,$name)"
         finish(onDone)
     }
@@ -86,6 +87,25 @@ class LabelsContentTest {
         assertEquals(listOf("delete(4)"), actions.calls)
     }
 
+    /** A double tap used to add the label twice (#210). */
+    @Test fun saveWaitsUntilTheFirstTryAnswers() = runComposeUiTest {
+        val actions = RecordingLabels().also { it.parkSaves = true }
+        show(actions)
+        onNodeWithTag("labels-add").performClick()
+        onNodeWithTag("name-field").performTextReplacement("Cousin")
+        onNodeWithTag("name-save").performClick().assertIsNotEnabled().performClick()
+        assertEquals(listOf("add(Cousin)"), actions.calls)
+        // Not saved: the dialog stays with what was typed, and Save works again.
+        actions.parked.single()(false)
+        waitForIdle()
+        onNodeWithTag("name-field").assertTextContains("Cousin")
+        onNodeWithTag("name-save").performClick()
+        actions.parked.last()(true)
+        waitForIdle()
+        onNodeWithTag("name-field").assertDoesNotExist()
+        assertEquals(2, actions.calls.size)
+    }
+
     @Test fun lateSaveDoesNotCloseANewerDialog() = runComposeUiTest {
         val actions = RecordingLabels().also { it.parkSaves = true }
         show(actions)
@@ -97,7 +117,7 @@ class LabelsContentTest {
         onNodeWithText("Cancel").performClick()
         onNodeWithTag("label-1").performClick()
         onNodeWithTag("name-field").performTextReplacement("Kin")
-        actions.parked.single()()
+        actions.parked.single()(true)
         waitForIdle()
         onNodeWithTag("name-field").assertTextContains("Kin")
     }

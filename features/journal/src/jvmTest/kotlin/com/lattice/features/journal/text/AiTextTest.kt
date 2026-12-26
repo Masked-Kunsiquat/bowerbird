@@ -1,7 +1,7 @@
 package com.lattice.features.journal.text
 
 import com.lattice.core.ai.OnDeviceAiException
-import com.lattice.features.journal.english
+import com.lattice.core.ui.testing.english
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

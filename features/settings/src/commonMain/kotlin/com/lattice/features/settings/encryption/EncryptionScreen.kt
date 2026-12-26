@@ -37,6 +37,7 @@ import com.lattice.core.ui.platform.PrivateScreen
 import com.lattice.core.ui.platform.rememberSecretCopy
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.theme.Spacing
+import com.lattice.features.settings.Muted
 import com.lattice.features.settings.announced
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.encryption_again
@@ -307,11 +308,6 @@ private fun Page(
             content = content,
         )
     }
-}
-
-@Composable
-private fun Muted(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

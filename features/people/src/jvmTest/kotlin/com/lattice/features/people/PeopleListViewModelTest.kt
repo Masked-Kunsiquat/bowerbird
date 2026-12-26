@@ -9,8 +9,10 @@ import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.repository.RelationshipRepository
 import com.lattice.core.data.testing.InMemoryAppearanceSettings
 import com.lattice.core.data.testing.InMemoryPhotoStore
+import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.data.util.DataResult
+import com.lattice.core.ui.testing.TestViewModels
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -24,10 +26,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -55,8 +55,6 @@ class PeopleListViewModelTest {
         db.close()
         Dispatchers.resetMain()
     }
-
-    private fun <T> await(block: suspend () -> T): T = runBlocking { withTimeout(10_000) { block() } }
 
     @Test fun archivedSeparated() {
         await { people.create("Sam", "sam") }

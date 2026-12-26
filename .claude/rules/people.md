@@ -23,6 +23,7 @@ The entry form's picker, on its own `PeopleListViewModel` with the list's rows a
 ## Labels and categories (`LabelsAndCategoriesDestination(tab)`, #170)
 - One screen, a `PrimaryTabRow` over a `HorizontalPager`, the two tabs sharing its snackbar host. The route's `PeopleOrganizeTab` travels by name (`tabName`) and only starts the pager, whose state keeps the open tab.
 - Categories: "On person pages" is dragged with core/ui's `Reorder`, one `move` per drop at the full-list index `fullIndexForShownMove` gives. The dropped order shows until the list changes or the save fails. TalkBack has Move up and Move down.
+- Dialogs here and on the person page open, close and save through one `DialogSession` (`rememberDialogSession`): a slow save closes only its own dialog, also after a rotation, and Save waits for the first try.
 - `NameDialog` explains a built-in, or offers Delete for your own: it closes first and then asks, a category after its `detailCount`.
 
 ## Today (`TodayDestination`, #166)

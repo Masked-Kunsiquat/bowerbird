@@ -13,10 +13,11 @@ import com.lattice.core.data.db.testing.inMemoryLatticeDatabase
 import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.repository.TrackerRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
+import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.data.util.AppError
 import com.lattice.core.data.util.InputProblem
-import com.lattice.features.settings.english
+import com.lattice.core.ui.testing.english
 import com.lattice.features.settings.text.text
 import java.io.ByteArrayOutputStream
 import java.util.zip.ZipEntry
@@ -30,10 +31,8 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withTimeout
 
 /** Invented Daylio data only. */
 class DaylioImportViewModelTest {
@@ -59,8 +58,6 @@ class DaylioImportViewModelTest {
         db.close()
         Dispatchers.resetMain()
     }
-
-    private fun <T> await(block: suspend () -> T): T = runBlocking { withTimeout(10_000) { block() } }
 
     private fun backupZip(withOther: Boolean = false, json: String? = null): ByteArray {
         val otherAsset = if (withOther) ",{\"id\":2,\"checksum\":\"${"b".repeat(32)}\",\"type\":2}" else ""

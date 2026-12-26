@@ -6,7 +6,8 @@ import androidx.room.useWriterConnection
 import com.lattice.core.data.db.ContactMode
 import com.lattice.core.data.mood.EnergyStep
 import com.lattice.core.data.mood.Face
-import com.lattice.features.journal.english
+import com.lattice.core.data.testing.await
+import com.lattice.core.ui.testing.english
 import com.lattice.features.journal.saving.DRAFT_TEXT_CAP
 import com.lattice.features.journal.saving.SaveMarker
 import com.lattice.features.journal.timeline.composer.composerTextCut

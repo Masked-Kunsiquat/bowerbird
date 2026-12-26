@@ -13,12 +13,13 @@ import com.lattice.core.data.settings.ReminderSettings
 import com.lattice.core.data.testing.InMemoryAppearanceSettings
 import com.lattice.core.data.testing.InMemoryReminderSettings
 import com.lattice.core.data.testing.InMemorySuggestionSettings
+import com.lattice.core.data.testing.await
+import com.lattice.core.ui.testing.TestViewModels
 import com.lattice.features.settings.AppInfo
 import com.lattice.features.settings.AutoBackupSettings
 import com.lattice.features.settings.BackupSummary
 import com.lattice.features.settings.FakeAutoBackupSettings
 import com.lattice.features.settings.MovableClock
-import com.lattice.features.settings.TestViewModels
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -36,10 +37,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.LocalDate
 
 /** The Settings home's live subtitles (#168): each part on its own, read again on resume. */
@@ -81,8 +80,6 @@ class SettingsHomeViewModelTest {
     ) = vms.track(
         SettingsHomeViewModel(trackers, relationships, memory, reminderSettings, suggestions, backupSettings, appInfo, appearanceSettings, clock),
     ).also { it.state.onEach { }.launchIn(scope) }
-
-    private fun <T> await(block: suspend () -> T): T = runBlocking { withTimeout(10_000) { block() } }
 
     private fun SettingsHomeViewModel.awaitState(test: (SettingsHomeUiState) -> Boolean) = await { state.first(test) }
 

@@ -6,16 +6,15 @@ import com.lattice.core.data.model.TimelineItem
 import com.lattice.core.data.mood.Face
 import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.time.untilDayCheck
+import com.lattice.core.data.time.days
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -56,15 +55,11 @@ class TimelineViewModel(journal: JournalRepository, private val clock: AppClock)
 
     /**
      * Today's date, for the strip and the "Today" heading: read again on resume ([refreshDay]) and,
-     * while the screen collects it, at each midnight and at least every minute ([untilDayCheck]).
+     * while the screen collects it, at each midnight and at least every minute ([days]).
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val today: StateFlow<LocalDate> = dayCheck.transformLatest {
-        while (true) {
-            emit(clock.today())
-            delay(untilDayCheck(clock.now(), clock.timeZone()))
-        }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), clock.today())
+    val today: StateFlow<LocalDate> = dayCheck.flatMapLatest { clock.days() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), clock.today())
 
     /** Reads today's date again (the screen calls it on resume): the day may have changed. */
     fun refreshDay() = dayCheck.update { it + 1 }

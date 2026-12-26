@@ -2,6 +2,7 @@ package com.lattice.core.ui.text
 
 import com.lattice.core.data.util.AppError
 import com.lattice.core.data.util.InputProblem
+import com.lattice.core.ui.testing.english
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals

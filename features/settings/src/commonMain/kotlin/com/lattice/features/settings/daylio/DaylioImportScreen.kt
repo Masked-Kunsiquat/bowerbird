@@ -63,10 +63,12 @@ import com.lattice.core.ui.components.SectionCard
 import com.lattice.core.ui.components.StatusKind
 import com.lattice.core.ui.components.StatusLine
 import com.lattice.core.ui.components.SubPageScaffold
+import com.lattice.core.ui.components.formatTrackerValue
 import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.DocumentActions
+import com.lattice.features.settings.Muted
 import com.lattice.features.settings.announced
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.data_daylio_button
@@ -488,20 +490,13 @@ private fun ChoiceMenu(label: String, options: List<Pair<String, ActivityChoice>
 }
 
 @Composable
-private fun Muted(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-private fun hoursText(h: Double): String = if (h % 1.0 == 0.0) h.toLong().toString() else h.toString()
-
-@Composable
 private fun choiceLabel(choice: ActivityChoice, trackers: List<TrackerEntity>): String = when (choice) {
     is ActivityChoice.ExistingTracker -> trackers.firstOrNull { it.id == choice.trackerId }
         ?.let { "${it.emoji} ${it.label}" } ?: stringResource(Res.string.daylio_tracker)
 
     ActivityChoice.NewTracker -> stringResource(Res.string.daylio_new_tracker)
 
-    is ActivityChoice.SleepHours -> stringResource(Res.string.daylio_sleep_hours_n, hoursText(choice.hours))
+    is ActivityChoice.SleepHours -> stringResource(Res.string.daylio_sleep_hours_n, formatTrackerValue(choice.hours))
 
     ActivityChoice.Place -> stringResource(Res.string.daylio_place)
 
@@ -516,7 +511,7 @@ private fun rowOptions(trackers: List<TrackerEntity>, sleepHours: Double?): List
         add("${t.emoji} ${t.label}" + (if (t.archived) " " + stringResource(Res.string.daylio_archived) else "") to ActivityChoice.ExistingTracker(t.id))
     }
     add(stringResource(Res.string.daylio_new_tracker) to ActivityChoice.NewTracker)
-    if (sleepHours != null) add(stringResource(Res.string.daylio_sleep_hours_n, hoursText(sleepHours)) to ActivityChoice.SleepHours(sleepHours))
+    if (sleepHours != null) add(stringResource(Res.string.daylio_sleep_hours_n, formatTrackerValue(sleepHours)) to ActivityChoice.SleepHours(sleepHours))
     add(stringResource(Res.string.daylio_place) to ActivityChoice.Place)
     add(stringResource(Res.string.daylio_context) to ActivityChoice.Context)
     add(stringResource(Res.string.daylio_skip) to ActivityChoice.Skip)
