@@ -26,6 +26,10 @@ features/settings/ KMP/CMP: Settings and its pages: mood faces, tracker board, r
 
 Every module but `app` and `architecture` targets `android`, `jvm`, `iosArm64` and `iosSimulatorArm64`. Each has a `test` lifecycle task that runs `testAndroidHostTest` and `jvmTest`, so the root `./gradlew test` covers them. The "Check in" launcher shortcut (`res/xml/shortcuts.xml`, action `com.lattice.shortcut.CHECK_IN`) is routed by `MainActivity` into `App(pendingShortcut)`.
 
+## hangr
+
+hangr, the wardrobe app, is moving into `hangr/` (#234): its own Gradle build, application id, data, version and `CLAUDE.md`. Nothing in this file applies there (it uses the internet), and Lattice's formatter and house rules leave it out. Its checks are `hangr.yml`; its releases are `hangr-v*` tags (`hangr-release.yml`), never marked as the latest release, because the README, the guide and the download button link to that one for Lattice.
+
 ## Where the details are
 
 Each topic has its own file in `.claude/rules/`. Claude Code loads one when a file its `paths` name is read or edited. **Read the file yourself before planning or reviewing work on its topic**, and if your tool doesn't load it. A change to how something works updates its file in the same PR.
@@ -82,6 +86,8 @@ Gradle's build cache and configuration cache are on (`gradle.properties`, #87): 
 Test rules and anything that could lose or expose data thoroughly. For a screen, test what it must do (what it saves, what it asks before deleting, what a screen reader hears), not how it looks: such tests only break at the next redesign. What several modules' tests need lives in `jvmMain` `testing` packages, left out of the coverage report: core/data (`await`, in-memory stores), core/ui (`TestViewModels`, `english()`).
 
 Coverage (#75) is a report, never a gate: Kover (applied to every KMP module from the root `build.gradle.kts`, with generated code and the test fixtures excluded) merges the JVM tests into `./gradlew :koverHtmlReport :koverXmlReport` (`build/reports/kover/`), and `python -I tools/coverage_summary.py build/reports/kover/report.xml` prints the per-module table. CI's `test` job writes that table to the run summary and uploads the report as the `coverage` artifact. Add no verify rules or thresholds.
+
+CI runs only the checks of the app a PR changes: `tools/changed_apps.sh` decides (`hangr/` is hangr's, everything else Lattice's), and a push to `main` checks both. The required checks `android` and `ios-compile` always report, so never put a path filter on their workflows.
 
 CI (`ci.yml`) also runs Kover's report; `ios-compile.yml` runs `iosCompileCheck` (add `-Pkotlin.native.enableKlibsCrossCompilation=true` locally). A new module is added to the list above.
 

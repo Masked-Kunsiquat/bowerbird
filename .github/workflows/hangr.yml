@@ -1,0 +1,192 @@
+name: hangr
+
+# hangr's checks, from its own Gradle build in hangr/: unit tests, lint, debug builds of both
+# flavors, the clock rule and the iOS compile. The `hangr` job stands for all of them. They run
+# when hangr changed (changes.yml); device tests stay manual (see hangr/CLAUDE.md).
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: hangr-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+# See ci.yml.
+env:
+  GRADLE_OPTS: '-Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"'
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  changes:
+    uses: ./.github/workflows/changes.yml
+
+  gradle:
+    name: hangr ${{ matrix.name }}
+    needs: changes
+    if: needs.changes.outputs.hangr == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # One combined Gradle run hung after its last task twice in a row, so each job stays small.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: test
+            tasks: test :core:data:jvmTest :features:recommendations:scoreboard
+            reports: |
+              hangr/**/build/reports/tests/
+              hangr/**/build/reports/scoreboard/
+          - name: lint
+            tasks: lint
+            reports: hangr/**/build/reports/lint-results-*.html
+          - name: build
+            tasks: assembleFullDebug assembleFossDebug
+            reports: hangr/build/reports/problems/
+
+    defaults:
+      run:
+        working-directory: hangr
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: ./gradlew ${{ matrix.tasks }}
+        run: ./gradlew ${{ matrix.tasks }} --stacktrace
+
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hangr-reports-${{ matrix.name }}
+          path: ${{ matrix.reports }}
+          retention-days: 7
+
+      # A test JVM that crashes in native code (hangr-140) writes hs_err_pid<N>.log into its working
+      # directory; the file names the Java frames, so the next crash points at the test and call.
+      - name: Upload JVM crash logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hangr-jvm-crash-logs-${{ matrix.name }}
+          path: hangr/**/hs_err_pid*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # "Now" and "today" are read through AppClock (hangr-112). Only the clock itself and the
+  # entity timestamp defaults may read the system clock directly.
+  clock-reads:
+    name: hangr clock-reads
+    needs: changes
+    if: needs.changes.outputs.hangr == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: No direct system-clock reads outside AppClock
+        working-directory: hangr
+        run: |
+          allowed='core/data/src/commonMain/kotlin/com/closet/core/data/(time/AppClock|model/ClothingItemEntity|model/OutfitEntities)\.kt'
+          hits=$(grep -rlE 'Clock\.System|currentSystemDefault\(\)|System\.currentTimeMillis\(\)' --include=*.kt \
+            core features shared platform app \
+            | grep -E '/src/(commonMain|androidMain|jvmMain|iosMain|main)/' \
+            | grep -vE "$allowed" || true)
+          if [ -n "$hits" ]; then
+            echo "::error::Read now/today through AppClock (com.closet.core.data.time), not the system clock:"
+            echo "$hits"
+            exit 1
+          fi
+
+  # As in ios-compile.yml: Linux compiles for iOS with klib cross-compilation, and Gradle skips
+  # those tasks without a word when it is off, so a skipped task fails the step.
+  ios:
+    name: hangr ios-compile
+    needs: changes
+    if: needs.changes.outputs.hangr == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: hangr
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Cache Kotlin/Native
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.konan
+          key: hangr-konan-${{ runner.os }}-${{ hashFiles('hangr/gradle/libs.versions.toml') }}
+          restore-keys: |
+            hangr-konan-${{ runner.os }}-
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Compile KMP modules for iOS
+        run: |
+          set -o pipefail
+          ./gradlew iosCompileCheck --stacktrace --console=plain \
+            -Pkotlin.native.enableKlibsCrossCompilation=true | tee "$RUNNER_TEMP/ios.log"
+          if grep -E "Task :.*:compile(Test)?KotlinIos[A-Za-z0-9]* SKIPPED" "$RUNNER_TEMP/ios.log"; then
+            echo "::error::iOS compile tasks were skipped (cross-compilation not active)."
+            exit 1
+          fi
+          count=$(grep -cE "Task :.*:compile(Test)?KotlinIos[A-Za-z0-9]*( UP-TO-DATE| FROM-CACHE)?$" "$RUNNER_TEMP/ios.log" || true)
+          echo "iOS compile tasks executed: $count"
+          if [ "$count" -eq 0 ]; then
+            echo "::error::No iOS compile tasks ran."
+            exit 1
+          fi
+
+  # Always reports, so it can be a required check: passes when all of the above did, or when
+  # hangr didn't change.
+  hangr:
+    needs: [changes, gradle, clock-reads, ios]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: hangr's checks passed or weren't needed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          NEEDED: ${{ needs.changes.outputs.hangr }}
+          RESULTS: ${{ needs.gradle.result }} ${{ needs.clock-reads.result }} ${{ needs.ios.result }}
+        run: |
+          if [ "$CHANGES" = success ] && [ "$NEEDED" = false ]; then
+            echo "hangr didn't change."
+          elif [ "$RESULTS" != "success success success" ]; then
+            echo "::error::Changed apps: $CHANGES. Gradle, clock and iOS jobs: $RESULTS"
+            exit 1
+          fi

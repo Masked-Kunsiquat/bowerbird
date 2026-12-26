@@ -11,10 +11,10 @@ import kotlin.test.assertTrue
 /**
  * The rules in CLAUDE.md that a program can check (#151), over every module's shipped and debug code.
  * CLAUDE.md says why each one exists; this only stops it being broken by accident. A rule that needs
- * an exception names it here, with the reason.
+ * an exception names it here, with the reason. hangr, in `hangr/`, is another app with rules of its own (#234).
  */
 class HouseRulesTest {
-    private val files: List<KoFileDeclaration> = Konsist.scopeFromProduction().files.toList()
+    private val files: List<KoFileDeclaration> = Konsist.scopeFromProduction().files.filterNot { it.place.startsWith("hangr/") }
 
     private val KoFileDeclaration.place: String get() = projectPath.replace('\\', '/').trimStart('/')
 
@@ -196,7 +196,7 @@ class HouseRulesTest {
     /** Strings, the guide, the README and the changelog (the owner's rule). Not code: a comment is nobody's screen. */
     @Test fun everythingToReadIsAmerican() {
         val root = File(Konsist.projectRootPath)
-        val words = root.walkTopDown().onEnter { it.name !in setOf("build", ".git", ".gradle", "work", "superpowers") }.filter { file ->
+        val words = root.walkTopDown().onEnter { it.name !in setOf("build", ".git", ".gradle", "work", "superpowers", "hangr") }.filter { file ->
             val place = file.relativeTo(root).invariantSeparatorsPath
             file.name == "strings.xml" || place == "README.md" || place == "CHANGELOG.md" || (place.startsWith("docs/site/") && file.extension == "md")
         }.toList()

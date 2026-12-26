@@ -117,15 +117,17 @@ kover {
 }
 
 // One formatter for all Kotlin (#152): `./gradlew spotlessApply` formats, CI runs `spotlessCheck`.
+// Not hangr's: it is a build of its own (#234).
 spotless {
     kotlin {
         target("*/src/**/*.kt", "*/*/src/**/*.kt")
         // Written by tools/gen_index_chars.py, never by hand.
-        targetExclude("**/build/**", "**/IndexChars.kt")
+        targetExclude("**/build/**", "**/IndexChars.kt", "hangr/**")
         ktlint(libs.versions.ktlint.get())
     }
     kotlinGradle {
         target("*.gradle.kts", "*/*.gradle.kts", "*/*/*.gradle.kts")
+        targetExclude("hangr/**")
         ktlint(libs.versions.ktlint.get())
     }
 }

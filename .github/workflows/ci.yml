@@ -2,8 +2,9 @@ name: CI
 
 # Unit tests (all modules, incl. core/data's JVM tests), lint, and the debug
 # build, as three parallel jobs. The `android` job is the single required check and passes
-# only when all three do. The iOS compile lives in ios-compile.yml; device
-# tests stay manual (see CLAUDE.md).
+# only when all three do, or when the pull request changes nothing of Lattice's (changes.yml).
+# The iOS compile lives in ios-compile.yml, hangr's checks in hangr.yml; device tests stay
+# manual (see CLAUDE.md).
 on:
   pull_request:
   push:
@@ -23,8 +24,13 @@ env:
   GRADLE_OPTS: '-Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"'
 
 jobs:
+  changes:
+    uses: ./.github/workflows/changes.yml
+
   gradle:
     name: ${{ matrix.name }}
+    needs: changes
+    if: needs.changes.outputs.lattice == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -110,16 +116,23 @@ jobs:
           path: ${{ matrix.reports }}
           retention-days: 7
 
-  # The single required status check; fails unless every gradle job succeeded.
+  # The single required status check, so it always reports: fails unless every gradle job
+  # succeeded, or none was needed.
   android:
-    needs: [gradle]
+    needs: [changes, gradle]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: All Gradle jobs passed
+      - name: All Gradle jobs passed or weren't needed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          NEEDED: ${{ needs.changes.outputs.lattice }}
+          RESULT: ${{ needs.gradle.result }}
         run: |
-          if [ "${{ needs.gradle.result }}" != "success" ]; then
-            echo "::error::Gradle jobs: ${{ needs.gradle.result }}"
+          if [ "$CHANGES" = success ] && [ "$NEEDED" = false ]; then
+            echo "Lattice didn't change."
+          elif [ "$RESULT" != success ]; then
+            echo "::error::Changed apps: $CHANGES. Gradle jobs: $RESULT"
             exit 1
           fi

@@ -25,7 +25,12 @@ env:
   GRADLE_OPTS: '-Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"'
 
 jobs:
-  ios-compile:
+  changes:
+    uses: ./.github/workflows/changes.yml
+
+  compile:
+    needs: changes
+    if: needs.changes.outputs.lattice == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -68,5 +73,26 @@ jobs:
           echo "iOS compile tasks executed: $count"
           if [ "$count" -eq 0 ]; then
             echo "::error::No iOS compile tasks ran."
+            exit 1
+          fi
+
+  # The required status check, so it always reports: fails unless the compile succeeded, or
+  # wasn't needed.
+  ios-compile:
+    needs: [changes, compile]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The iOS compile passed or wasn't needed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          NEEDED: ${{ needs.changes.outputs.lattice }}
+          RESULT: ${{ needs.compile.result }}
+        run: |
+          if [ "$CHANGES" = success ] && [ "$NEEDED" = false ]; then
+            echo "Lattice didn't change."
+          elif [ "$RESULT" != success ]; then
+            echo "::error::Changed apps: $CHANGES. iOS compile: $RESULT"
             exit 1
           fi
