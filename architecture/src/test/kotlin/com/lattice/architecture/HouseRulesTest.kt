@@ -196,7 +196,8 @@ class HouseRulesTest {
     /** Strings, the guide, the README and the changelog (the owner's rule). Not code: a comment is nobody's screen. */
     @Test fun everythingToReadIsAmerican() {
         val root = File(Konsist.projectRootPath)
-        val words = root.walkTopDown().onEnter { it.name !in setOf("build", ".git", ".gradle", "work", "superpowers", "hangr") }.filter { file ->
+        val skipped = setOf("build", ".git", ".gradle", "work", "superpowers")
+        val words = root.walkTopDown().onEnter { it.name !in skipped && it != root.resolve("hangr") }.filter { file ->
             val place = file.relativeTo(root).invariantSeparatorsPath
             file.name == "strings.xml" || place == "README.md" || place == "CHANGELOG.md" || (place.startsWith("docs/site/") && file.extension == "md")
         }.toList()

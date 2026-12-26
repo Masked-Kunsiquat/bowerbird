@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Which app's checks does a change need? Lattice is the repository's root, hangr is the folder hangr/.
-#   tools/changed_apps.sh <base> <head>   what changed between two commits
-#   tools/changed_apps.sh                 both apps
+#   bash tools/changed_apps.sh <base> <head>   what changed between two commits
+#   bash tools/changed_apps.sh                 both apps
 # Prints lattice=true|false and hangr=true|false, the form $GITHUB_OUTPUT takes.
 # When in doubt an app's checks run: a file that isn't clearly hangr's counts as Lattice's.
 set -euo pipefail
