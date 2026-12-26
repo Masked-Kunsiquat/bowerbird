@@ -35,8 +35,10 @@ Install a newer release the same way, over the one you have. Your journal stays.
 !!! warning "Don't uninstall to update"
     Uninstalling Lattice deletes your journal. If an update won't install, see [Troubleshooting](troubleshooting.md#an-update-wont-install).
 
-!!! warning "Version 0.4.0 can't be undone"
-    Version 0.4.0 changes how the journal is stored. Once you've opened your journal with it, an older version can't open it. [Export a backup](backups.md#export-a-backup) just before you update.
+[Export a backup](backups.md#export-a-backup) just before you update.
+
+!!! warning "Coming from 0.3.0 or older? There's no way back"
+    Version 0.4.0 changed how the journal is stored. Once you've opened your journal with that version or a newer one, an older one can't open it.
 
 ## Permissions
 

@@ -26,7 +26,7 @@ A local-first Android journal: moods, words, people and trackers. No account, no
 - The database is SQLCipher, with its key wrapped by the Android Keystore.
 - Each photo file is encrypted with AES-256-GCM.
 - The APK requests no `INTERNET` permission, and CI checks that it doesn't.
-- Android backup and device transfer are off.
+- Android's own backup and phone-to-phone transfer get nothing but encrypted backups, and only once you turn encryption on.
 
 ## Tech stack
 
