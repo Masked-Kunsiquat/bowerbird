@@ -1,7 +1,9 @@
 package com.lattice.core.data.daylio
 
+import com.lattice.core.data.time.ENTRY_YEARS
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
+import kotlin.math.abs
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
@@ -29,7 +31,7 @@ object DaylioCodec {
     /**
      * Throws [DaylioFormatException] only: [DaylioProblem.NOT_A_BACKUP] when the bytes are neither JSON
      * nor base64 JSON, [DaylioProblem.DAMAGED] when a required field is missing or a reference (mood,
-     * activity, activity group, asset) points at nothing.
+     * activity, activity group, asset) points at nothing, or an entry is dated outside [ENTRY_YEARS].
      */
     fun decode(bytes: ByteArray): DaylioDocument {
         val text = jsonText(bytes) ?: throw DaylioFormatException(DaylioProblem.NOT_A_BACKUP)
@@ -67,9 +69,13 @@ object DaylioCodec {
         doc.customMoods.forEach { it.face() }
         doc.tags.forEach { check(it.groupId in groups) }
         doc.dayEntries.forEach { e ->
+            check(abs(e.timeZoneOffset) <= DAY_MILLIS && e.localDate.year in ENTRY_YEARS)
             check(e.mood in moods)
             check(e.tags.all { it in tags })
             check(e.assets.all { it in assets })
         }
     }
 }
+
+/** No time zone is this far from UTC. */
+private const val DAY_MILLIS = 86_400_000L

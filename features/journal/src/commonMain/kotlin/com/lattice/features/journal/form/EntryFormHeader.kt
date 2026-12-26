@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.lattice.core.data.time.ENTRY_YEARS
 import com.lattice.core.data.time.instantIn
 import com.lattice.core.ui.components.FormHeader
 import com.lattice.core.ui.components.rememberClockTimePickerState
@@ -121,7 +122,7 @@ internal fun EntryFormHeader(
     }
 
     if (pickingDate && timeEnabled) {
-        val pickerState = rememberDatePickerState(initialSelectedDateMillis = local.date.atUtcMidnightMillis())
+        val pickerState = rememberDatePickerState(initialSelectedDateMillis = local.date.atUtcMidnightMillis(), yearRange = ENTRY_YEARS)
         DatePickerDialog(
             onDismissRequest = { pickingDate = false },
             confirmButton = {

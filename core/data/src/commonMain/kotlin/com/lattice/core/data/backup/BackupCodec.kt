@@ -4,6 +4,8 @@ import com.lattice.core.data.db.EntryKind
 import com.lattice.core.data.photos.isPhotoName
 import com.lattice.core.data.reminders.DateMath
 import com.lattice.core.data.repository.isTokenName
+import com.lattice.core.data.time.ENTRY_YEARS
+import com.lattice.core.data.time.isEntryMillis
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -92,7 +94,7 @@ object BackupCodec {
      * [BACKUP_FORMAT_VERSION] or 1 (a higher one asks for an update; 1 is read as having no
      * people's photos), a field is missing, unknown or of
      * the wrong type, or a row is invalid (non-positive or duplicate id, a reference to a row that
-     * is not in the file, a bad date, a mood outside `[-1, 1]`, a check-in without a valence).
+     * is not in the file, a bad date or one outside [ENTRY_YEARS], a mood outside `[-1, 1]`, a check-in without a valence).
      */
     fun decode(bytes: ByteArray): BackupDocument {
         val text = try {
@@ -177,11 +179,12 @@ object BackupCodec {
         val personIds = uniquePositive("people", doc.people.map { it.id })
 
         for (e in doc.entries) {
-            try {
-                val _ = LocalDate.parse(e.localDate)
+            val date = try {
+                LocalDate.parse(e.localDate)
             } catch (x: IllegalArgumentException) {
                 damaged("entry ${e.id} has an invalid date")
             }
+            if (date.year !in ENTRY_YEARS || !e.occurredAt.isEntryMillis()) damaged("entry ${e.id} has a date outside $ENTRY_YEARS")
             if (e.valence != null && e.valence !in -1.0..1.0) damaged("entry ${e.id} has a valence outside -1..1")
             if (e.energy != null && e.energy !in -1.0..1.0) damaged("entry ${e.id} has an energy outside -1..1")
             if (e.kind == EntryKind.CHECKIN && e.valence == null) damaged("check-in ${e.id} has no valence")
@@ -285,6 +288,7 @@ object BackupCodec {
         for (r in doc.stayInTouch) {
             ref(r.personId in personIds, "a stay-in-touch row points at a missing person")
             ref(r.everyWeeks in 1..52, "a stay-in-touch row has an interval outside 1..52 weeks")
+            ref(r.enabledAt.isEntryMillis(), "a stay-in-touch row has a date outside $ENTRY_YEARS")
         }
     }
 }
