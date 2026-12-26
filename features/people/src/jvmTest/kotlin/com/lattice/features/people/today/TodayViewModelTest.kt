@@ -33,6 +33,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayViewModelTest {
@@ -152,7 +153,7 @@ class TodayViewModelTest {
         // In UTC it started Nov 20, so two weeks later it is due today (Dec 4).
         await { moving.state.first { it != null && it.plan.items.any { item -> item is TouchItem } } }
         // Same date in Paris, but it started Nov 21 there, so it is not due until tomorrow.
-        clock.zone = TimeZone.of("Europe/Paris")
+        clock.zone = TimeZoneContext.System.get("Europe/Paris")
         moving.refreshDay()
         await { moving.state.first { it != null && it.plan.items.none { item -> item is TouchItem } } }
     }

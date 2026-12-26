@@ -18,12 +18,12 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
 /** Which state applies is [BackupHealthTest]'s; this is the card's words and what its buttons do. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AutoBackupViewModelTest {
-    private val clock = FixedAppClock(Instant.parse("2026-12-05T03:30:00Z"), TimeZone.of("America/Chicago"))
+    private val clock = FixedAppClock(Instant.parse("2026-12-05T03:30:00Z"), TimeZoneContext.System.get("America/Chicago"))
     private lateinit var settings: FakeAutoBackupSettings
     private lateinit var vm: AutoBackupViewModel
 
@@ -81,7 +81,7 @@ class AutoBackupViewModelTest {
     }
 
     @Test fun resumingAfterDaysShowsThatBackupsStopped() {
-        val moving = MovableClock(Instant.parse("2026-12-05T03:30:00Z"), TimeZone.of("America/Chicago"))
+        val moving = MovableClock(Instant.parse("2026-12-05T03:30:00Z"), TimeZoneContext.System.get("America/Chicago"))
         val model = AutoBackupViewModel(settings, moving)
         settings.simulateFolder("content://tree/backups", Instant.parse("2026-12-04T03:30:00Z"))
         assertEquals(BackupSummary.FirstSoon, model.state.value.summary)

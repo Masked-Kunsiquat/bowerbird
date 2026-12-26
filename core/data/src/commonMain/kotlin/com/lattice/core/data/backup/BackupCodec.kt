@@ -178,7 +178,7 @@ object BackupCodec {
 
         for (e in doc.entries) {
             try {
-                LocalDate.parse(e.localDate)
+                val _ = LocalDate.parse(e.localDate)
             } catch (x: IllegalArgumentException) {
                 damaged("entry ${e.id} has an invalid date")
             }
@@ -237,7 +237,7 @@ object BackupCodec {
         fun isoDate(value: String?, what: String) {
             if (value == null) return
             try {
-                LocalDate.parse(value)
+                val _ = LocalDate.parse(value)
             } catch (x: IllegalArgumentException) {
                 damaged("$what is not a valid date")
             }

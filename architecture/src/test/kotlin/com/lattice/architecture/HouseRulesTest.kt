@@ -35,7 +35,7 @@ class HouseRulesTest {
 
     @Test fun onlyAppClockReadsTheSystemClock() {
         val reads = Regex(
-            """Clock\.System|currentSystemDefault\(\)|System\.currentTimeMillis\(\)|Instant\.now\(\)|LocalDate(Time)?\.now\(\)|""" +
+            """Clock\.System|currentSystemDefault\(\)|currentTimeZone\(\)|System\.currentTimeMillis\(\)|Instant\.now\(\)|LocalDate(Time)?\.now\(\)|""" +
                 """java\.util\.Date\(|Calendar\.getInstance|SystemClock\.""",
         )
         assertNone("Read now and today through AppClock:", files.filter { it.name != "AppClock" }.linesWith(reads))

@@ -1,5 +1,6 @@
 package com.lattice.core.data.reminders
 
+import com.lattice.core.data.time.instantIn
 import kotlin.time.Duration
 import kotlin.time.Instant
 import kotlinx.datetime.DateTimeUnit
@@ -8,7 +9,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
-import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
 enum class SkipReason { ALREADY_SENT, PAUSED, NOTHING_TO_SEND, NOT_PERMITTED, ENTRY_EXISTS, DAY_CHANGED }
@@ -27,10 +27,10 @@ object DigestRules {
     fun nextRun(now: Instant, zone: TimeZone, minuteOfDay: Int, lastRunOn: LocalDate?): Duration {
         val today = now.toLocalDateTime(zone).date
         val time = LocalTime(minuteOfDay / 60, minuteOfDay % 60)
-        val slot = LocalDateTime(today, time).toInstant(zone)
+        val slot = LocalDateTime(today, time).instantIn(zone)
         if (slot > now) return slot - now
         if (lastRunOn != today) return Duration.ZERO
-        val tomorrow = LocalDateTime(today.plus(1, DateTimeUnit.DAY), time).toInstant(zone)
+        val tomorrow = LocalDateTime(today.plus(1, DateTimeUnit.DAY), time).instantIn(zone)
         return tomorrow - now
     }
 
@@ -41,7 +41,7 @@ object DigestRules {
      */
     fun slotReached(now: Instant, zone: TimeZone, minuteOfDay: Int): Boolean {
         val today = now.toLocalDateTime(zone).date
-        val slot = LocalDateTime(today, LocalTime(minuteOfDay / 60, minuteOfDay % 60)).toInstant(zone)
+        val slot = LocalDateTime(today, LocalTime(minuteOfDay / 60, minuteOfDay % 60)).instantIn(zone)
         return slot <= now
     }
 }

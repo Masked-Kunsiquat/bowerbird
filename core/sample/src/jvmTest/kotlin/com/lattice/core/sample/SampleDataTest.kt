@@ -27,13 +27,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 
 class SampleDataTest {
     private val now = Instant.parse("2026-12-11T06:00:00Z")
-    private val zone = TimeZone.of("America/Chicago")
+    private val zone = TimeZoneContext.System.get("America/Chicago")
     private val today = now.toLocalDateTime(zone).date
     private val dbs = mutableListOf<LatticeDatabase>()
 

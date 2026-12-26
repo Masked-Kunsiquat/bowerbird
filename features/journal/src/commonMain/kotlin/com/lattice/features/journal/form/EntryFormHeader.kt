@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.lattice.core.data.time.instantIn
 import com.lattice.core.ui.components.FormHeader
 import com.lattice.core.ui.components.rememberClockTimePickerState
 import com.lattice.core.ui.icons.LatticeIcons
@@ -127,7 +128,7 @@ internal fun EntryFormHeader(
                 TextButton(onClick = {
                     pickerState.selectedDateMillis?.let { ms ->
                         val date = Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.UTC).date
-                        onOccurredAt(LocalDateTime(date, local.time).toInstant(zone))
+                        onOccurredAt(LocalDateTime(date, local.time).instantIn(zone))
                     }
                     pickingDate = false
                 }) { Text(stringResource(Res.string.ok)) }
@@ -142,7 +143,7 @@ internal fun EntryFormHeader(
             onDismissRequest = { pickingTime = false },
             confirmButton = {
                 TextButton(onClick = {
-                    onOccurredAt(LocalDateTime(local.date, LocalTime(pickerState.hour, pickerState.minute)).toInstant(zone))
+                    onOccurredAt(LocalDateTime(local.date, LocalTime(pickerState.hour, pickerState.minute)).instantIn(zone))
                     pickingTime = false
                 }) { Text(stringResource(Res.string.ok)) }
             },

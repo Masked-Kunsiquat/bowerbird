@@ -8,7 +8,7 @@ import com.lattice.core.data.model.TimelineItem
 import com.lattice.core.data.mood.Mood
 import com.lattice.core.ui.theme.LatticeTheme
 import kotlin.test.Test
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 
 /** A person's entry rows name the mood the face shows (#132). */

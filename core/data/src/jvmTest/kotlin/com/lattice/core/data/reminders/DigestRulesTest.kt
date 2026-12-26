@@ -9,6 +9,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 
 class DigestRulesTest {
@@ -30,7 +31,7 @@ class DigestRulesTest {
     }
 
     @Test fun nextRunAcrossDstSpringForward() {
-        val ny = TimeZone.of("America/New_York")
+        val ny = TimeZoneContext.System.get("America/New_York")
         val now = Instant.parse("2027-03-14T05:00:00Z") // 00:00 EST
         val wait = DigestRules.nextRun(now, ny, 2 * 60 + 30, null)
         assertTrue(wait > Duration.ZERO)
@@ -46,7 +47,7 @@ class DigestRulesTest {
     }
 
     @Test fun nextRunAfterZoneChangeUsesNewZone() {
-        val tokyo = TimeZone.of("Asia/Tokyo") // 21:00 there at noon UTC
+        val tokyo = TimeZoneContext.System.get("Asia/Tokyo") // 21:00 there at noon UTC
         assertEquals(22.hours, DigestRules.nextRun(noon, tokyo, 19 * 60, d))
     }
 

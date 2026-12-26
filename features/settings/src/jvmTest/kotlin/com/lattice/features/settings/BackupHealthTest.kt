@@ -8,7 +8,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
 class BackupHealthTest {
     private val now = Instant.parse("2026-12-13T12:00:00Z")
@@ -32,7 +32,7 @@ class BackupHealthTest {
     @Test fun unknownStartIsNotReported() =
         assertFalse(backupStopped(folder, null, null, now))
 
-    private val zone = TimeZone.of("America/New_York")
+    private val zone = TimeZoneContext.System.get("America/New_York")
 
     /** [now]'s time of day where the phone is, on December [day]. */
     private fun at(day: Int) = LocalDateTime(2026, 12, day, 7, 0)

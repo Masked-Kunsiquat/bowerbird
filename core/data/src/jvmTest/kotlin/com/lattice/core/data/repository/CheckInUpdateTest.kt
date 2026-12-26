@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
 /** `JournalRepository.saveEntry` with taps and people, on an existing entry (#162): only tap events and contacts are replaced, text rows rebuilt. */
 class CheckInUpdateTest {
@@ -138,7 +139,7 @@ class CheckInUpdateTest {
         val utc = JournalRepository(f.db, FixedAppClock(at, TimeZone.UTC), InMemoryPhotoStore())
         val id = ok(utc.saveEntry(null, draft()))
         // The same instant is the 4th in Chicago, but an edit that keeps the time keeps the stored date.
-        val chicago = JournalRepository(f.db, FixedAppClock(at, TimeZone.of("America/Chicago")), InMemoryPhotoStore())
+        val chicago = JournalRepository(f.db, FixedAppClock(at, TimeZoneContext.System.get("America/Chicago")), InMemoryPhotoStore())
         ok(chicago.saveEntry(id, draft(note = "edited", at = at)))
         assertEquals(LocalDate(2026, 12, 5), chicago.item(id).first()!!.localDate)
     }
