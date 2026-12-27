@@ -10,9 +10,12 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ### Changed
 - **Chat understands many more ways to ask for an instant answer** (#294, #254), such as "wardrobe size?" or "What haven't I worn lately?". A small model on your phone tells what kind of question it is; nothing is sent anywhere for it. Full version only, for now.
+- **Instant answers come first for everyone** (#303). With Gemini Nano or a cloud assistant set up, every question went there, even "What did I wear last?", which hangr can answer exactly and at once. The answers about a day and about your last outfit now show the clothes too.
 
 ### Fixed
 - **Suggestions mind the shoes and the cold better** (#277): flip-flops with formal wear, or shorts in the frost, could come up. Shoes meant for other occasions now count clearly against an outfit when you have better ones. Open shoes are left out in cool rain, and shorts when the day stays below 15 °C (59 °F), unless you have nothing else, or it's for sports or lounging at home. Accessories for other occasions stay home (no tie at the gym, no beanie with a suit; a scarf goes with anything), and a tie or cufflinks come only with a shirt.
+- **The assistant knows what day it is** (#303). It could look up "November 14" in the wrong year. A date without a year now means the last time it came around, and the answer names the full date.
+- **The assistant finds shoes, handbags and watches** (#303), and clothes for a wedding or an interview, where it could say you had none. It is also told when nothing fully matches what you asked for.
 - **Editing an item while backgrounds are being removed no longer loses its photo** (#248). Saving the edit put back the old photo's file, which was already deleted. The other way around, a photo you choose during the run is no longer replaced by the old one's cut-out.
 - **Photos taken upright no longer come in sideways** (#282). Photos you've already added stay as they are: open the item and pick the photo again.
 - **No more usage reports to Google** (#265). The full version uses Google's ML Kit for removing backgrounds, understanding dates and on-device AI, and that library reported when it was used. Google lists what it collects: the phone's model, the app's version, identifiers for the phone or installation, sizes, timings and the languages it recognized. The list names no photos or text, but doesn't say outright that they are left out. The sender is gone now, and the features work as before. The FOSS version never had it.

@@ -163,19 +163,19 @@ Every destructive user action (delete item, delete outfit, delete log entry) mus
 
 ### Chat pipeline
 
-`ChatRepository` selects the provider via `ChatAiProviderSelector.current()` on every query, then picks a path:
+`ChatRepository` selects the provider via `ChatAiProviderSelector.current()` on every query, then picks a path. `ChatRouter` is asked before any of that, so an instant answer needs no provider:
 
-- **Tool path.** If the provider implements `ToolCallingChatProvider` and `supportsTools()` is true (checked per query after selection; a throwing `supportsTools()` counts as false), `ToolChatRunner.run(...)` drives the model: at most 4 tool rounds, then a final answer with tools disabled. Neither the router nor RAG runs. The final reply uses the usual JSON contract (`ChatResponseParser`), and the runner drops any `item_id` that did not appear in a tool result during that turn ("item_ids only from tool results"); an `items`/`outfit` reply left with no ids becomes `Text`.
+- **Tool path.** If the provider implements `ToolCallingChatProvider` and `supportsTools()` is true (checked per query after selection; a throwing `supportsTools()` counts as false), `ToolChatRunner.run(...)` drives the model: at most 4 tool rounds, then a final answer with tools disabled. RAG does not run. The system prompt ends with today's date. The final reply uses the usual JSON contract (`ChatResponseParser`), and the runner drops any `item_id` that did not appear in a tool result during that turn ("item_ids only from tool results"); an `items`/`outfit` reply left with no ids becomes `Text`.
 - **Instant answers.** `PatternChatRouter` asks `ChatIntentClassifier` what kind of question it is (a linear layer on the search embeddings, `composeResources/files/chat_intents.bin`; text patterns only where the encoder is missing), then strict rules read the item, date or period. Anything uncertain is `Unrouted`: a wrong instant answer is worse than none. The weights fit one embedding model: a new `MODEL_VERSION` or `ChatIntent` needs `tools/chat-intents/train.py` again.
-- **Router + RAG path** (providers without tool support, and the fallback). `ChatRouter` is checked first; unrouted queries encode via `EmbeddingEncoder` (`OnnxEmbeddingEncoder` on Android, same model as `EmbeddingWorker`) -> cosine search via `EmbeddingIndex` (top-5) -> fetch `ClothingItemDetail` -> build context block (name, category, colours, materials, `semanticDescription`, `imageCaption`) -> `provider.chat(...)`. A provider-selection failure only surfaces here, so routed stat queries still answer offline.
+- **RAG path** (providers without tool support, and the fallback). Queries encode via `EmbeddingEncoder` (`OnnxEmbeddingEncoder` on Android, same model as `EmbeddingWorker`) -> cosine search via `EmbeddingIndex` (top-5) -> fetch `ClothingItemDetail` -> build context block (name, category, colours, materials, `semanticDescription`, `imageCaption`) -> `provider.chat(...)`.
 
-The tool layer lives in `core/data/.../ai/tools/` (`ToolRegistry`, the read-only wardrobe tools, `ToolChatRunner`). Tools are read-only, names are `snake_case`, every tool description must be at most 180 characters, results are compact JSON with item lists capped at 20, and an unknown filter value returns an error with `valid_values`.
+The tool layer lives in `core/data/.../ai/tools/` (`ToolRegistry`, the read-only wardrobe tools, `ToolChatRunner`). Tools are read-only, names are `snake_case`, every tool description must be at most 180 characters, results are compact JSON with item lists capped at 20, and an unknown filter value returns an error with `valid_values`. Plurals and everyday words ("handbags", "wedding") are read through `LookupWords.kt`; a `note` in a result tells the model what the items alone don't show (nothing has every word, or only the wider category matched). `outfits_worn_on` takes `MM-DD` for a date without a year and works out the year itself.
 
 Provider details:
 
 - **Nano** offers tools only when `FUNCTION_CALLING` is available. Availability is persisted as `NanoAvailability` (`READY` / `DOWNLOADING` / `NOT_SUPPORTED` / `FAILED` / `UNKNOWN`) and written by Settings, so opening Settings -> AI refreshes it.
 - **Forced tools-off final step:** Nano and Gemini flatten tool history to text; Anthropic keeps `tools` with `tool_choice: none`; OpenAI omits tools.
-- **OpenAI-compatible rejection** of tools is remembered per base URL + model, and that message is retried on router + RAG.
+- **OpenAI-compatible rejection** of tools is remembered per base URL + model, and that message is retried on the RAG path.
 - **Malformed arguments** (unparseable, or not a JSON object) carry `ARGS_PARSE_ERROR_KEY`, so the runner returns an error without running the tool. Absent or null arguments mean `{}`.
 - **Color matching** in `search_items` uses tagged colors or whole-word mentions in `semanticDescription` / `imageCaption`; each item carries `match: "tagged" | "description"` and tagged matches come first. Basic terms resolve as tagged matches ("blue" covers Navy, Royal Blue, Sky Blue, Denim, Teal; "grey" is treated as "gray"), and item results carry `colors: [{name, share}]` (share omitted when null, shared colours first by descending share).
 
@@ -205,7 +205,7 @@ Two distinct MLKit namespaces — do not confuse them. Both are used only from `
 | `core/data/src/.../migrations/AGENTS.md` | Full migration conventions and checklist |
 | `core/data/src/.../dao/StatsDao.kt` | Stats queries (wear counts, breakdowns by category/color/occasion) |
 | `features/stats/src/.../StatsViewModel.kt` | Stats state with `StatPeriod` filter |
-| `features/chat/src/.../ChatRepository.kt` | Chat entry point (tool path, or router → encode → search → context → provider) |
+| `features/chat/src/.../ChatRepository.kt` | Chat entry point (router, then the tool path, or encode → search → context → provider) |
 | `core/data/src/commonMain/.../util/EmbeddingIndex.kt` | In-memory FAISS-style flat index; `search(vec, topK)` returns item IDs by cosine similarity |
 | `core/data/src/commonMain/.../util/EmbeddingEncoder.kt` | Encoder interface (`HIDDEN_SIZE`, `modelVersion`); Android impl is `androidMain/.../OnnxEmbeddingEncoder.kt` |
 | `core/data/src/commonMain/.../worker/EmbeddingWork.kt` | `EmbeddingScheduler` interface + work name constants (`WorkStatus.kt` beside it) |

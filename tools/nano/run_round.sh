@@ -24,7 +24,11 @@ mkdir -p "$set/results"
 as_app shell "mkdir -p $dir && rm -f $dir/$round.results.jsonl"
 as_app exec-in "cat > $dir/$round.json" <"$set/$round.json"
 on_phone shell am start -S -n "$id/$activity" --es round "$round" >/dev/null
-for i in $(seq 1 240); do
+before='' quiet=0 i=0
+# One request can wait about a minute for a busy Nano on top of its own time, and a model may have to
+# download first: give up only after 10 minutes without a new line.
+while ((quiet < 120)); do
+  i=$((i + 1))
   sleep 5
   if ((i == 6)) && ! as_app shell "test -f $dir/$round.results.jsonl"; then
     echo "the lab wrote nothing in 30 seconds: its screen says why"
@@ -38,6 +42,8 @@ for i in $(seq 1 240); do
     [[ $last == '{"end":"done"'* ]]
     exit
   fi
+  if [[ $last == "$before" ]]; then quiet=$((quiet + 1)); else quiet=0 before=$last; fi
 done
-echo "no end after 20 minutes: is the phone unlocked, with the lab on screen?"
+as_app exec-out "cat $dir/$round.results.jsonl" >"$out" || true
+echo "nothing new for 10 minutes: is the phone unlocked, with the lab on screen? What there was is in $out"
 exit 1

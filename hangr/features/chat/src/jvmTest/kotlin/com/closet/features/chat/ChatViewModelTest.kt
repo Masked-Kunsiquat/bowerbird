@@ -245,7 +245,7 @@ class ChatViewModelTest {
     // ─── History — Phase 2 stat responses ────────────────────────────────────
 
     @Test
-    fun `WithStat response does not add to history`() = runTest(testDispatcher) {
+    fun `an instant answer is part of the history`() = runTest(testDispatcher) {
         val historySlot = slot<List<ConversationTurn>>()
         coEvery { chatRepository.query(any(), capture(historySlot)) } returns Result.success(
             ChatResponse.WithStat("You have 12 items", "Wardrobe size", "12 items")
@@ -261,8 +261,7 @@ class ChatViewModelTest {
             vm.send("follow-up question")
             awaitItem()
 
-            // Stat responses never update history — follow-up receives empty list
-            assertTrue(historySlot.captured.isEmpty())
+            assertEquals(listOf("how many items do I own?", "You have 12 items"), historySlot.captured.map { it.text })
 
             cancelAndIgnoreRemainingEvents()
         }

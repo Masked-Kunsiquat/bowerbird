@@ -43,6 +43,27 @@ internal object ChatRouterPatterns {
     private val MOST_WORN_OF_PATTERN = Regex("""\bmost[- ](?:frequently )?worn (?!(?:$ANY_PIECE|in|of|by)\b)[a-z]""")
     private val WHICH_KIND_PATTERN = Regex("""\b(?:which|what) (?!(?:$ANY_PIECE|one|is|are|do|did|have|has|of|was|gets?)\b)[a-z]+(?: [a-z]+)? (?:do|did|have) i\b""")
 
+    /** Words that narrow a question to some of the clothes. Singular; [KIND_PATTERN] allows the plural. */
+    private const val GARMENTS =
+        "top|t-?shirt|tee|tank|blouse|shirt|polo|sweater|jumper|hoodie|sweatshirt|cardigan|bodysuit|bottom|jean|trouser|pant|chino|short|skirt|" +
+            "legging|jogger|sweatpant|slack|dress|gown|jumpsuit|romper|outerwear|jacket|coat|raincoat|blazer|vest|parka|suit|footwear|shoe|sneaker|trainer|boot|heel|" +
+            "loafer|sandal|flat|flip-?flop|slipper|pump|accessory|accessories|belt|hat|cap|beanie|scarf|scarves|glove|sunglasses|watch|jewelry|necklace|" +
+            "earring|bracelet|ring|tie|cufflink|bag|handbag|purse|backpack|clutch|tote|activewear|sportswear|swimwear|swimsuit|bikini|one-piece|rash guard|underwear|bra|" +
+            "sock|tights|pajama|loungewear|overall|tunic|trunk|duffel|crossbody|bralette"
+    private const val COLORS =
+        "black|white|gr[ae]y|beige|brown|tan|cream|navy|blue|teal|green|olive|yellow|orange|red|burgundy|maroon|pink|purple|gold|silver|mint|charcoal"
+    private const val MATERIALS =
+        "cotton|polyester|wool|linen|silk|denim|leather|suede|velvet|cashmere|nylon|spandex|elastane|rayon|viscose|fleece|chiffon|satin|" +
+            "corduroy|jersey|mesh|modal|bamboo"
+    private const val PATTERNS =
+        "striped?|plaid|tartan|checkered|checked|floral|geometric|animal[- ]print|abstract|tie[- ]dyed?|camouflage|camo|paisley|polka[- ]dots?|" +
+            "houndstooth|graphic|color[- ]block|ombr[eé]|patterned"
+    private const val CONTEXTS = "work|office|gym|sports?|workout|formal|casual|party|wedding|hiking|vacation|beach|date|$SEASONS"
+    private val KIND_PATTERN = Regex(
+        """\b(?:$GARMENTS)(?:s|es)?\b|\b(?:$COLORS)\b|\b(?:$MATERIALS|$PATTERNS)\b|""" +
+            """\b(?:$CONTEXTS) (?:$ANY_PIECE|wear|stuff|outfits?)\b|\b(?:for|to) (?:the |a )?(?:$CONTEXTS)\b"""
+    )
+
     private val ADVICE_PATTERN = Regex("""\bshould (?:i|you|one) (?:never |not )?(?:wear|do)\b|\bhow (?:often|many times)\b.*\bshould\b""")
     // Near the start: "what do i wear the most, and how many times?" is still about the most worn.
     private val HOW_OFTEN_PATTERN = Regex("""^.{0,16}\bhow (?:often|many times)\b""")
@@ -126,6 +147,9 @@ internal object ChatRouterPatterns {
     /** Whether "most worn" is about one kind of clothes ("my most worn shirt", "which shoes do I wear most"). */
     fun asksMostWornOfAKind(lower: String): Boolean =
         MOST_WORN_OF_PATTERN.containsMatchIn(lower) || WHICH_KIND_PATTERN.containsMatchIn(lower)
+
+    /** Whether it is about some of the clothes only ("which shoes haven't I worn"), where an answer about all of them is wrong. */
+    fun asksAboutAKind(lower: String): Boolean = KIND_PATTERN.containsMatchIn(lower)
 
     fun matchesWoreOnInterrogative(lower: String): Boolean =
         WORE_ON_INTERROGATIVE_PATTERN.containsMatchIn(lower)

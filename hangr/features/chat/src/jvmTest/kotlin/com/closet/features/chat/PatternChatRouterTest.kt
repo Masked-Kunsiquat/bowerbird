@@ -3,6 +3,7 @@ package com.closet.features.chat
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.dao.LogDao
+import com.closet.core.data.dao.OutfitLogWithMeta
 import com.closet.core.data.time.FixedAppClock
 import io.mockk.coEvery
 import io.mockk.confirmVerified
@@ -88,6 +89,28 @@ class PatternChatRouterTest {
         isUnrouted(ChatIntent.NONE, "How often should I do laundry?")
     }
 
+    @Test fun wornOn_namesTheFullDate_andShowsTheClothes() = runTest {
+        coEvery { logDao.getLogsForDateOnce("2030-11-14") } returns listOf(log(7, "2030-11-14"), log(8, "2030-11-14"))
+        coEvery { logDao.getItemIdsForLog(7) } returns listOf(1, 2)
+        coEvery { logDao.getItemIdsForLog(8) } returns listOf(2, 3)
+        val result = router(ChatIntent.WORN_ON).route("What did I wear on November 14?") as ChatRouter.RouterResult.Routed
+        val stat = result.response as ChatResponse.WithStat
+        assertEquals("This is what you wore on Thursday, November 14, 2030.", stat.text)
+        assertEquals(listOf(1L, 2L, 3L), stat.itemIds)
+    }
+
+    @Test fun lastOutfit_showsTheClothes() = runTest {
+        coEvery { logDao.getMostRecentLog() } returns log(7, "2031-06-10")
+        coEvery { logDao.getItemIdsForLog(7) } returns listOf(4, 5)
+        val result = router(ChatIntent.LAST_OUTFIT).route("What did I wear last?") as ChatRouter.RouterResult.Routed
+        assertEquals(listOf(4L, 5L), (result.response as ChatResponse.WithStat).itemIds)
+    }
+
+    private fun log(id: Long, date: String) = OutfitLogWithMeta(
+        id = id, outfitId = null, date = date, isOotd = 0, notes = null, temperatureLow = null, temperatureHigh = null,
+        weatherCondition = null, precipitationMm = null, windSpeedKmh = null, createdAt = "", outfitName = null, itemCount = 2, coverImage = null,
+    )
+
     @Test fun lastFriday_isThatDay_notTheLastOutfit() = runTest {
         coEvery { logDao.getLogsForDateOnce(any()) } returns emptyList()
         val intents = listOf(ChatIntent.LAST_OUTFIT, ChatIntent.WORN_ON, ChatIntent.NONE, null)
@@ -109,6 +132,14 @@ class PatternChatRouterTest {
         isUnrouted(ChatIntent.NOT_WORN_SINCE, "What haven't I worn in 5 weekdays?")
         isUnrouted(ChatIntent.NOT_WORN_SINCE, "What haven't I worn in 2147483648 months?")
         isUnrouted(ChatIntent.ITEM_COUNT, "How many items did I wear last week?")
+        // About some of the clothes only.
+        isUnrouted(ChatIntent.NOT_WORN_SINCE, "Which shoes haven't I worn in 30 days?")
+        isUnrouted(ChatIntent.NEVER_WORN, "Which dresses have I never worn?")
+        isUnrouted(ChatIntent.NEVER_WORN, "Is there anything black I've never worn?")
+        isUnrouted(ChatIntent.ITEM_COUNT, "How many scarves do I own?")
+        isUnrouted(ChatIntent.ITEM_COUNT, "How many winter clothes do I have?")
+        isUnrouted(ChatIntent.NEEDS_WASH, "Are any of my work clothes dirty?")
+        isUnrouted(null, "How many clothes do I have for the gym?")
         // Whatever the classifier says.
         isUnrouted(ChatIntent.NEEDS_WASH, "How often should I do laundry?")
         isUnrouted(ChatIntent.MOST_WORN, "How many times did I wear it?")
@@ -121,6 +152,23 @@ class PatternChatRouterTest {
         isUnrouted(null, "How often should I do laundry?")
         isUnrouted(null, "How many times did I wear it?")
         isUnrouted(null, "What goes with my most worn jeans?")
+    }
+
+    /** Everything the closet can be filtered by: the seeded categories, colors, materials and patterns. */
+    @Test fun aSeededKindOfClothes_isNeverAnsweredForAllOfThem() = runTest {
+        val garments = "T-Shirt, Tank Top, Blouse, Shirt, Polo, Sweater, Hoodie, Sweatshirt, Cardigan, Bodysuit, Jeans, Trousers, Slacks, Chinos, " +
+            "Shorts, Skirt, Leggings, Joggers, Sweatpants, Jacket, Coat, Blazer, Vest, Raincoat, Trench Coat, Dress, Romper, Jumpsuit, Sneakers, " +
+            "Boots, Sandals, Dress Shoes, Slippers, Belt, Hat, Cap, Scarf, Sunglasses, Watch, Jewelry, Tie, Cufflinks, Backpack, Tote, Crossbody, " +
+            "Duffel, Sports Bra, Athletic Shorts, Track Jacket, Underwear, Bralette, Socks, Tights, One-Piece, Bikini, Rash Guard"
+        val colors = "Black, White, Grey, Beige, Navy, Red, Royal Blue, Sky Blue, Forest Green, Olive, Mint, Burgundy, Pink, Orange, Yellow, " +
+            "Purple, Brown, Tan, Charcoal, Cream, Denim, Teal"
+        val materials = "Cotton, Polyester, Wool, Linen, Silk, Denim, Leather, Faux Leather, Suede, Velvet, Cashmere, Nylon, Spandex, Elastane, " +
+            "Rayon, Viscose, Fleece, Chiffon, Satin, Corduroy, Jersey, Mesh, Modal, Bamboo"
+        val patterns = "Striped, Plaid, Tartan, Checkered, Floral, Geometric, Animal Print, Abstract, Tie-Dye, Camouflage, Paisley, Polka Dot, " +
+            "Houndstooth, Graphic, Color Block"
+        for (kind in listOf(garments, colors, materials, patterns).flatMap { it.split(", ") }) {
+            isUnrouted(ChatIntent.NOT_WORN_SINCE, "Which $kind items haven't I worn in 30 days?")
+        }
     }
 
     @Test fun lately_isThirtyDays_alsoWithACurlyApostrophe() = runTest {
