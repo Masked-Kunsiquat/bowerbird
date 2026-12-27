@@ -22,11 +22,13 @@ import java.util.zip.ZipInputStream
  *    It moves the files over the old ones. Each move can be repeated, so a start that is cut short is
  *    completed by the one after it.
  *
+ * [syncFolder] waits until the renames in a folder are on the disk, and throws when the disk can't do it.
  * [beforeStep] is called before every change to the files; tests stop there.
  */
 class RestoreSwap(
     private val filesDir: File,
     private val databaseFile: File,
+    private val syncFolder: (File) -> Unit = ::syncToDisk,
     private val beforeStep: () -> Unit = {},
 ) {
     /** Where [unpack] puts the backup: `closet.db`, `images/`, `prefs/` and `manifest.json`. */
@@ -68,7 +70,12 @@ class RestoreSwap(
         discard()
         beforeStep()
         move(unpacked, ready)
-        sync(filesDir)
+        try {
+            sync(filesDir)
+        } catch (e: IOException) {
+            discard()
+            throw e
+        }
     }
 
     /** Undoes a [commit] that [finish] has not acted on. */
@@ -115,7 +122,13 @@ class RestoreSwap(
             beforeStep()
             move(stored, current)
         }
-        for (folder in listOf(databaseFile.parentFile, File(filesDir, "datastore"), filesDir)) sync(folder)
+        try {
+            for (folder in listOf(databaseFile.parentFile, File(filesDir, "datastore"), filesDir)) sync(folder)
+        } catch (_: IOException) {
+            // Everything is in place, but maybe not on the disk yet: `restore_ready` stays, and the next
+            // start does what is left of this again.
+            return true
+        }
         clear(ready)
         return true
     }
@@ -128,13 +141,8 @@ class RestoreSwap(
         }
     }
 
-    /** Asks for the renames in [folder] to be on the disk, where the system can do that for a folder. */
     private fun sync(folder: File?) {
-        try {
-            if (folder != null) FileChannel.open(folder.toPath(), READ).use { it.force(true) }
-        } catch (_: IOException) {
-            // Not possible here (Windows): the renames still reach the disk in their order.
-        }
+        if (folder != null && folder.isDirectory) syncFolder(folder)
     }
 
     private fun move(from: File, to: File) {
@@ -154,4 +162,13 @@ class RestoreSwap(
         const val IMAGES = "images"
         private val PREFERENCES = listOf("closet_prefs", "ai_prefs", "weather_prefs")
     }
+}
+
+private fun syncToDisk(folder: File) {
+    val channel = try {
+        FileChannel.open(folder.toPath(), READ)
+    } catch (_: IOException) {
+        return // A system that opens no folders (Windows, in tests): the renames still reach the disk in their order.
+    }
+    channel.use { it.force(true) }
 }

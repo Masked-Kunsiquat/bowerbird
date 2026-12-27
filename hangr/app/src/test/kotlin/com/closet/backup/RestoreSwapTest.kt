@@ -81,6 +81,23 @@ class RestoreSwapTest {
         commit()
     }
 
+    private val brokenDisk get() = RestoreSwap(files, database, syncFolder = { throw IOException("disk") })
+
+    @Test fun `a commit that may not reach the disk is taken back`() {
+        brokenDisk.unpack(ByteArrayInputStream(backup))
+        assertThrows(IOException::class.java) { brokenDisk.commit() }
+        assertFalse(swap().finish())
+        assertEquals(old, onDisk())
+    }
+
+    @Test fun `a finished restore that may not have reached the disk is finished again at the next start`() {
+        prepared()
+        assertTrue(brokenDisk.finish())
+        assertTrue("it is still there to repeat", File(files, "restore_ready").exists())
+        assertTrue(swap().finish())
+        assertEquals(new, onDisk())
+    }
+
     /** Runs [work] cut off at every step in turn, starts the app again, and hands on what is on the disk then. */
     private fun atEveryStep(before: () -> Unit = {}, work: (RestoreSwap) -> Unit, after: (Map<String, String>) -> Unit): Int {
         var stops = 0
