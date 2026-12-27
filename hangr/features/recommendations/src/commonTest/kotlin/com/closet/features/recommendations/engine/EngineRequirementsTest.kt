@@ -504,6 +504,51 @@ class EngineRequirementsTest {
         assertEquals(5, shoes(casual))
     }
 
+    @Test
+    fun `the right shoes are not dropped as a twin of the wrong ones`() {
+        val gym = setOf(4L)
+        fun sneakers(id: Long, occasions: Set<Long>) = item(
+            id, "Footwear", subcategoryName = "Sneakers", subcategoryId = 50, colorFamilies = setOf("Neutral"), occasionIds = occasions,
+        )
+        val shoes = engine.recommend(
+            engineInput(
+                candidates = listOf(top(1, "T-Shirt", occasions = gym), item(3, "Bottom", subcategoryName = "Shorts", occasionIds = gym)) +
+                    sneakers(5, setOf(1L)) + sneakers(6, gym),
+                occasion = EngineOccasion(4, "Athletic"),
+            ),
+            topN = 1,
+        ).single().items.single { it.outfitRole == "Footwear" }
+        assertEquals(6, shoes.id)
+    }
+
+    private fun accessories(topSub: String, occasion: EngineOccasion?, accessory: EngineItem) = engine.recommend(
+        engineInput(
+            candidates = listOf(top(1, topSub), item(3, "Bottom", subcategoryName = "Jeans"), item(5, "Footwear", subcategoryName = "Boots"), accessory),
+            weather = weather(tempLow = 8.0, tempHigh = 14.0),
+            occasion = occasion,
+        ),
+        topN = 20, shownPage = false,
+    ).also { assertTrue(it.isNotEmpty()) }.any { combo -> combo.items.any { it.id == accessory.id } }
+
+    @Test
+    fun `accessories for other occasions stay home but a scarf goes with anything`() {
+        val casual = setOf(1L)
+        val formal = EngineOccasion(3, "Formal")
+        val beanie = item(9, "Accessory", subcategoryName = "Hat/Cap", warmthLevel = WarmthLevel.LIGHT, occasionIds = casual)
+        assertFalse(accessories("Shirt", formal, beanie))
+        assertTrue(accessories("Shirt", EngineOccasion(1, "Casual"), beanie))
+        assertTrue(accessories("Shirt", null, beanie))
+        assertTrue(accessories("Shirt", formal, beanie.copy(occasionIds = emptySet())))
+        assertTrue(accessories("Shirt", formal, beanie.copy(subcategoryName = "Scarf")))
+    }
+
+    @Test
+    fun `a tie needs a shirt`() {
+        val tie = item(9, "Accessory", subcategoryName = "Tie")
+        assertTrue(accessories("Shirt", null, tie))
+        assertFalse(accessories("T-Shirt", null, tie))
+    }
+
     // =========================================================================
     // Review findings: owned bound, warmth fit timing, duplicate removal
     // =========================================================================

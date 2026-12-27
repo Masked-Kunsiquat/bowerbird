@@ -37,6 +37,13 @@ data class DayPlan(
         return noShorts && Slots.isShorts(item)
     }
 
+    /**
+     * True for an accessory meant only for other occasions (a tie at the gym, a beanie with a suit). It is left out
+     * whatever is kept: an outfit does without an accessory. A scarf goes with anything.
+     */
+    fun isOffOccasion(item: EngineItem): Boolean =
+        occasion != null && item.outfitRole == "Accessory" && item.subcategoryName != "Scarf" && !item.suitsOccasion(occasion.id)
+
     companion object {
         val NONE = DayPlan(emptySet(), null, null, null, null)
     }
@@ -156,6 +163,10 @@ object Slots {
 
     fun isShorts(item: EngineItem): Boolean = item.outfitRole == "Bottom" && item.subcategoryName == "Shorts"
 
+    /** A tie or cufflinks: worn only with a shirt. */
+    fun needsShirt(item: EngineItem): Boolean =
+        item.outfitRole == "Accessory" && item.subcategoryName in setOf("Tie", "Cufflinks")
+
     fun isWarmthAccessory(item: EngineItem): Boolean =
         item.outfitRole == "Accessory" && item.subcategoryName in WARMTH_ACCESSORY_SUBCATEGORIES
 }
@@ -184,10 +195,11 @@ fun planDay(input: EngineInput): DayPlan {
     val coldForShorts = highC != null && highC < Warmth.SHORTS_EXCLUDED_BELOW_HIGH_C
 
     val need = Warmth.need(weather)
+    val plan = DayPlan.NONE.copy(occasion = input.occasion)
     if (weather != null && lowC != null) {
         active += Requirement.NOT_TOO_WARM
         val coolAfternoon = highC == null || highC < Warmth.WARMTH_REQUIRED_BELOW_HIGH_C
-        if (need != null && need > 0.0 && coolAfternoon && Warmth.reachesNeed(ownedWarmthBound(owned, lowC), need)) {
+        if (need != null && need > 0.0 && coolAfternoon && Warmth.reachesNeed(ownedWarmthBound(owned.filterNot(plan::isOffOccasion), lowC), need)) {
             active += Requirement.WARMTH
         }
         if (coolRain &&

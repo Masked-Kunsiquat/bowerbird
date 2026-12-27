@@ -28,7 +28,8 @@ import kotlin.random.Random
  *    ([EngineResult.relaxed]) and become mild preferences in step 7.
  * 1. Hard filter — wash status (dirty items only with [EngineInput.includeWash]; [usable]),
  *    nothing too bare for the weather ([DayPlan.isTooBare]: sandals and slippers in the cold or
- *    in cool rain, shorts in the cold when there is another bottom), then the item-level part of the kept requirements ([Requirement]): under OCCASION a core
+ *    in cool rain, shorts in the cold when there is another bottom), no accessory meant only
+ *    for other occasions ([DayPlan.isOffOccasion]), then the item-level part of the kept requirements ([Requirement]): under OCCASION a core
  *    item (Top, Bottom, OnePiece, so also the mid-layer) must be tagged for the occasion or be
  *    untagged; under NOT_TOO_WARM no HEAVY item when the high is at least
  *    [Warmth.HEAVY_EXCLUDED_FROM_C].
@@ -38,7 +39,8 @@ import kotlin.random.Random
  *    Weather is not an item score: it is the day's warmth need, judged per outfit (step 7).
  * 3. Candidates — group by outfit role, order each role by item score (items already shown
  *    this session after unshown ones) and drop near-identical items: one per (color +
- *    subcategory + warmth + rain-readiness) within a role. There is no per-role cap.
+ *    subcategory + warmth + rain-readiness + suiting the occasion) within a role. There is no
+ *    per-role cap.
  * 4. Cores — every Top × Bottom pair and every OnePiece, each scored with the outfit formula
  *    (step 7) on its own items, without the situational terms still undecided (below). Cores
  *    that cannot meet the kept requirements whatever the slots add are dropped, then
@@ -50,7 +52,8 @@ import kotlin.random.Random
  *    ([Slots.isMidLayer] Tops) only over a base top ([Slots.isBaseTop]), and it is not part of
  *    the outfit's core (diversity and exclusion key on the base core); the warmth accessory
  *    ([Slots.isWarmthAccessory]) only when the day needs warmth, and then the general accessory
- *    is never one (otherwise a scarf or hat is an ordinary accessory); under FOOTWEAR the
+ *    is never one (otherwise a scarf or hat is an ordinary accessory); a tie or cufflinks only
+ *    with a shirt ([Slots.needsShirt]); under FOOTWEAR the
  *    footwear slot has no "none". Before each selection, partials that can no longer meet the
  *    kept requirements are dropped (no shoes or rain gear left to add, insulation that cannot
  *    reach the need with the warmest remaining options, or already over need +
@@ -530,7 +533,7 @@ class OutfitRecommendationEngine private constructor(
                     .let { sorted ->
                         if (shownItemIds.isEmpty()) sorted else sorted.sortedBy { it.id in shownItemIds }
                     }
-                    .deduplicateByColorAndSubcategory()
+                    .deduplicateByColorAndSubcategory(plan.occasion?.id)
             }
         // Only slots with options take part, so the last selection (where exclusion applies)
         // is the last slot that really decides something. A scarf or hat goes in the warmth
@@ -676,10 +679,11 @@ class OutfitRecommendationEngine private constructor(
      * OnePiece, and so the mid-layer) must be tagged for the day's occasion or have no occasion
      * tags; under NOT_TOO_WARM no HEAVY item on a day whose high is at least
      * [Warmth.HEAVY_EXCLUDED_FROM_C]. Whatever is kept, nothing too bare for the weather
-     * ([DayPlan.isTooBare]; spec resolution 12, #277).
+     * ([DayPlan.isTooBare]; spec resolution 12, #277) and no accessory for other occasions
+     * ([DayPlan.isOffOccasion]).
      */
     private fun allowedToday(item: EngineItem, plan: DayPlan, kept: Set<Requirement>): Boolean {
-        if (plan.isTooBare(item)) return false
+        if (plan.isTooBare(item) || plan.isOffOccasion(item)) return false
         if (Requirement.OCCASION in kept && item.outfitRole in CORE_ROLES) {
             val occasion = plan.occasion
             if (occasion != null && item.occasionIds.isNotEmpty() && occasion.id !in item.occasionIds) return false
@@ -724,6 +728,9 @@ class OutfitRecommendationEngine private constructor(
         fun optionsFor(items: List<EngineItem>): List<EngineItem?> {
             val none: List<EngineItem?> = if (noneAllowed) listOf(null) else emptyList()
             if (!availableTo(items)) return none
+            if (kind == SlotKind.ACCESSORY && items.none { it.subcategoryName == "Shirt" }) {
+                return none + options.filterNot(Slots::needsShirt)
+            }
             if (kind != SlotKind.MID_LAYER) return none + options
             val coreTop = items.first { it.outfitRole == ROLE_TOP }
             return none + options.filter { it.id != coreTop.id }
@@ -835,10 +842,12 @@ class OutfitRecommendationEngine private constructor(
      * Colour names, not families: harmony reads each item's colour, so Navy and Royal Blue
      * (both Cool) or a Black and a White tee (both Neutral) must stay distinct. An item with
      * neither hexes nor families has a unique key (its own ID), so it is never deduplicated.
+     * Items also stay apart when only one suits the day's occasion: grey running shoes are no
+     * twin of grey suede sneakers on a gym day.
      */
-    private fun List<EngineItem>.deduplicateByColorAndSubcategory(): List<EngineItem> {
-        val seen = mutableSetOf<String>()
-        return filter { item -> seen.add(item.colorDedupKey()) }
+    private fun List<EngineItem>.deduplicateByColorAndSubcategory(occasionId: Long?): List<EngineItem> {
+        val seen = mutableSetOf<Pair<String, Boolean>>()
+        return filter { item -> seen.add(item.colorDedupKey() to (occasionId == null || item.suitsOccasion(occasionId))) }
     }
 
     // -------------------------------------------------------------------------
@@ -1081,7 +1090,7 @@ internal fun occasionShoesTerm(items: List<EngineItem>, occasionId: Long?): Doub
 }
 
 /** Tagged for the occasion, or not tagged for any. */
-private fun EngineItem.suitsOccasion(occasionId: Long): Boolean = occasionIds.isEmpty() || occasionId in occasionIds
+internal fun EngineItem.suitsOccasion(occasionId: Long): Boolean = occasionIds.isEmpty() || occasionId in occasionIds
 
 private fun EngineItem.isRainGear(): Boolean =
     rainReady &&
