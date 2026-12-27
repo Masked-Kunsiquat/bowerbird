@@ -174,6 +174,8 @@ class ClothingRepository(
      * stored `colors_curated` flag is kept over [item]'s, both read inside the transaction, so a
      * re-detect that ran while the caller held a stale copy is not undone. Non-null [colors]
      * replace the rows, and [item]'s flag is written.
+     * [keepPhoto] means the caller left the photo untouched: the stored path and caption are kept
+     * over [item]'s in the same way, so a background removal or captioning that ran meanwhile stays.
      * Best-effort: re-runs ItemVectorizer after a successful update.
      */
     suspend fun updateItemWithAttributes(
@@ -183,14 +185,13 @@ class ClothingRepository(
         occasionIds: List<Long>,
         materialIds: List<Long>,
         patternIds: List<Long>,
+        keepPhoto: Boolean,
     ): DataResult<Int> {
         val result = wrapInTransaction {
-            val toWrite = if (colors == null) {
-                val storedCurated = clothingDao.isColorsCurated(item.id) ?: return@wrapInTransaction 0
-                item.copy(colorsCurated = storedCurated)
-            } else {
-                item
-            }
+            val stored = clothingDao.getClothingItemEntityById(item.id) ?: return@wrapInTransaction 0
+            var toWrite = item
+            if (colors == null) toWrite = toWrite.copy(colorsCurated = stored.colorsCurated)
+            if (keepPhoto) toWrite = toWrite.copy(imagePath = stored.imagePath, imageCaption = stored.imageCaption)
             val rowsAffected = clothingDao.updateClothingItem(toWrite)
             if (rowsAffected == 0) return@wrapInTransaction 0
             if (colors != null) clothingDao.updateItemColors(item.id, colors)

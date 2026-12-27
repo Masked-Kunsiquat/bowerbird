@@ -257,9 +257,12 @@ interface ClothingDao {
     @Query("SELECT COUNT(*) FROM clothing_items WHERE image_path IS NOT NULL AND image_path NOT LIKE '%.png' AND image_path NOT LIKE '%.webp'")
     fun getSegmentationEligibleCount(): Flow<Int>
 
-    /** Replaces the stored image path for a single item and updates its timestamp. */
-    @Query("UPDATE clothing_items SET image_path = :imagePath, updated_at = :updatedAt WHERE id = :id")
-    suspend fun updateItemImagePath(id: Long, imagePath: String, updatedAt: kotlin.time.Instant)
+    /**
+     * Replaces an item's photo [from] with [imagePath], the same photo with its background removed.
+     * Returns 0 and writes nothing when the item has another photo by now, or is gone.
+     */
+    @Query("UPDATE clothing_items SET image_path = :imagePath, updated_at = :updatedAt WHERE id = :id AND image_path = :from")
+    suspend fun updateItemImagePath(id: Long, from: String, imagePath: String, updatedAt: kotlin.time.Instant): Int
 
     // ── RAG / semantic pipeline ──────────────────────────────────────────────
 

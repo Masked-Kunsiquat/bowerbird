@@ -501,7 +501,7 @@ class ClothingFormViewModelTest {
         )
         val colors = mutableListOf<List<TaggedColor>?>()
         coEvery {
-            clothingRepository.updateItemWithAttributes(any(), captureNullable(colors), any(), any(), any(), any())
+            clothingRepository.updateItemWithAttributes(any(), captureNullable(colors), any(), any(), any(), any(), any())
         } returns DataResult.Success(1)
         val viewModel = subscribed(buildViewModel(SavedStateHandle(mapOf("itemId" to 7L))))
         advanceUntilIdle()
@@ -559,11 +559,45 @@ class ClothingFormViewModelTest {
     private fun TestScope.savedUpdateColors(viewModel: ClothingFormViewModel): List<TaggedColor>? {
         val colors = mutableListOf<List<TaggedColor>?>()
         coEvery {
-            clothingRepository.updateItemWithAttributes(any(), captureNullable(colors), any(), any(), any(), any())
+            clothingRepository.updateItemWithAttributes(any(), captureNullable(colors), any(), any(), any(), any(), any())
         } returns DataResult.Success(1)
         viewModel.save()
         advanceUntilIdle()
         return colors.single()
+    }
+
+    // ─── The photo on save (#248) ─────────────────────────────────────────────
+
+    /** Saves the edit-mode item and returns whether the repository was told to keep the stored photo. */
+    private fun TestScope.savedKeepPhoto(viewModel: ClothingFormViewModel): Boolean {
+        val keepPhoto = slot<Boolean>()
+        coEvery {
+            clothingRepository.updateItemWithAttributes(any(), any(), any(), any(), any(), any(), capture(keepPhoto))
+        } returns DataResult.Success(1)
+        viewModel.save()
+        advanceUntilIdle()
+        return keepPhoto.captured
+    }
+
+    @Test
+    fun `an edit that leaves the photo alone keeps the stored one`() = runTest {
+        stubEditItem(emptyList(), imagePath = "item.jpg")
+        val viewModel = editViewModel()
+
+        viewModel.onNameChange("Renamed shirt")
+
+        assertTrue(savedKeepPhoto(viewModel))
+    }
+
+    @Test
+    fun `an edit with a new photo writes it`() = runTest {
+        stubEditItem(emptyList(), imagePath = "item.jpg")
+        val viewModel = editViewModel()
+
+        viewModel.onImageSelected("content://media/picked/1")
+        advanceUntilIdle()
+
+        assertFalse(savedKeepPhoto(viewModel))
     }
 
     // ─── colors_curated on save (#128) ────────────────────────────────────────
@@ -575,7 +609,7 @@ class ClothingFormViewModelTest {
         val item = slot<ClothingItemEntity>()
         val colors = mutableListOf<List<TaggedColor>?>()
         coEvery {
-            clothingRepository.updateItemWithAttributes(capture(item), captureNullable(colors), any(), any(), any(), any())
+            clothingRepository.updateItemWithAttributes(capture(item), captureNullable(colors), any(), any(), any(), any(), any())
         } returns DataResult.Success(1)
         viewModel.save()
         advanceUntilIdle()
@@ -958,7 +992,7 @@ class ClothingFormViewModelTest {
         viewModel.save()
         advanceUntilIdle()
 
-        coVerify(exactly = 0) { clothingRepository.updateItemWithAttributes(any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { clothingRepository.updateItemWithAttributes(any(), any(), any(), any(), any(), any(), any()) }
         coVerify(exactly = 0) { clothingRepository.insertItemWithAttributes(any(), any(), any(), any(), any(), any()) }
     }
 

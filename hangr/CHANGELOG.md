@@ -9,6 +9,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 ## [Unreleased]
 
 ### Fixed
+- **Editing an item while backgrounds are being removed no longer loses its photo** (#248). Saving the edit put back the old photo's file, which was already deleted. The other way around, a photo you choose during the run is no longer replaced by the old one's cut-out.
 - **Photos taken upright no longer come in sideways** (#282). Photos you've already added stay as they are: open the item and pick the photo again.
 - **No more usage reports to Google** (#265). The full version uses Google's ML Kit for removing backgrounds, understanding dates and on-device AI, and that library reported when it was used. Google lists what it collects: the phone's model, the app's version, identifiers for the phone or installation, sizes, timings and the languages it recognized. The list names no photos or text, but doesn't say outright that they are left out. The sender is gone now, and the features work as before. The FOSS version never had it.
 - **A failed on-device AI setup says why in plain words** (#289), never with the library's own error text.

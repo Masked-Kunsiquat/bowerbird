@@ -124,7 +124,16 @@ class BatchSegmentationWorker(
                 var savedPath: String? = null
                 try {
                     savedPath = storageRepository.saveBitmap(masked, UUID.randomUUID().toString())
-                    clothingDao.updateItemImagePath(item.id, savedPath, clock.now())
+                    if (clothingDao.updateItemImagePath(item.id, from = originalPath, savedPath, clock.now()) == 0) {
+                        // Another photo was chosen (or the item deleted) meanwhile: that choice stands.
+                        log.d("BatchSeg: item ${item.id} has another photo by now; its cut-out is dropped")
+                        runCatching { storageRepository.deleteImage(savedPath) }
+                            .onFailure { log.d("BatchSeg: failed to delete unused cut-out $savedPath", it) }
+                        done++
+                        setProgress(workDataOf(KEY_DONE to done, KEY_TOTAL to total))
+                        setForeground(createForegroundInfo(done, total))
+                        continue
+                    }
                 } catch (e: Exception) {
                     // Best-effort cleanup of the orphaned PNG before re-throwing so
                     // the outer catch can count this item as failed.

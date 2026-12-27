@@ -60,7 +60,7 @@ class ClothingRepositoryVectorizeTest {
             val id = assertIs<DataResult.Success<Long>>(repo.insertItem(ClothingItemEntity(name = "Coat $i"))).data
             val item = assertIs<DataResult.Success<ClothingItemEntity>>(repo.getItemEntityById(id)).data
             assertIs<DataResult.Success<Int>>(
-                repo.updateItemWithAttributes(item.copy(name = "Wool coat $i"), null, emptyList(), emptyList(), emptyList(), emptyList()),
+                repo.updateItemWithAttributes(item.copy(name = "Wool coat $i"), null, emptyList(), emptyList(), emptyList(), emptyList(), keepPhoto = true),
             )
             assertNotNull(description(id), "update $i")
         }
