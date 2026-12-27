@@ -2,6 +2,7 @@ package com.closet.core.data
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.RoomDatabase
 
 private const val DATABASE_NAME = "closet.db"
 
@@ -22,6 +23,10 @@ fun ClothingDatabase.Companion.closeAndReset() {
         ClothingDatabaseHolder.instance = null
     }
 }
+
+/** A builder for a wardrobe in another file than the app's own, such as an unpacked backup. */
+fun ClothingDatabase.Companion.builderFor(context: Context, path: String): RoomDatabase.Builder<ClothingDatabase> =
+    Room.databaseBuilder<ClothingDatabase>(context.applicationContext, path).configureClosetDatabase()
 
 /**
  * Returns the singleton [ClothingDatabase] instance, creating it if needed. The file is

@@ -4,9 +4,11 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
+import java.nio.file.StandardOpenOption.READ
 import java.util.zip.ZipInputStream
 
 /**
@@ -66,6 +68,7 @@ class RestoreSwap(
         discard()
         beforeStep()
         move(unpacked, ready)
+        sync(filesDir)
     }
 
     /** Undoes a [commit] that [finish] has not acted on. */
@@ -82,11 +85,11 @@ class RestoreSwap(
     /**
      * Completes a committed restore, if there is one, and clears what an interrupted one left. When it
      * throws, the app must not go on: the wardrobe may be half replaced, and the next start replaces
-     * whatever is changed until then.
+     * whatever is changed until then. A leftover that can't be deleted harms nothing and doesn't throw.
      */
     fun finish(): Boolean {
-        delete(discarded)
-        delete(unpacked)
+        clear(discarded)
+        clear(unpacked)
         if (!ready.exists()) return false
 
         val database = File(ready, DATABASE)
@@ -112,8 +115,26 @@ class RestoreSwap(
             beforeStep()
             move(stored, current)
         }
-        delete(ready)
+        for (folder in listOf(databaseFile.parentFile, File(filesDir, "datastore"), filesDir)) sync(folder)
+        clear(ready)
         return true
+    }
+
+    private fun clear(leftover: File) {
+        try {
+            delete(leftover)
+        } catch (_: IOException) {
+            // Tried again at the next start, and by the next restore.
+        }
+    }
+
+    /** Asks for the renames in [folder] to be on the disk, where the system can do that for a folder. */
+    private fun sync(folder: File?) {
+        try {
+            if (folder != null) FileChannel.open(folder.toPath(), READ).use { it.force(true) }
+        } catch (_: IOException) {
+            // Not possible here (Windows): the renames still reach the disk in their order.
+        }
     }
 
     private fun move(from: File, to: File) {

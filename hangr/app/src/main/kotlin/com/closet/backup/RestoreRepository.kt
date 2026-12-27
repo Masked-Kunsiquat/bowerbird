@@ -3,11 +3,14 @@ package com.closet.backup
 import android.content.Context
 import android.net.Uri
 import com.closet.core.data.ClothingDatabase
+import com.closet.core.data.builderFor
 import com.closet.core.data.checkedSchemaVersion
+import com.closet.core.data.openOnce
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import timber.log.Timber
@@ -27,6 +30,8 @@ class RestoreRepository(
     suspend fun restore(sourceUri: Uri, onProgress: (BackupProgress) -> Unit): Result<Unit> {
         val swap = restoreSwap(context)
         var committed = false
+        // One at a time: they unpack into the same folder.
+        if (!running.tryLock()) return Result.failure(Exception("Another restore is still running"))
         return try {
             withContext(Dispatchers.IO) {
                 onProgress(BackupProgress.Running("Unpacking backup", 0, 0))
@@ -34,6 +39,7 @@ class RestoreRepository(
                 backup.use { swap.unpack(it) }
                 onProgress(BackupProgress.Running("Checking backup", 0, 0))
                 checkBackup(swap.unpacked, json, ClothingDatabase.VERSION, ::checkedSchemaVersion)
+                openLikeTheApp(File(swap.unpacked, RestoreSwap.DATABASE))
                 ensureActive()
                 swap.commit()
                 committed = true
@@ -50,7 +56,28 @@ class RestoreRepository(
         } finally {
             // Gone already when it was committed.
             swap.unpacked.deleteRecursively()
+            running.unlock()
         }
+    }
+
+    /**
+     * Opens the unpacked [database] as the app will after the restart, so one it can't use (tables
+     * missing, a migration that fails) is refused while the old wardrobe is still there. It is
+     * upgraded on the way.
+     */
+    private suspend fun openLikeTheApp(database: File) {
+        try {
+            ClothingDatabase.builderFor(context, database.path).openOnce()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw Exception("Invalid backup: hangr can't open its database", e)
+        }
+        if (File(database.path + "-wal").length() > 0) throw Exception("The backup's database could not be prepared")
+    }
+
+    private companion object {
+        val running = Mutex()
     }
 }
 

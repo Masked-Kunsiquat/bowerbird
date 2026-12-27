@@ -116,6 +116,7 @@ fun App(
     onShortcutConsumed: () -> Unit = {},
     onNavigateToBackup: (NavHostController) -> Unit = {},
     platformDestinations: NavGraphBuilder.(NavHostController) -> Unit = {},
+    overlay: @Composable () -> Unit = {},
 ) {
     val preferencesRepository: PreferencesRepository = koinInject()
     val accent = preferencesRepository.getAccent()
@@ -132,6 +133,7 @@ fun App(
             onNavigateToBackup = onNavigateToBackup,
             platformDestinations = platformDestinations,
         )
+        overlay()
     }
 }
 
