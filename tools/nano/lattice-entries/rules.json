@@ -1,0 +1,44 @@
+{
+ "gate": {
+  "question": "person_detail",
+  "at": 0.28,
+  "or_text": "@"
+ },
+ "routes": {
+  "person_detail": {
+   "mean": [
+    "person_detail"
+   ],
+   "at": 0.5
+  },
+  "birthday": {
+   "mean": [
+    "birthday"
+   ],
+   "at": 0.55,
+   "gated": true
+  },
+  "event": {
+   "mean": [
+    "alt_event_future",
+    "event_date"
+   ],
+   "at": 0.4,
+   "gated": true
+  },
+  "gift": {
+   "mean": [
+    "gift"
+   ],
+   "at": 0.6,
+   "gated": true
+  },
+  "keep_in_touch": {
+   "mean": [
+    "keep_in_touch"
+   ],
+   "at": 0.85,
+   "gated": true
+  }
+ }
+}

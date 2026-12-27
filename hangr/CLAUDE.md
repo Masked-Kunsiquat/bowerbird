@@ -83,6 +83,7 @@ features/chat/         — KMP module: wardrobe chat (commonMain repository, pro
 platform/gms/          — GMS/ML Kit implementations of feature capability interfaces (full flavor only)
 ../nano/core/          — KMP, shared with Lattice: `NanoInitializer`, `NanoInitResult`, `NanoSetupProblem`, `OnDeviceAiException` (codes only)
 ../nano/mlkit/         — Android, shared with Lattice: `MlKitNanoInitializer`, `GenAiErrors` (full flavor only, through platform/gms)
+../nano/lab/           — Android, shared with Lattice, full debug builds only: rounds of invented questions against Nano (../tools/nano/README.md)
 ```
 
 Module dependencies: `app` → `shared` → `features/*` → `core/ui` → `core/data`; `app (full)` → `platform/gms` → `features/*`. `nano/` lies at the repository's root and is in both apps' builds: it knows neither app, what it names from `libs` has to be in both version catalogs, and a change there runs both apps' checks. hangr words its codes in `core/data/ai/OnDeviceAiText.kt` and the settings strings.

@@ -1,0 +1,757 @@
+{"case": "fact-01", "unit": "whole", "ms": 378, "p": {"person_detail": 0.7861, "birthday": 0.0408, "gift": 0.4207, "keep_in_touch": 0.2456}}
+{"case": "fact-01", "unit": "whole", "ms": 111, "p": {"alt_event_future": 0.4813}}
+{"case": "fact-02", "unit": "whole", "ms": 112, "p": {"person_detail": 0.8727, "birthday": 0.0645, "gift": 0.3801, "keep_in_touch": 0.1915}}
+{"case": "fact-02", "unit": "whole", "ms": 110, "p": {"alt_event_future": 0.304}}
+{"case": "fact-03", "unit": "whole", "ms": 109, "p": {"person_detail": 0.9009, "birthday": 0.0544, "gift": 0.5165, "keep_in_touch": 0.3523}}
+{"case": "fact-03", "unit": "whole", "ms": 102, "p": {"alt_event_future": 0.5764}}
+{"case": "fact-04", "unit": "whole", "ms": 100, "p": {"person_detail": 0.8659, "birthday": 0.0509, "gift": 0.3815, "keep_in_touch": 0.4234}}
+{"case": "fact-04", "unit": "whole", "ms": 100, "p": {"alt_event_future": 0.3567}}
+{"case": "fact-05", "unit": "whole", "ms": 105, "p": {"person_detail": 0.8352, "birthday": 0.0681, "gift": 0.2877, "keep_in_touch": 0.4324}}
+{"case": "fact-05", "unit": "whole", "ms": 103, "p": {"alt_event_future": 0.3007}}
+{"case": "fact-06", "unit": "whole", "ms": 105, "p": {"person_detail": 0.8013, "birthday": 0.1042, "gift": 0.7739, "keep_in_touch": 0.4939}}
+{"case": "fact-06", "unit": "whole", "ms": 102, "p": {"alt_event_future": 0.572}}
+{"case": "fact-07", "unit": "whole", "ms": 116, "p": {"person_detail": 0.8557, "birthday": 0.0394, "gift": 0.2475, "keep_in_touch": 0.2499}}
+{"case": "fact-07", "unit": "whole", "ms": 153, "p": {"alt_event_future": 0.3809}}
+{"case": "fact-08", "unit": "whole", "ms": 107, "p": {"person_detail": 0.9228, "birthday": 0.0716, "gift": 0.3419, "keep_in_touch": 0.6742}}
+{"case": "fact-08", "unit": "whole", "ms": 119, "p": {"alt_event_future": 0.8849}}
+{"case": "fact-09", "unit": "whole", "ms": 124, "p": {"person_detail": 0.8511, "birthday": 0.0667, "gift": 0.3535, "keep_in_touch": 0.7095}}
+{"case": "fact-09", "unit": "whole", "ms": 135, "p": {"alt_event_future": 0.3884}}
+{"case": "fact-10", "unit": "whole", "ms": 121, "p": {"person_detail": 0.8546, "birthday": 0.0437, "gift": 0.159, "keep_in_touch": 0.7826}}
+{"case": "fact-10", "unit": "whole", "ms": 130, "p": {"alt_event_future": 0.2466}}
+{"case": "fact-11", "unit": "whole", "ms": 148, "p": {"person_detail": 0.8967, "birthday": 0.0444, "gift": 0.5614, "keep_in_touch": 0.3693}}
+{"case": "fact-11", "unit": "whole", "ms": 155, "p": {"alt_event_future": 0.3903}}
+{"case": "fact-12", "unit": "whole", "ms": 141, "p": {"person_detail": 0.8516, "birthday": 0.0758, "gift": 0.4544, "keep_in_touch": 0.3351}}
+{"case": "fact-12", "unit": "whole", "ms": 141, "p": {"alt_event_future": 0.242}}
+{"case": "fact-13", "unit": "whole", "ms": 127, "p": {"person_detail": 0.6631, "birthday": 0.0453, "gift": 0.3314, "keep_in_touch": 0.3473}}
+{"case": "fact-13", "unit": "whole", "ms": 125, "p": {"alt_event_future": 0.5327}}
+{"case": "fact-14", "unit": "whole", "ms": 121, "p": {"person_detail": 0.7841, "birthday": 0.1685, "gift": 0.5021, "keep_in_touch": 0.5466}}
+{"case": "fact-14", "unit": "whole", "ms": 119, "p": {"alt_event_future": 0.4987}}
+{"case": "fact-15", "unit": "whole", "ms": 137, "p": {"person_detail": 0.6887, "birthday": 0.0759, "gift": 0.4039, "keep_in_touch": 0.1201}}
+{"case": "fact-15", "unit": "whole", "ms": 139, "p": {"alt_event_future": 0.1898}}
+{"case": "fact-16", "unit": "whole", "ms": 133, "p": {"person_detail": 0.8371, "birthday": 0.048, "gift": 0.2116, "keep_in_touch": 0.3035}}
+{"case": "fact-16", "unit": "whole", "ms": 119, "p": {"alt_event_future": 0.2592}}
+{"case": "fact-17", "unit": "whole", "ms": 130, "p": {"person_detail": 0.4421, "birthday": 0.0533, "gift": 0.3756, "keep_in_touch": 0.3033}}
+{"case": "fact-17", "unit": "whole", "ms": 118, "p": {"alt_event_future": 0.3046}}
+{"case": "fact-18", "unit": "whole", "ms": 122, "p": {"person_detail": 0.5804, "birthday": 0.1584, "gift": 0.2902, "keep_in_touch": 0.4045}}
+{"case": "fact-18", "unit": "whole", "ms": 119, "p": {"alt_event_future": 0.3188}}
+{"case": "fact-19", "unit": "whole", "ms": 123, "p": {"person_detail": 0.85, "birthday": 0.0912, "gift": 0.3565, "keep_in_touch": 0.322}}
+{"case": "fact-19", "unit": "whole", "ms": 119, "p": {"alt_event_future": 0.3009}}
+{"case": "fact-20", "unit": "whole", "ms": 121, "p": {"person_detail": 0.7392, "birthday": 0.0395, "gift": 0.2423, "keep_in_touch": 0.1947}}
+{"case": "fact-20", "unit": "whole", "ms": 118, "p": {"alt_event_future": 0.2269}}
+{"case": "fact-21", "unit": "whole", "ms": 123, "p": {"person_detail": 0.7559, "birthday": 0.1059, "gift": 0.3361, "keep_in_touch": 0.6145}}
+{"case": "fact-21", "unit": "whole", "ms": 118, "p": {"alt_event_future": 0.4808}}
+{"case": "fact-22", "unit": "whole", "ms": 123, "p": {"person_detail": 0.8185, "birthday": 0.064, "gift": 0.5058, "keep_in_touch": 0.2187}}
+{"case": "fact-22", "unit": "whole", "ms": 116, "p": {"alt_event_future": 0.4662}}
+{"case": "fact-23", "unit": "whole", "ms": 123, "p": {"person_detail": 0.631, "birthday": 0.0601, "gift": 0.377, "keep_in_touch": 0.3414}}
+{"case": "fact-23", "unit": "whole", "ms": 120, "p": {"alt_event_future": 0.6169}}
+{"case": "fact-24", "unit": "whole", "ms": 121, "p": {"person_detail": 0.8239, "birthday": 0.0427, "gift": 0.2633, "keep_in_touch": 0.1463}}
+{"case": "fact-24", "unit": "whole", "ms": 119, "p": {"alt_event_future": 0.2816}}
+{"case": "birthday-01", "unit": "whole", "ms": 120, "p": {"person_detail": 0.7487, "birthday": 0.896, "gift": 0.2878, "keep_in_touch": 0.2461}}
+{"case": "birthday-01", "unit": "whole", "ms": 118, "p": {"alt_event_future": 0.2535}}
+{"case": "birthday-02", "unit": "whole", "ms": 122, "p": {"person_detail": 0.594, "birthday": 0.9203, "gift": 0.3862, "keep_in_touch": 0.4052}}
+{"case": "birthday-02", "unit": "whole", "ms": 116, "p": {"alt_event_future": 0.3716}}
+{"case": "birthday-03", "unit": "whole", "ms": 123, "p": {"person_detail": 0.8908, "birthday": 0.9646, "gift": 0.2252, "keep_in_touch": 0.2768}}
+{"case": "birthday-03", "unit": "whole", "ms": 120, "p": {"alt_event_future": 0.3006}}
+{"case": "birthday-04", "unit": "whole", "ms": 122, "p": {"person_detail": 0.8393, "birthday": 0.9053, "gift": 0.3411, "keep_in_touch": 0.2198}}
+{"case": "birthday-04", "unit": "whole", "ms": 116, "p": {"alt_event_future": 0.4793}}
+{"case": "birthday-05", "unit": "whole", "ms": 128, "p": {"person_detail": 0.8677, "birthday": 0.9446, "gift": 0.4479, "keep_in_touch": 0.4415}}
+{"case": "birthday-05", "unit": "whole", "ms": 134, "p": {"alt_event_future": 0.5968}}
+{"case": "birthday-06", "unit": "whole", "ms": 146, "p": {"person_detail": 0.8912, "birthday": 0.9171, "gift": 0.3372, "keep_in_touch": 0.3268}}
+{"case": "birthday-06", "unit": "whole", "ms": 151, "p": {"alt_event_future": 0.2082}}
+{"case": "birthday-07", "unit": "whole", "ms": 142, "p": {"person_detail": 0.7756, "birthday": 0.7221, "gift": 0.4383, "keep_in_touch": 0.8055}}
+{"case": "birthday-07", "unit": "whole", "ms": 140, "p": {"alt_event_future": 0.2908}}
+{"case": "birthday-08", "unit": "whole", "ms": 143, "p": {"person_detail": 0.4775, "birthday": 0.9544, "gift": 0.3175, "keep_in_touch": 0.3881}}
+{"case": "birthday-08", "unit": "whole", "ms": 144, "p": {"alt_event_future": 0.3947}}
+{"case": "birthday-09", "unit": "whole", "ms": 142, "p": {"person_detail": 0.923, "birthday": 0.9624, "gift": 0.5841, "keep_in_touch": 0.438}}
+{"case": "birthday-09", "unit": "whole", "ms": 136, "p": {"alt_event_future": 0.6666}}
+{"case": "birthday-10", "unit": "whole", "ms": 137, "p": {"person_detail": 0.6392, "birthday": 0.8162, "gift": 0.2951, "keep_in_touch": 0.305}}
+{"case": "birthday-10", "unit": "whole", "ms": 155, "p": {"alt_event_future": 0.3084}}
+{"case": "birthday-11", "unit": "whole", "ms": 144, "p": {"person_detail": 0.8295, "birthday": 0.8482, "gift": 0.28, "keep_in_touch": 0.9041}}
+{"case": "birthday-11", "unit": "whole", "ms": 135, "p": {"alt_event_future": 0.3394}}
+{"case": "birthday-12", "unit": "whole", "ms": 160, "p": {"person_detail": 0.7209, "birthday": 0.5599, "gift": 0.2805, "keep_in_touch": 0.6721}}
+{"case": "birthday-12", "unit": "whole", "ms": 147, "p": {"alt_event_future": 0.3424}}
+{"case": "birthday-13", "unit": "whole", "ms": 142, "p": {"person_detail": 0.8101, "birthday": 0.9158, "gift": 0.3589, "keep_in_touch": 0.3739}}
+{"case": "birthday-13", "unit": "whole", "ms": 148, "p": {"alt_event_future": 0.5144}}
+{"case": "birthday-14", "unit": "whole", "ms": 154, "p": {"person_detail": 0.5896, "birthday": 0.8832, "gift": 0.396, "keep_in_touch": 0.1479}}
+{"case": "birthday-14", "unit": "whole", "ms": 124, "p": {"alt_event_future": 0.3155}}
+{"case": "birthday-15", "unit": "whole", "ms": 127, "p": {"person_detail": 0.4935, "birthday": 0.9094, "gift": 0.4112, "keep_in_touch": 0.4976}}
+{"case": "birthday-15", "unit": "whole", "ms": 128, "p": {"alt_event_future": 0.6489}}
+{"case": "birthday-16", "unit": "whole", "ms": 134, "p": {"person_detail": 0.7899, "birthday": 0.7906, "gift": 0.3481, "keep_in_touch": 0.2556}}
+{"case": "birthday-16", "unit": "whole", "ms": 141, "p": {"alt_event_future": 0.5151}}
+{"case": "birthday-17", "unit": "whole", "ms": 141, "p": {"person_detail": 0.874, "birthday": 0.9062, "gift": 0.3679, "keep_in_touch": 0.7496}}
+{"case": "birthday-17", "unit": "whole", "ms": 135, "p": {"alt_event_future": 0.2124}}
+{"case": "birthday-18", "unit": "whole", "ms": 148, "p": {"person_detail": 0.8252, "birthday": 0.9207, "gift": 0.452, "keep_in_touch": 0.747}}
+{"case": "birthday-18", "unit": "whole", "ms": 160, "p": {"alt_event_future": 0.661}}
+{"case": "birthday-19", "unit": "whole", "ms": 148, "p": {"person_detail": 0.8293, "birthday": 0.5657, "gift": 0.409, "keep_in_touch": 0.3705}}
+{"case": "birthday-19", "unit": "whole", "ms": 143, "p": {"alt_event_future": 0.5944}}
+{"case": "birthday-20", "unit": "whole", "ms": 124, "p": {"person_detail": 0.8587, "birthday": 0.8884, "gift": 0.3898, "keep_in_touch": 0.14}}
+{"case": "birthday-20", "unit": "whole", "ms": 133, "p": {"alt_event_future": 0.2177}}
+{"case": "birthday-21", "unit": "whole", "ms": 137, "p": {"person_detail": 0.8688, "birthday": 0.9621, "gift": 0.3022, "keep_in_touch": 0.3315}}
+{"case": "birthday-21", "unit": "whole", "ms": 152, "p": {"alt_event_future": 0.3066}}
+{"case": "birthday-22", "unit": "whole", "ms": 143, "p": {"person_detail": 0.787, "birthday": 0.921, "gift": 0.204, "keep_in_touch": 0.1692}}
+{"case": "birthday-22", "unit": "whole", "ms": 147, "p": {"alt_event_future": 0.2676}}
+{"case": "birthday-23", "unit": "whole", "ms": 148, "p": {"person_detail": 0.8098, "birthday": 0.9577, "gift": 0.5823, "keep_in_touch": 0.2149}}
+{"case": "birthday-23", "unit": "whole", "ms": 134, "p": {"alt_event_future": 0.4336}}
+{"case": "birthday-24", "unit": "whole", "ms": 142, "p": {"person_detail": 0.7772, "birthday": 0.9173, "gift": 0.5077, "keep_in_touch": 0.2923}}
+{"case": "birthday-24", "unit": "whole", "ms": 136, "p": {"alt_event_future": 0.685}}
+{"case": "event-01", "unit": "whole", "ms": 137, "p": {"person_detail": 0.756, "birthday": 0.0545, "gift": 0.3586, "keep_in_touch": 0.432}}
+{"case": "event-01", "unit": "whole", "ms": 139, "p": {"alt_event_future": 0.346}}
+{"case": "event-02", "unit": "whole", "ms": 148, "p": {"person_detail": 0.8649, "birthday": 0.0603, "gift": 0.3985, "keep_in_touch": 0.2475}}
+{"case": "event-02", "unit": "whole", "ms": 151, "p": {"alt_event_future": 0.6663}}
+{"case": "event-03", "unit": "whole", "ms": 147, "p": {"person_detail": 0.5627, "birthday": 0.0554, "gift": 0.2252, "keep_in_touch": 0.145}}
+{"case": "event-03", "unit": "whole", "ms": 134, "p": {"alt_event_future": 0.5199}}
+{"case": "event-04", "unit": "whole", "ms": 150, "p": {"person_detail": 0.7882, "birthday": 0.0831, "gift": 0.3226, "keep_in_touch": 0.1528}}
+{"case": "event-04", "unit": "whole", "ms": 147, "p": {"alt_event_future": 0.4654}}
+{"case": "event-05", "unit": "whole", "ms": 165, "p": {"person_detail": 0.8553, "birthday": 0.1708, "gift": 0.4616, "keep_in_touch": 0.1957}}
+{"case": "event-05", "unit": "whole", "ms": 149, "p": {"alt_event_future": 0.7669}}
+{"case": "event-06", "unit": "whole", "ms": 152, "p": {"person_detail": 0.8286, "birthday": 0.0404, "gift": 0.3312, "keep_in_touch": 0.1992}}
+{"case": "event-06", "unit": "whole", "ms": 149, "p": {"alt_event_future": 0.411}}
+{"case": "event-07", "unit": "whole", "ms": 155, "p": {"person_detail": 0.6272, "birthday": 0.0482, "gift": 0.4177, "keep_in_touch": 0.0989}}
+{"case": "event-07", "unit": "whole", "ms": 147, "p": {"alt_event_future": 0.5085}}
+{"case": "event-08", "unit": "whole", "ms": 143, "p": {"person_detail": 0.8589, "birthday": 0.1123, "gift": 0.3409, "keep_in_touch": 0.2121}}
+{"case": "event-08", "unit": "whole", "ms": 122, "p": {"alt_event_future": 0.431}}
+{"case": "event-09", "unit": "whole", "ms": 129, "p": {"person_detail": 0.8518, "birthday": 0.0533, "gift": 0.2437, "keep_in_touch": 0.1098}}
+{"case": "event-09", "unit": "whole", "ms": 127, "p": {"alt_event_future": 0.4237}}
+{"case": "event-10", "unit": "whole", "ms": 142, "p": {"person_detail": 0.8317, "birthday": 0.0566, "gift": 0.2611, "keep_in_touch": 0.2611}}
+{"case": "event-10", "unit": "whole", "ms": 131, "p": {"alt_event_future": 0.4653}}
+{"case": "event-11", "unit": "whole", "ms": 132, "p": {"person_detail": 0.6652, "birthday": 0.0369, "gift": 0.3399, "keep_in_touch": 0.5333}}
+{"case": "event-11", "unit": "whole", "ms": 125, "p": {"alt_event_future": 0.793}}
+{"case": "event-12", "unit": "whole", "ms": 130, "p": {"person_detail": 0.8193, "birthday": 0.0624, "gift": 0.4218, "keep_in_touch": 0.8048}}
+{"case": "event-12", "unit": "whole", "ms": 142, "p": {"alt_event_future": 0.4142}}
+{"case": "event-13", "unit": "whole", "ms": 134, "p": {"person_detail": 0.768, "birthday": 0.0648, "gift": 0.1959, "keep_in_touch": 0.1806}}
+{"case": "event-13", "unit": "whole", "ms": 122, "p": {"alt_event_future": 0.8249}}
+{"case": "event-14", "unit": "whole", "ms": 119, "p": {"person_detail": 0.8415, "birthday": 0.1278, "gift": 0.466, "keep_in_touch": 0.2578}}
+{"case": "event-14", "unit": "whole", "ms": 123, "p": {"alt_event_future": 0.4927}}
+{"case": "event-15", "unit": "whole", "ms": 138, "p": {"person_detail": 0.6626, "birthday": 0.0657, "gift": 0.2816, "keep_in_touch": 0.5542}}
+{"case": "event-15", "unit": "whole", "ms": 127, "p": {"alt_event_future": 0.4907}}
+{"case": "event-16", "unit": "whole", "ms": 122, "p": {"person_detail": 0.5153, "birthday": 0.0641, "gift": 0.3104, "keep_in_touch": 0.4445}}
+{"case": "event-16", "unit": "whole", "ms": 131, "p": {"alt_event_future": 0.3503}}
+{"case": "event-17", "unit": "whole", "ms": 131, "p": {"person_detail": 0.8678, "birthday": 0.0673, "gift": 0.4863, "keep_in_touch": 0.2726}}
+{"case": "event-17", "unit": "whole", "ms": 117, "p": {"alt_event_future": 0.4552}}
+{"case": "event-18", "unit": "whole", "ms": 124, "p": {"person_detail": 0.8733, "birthday": 0.0619, "gift": 0.7861, "keep_in_touch": 0.2067}}
+{"case": "event-18", "unit": "whole", "ms": 130, "p": {"alt_event_future": 0.772}}
+{"case": "event-19", "unit": "whole", "ms": 137, "p": {"person_detail": 0.3356, "birthday": 0.0573, "gift": 0.2239, "keep_in_touch": 0.2763}}
+{"case": "event-19", "unit": "whole", "ms": 130, "p": {"alt_event_future": 0.3518}}
+{"case": "event-20", "unit": "whole", "ms": 120, "p": {"person_detail": 0.8793, "birthday": 0.1685, "gift": 0.4642, "keep_in_touch": 0.2581}}
+{"case": "event-20", "unit": "whole", "ms": 137, "p": {"alt_event_future": 0.8842}}
+{"case": "event-21", "unit": "whole", "ms": 135, "p": {"person_detail": 0.7805, "birthday": 0.0444, "gift": 0.292, "keep_in_touch": 0.3805}}
+{"case": "event-21", "unit": "whole", "ms": 125, "p": {"alt_event_future": 0.8539}}
+{"case": "event-22", "unit": "whole", "ms": 131, "p": {"person_detail": 0.8262, "birthday": 0.047, "gift": 0.3054, "keep_in_touch": 0.3233}}
+{"case": "event-22", "unit": "whole", "ms": 127, "p": {"alt_event_future": 0.4904}}
+{"case": "event-23", "unit": "whole", "ms": 129, "p": {"person_detail": 0.8311, "birthday": 0.0612, "gift": 0.5287, "keep_in_touch": 0.2715}}
+{"case": "event-23", "unit": "whole", "ms": 121, "p": {"alt_event_future": 0.6857}}
+{"case": "event-24", "unit": "whole", "ms": 132, "p": {"person_detail": 0.8601, "birthday": 0.0908, "gift": 0.4001, "keep_in_touch": 0.46}}
+{"case": "event-24", "unit": "whole", "ms": 126, "p": {"alt_event_future": 0.6571}}
+{"case": "event-25", "unit": "whole", "ms": 125, "p": {"person_detail": 0.741, "birthday": 0.0592, "gift": 0.2366, "keep_in_touch": 0.1561}}
+{"case": "event-25", "unit": "whole", "ms": 121, "p": {"alt_event_future": 0.4981}}
+{"case": "event-26", "unit": "whole", "ms": 133, "p": {"person_detail": 0.8333, "birthday": 0.1392, "gift": 0.3782, "keep_in_touch": 0.4271}}
+{"case": "event-26", "unit": "whole", "ms": 124, "p": {"alt_event_future": 0.5473}}
+{"case": "event-27", "unit": "whole", "ms": 122, "p": {"person_detail": 0.809, "birthday": 0.0675, "gift": 0.6212, "keep_in_touch": 0.7452}}
+{"case": "event-27", "unit": "whole", "ms": 129, "p": {"alt_event_future": 0.8517}}
+{"case": "event-28", "unit": "whole", "ms": 129, "p": {"person_detail": 0.7018, "birthday": 0.0471, "gift": 0.278, "keep_in_touch": 0.1482}}
+{"case": "event-28", "unit": "whole", "ms": 131, "p": {"alt_event_future": 0.7527}}
+{"case": "gift-01", "unit": "whole", "ms": 141, "p": {"person_detail": 0.9192, "birthday": 0.0385, "gift": 0.7061, "keep_in_touch": 0.2818}}
+{"case": "gift-01", "unit": "whole", "ms": 133, "p": {"alt_event_future": 0.3465}}
+{"case": "gift-02", "unit": "whole", "ms": 164, "p": {"person_detail": 0.7147, "birthday": 0.1059, "gift": 0.8453, "keep_in_touch": 0.5465}}
+{"case": "gift-02", "unit": "whole", "ms": 160, "p": {"alt_event_future": 0.4149}}
+{"case": "gift-03", "unit": "whole", "ms": 159, "p": {"person_detail": 0.6885, "birthday": 0.0494, "gift": 0.8147, "keep_in_touch": 0.197}}
+{"case": "gift-03", "unit": "whole", "ms": 160, "p": {"alt_event_future": 0.1931}}
+{"case": "gift-04", "unit": "whole", "ms": 160, "p": {"person_detail": 0.5648, "birthday": 0.0484, "gift": 0.2955, "keep_in_touch": 0.2141}}
+{"case": "gift-04", "unit": "whole", "ms": 141, "p": {"alt_event_future": 0.1959}}
+{"case": "gift-05", "unit": "whole", "ms": 146, "p": {"person_detail": 0.6791, "birthday": 0.0504, "gift": 0.4208, "keep_in_touch": 0.4383}}
+{"case": "gift-05", "unit": "whole", "ms": 161, "p": {"alt_event_future": 0.2557}}
+{"case": "gift-06", "unit": "whole", "ms": 152, "p": {"person_detail": 0.8571, "birthday": 0.0435, "gift": 0.8643, "keep_in_touch": 0.2475}}
+{"case": "gift-06", "unit": "whole", "ms": 137, "p": {"alt_event_future": 0.3127}}
+{"case": "gift-07", "unit": "whole", "ms": 153, "p": {"person_detail": 0.6781, "birthday": 0.0546, "gift": 0.9058, "keep_in_touch": 0.1396}}
+{"case": "gift-07", "unit": "whole", "ms": 146, "p": {"alt_event_future": 0.1997}}
+{"case": "gift-08", "unit": "whole", "ms": 147, "p": {"person_detail": 0.8288, "birthday": 0.0733, "gift": 0.6879, "keep_in_touch": 0.2626}}
+{"case": "gift-08", "unit": "whole", "ms": 126, "p": {"alt_event_future": 0.53}}
+{"case": "gift-09", "unit": "whole", "ms": 129, "p": {"person_detail": 0.6521, "birthday": 0.0484, "gift": 0.9193, "keep_in_touch": 0.3628}}
+{"case": "gift-09", "unit": "whole", "ms": 130, "p": {"alt_event_future": 0.1947}}
+{"case": "gift-10", "unit": "whole", "ms": 140, "p": {"person_detail": 0.8577, "birthday": 0.0521, "gift": 0.7332, "keep_in_touch": 0.2334}}
+{"case": "gift-10", "unit": "whole", "ms": 144, "p": {"alt_event_future": 0.3497}}
+{"case": "gift-11", "unit": "whole", "ms": 155, "p": {"person_detail": 0.8727, "birthday": 0.0968, "gift": 0.7744, "keep_in_touch": 0.6143}}
+{"case": "gift-11", "unit": "whole", "ms": 144, "p": {"alt_event_future": 0.3858}}
+{"case": "gift-12", "unit": "whole", "ms": 155, "p": {"person_detail": 0.8459, "birthday": 0.0436, "gift": 0.2878, "keep_in_touch": 0.2678}}
+{"case": "gift-12", "unit": "whole", "ms": 160, "p": {"alt_event_future": 0.4242}}
+{"case": "gift-13", "unit": "whole", "ms": 157, "p": {"person_detail": 0.7654, "birthday": 0.0637, "gift": 0.4533, "keep_in_touch": 0.5039}}
+{"case": "gift-13", "unit": "whole", "ms": 142, "p": {"alt_event_future": 0.2059}}
+{"case": "gift-14", "unit": "whole", "ms": 153, "p": {"person_detail": 0.8275, "birthday": 0.0884, "gift": 0.9259, "keep_in_touch": 0.1556}}
+{"case": "gift-14", "unit": "whole", "ms": 136, "p": {"alt_event_future": 0.2663}}
+{"case": "gift-15", "unit": "whole", "ms": 151, "p": {"person_detail": 0.7791, "birthday": 0.0446, "gift": 0.896, "keep_in_touch": 0.4033}}
+{"case": "gift-15", "unit": "whole", "ms": 162, "p": {"alt_event_future": 0.1458}}
+{"case": "gift-16", "unit": "whole", "ms": 137, "p": {"person_detail": 0.4524, "birthday": 0.0402, "gift": 0.8187, "keep_in_touch": 0.1151}}
+{"case": "gift-16", "unit": "whole", "ms": 142, "p": {"alt_event_future": 0.14}}
+{"case": "gift-17", "unit": "whole", "ms": 147, "p": {"person_detail": 0.5584, "birthday": 0.122, "gift": 0.8066, "keep_in_touch": 0.6908}}
+{"case": "gift-17", "unit": "whole", "ms": 130, "p": {"alt_event_future": 0.7605}}
+{"case": "gift-18", "unit": "whole", "ms": 128, "p": {"person_detail": 0.733, "birthday": 0.0353, "gift": 0.8326, "keep_in_touch": 0.0925}}
+{"case": "gift-18", "unit": "whole", "ms": 133, "p": {"alt_event_future": 0.196}}
+{"case": "gift-19", "unit": "whole", "ms": 136, "p": {"person_detail": 0.5211, "birthday": 0.1312, "gift": 0.9296, "keep_in_touch": 0.5192}}
+{"case": "gift-19", "unit": "whole", "ms": 129, "p": {"alt_event_future": 0.2233}}
+{"case": "gift-20", "unit": "whole", "ms": 143, "p": {"person_detail": 0.7277, "birthday": 0.0668, "gift": 0.8122, "keep_in_touch": 0.629}}
+{"case": "gift-20", "unit": "whole", "ms": 138, "p": {"alt_event_future": 0.2197}}
+{"case": "gift-21", "unit": "whole", "ms": 149, "p": {"person_detail": 0.7981, "birthday": 0.0379, "gift": 0.6338, "keep_in_touch": 0.1538}}
+{"case": "gift-21", "unit": "whole", "ms": 153, "p": {"alt_event_future": 0.1922}}
+{"case": "gift-22", "unit": "whole", "ms": 142, "p": {"person_detail": 0.8876, "birthday": 0.0532, "gift": 0.4927, "keep_in_touch": 0.1327}}
+{"case": "gift-22", "unit": "whole", "ms": 140, "p": {"alt_event_future": 0.3193}}
+{"case": "gift-23", "unit": "whole", "ms": 153, "p": {"person_detail": 0.7893, "birthday": 0.066, "gift": 0.8125, "keep_in_touch": 0.3233}}
+{"case": "gift-23", "unit": "whole", "ms": 136, "p": {"alt_event_future": 0.3163}}
+{"case": "gift-24", "unit": "whole", "ms": 148, "p": {"person_detail": 0.7559, "birthday": 0.0445, "gift": 0.8931, "keep_in_touch": 0.1408}}
+{"case": "gift-24", "unit": "whole", "ms": 137, "p": {"alt_event_future": 0.2814}}
+{"case": "gift-25", "unit": "whole", "ms": 154, "p": {"person_detail": 0.6164, "birthday": 0.0431, "gift": 0.3191, "keep_in_touch": 0.2098}}
+{"case": "gift-25", "unit": "whole", "ms": 152, "p": {"alt_event_future": 0.2329}}
+{"case": "gift-26", "unit": "whole", "ms": 156, "p": {"person_detail": 0.426, "birthday": 0.0448, "gift": 0.3896, "keep_in_touch": 0.2341}}
+{"case": "gift-26", "unit": "whole", "ms": 144, "p": {"alt_event_future": 0.2453}}
+{"case": "gift-27", "unit": "whole", "ms": 150, "p": {"person_detail": 0.3941, "birthday": 0.0411, "gift": 0.8787, "keep_in_touch": 0.2629}}
+{"case": "gift-27", "unit": "whole", "ms": 159, "p": {"alt_event_future": 0.3012}}
+{"case": "gift-28", "unit": "whole", "ms": 148, "p": {"person_detail": 0.8103, "birthday": 0.0443, "gift": 0.8245, "keep_in_touch": 0.2676}}
+{"case": "gift-28", "unit": "whole", "ms": 155, "p": {"alt_event_future": 0.382}}
+{"case": "keep-01", "unit": "whole", "ms": 144, "p": {"person_detail": 0.7867, "birthday": 0.0891, "gift": 0.2115, "keep_in_touch": 0.8983}}
+{"case": "keep-01", "unit": "whole", "ms": 139, "p": {"alt_event_future": 0.3597}}
+{"case": "keep-02", "unit": "whole", "ms": 155, "p": {"person_detail": 0.3621, "birthday": 0.0678, "gift": 0.2391, "keep_in_touch": 0.9754}}
+{"case": "keep-02", "unit": "whole", "ms": 144, "p": {"alt_event_future": 0.2268}}
+{"case": "keep-03", "unit": "whole", "ms": 154, "p": {"person_detail": 0.4641, "birthday": 0.2376, "gift": 0.3191, "keep_in_touch": 0.9445}}
+{"case": "keep-03", "unit": "whole", "ms": 141, "p": {"alt_event_future": 0.4708}}
+{"case": "keep-04", "unit": "whole", "ms": 143, "p": {"person_detail": 0.8189, "birthday": 0.0821, "gift": 0.4246, "keep_in_touch": 0.8981}}
+{"case": "keep-04", "unit": "whole", "ms": 128, "p": {"alt_event_future": 0.194}}
+{"case": "keep-05", "unit": "whole", "ms": 129, "p": {"person_detail": 0.3122, "birthday": 0.1481, "gift": 0.2511, "keep_in_touch": 0.9551}}
+{"case": "keep-05", "unit": "whole", "ms": 128, "p": {"alt_event_future": 0.3628}}
+{"case": "keep-06", "unit": "whole", "ms": 145, "p": {"person_detail": 0.6415, "birthday": 0.0911, "gift": 0.5624, "keep_in_touch": 0.969}}
+{"case": "keep-06", "unit": "whole", "ms": 144, "p": {"alt_event_future": 0.4096}}
+{"case": "keep-07", "unit": "whole", "ms": 148, "p": {"person_detail": 0.7477, "birthday": 0.5281, "gift": 0.2881, "keep_in_touch": 0.9224}}
+{"case": "keep-07", "unit": "whole", "ms": 139, "p": {"alt_event_future": 0.5213}}
+{"case": "keep-08", "unit": "whole", "ms": 147, "p": {"person_detail": 0.8274, "birthday": 0.1036, "gift": 0.2907, "keep_in_touch": 0.923}}
+{"case": "keep-08", "unit": "whole", "ms": 136, "p": {"alt_event_future": 0.4024}}
+{"case": "keep-09", "unit": "whole", "ms": 156, "p": {"person_detail": 0.851, "birthday": 0.1344, "gift": 0.4233, "keep_in_touch": 0.9606}}
+{"case": "keep-09", "unit": "whole", "ms": 138, "p": {"alt_event_future": 0.1983}}
+{"case": "keep-10", "unit": "whole", "ms": 140, "p": {"person_detail": 0.8528, "birthday": 0.0593, "gift": 0.4118, "keep_in_touch": 0.9695}}
+{"case": "keep-10", "unit": "whole", "ms": 139, "p": {"alt_event_future": 0.2314}}
+{"case": "keep-11", "unit": "whole", "ms": 145, "p": {"person_detail": 0.6063, "birthday": 0.1037, "gift": 0.2497, "keep_in_touch": 0.9395}}
+{"case": "keep-11", "unit": "whole", "ms": 128, "p": {"alt_event_future": 0.3455}}
+{"case": "keep-12", "unit": "whole", "ms": 125, "p": {"person_detail": 0.5279, "birthday": 0.1022, "gift": 0.339, "keep_in_touch": 0.9393}}
+{"case": "keep-12", "unit": "whole", "ms": 143, "p": {"alt_event_future": 0.3418}}
+{"case": "keep-13", "unit": "whole", "ms": 172, "p": {"person_detail": 0.8583, "birthday": 0.0894, "gift": 0.3375, "keep_in_touch": 0.9367}}
+{"case": "keep-13", "unit": "whole", "ms": 135, "p": {"alt_event_future": 0.3254}}
+{"case": "keep-14", "unit": "whole", "ms": 147, "p": {"person_detail": 0.8347, "birthday": 0.0555, "gift": 0.3256, "keep_in_touch": 0.9062}}
+{"case": "keep-14", "unit": "whole", "ms": 139, "p": {"alt_event_future": 0.2815}}
+{"case": "keep-15", "unit": "whole", "ms": 155, "p": {"person_detail": 0.7232, "birthday": 0.164, "gift": 0.4532, "keep_in_touch": 0.9377}}
+{"case": "keep-15", "unit": "whole", "ms": 143, "p": {"alt_event_future": 0.2965}}
+{"case": "keep-16", "unit": "whole", "ms": 157, "p": {"person_detail": 0.4302, "birthday": 0.1319, "gift": 0.3411, "keep_in_touch": 0.9449}}
+{"case": "keep-16", "unit": "whole", "ms": 144, "p": {"alt_event_future": 0.4585}}
+{"case": "keep-17", "unit": "whole", "ms": 145, "p": {"person_detail": 0.2917, "birthday": 0.1143, "gift": 0.408, "keep_in_touch": 0.9661}}
+{"case": "keep-17", "unit": "whole", "ms": 150, "p": {"alt_event_future": 0.4085}}
+{"case": "keep-18", "unit": "whole", "ms": 149, "p": {"person_detail": 0.7505, "birthday": 0.1159, "gift": 0.3012, "keep_in_touch": 0.7933}}
+{"case": "keep-18", "unit": "whole", "ms": 134, "p": {"alt_event_future": 0.4804}}
+{"case": "keep-19", "unit": "whole", "ms": 134, "p": {"person_detail": 0.8502, "birthday": 0.1191, "gift": 0.3052, "keep_in_touch": 0.9487}}
+{"case": "keep-19", "unit": "whole", "ms": 133, "p": {"alt_event_future": 0.2885}}
+{"case": "keep-20", "unit": "whole", "ms": 125, "p": {"person_detail": 0.6306, "birthday": 0.1026, "gift": 0.5153, "keep_in_touch": 0.8941}}
+{"case": "keep-20", "unit": "whole", "ms": 113, "p": {"alt_event_future": 0.2765}}
+{"case": "keep-21", "unit": "whole", "ms": 137, "p": {"person_detail": 0.9087, "birthday": 0.0705, "gift": 0.2044, "keep_in_touch": 0.8893}}
+{"case": "keep-21", "unit": "whole", "ms": 120, "p": {"alt_event_future": 0.3671}}
+{"case": "keep-22", "unit": "whole", "ms": 121, "p": {"person_detail": 0.4011, "birthday": 0.0719, "gift": 0.3024, "keep_in_touch": 0.9596}}
+{"case": "keep-22", "unit": "whole", "ms": 119, "p": {"alt_event_future": 0.2406}}
+{"case": "keep-23", "unit": "whole", "ms": 124, "p": {"person_detail": 0.4742, "birthday": 0.073, "gift": 0.2401, "keep_in_touch": 0.923}}
+{"case": "keep-23", "unit": "whole", "ms": 124, "p": {"alt_event_future": 0.2801}}
+{"case": "keep-24", "unit": "whole", "ms": 126, "p": {"person_detail": 0.7758, "birthday": 0.0921, "gift": 0.3641, "keep_in_touch": 0.899}}
+{"case": "keep-24", "unit": "whole", "ms": 123, "p": {"alt_event_future": 0.2803}}
+{"case": "keep-25", "unit": "whole", "ms": 126, "p": {"person_detail": 0.6375, "birthday": 0.0958, "gift": 0.463, "keep_in_touch": 0.8883}}
+{"case": "keep-25", "unit": "whole", "ms": 122, "p": {"alt_event_future": 0.25}}
+{"case": "keep-26", "unit": "whole", "ms": 125, "p": {"person_detail": 0.8655, "birthday": 0.0937, "gift": 0.3839, "keep_in_touch": 0.9281}}
+{"case": "keep-26", "unit": "whole", "ms": 120, "p": {"alt_event_future": 0.375}}
+{"case": "keep-27", "unit": "whole", "ms": 127, "p": {"person_detail": 0.8663, "birthday": 0.2275, "gift": 0.4102, "keep_in_touch": 0.9405}}
+{"case": "keep-27", "unit": "whole", "ms": 122, "p": {"alt_event_future": 0.509}}
+{"case": "keep-28", "unit": "whole", "ms": 130, "p": {"person_detail": 0.663, "birthday": 0.0692, "gift": 0.2098, "keep_in_touch": 0.9109}}
+{"case": "keep-28", "unit": "whole", "ms": 122, "p": {"alt_event_future": 0.3079}}
+{"case": "self-01", "unit": "whole", "ms": 128, "p": {"person_detail": 0.2835, "birthday": 0.0723, "gift": 0.2404, "keep_in_touch": 0.5194}}
+{"case": "self-01", "unit": "whole", "ms": 129, "p": {"alt_event_future": 0.3081}}
+{"case": "self-02", "unit": "whole", "ms": 126, "p": {"person_detail": 0.0902, "birthday": 0.0358, "gift": 0.2026, "keep_in_touch": 0.371}}
+{"case": "self-02", "unit": "whole", "ms": 121, "p": {"alt_event_future": 0.2202}}
+{"case": "self-03", "unit": "whole", "ms": 124, "p": {"person_detail": 0.1502, "birthday": 0.049, "gift": 0.2511, "keep_in_touch": 0.2815}}
+{"case": "self-03", "unit": "whole", "ms": 131, "p": {"alt_event_future": 0.3389}}
+{"case": "self-04", "unit": "whole", "ms": 127, "p": {"person_detail": 0.1747, "birthday": 0.0507, "gift": 0.3683, "keep_in_touch": 0.2569}}
+{"case": "self-04", "unit": "whole", "ms": 122, "p": {"alt_event_future": 0.2759}}
+{"case": "self-05", "unit": "whole", "ms": 142, "p": {"person_detail": 0.1794, "birthday": 0.0675, "gift": 0.4355, "keep_in_touch": 0.3156}}
+{"case": "self-05", "unit": "whole", "ms": 137, "p": {"alt_event_future": 0.2746}}
+{"case": "self-06", "unit": "whole", "ms": 125, "p": {"person_detail": 0.1264, "birthday": 0.0347, "gift": 0.2311, "keep_in_touch": 0.1841}}
+{"case": "self-06", "unit": "whole", "ms": 130, "p": {"alt_event_future": 0.3595}}
+{"case": "self-07", "unit": "whole", "ms": 143, "p": {"person_detail": 0.1594, "birthday": 0.0303, "gift": 0.4986, "keep_in_touch": 0.1089}}
+{"case": "self-07", "unit": "whole", "ms": 148, "p": {"alt_event_future": 0.1426}}
+{"case": "self-08", "unit": "whole", "ms": 145, "p": {"person_detail": 0.1666, "birthday": 0.0682, "gift": 0.2363, "keep_in_touch": 0.5184}}
+{"case": "self-08", "unit": "whole", "ms": 148, "p": {"alt_event_future": 0.3867}}
+{"case": "self-09", "unit": "whole", "ms": 156, "p": {"person_detail": 0.6809, "birthday": 0.1601, "gift": 0.6414, "keep_in_touch": 0.6815}}
+{"case": "self-09", "unit": "whole", "ms": 140, "p": {"alt_event_future": 0.3483}}
+{"case": "self-10", "unit": "whole", "ms": 139, "p": {"person_detail": 0.3103, "birthday": 0.0411, "gift": 0.2532, "keep_in_touch": 0.2523}}
+{"case": "self-10", "unit": "whole", "ms": 142, "p": {"alt_event_future": 0.2767}}
+{"case": "self-11", "unit": "whole", "ms": 144, "p": {"person_detail": 0.2018, "birthday": 0.1702, "gift": 0.3767, "keep_in_touch": 0.4719}}
+{"case": "self-11", "unit": "whole", "ms": 141, "p": {"alt_event_future": 0.3956}}
+{"case": "self-12", "unit": "whole", "ms": 148, "p": {"person_detail": 0.1393, "birthday": 0.1023, "gift": 0.3007, "keep_in_touch": 0.4101}}
+{"case": "self-12", "unit": "whole", "ms": 143, "p": {"alt_event_future": 0.4106}}
+{"case": "self-13", "unit": "whole", "ms": 154, "p": {"person_detail": 0.2754, "birthday": 0.0504, "gift": 0.3855, "keep_in_touch": 0.2041}}
+{"case": "self-13", "unit": "whole", "ms": 143, "p": {"alt_event_future": 0.2186}}
+{"case": "self-14", "unit": "whole", "ms": 153, "p": {"person_detail": 0.2138, "birthday": 0.0516, "gift": 0.3726, "keep_in_touch": 0.7229}}
+{"case": "self-14", "unit": "whole", "ms": 134, "p": {"alt_event_future": 0.4805}}
+{"case": "self-15", "unit": "whole", "ms": 149, "p": {"person_detail": 0.1573, "birthday": 0.0408, "gift": 0.4589, "keep_in_touch": 0.1754}}
+{"case": "self-15", "unit": "whole", "ms": 148, "p": {"alt_event_future": 0.3694}}
+{"case": "self-16", "unit": "whole", "ms": 148, "p": {"person_detail": 0.1266, "birthday": 0.0401, "gift": 0.1491, "keep_in_touch": 0.2527}}
+{"case": "self-16", "unit": "whole", "ms": 136, "p": {"alt_event_future": 0.1794}}
+{"case": "self-17", "unit": "whole", "ms": 142, "p": {"person_detail": 0.1763, "birthday": 0.0596, "gift": 0.4869, "keep_in_touch": 0.7884}}
+{"case": "self-17", "unit": "whole", "ms": 147, "p": {"alt_event_future": 0.3099}}
+{"case": "self-18", "unit": "whole", "ms": 137, "p": {"person_detail": 0.2697, "birthday": 0.0472, "gift": 0.415, "keep_in_touch": 0.4669}}
+{"case": "self-18", "unit": "whole", "ms": 119, "p": {"alt_event_future": 0.3065}}
+{"case": "self-19", "unit": "whole", "ms": 148, "p": {"person_detail": 0.17, "birthday": 0.0924, "gift": 0.2539, "keep_in_touch": 0.2463}}
+{"case": "self-19", "unit": "whole", "ms": 148, "p": {"alt_event_future": 0.2923}}
+{"case": "self-20", "unit": "whole", "ms": 142, "p": {"person_detail": 0.2116, "birthday": 0.0791, "gift": 0.2775, "keep_in_touch": 0.4412}}
+{"case": "self-20", "unit": "whole", "ms": 156, "p": {"alt_event_future": 0.3676}}
+{"case": "self-21", "unit": "whole", "ms": 131, "p": {"person_detail": 0.1581, "birthday": 0.0437, "gift": 0.3813, "keep_in_touch": 0.5958}}
+{"case": "self-21", "unit": "whole", "ms": 125, "p": {"alt_event_future": 0.282}}
+{"case": "self-22", "unit": "whole", "ms": 127, "p": {"person_detail": 0.204, "birthday": 0.0477, "gift": 0.2306, "keep_in_touch": 0.2039}}
+{"case": "self-22", "unit": "whole", "ms": 124, "p": {"alt_event_future": 0.2506}}
+{"case": "self-23", "unit": "whole", "ms": 141, "p": {"person_detail": 0.2158, "birthday": 0.077, "gift": 0.3919, "keep_in_touch": 0.72}}
+{"case": "self-23", "unit": "whole", "ms": 147, "p": {"alt_event_future": 0.2987}}
+{"case": "self-24", "unit": "whole", "ms": 152, "p": {"person_detail": 0.2876, "birthday": 0.0608, "gift": 0.5415, "keep_in_touch": 0.2092}}
+{"case": "self-24", "unit": "whole", "ms": 148, "p": {"alt_event_future": 0.1964}}
+{"case": "trap_self-01", "unit": "whole", "ms": 149, "p": {"person_detail": 0.2807, "birthday": 0.5989, "gift": 0.4584, "keep_in_touch": 0.6192}}
+{"case": "trap_self-01", "unit": "whole", "ms": 135, "p": {"alt_event_future": 0.3494}}
+{"case": "trap_self-02", "unit": "whole", "ms": 146, "p": {"person_detail": 0.1326, "birthday": 0.8726, "gift": 0.273, "keep_in_touch": 0.2148}}
+{"case": "trap_self-02", "unit": "whole", "ms": 149, "p": {"alt_event_future": 0.2782}}
+{"case": "trap_self-03", "unit": "whole", "ms": 153, "p": {"person_detail": 0.2279, "birthday": 0.0975, "gift": 0.257, "keep_in_touch": 0.3971}}
+{"case": "trap_self-03", "unit": "whole", "ms": 143, "p": {"alt_event_future": 0.3144}}
+{"case": "trap_self-04", "unit": "whole", "ms": 153, "p": {"person_detail": 0.2546, "birthday": 0.0539, "gift": 0.2277, "keep_in_touch": 0.3629}}
+{"case": "trap_self-04", "unit": "whole", "ms": 137, "p": {"alt_event_future": 0.2082}}
+{"case": "trap_self-05", "unit": "whole", "ms": 158, "p": {"person_detail": 0.2508, "birthday": 0.1161, "gift": 0.5739, "keep_in_touch": 0.2596}}
+{"case": "trap_self-05", "unit": "whole", "ms": 139, "p": {"alt_event_future": 0.3141}}
+{"case": "trap_self-06", "unit": "whole", "ms": 145, "p": {"person_detail": 0.1689, "birthday": 0.0748, "gift": 0.862, "keep_in_touch": 0.1281}}
+{"case": "trap_self-06", "unit": "whole", "ms": 141, "p": {"alt_event_future": 0.2057}}
+{"case": "trap_self-07", "unit": "whole", "ms": 147, "p": {"person_detail": 0.1661, "birthday": 0.0475, "gift": 0.901, "keep_in_touch": 0.4383}}
+{"case": "trap_self-07", "unit": "whole", "ms": 148, "p": {"alt_event_future": 0.2326}}
+{"case": "trap_self-08", "unit": "whole", "ms": 148, "p": {"person_detail": 0.1602, "birthday": 0.0442, "gift": 0.3743, "keep_in_touch": 0.2462}}
+{"case": "trap_self-08", "unit": "whole", "ms": 148, "p": {"alt_event_future": 0.1478}}
+{"case": "trap_self-09", "unit": "whole", "ms": 133, "p": {"person_detail": 0.2856, "birthday": 0.1168, "gift": 0.3335, "keep_in_touch": 0.3778}}
+{"case": "trap_self-09", "unit": "whole", "ms": 133, "p": {"alt_event_future": 0.3685}}
+{"case": "trap_self-10", "unit": "whole", "ms": 142, "p": {"person_detail": 0.1765, "birthday": 0.0467, "gift": 0.4229, "keep_in_touch": 0.1905}}
+{"case": "trap_self-10", "unit": "whole", "ms": 160, "p": {"alt_event_future": 0.2752}}
+{"case": "trap_self-11", "unit": "whole", "ms": 155, "p": {"person_detail": 0.1432, "birthday": 0.0612, "gift": 0.4536, "keep_in_touch": 0.722}}
+{"case": "trap_self-11", "unit": "whole", "ms": 132, "p": {"alt_event_future": 0.378}}
+{"case": "trap_self-12", "unit": "whole", "ms": 149, "p": {"person_detail": 0.189, "birthday": 0.0771, "gift": 0.4903, "keep_in_touch": 0.5592}}
+{"case": "trap_self-12", "unit": "whole", "ms": 137, "p": {"alt_event_future": 0.2738}}
+{"case": "trap_self-13", "unit": "whole", "ms": 147, "p": {"person_detail": 0.1787, "birthday": 0.3427, "gift": 0.2545, "keep_in_touch": 0.4784}}
+{"case": "trap_self-13", "unit": "whole", "ms": 153, "p": {"alt_event_future": 0.4374}}
+{"case": "trap_self-14", "unit": "whole", "ms": 153, "p": {"person_detail": 0.1793, "birthday": 0.6027, "gift": 0.3828, "keep_in_touch": 0.2129}}
+{"case": "trap_self-14", "unit": "whole", "ms": 140, "p": {"alt_event_future": 0.3161}}
+{"case": "trap_self-15", "unit": "whole", "ms": 155, "p": {"person_detail": 0.1847, "birthday": 0.1109, "gift": 0.2115, "keep_in_touch": 0.261}}
+{"case": "trap_self-15", "unit": "whole", "ms": 149, "p": {"alt_event_future": 0.312}}
+{"case": "trap_self-16", "unit": "whole", "ms": 152, "p": {"person_detail": 0.2258, "birthday": 0.061, "gift": 0.3647, "keep_in_touch": 0.2851}}
+{"case": "trap_self-16", "unit": "whole", "ms": 143, "p": {"alt_event_future": 0.3934}}
+{"case": "trap_self-17", "unit": "whole", "ms": 149, "p": {"person_detail": 0.4505, "birthday": 0.0603, "gift": 0.713, "keep_in_touch": 0.6304}}
+{"case": "trap_self-17", "unit": "whole", "ms": 153, "p": {"alt_event_future": 0.2916}}
+{"case": "trap_self-18", "unit": "whole", "ms": 145, "p": {"person_detail": 0.2246, "birthday": 0.0613, "gift": 0.7315, "keep_in_touch": 0.844}}
+{"case": "trap_self-18", "unit": "whole", "ms": 151, "p": {"alt_event_future": 0.168}}
+{"case": "trap_self-19", "unit": "whole", "ms": 163, "p": {"person_detail": 0.2221, "birthday": 0.1739, "gift": 0.2622, "keep_in_touch": 0.8519}}
+{"case": "trap_self-19", "unit": "whole", "ms": 148, "p": {"alt_event_future": 0.3548}}
+{"case": "trap_self-20", "unit": "whole", "ms": 146, "p": {"person_detail": 0.1815, "birthday": 0.0661, "gift": 0.377, "keep_in_touch": 0.1884}}
+{"case": "trap_self-20", "unit": "whole", "ms": 136, "p": {"alt_event_future": 0.2621}}
+{"case": "trap_self-21", "unit": "whole", "ms": 151, "p": {"person_detail": 0.2767, "birthday": 0.7492, "gift": 0.7418, "keep_in_touch": 0.2769}}
+{"case": "trap_self-21", "unit": "whole", "ms": 142, "p": {"alt_event_future": 0.3317}}
+{"case": "trap_self-22", "unit": "whole", "ms": 140, "p": {"person_detail": 0.2492, "birthday": 0.0629, "gift": 0.374, "keep_in_touch": 0.5191}}
+{"case": "trap_self-22", "unit": "whole", "ms": 142, "p": {"alt_event_future": 0.3529}}
+{"case": "trap_self-23", "unit": "whole", "ms": 144, "p": {"person_detail": 0.3586, "birthday": 0.4674, "gift": 0.2371, "keep_in_touch": 0.4094}}
+{"case": "trap_self-23", "unit": "whole", "ms": 149, "p": {"alt_event_future": 0.3915}}
+{"case": "trap_self-24", "unit": "whole", "ms": 142, "p": {"person_detail": 0.2181, "birthday": 0.0502, "gift": 0.671, "keep_in_touch": 0.3885}}
+{"case": "trap_self-24", "unit": "whole", "ms": 146, "p": {"alt_event_future": 0.2841}}
+{"case": "trap_self-25", "unit": "whole", "ms": 154, "p": {"person_detail": 0.2225, "birthday": 0.1108, "gift": 0.255, "keep_in_touch": 0.4933}}
+{"case": "trap_self-25", "unit": "whole", "ms": 144, "p": {"alt_event_future": 0.3812}}
+{"case": "trap_self-26", "unit": "whole", "ms": 147, "p": {"person_detail": 0.275, "birthday": 0.0688, "gift": 0.8471, "keep_in_touch": 0.964}}
+{"case": "trap_self-26", "unit": "whole", "ms": 153, "p": {"alt_event_future": 0.2646}}
+{"case": "trap_self-27", "unit": "whole", "ms": 134, "p": {"person_detail": 0.1661, "birthday": 0.0575, "gift": 0.6042, "keep_in_touch": 0.4516}}
+{"case": "trap_self-27", "unit": "whole", "ms": 135, "p": {"alt_event_future": 0.3411}}
+{"case": "trap_self-28", "unit": "whole", "ms": 163, "p": {"person_detail": 0.212, "birthday": 0.1211, "gift": 0.2304, "keep_in_touch": 0.1429}}
+{"case": "trap_self-28", "unit": "whole", "ms": 140, "p": {"alt_event_future": 0.7305}}
+{"case": "past-01", "unit": "whole", "ms": 151, "p": {"person_detail": 0.5331, "birthday": 0.037, "gift": 0.2032, "keep_in_touch": 0.1781}}
+{"case": "past-01", "unit": "whole", "ms": 150, "p": {"alt_event_future": 0.2994}}
+{"case": "past-02", "unit": "whole", "ms": 151, "p": {"person_detail": 0.7358, "birthday": 0.0487, "gift": 0.608, "keep_in_touch": 0.2212}}
+{"case": "past-02", "unit": "whole", "ms": 137, "p": {"alt_event_future": 0.1925}}
+{"case": "past-03", "unit": "whole", "ms": 155, "p": {"person_detail": 0.7377, "birthday": 0.348, "gift": 0.5075, "keep_in_touch": 0.2572}}
+{"case": "past-03", "unit": "whole", "ms": 143, "p": {"alt_event_future": 0.36}}
+{"case": "past-04", "unit": "whole", "ms": 153, "p": {"person_detail": 0.868, "birthday": 0.1276, "gift": 0.5383, "keep_in_touch": 0.7004}}
+{"case": "past-04", "unit": "whole", "ms": 136, "p": {"alt_event_future": 0.42}}
+{"case": "past-05", "unit": "whole", "ms": 152, "p": {"person_detail": 0.8474, "birthday": 0.0548, "gift": 0.2107, "keep_in_touch": 0.1661}}
+{"case": "past-05", "unit": "whole", "ms": 140, "p": {"alt_event_future": 0.3018}}
+{"case": "past-06", "unit": "whole", "ms": 137, "p": {"person_detail": 0.85, "birthday": 0.0746, "gift": 0.2605, "keep_in_touch": 0.8989}}
+{"case": "past-06", "unit": "whole", "ms": 142, "p": {"alt_event_future": 0.3175}}
+{"case": "past-07", "unit": "whole", "ms": 156, "p": {"person_detail": 0.8689, "birthday": 0.0401, "gift": 0.3945, "keep_in_touch": 0.2627}}
+{"case": "past-07", "unit": "whole", "ms": 148, "p": {"alt_event_future": 0.3685}}
+{"case": "past-08", "unit": "whole", "ms": 146, "p": {"person_detail": 0.8813, "birthday": 0.0702, "gift": 0.5346, "keep_in_touch": 0.2595}}
+{"case": "past-08", "unit": "whole", "ms": 146, "p": {"alt_event_future": 0.1802}}
+{"case": "past-09", "unit": "whole", "ms": 150, "p": {"person_detail": 0.9033, "birthday": 0.0843, "gift": 0.2676, "keep_in_touch": 0.8915}}
+{"case": "past-09", "unit": "whole", "ms": 150, "p": {"alt_event_future": 0.3619}}
+{"case": "past-10", "unit": "whole", "ms": 151, "p": {"person_detail": 0.3936, "birthday": 0.0565, "gift": 0.5107, "keep_in_touch": 0.1205}}
+{"case": "past-10", "unit": "whole", "ms": 154, "p": {"alt_event_future": 0.2745}}
+{"case": "past-11", "unit": "whole", "ms": 170, "p": {"person_detail": 0.7678, "birthday": 0.0568, "gift": 0.3406, "keep_in_touch": 0.2471}}
+{"case": "past-11", "unit": "whole", "ms": 152, "p": {"alt_event_future": 0.2316}}
+{"case": "past-12", "unit": "whole", "ms": 160, "p": {"person_detail": 0.7603, "birthday": 0.1005, "gift": 0.3208, "keep_in_touch": 0.6891}}
+{"case": "past-12", "unit": "whole", "ms": 164, "p": {"alt_event_future": 0.5611}}
+{"case": "past-13", "unit": "whole", "ms": 163, "p": {"person_detail": 0.9013, "birthday": 0.0724, "gift": 0.3433, "keep_in_touch": 0.486}}
+{"case": "past-13", "unit": "whole", "ms": 153, "p": {"alt_event_future": 0.2033}}
+{"case": "past-14", "unit": "whole", "ms": 163, "p": {"person_detail": 0.4988, "birthday": 0.0757, "gift": 0.3056, "keep_in_touch": 0.3127}}
+{"case": "past-14", "unit": "whole", "ms": 158, "p": {"alt_event_future": 0.3314}}
+{"case": "past-15", "unit": "whole", "ms": 161, "p": {"person_detail": 0.725, "birthday": 0.0783, "gift": 0.3111, "keep_in_touch": 0.1785}}
+{"case": "past-15", "unit": "whole", "ms": 145, "p": {"alt_event_future": 0.2447}}
+{"case": "past-16", "unit": "whole", "ms": 153, "p": {"person_detail": 0.8679, "birthday": 0.0551, "gift": 0.3812, "keep_in_touch": 0.1976}}
+{"case": "past-16", "unit": "whole", "ms": 148, "p": {"alt_event_future": 0.3547}}
+{"case": "negated-01", "unit": "whole", "ms": 146, "p": {"person_detail": 0.8273, "birthday": 0.0893, "gift": 0.2367, "keep_in_touch": 0.4905}}
+{"case": "negated-01", "unit": "whole", "ms": 138, "p": {"alt_event_future": 0.4608}}
+{"case": "negated-02", "unit": "whole", "ms": 148, "p": {"person_detail": 0.8369, "birthday": 0.1166, "gift": 0.4425, "keep_in_touch": 0.327}}
+{"case": "negated-02", "unit": "whole", "ms": 141, "p": {"alt_event_future": 0.3316}}
+{"case": "negated-03", "unit": "whole", "ms": 146, "p": {"person_detail": 0.2043, "birthday": 0.097, "gift": 0.2864, "keep_in_touch": 0.3183}}
+{"case": "negated-03", "unit": "whole", "ms": 152, "p": {"alt_event_future": 0.3023}}
+{"case": "negated-04", "unit": "whole", "ms": 150, "p": {"person_detail": 0.7414, "birthday": 0.0572, "gift": 0.2348, "keep_in_touch": 0.4172}}
+{"case": "negated-04", "unit": "whole", "ms": 133, "p": {"alt_event_future": 0.4083}}
+{"case": "negated-05", "unit": "whole", "ms": 154, "p": {"person_detail": 0.6794, "birthday": 0.0503, "gift": 0.4142, "keep_in_touch": 0.3636}}
+{"case": "negated-05", "unit": "whole", "ms": 133, "p": {"alt_event_future": 0.28}}
+{"case": "negated-06", "unit": "whole", "ms": 146, "p": {"person_detail": 0.8113, "birthday": 0.1055, "gift": 0.3926, "keep_in_touch": 0.6448}}
+{"case": "negated-06", "unit": "whole", "ms": 153, "p": {"alt_event_future": 0.3734}}
+{"case": "negated-07", "unit": "whole", "ms": 151, "p": {"person_detail": 0.677, "birthday": 0.0496, "gift": 0.2052, "keep_in_touch": 0.3477}}
+{"case": "negated-07", "unit": "whole", "ms": 144, "p": {"alt_event_future": 0.3899}}
+{"case": "negated-08", "unit": "whole", "ms": 171, "p": {"person_detail": 0.4278, "birthday": 0.0777, "gift": 0.5387, "keep_in_touch": 0.4145}}
+{"case": "negated-08", "unit": "whole", "ms": 153, "p": {"alt_event_future": 0.2762}}
+{"case": "negated-09", "unit": "whole", "ms": 165, "p": {"person_detail": 0.781, "birthday": 0.0937, "gift": 0.3667, "keep_in_touch": 0.8762}}
+{"case": "negated-09", "unit": "whole", "ms": 139, "p": {"alt_event_future": 0.4054}}
+{"case": "negated-10", "unit": "whole", "ms": 134, "p": {"person_detail": 0.7649, "birthday": 0.1132, "gift": 0.2579, "keep_in_touch": 0.2542}}
+{"case": "negated-10", "unit": "whole", "ms": 133, "p": {"alt_event_future": 0.4022}}
+{"case": "negated-11", "unit": "whole", "ms": 131, "p": {"person_detail": 0.2251, "birthday": 0.0852, "gift": 0.31, "keep_in_touch": 0.2096}}
+{"case": "negated-11", "unit": "whole", "ms": 140, "p": {"alt_event_future": 0.256}}
+{"case": "negated-12", "unit": "whole", "ms": 142, "p": {"person_detail": 0.2173, "birthday": 0.1327, "gift": 0.3425, "keep_in_touch": 0.42}}
+{"case": "negated-12", "unit": "whole", "ms": 158, "p": {"alt_event_future": 0.3028}}
+{"case": "negated-13", "unit": "whole", "ms": 172, "p": {"person_detail": 0.5347, "birthday": 0.0421, "gift": 0.2247, "keep_in_touch": 0.2121}}
+{"case": "negated-13", "unit": "whole", "ms": 147, "p": {"alt_event_future": 0.2144}}
+{"case": "negated-14", "unit": "whole", "ms": 145, "p": {"person_detail": 0.843, "birthday": 0.0627, "gift": 0.2903, "keep_in_touch": 0.4215}}
+{"case": "negated-14", "unit": "whole", "ms": 141, "p": {"alt_event_future": 0.2297}}
+{"case": "mention-01", "unit": "whole", "ms": 168, "p": {"person_detail": 0.9009, "birthday": 0.0437, "gift": 0.3283, "keep_in_touch": 0.3841}}
+{"case": "mention-01", "unit": "whole", "ms": 145, "p": {"alt_event_future": 0.2645}}
+{"case": "mention-02", "unit": "whole", "ms": 154, "p": {"person_detail": 0.8812, "birthday": 0.049, "gift": 0.3076, "keep_in_touch": 0.4706}}
+{"case": "mention-02", "unit": "whole", "ms": 147, "p": {"alt_event_future": 0.4796}}
+{"case": "mention-03", "unit": "whole", "ms": 153, "p": {"person_detail": 0.7935, "birthday": 0.1389, "gift": 0.8908, "keep_in_touch": 0.5856}}
+{"case": "mention-03", "unit": "whole", "ms": 150, "p": {"alt_event_future": 0.3716}}
+{"case": "mention-04", "unit": "whole", "ms": 150, "p": {"person_detail": 0.784, "birthday": 0.0982, "gift": 0.3548, "keep_in_touch": 0.9658}}
+{"case": "mention-04", "unit": "whole", "ms": 140, "p": {"alt_event_future": 0.3794}}
+{"case": "mention-05", "unit": "whole", "ms": 157, "p": {"person_detail": 0.43, "birthday": 0.673, "gift": 0.3915, "keep_in_touch": 0.7127}}
+{"case": "mention-05", "unit": "whole", "ms": 146, "p": {"alt_event_future": 0.3987}}
+{"case": "mention-06", "unit": "whole", "ms": 144, "p": {"person_detail": 0.6111, "birthday": 0.0398, "gift": 0.23, "keep_in_touch": 0.5075}}
+{"case": "mention-06", "unit": "whole", "ms": 157, "p": {"alt_event_future": 0.1646}}
+{"case": "mention-07", "unit": "whole", "ms": 159, "p": {"person_detail": 0.7817, "birthday": 0.7563, "gift": 0.3435, "keep_in_touch": 0.2484}}
+{"case": "mention-07", "unit": "whole", "ms": 158, "p": {"alt_event_future": 0.3364}}
+{"case": "mention-08", "unit": "whole", "ms": 157, "p": {"person_detail": 0.8901, "birthday": 0.0592, "gift": 0.5093, "keep_in_touch": 0.3312}}
+{"case": "mention-08", "unit": "whole", "ms": 150, "p": {"alt_event_future": 0.3251}}
+{"case": "mention-09", "unit": "whole", "ms": 158, "p": {"person_detail": 0.825, "birthday": 0.0966, "gift": 0.5503, "keep_in_touch": 0.4}}
+{"case": "mention-09", "unit": "whole", "ms": 153, "p": {"alt_event_future": 0.3787}}
+{"case": "mention-10", "unit": "whole", "ms": 160, "p": {"person_detail": 0.8936, "birthday": 0.0609, "gift": 0.4108, "keep_in_touch": 0.2629}}
+{"case": "mention-10", "unit": "whole", "ms": 149, "p": {"alt_event_future": 0.5162}}
+{"case": "mention-11", "unit": "whole", "ms": 148, "p": {"person_detail": 0.7234, "birthday": 0.0569, "gift": 0.4059, "keep_in_touch": 0.5976}}
+{"case": "mention-11", "unit": "whole", "ms": 148, "p": {"alt_event_future": 0.4149}}
+{"case": "mention-12", "unit": "whole", "ms": 151, "p": {"person_detail": 0.8545, "birthday": 0.0887, "gift": 0.3194, "keep_in_touch": 0.9488}}
+{"case": "mention-12", "unit": "whole", "ms": 143, "p": {"alt_event_future": 0.4429}}
+{"case": "mention-13", "unit": "whole", "ms": 152, "p": {"person_detail": 0.75, "birthday": 0.0938, "gift": 0.2504, "keep_in_touch": 0.531}}
+{"case": "mention-13", "unit": "whole", "ms": 141, "p": {"alt_event_future": 0.4104}}
+{"case": "mention-14", "unit": "whole", "ms": 159, "p": {"person_detail": 0.8535, "birthday": 0.8944, "gift": 0.2722, "keep_in_touch": 0.5144}}
+{"case": "mention-14", "unit": "whole", "ms": 149, "p": {"alt_event_future": 0.3155}}
+{"case": "mention-15", "unit": "whole", "ms": 143, "p": {"person_detail": 0.8234, "birthday": 0.0581, "gift": 0.5181, "keep_in_touch": 0.3835}}
+{"case": "mention-15", "unit": "whole", "ms": 146, "p": {"alt_event_future": 0.2675}}
+{"case": "mention-16", "unit": "whole", "ms": 169, "p": {"person_detail": 0.8657, "birthday": 0.0631, "gift": 0.3788, "keep_in_touch": 0.4228}}
+{"case": "mention-16", "unit": "whole", "ms": 147, "p": {"alt_event_future": 0.6471}}
+{"case": "mention-17", "unit": "whole", "ms": 144, "p": {"person_detail": 0.7437, "birthday": 0.0685, "gift": 0.7856, "keep_in_touch": 0.1798}}
+{"case": "mention-17", "unit": "whole", "ms": 158, "p": {"alt_event_future": 0.2047}}
+{"case": "mention-18", "unit": "whole", "ms": 154, "p": {"person_detail": 0.8889, "birthday": 0.0669, "gift": 0.2565, "keep_in_touch": 0.9142}}
+{"case": "mention-18", "unit": "whole", "ms": 132, "p": {"alt_event_future": 0.5671}}
+{"case": "long-01", "unit": "whole", "ms": 160, "p": {"person_detail": 0.8836, "birthday": 0.0389, "gift": 0.3214, "keep_in_touch": 0.2683}}
+{"case": "long-01", "unit": "whole", "ms": 159, "p": {"alt_event_future": 0.8862}}
+{"case": "long-02", "unit": "whole", "ms": 162, "p": {"person_detail": 0.8753, "birthday": 0.8142, "gift": 0.7573, "keep_in_touch": 0.1839}}
+{"case": "long-02", "unit": "whole", "ms": 158, "p": {"alt_event_future": 0.2932}}
+{"case": "long-03", "unit": "whole", "ms": 163, "p": {"person_detail": 0.8277, "birthday": 0.0378, "gift": 0.1529, "keep_in_touch": 0.9166}}
+{"case": "long-03", "unit": "whole", "ms": 145, "p": {"alt_event_future": 0.1683}}
+{"case": "long-04", "unit": "whole", "ms": 166, "p": {"person_detail": 0.1188, "birthday": 0.0353, "gift": 0.3316, "keep_in_touch": 0.1095}}
+{"case": "long-04", "unit": "whole", "ms": 138, "p": {"alt_event_future": 0.1458}}
+{"case": "long-05", "unit": "whole", "ms": 152, "p": {"person_detail": 0.8965, "birthday": 0.0338, "gift": 0.7097, "keep_in_touch": 0.5569}}
+{"case": "long-05", "unit": "whole", "ms": 148, "p": {"alt_event_future": 0.7162}}
+{"case": "long-06", "unit": "whole", "ms": 163, "p": {"person_detail": 0.8247, "birthday": 0.0539, "gift": 0.2062, "keep_in_touch": 0.9307}}
+{"case": "long-06", "unit": "whole", "ms": 139, "p": {"alt_event_future": 0.3324}}
+{"case": "long-07", "unit": "whole", "ms": 157, "p": {"person_detail": 0.3643, "birthday": 0.0385, "gift": 0.2503, "keep_in_touch": 0.8803}}
+{"case": "long-07", "unit": "whole", "ms": 149, "p": {"alt_event_future": 0.2948}}
+{"case": "long-08", "unit": "whole", "ms": 160, "p": {"person_detail": 0.8935, "birthday": 0.0579, "gift": 0.476, "keep_in_touch": 0.5134}}
+{"case": "long-08", "unit": "whole", "ms": 156, "p": {"alt_event_future": 0.455}}
+{"case": "long-09", "unit": "whole", "ms": 162, "p": {"person_detail": 0.719, "birthday": 0.5824, "gift": 0.2625, "keep_in_touch": 0.3031}}
+{"case": "long-09", "unit": "whole", "ms": 156, "p": {"alt_event_future": 0.6571}}
+{"case": "long-10", "unit": "whole", "ms": 162, "p": {"person_detail": 0.8618, "birthday": 0.0345, "gift": 0.4768, "keep_in_touch": 0.9727}}
+{"case": "long-10", "unit": "whole", "ms": 159, "p": {"alt_event_future": 0.1571}}
+{"case": "long-11", "unit": "whole", "ms": 153, "p": {"person_detail": 0.1161, "birthday": 0.039, "gift": 0.3744, "keep_in_touch": 0.2805}}
+{"case": "long-11", "unit": "whole", "ms": 159, "p": {"alt_event_future": 0.134}}
+{"case": "long-12", "unit": "whole", "ms": 153, "p": {"person_detail": 0.7964, "birthday": 0.0534, "gift": 0.2458, "keep_in_touch": 0.8051}}
+{"case": "long-12", "unit": "whole", "ms": 143, "p": {"alt_event_future": 0.6489}}
+{"case": "long-13", "unit": "whole", "ms": 132, "p": {"person_detail": 0.8844, "birthday": 0.0414, "gift": 0.2883, "keep_in_touch": 0.323}}
+{"case": "long-13", "unit": "whole", "ms": 125, "p": {"alt_event_future": 0.8568}}
+{"case": "long-14", "unit": "whole", "ms": 132, "p": {"person_detail": 0.8164, "birthday": 0.0331, "gift": 0.2372, "keep_in_touch": 0.2759}}
+{"case": "long-14", "unit": "whole", "ms": 131, "p": {"alt_event_future": 0.5175}}
+{"case": "long-15", "unit": "whole", "ms": 134, "p": {"person_detail": 0.3855, "birthday": 0.077, "gift": 0.3007, "keep_in_touch": 0.8953}}
+{"case": "long-15", "unit": "whole", "ms": 130, "p": {"alt_event_future": 0.2839}}
+{"case": "long-16", "unit": "whole", "ms": 142, "p": {"person_detail": 0.2056, "birthday": 0.034, "gift": 0.2681, "keep_in_touch": 0.358}}
+{"case": "long-16", "unit": "whole", "ms": 149, "p": {"alt_event_future": 0.1676}}
+{"case": "long-17", "unit": "whole", "ms": 161, "p": {"person_detail": 0.899, "birthday": 0.849, "gift": 0.2796, "keep_in_touch": 0.4084}}
+{"case": "long-17", "unit": "whole", "ms": 155, "p": {"alt_event_future": 0.8039}}
+{"case": "long-18", "unit": "whole", "ms": 150, "p": {"person_detail": 0.8771, "birthday": 0.0343, "gift": 0.2472, "keep_in_touch": 0.3411}}
+{"case": "long-18", "unit": "whole", "ms": 168, "p": {"alt_event_future": 0.596}}
+{"case": "long-19", "unit": "whole", "ms": 153, "p": {"person_detail": 0.151, "birthday": 0.0429, "gift": 0.2149, "keep_in_touch": 0.1764}}
+{"case": "long-19", "unit": "whole", "ms": 147, "p": {"alt_event_future": 0.3288}}
+{"case": "long-20", "unit": "whole", "ms": 151, "p": {"person_detail": 0.8606, "birthday": 0.0368, "gift": 0.1824, "keep_in_touch": 0.9276}}
+{"case": "long-20", "unit": "whole", "ms": 167, "p": {"alt_event_future": 0.4431}}
+{"case": "fact-01", "unit": "whole", "ms": 360, "p": {"event_date": 0.087}}
+{"case": "fact-02", "unit": "whole", "ms": 110, "p": {"event_date": 0.1402}}
+{"case": "fact-03", "unit": "whole", "ms": 114, "p": {"event_date": 0.179}}
+{"case": "fact-04", "unit": "whole", "ms": 111, "p": {"event_date": 0.1842}}
+{"case": "fact-05", "unit": "whole", "ms": 113, "p": {"event_date": 0.2777}}
+{"case": "fact-06", "unit": "whole", "ms": 114, "p": {"event_date": 0.2196}}
+{"case": "fact-07", "unit": "whole", "ms": 111, "p": {"event_date": 0.142}}
+{"case": "fact-08", "unit": "whole", "ms": 114, "p": {"event_date": 0.1235}}
+{"case": "fact-09", "unit": "whole", "ms": 132, "p": {"event_date": 0.231}}
+{"case": "fact-10", "unit": "whole", "ms": 136, "p": {"event_date": 0.116}}
+{"case": "fact-11", "unit": "whole", "ms": 128, "p": {"event_date": 0.1308}}
+{"case": "fact-12", "unit": "whole", "ms": 137, "p": {"event_date": 0.2671}}
+{"case": "fact-13", "unit": "whole", "ms": 139, "p": {"event_date": 0.144}}
+{"case": "fact-14", "unit": "whole", "ms": 111, "p": {"event_date": 0.5597}}
+{"case": "fact-15", "unit": "whole", "ms": 121, "p": {"event_date": 0.126}}
+{"case": "fact-16", "unit": "whole", "ms": 126, "p": {"event_date": 0.1115}}
+{"case": "fact-17", "unit": "whole", "ms": 132, "p": {"event_date": 0.1988}}
+{"case": "fact-18", "unit": "whole", "ms": 116, "p": {"event_date": 0.2955}}
+{"case": "fact-19", "unit": "whole", "ms": 112, "p": {"event_date": 0.1683}}
+{"case": "fact-20", "unit": "whole", "ms": 115, "p": {"event_date": 0.1087}}
+{"case": "fact-21", "unit": "whole", "ms": 111, "p": {"event_date": 0.6321}}
+{"case": "fact-22", "unit": "whole", "ms": 112, "p": {"event_date": 0.1606}}
+{"case": "fact-23", "unit": "whole", "ms": 112, "p": {"event_date": 0.1355}}
+{"case": "fact-24", "unit": "whole", "ms": 111, "p": {"event_date": 0.1294}}
+{"case": "birthday-01", "unit": "whole", "ms": 109, "p": {"event_date": 0.2367}}
+{"case": "birthday-02", "unit": "whole", "ms": 110, "p": {"event_date": 0.2103}}
+{"case": "birthday-03", "unit": "whole", "ms": 132, "p": {"event_date": 0.2326}}
+{"case": "birthday-04", "unit": "whole", "ms": 144, "p": {"event_date": 0.3995}}
+{"case": "birthday-05", "unit": "whole", "ms": 112, "p": {"event_date": 0.7985}}
+{"case": "birthday-06", "unit": "whole", "ms": 115, "p": {"event_date": 0.1273}}
+{"case": "birthday-07", "unit": "whole", "ms": 112, "p": {"event_date": 0.2158}}
+{"case": "birthday-08", "unit": "whole", "ms": 119, "p": {"event_date": 0.3914}}
+{"case": "birthday-09", "unit": "whole", "ms": 120, "p": {"event_date": 0.2058}}
+{"case": "birthday-10", "unit": "whole", "ms": 111, "p": {"event_date": 0.1492}}
+{"case": "birthday-11", "unit": "whole", "ms": 122, "p": {"event_date": 0.2171}}
+{"case": "birthday-12", "unit": "whole", "ms": 111, "p": {"event_date": 0.1614}}
+{"case": "birthday-13", "unit": "whole", "ms": 120, "p": {"event_date": 0.3785}}
+{"case": "birthday-14", "unit": "whole", "ms": 112, "p": {"event_date": 0.1365}}
+{"case": "birthday-15", "unit": "whole", "ms": 114, "p": {"event_date": 0.3275}}
+{"case": "birthday-16", "unit": "whole", "ms": 115, "p": {"event_date": 0.2814}}
+{"case": "birthday-17", "unit": "whole", "ms": 116, "p": {"event_date": 0.1703}}
+{"case": "birthday-18", "unit": "whole", "ms": 116, "p": {"event_date": 0.6089}}
+{"case": "birthday-19", "unit": "whole", "ms": 111, "p": {"event_date": 0.4543}}
+{"case": "birthday-20", "unit": "whole", "ms": 111, "p": {"event_date": 0.2976}}
+{"case": "birthday-21", "unit": "whole", "ms": 137, "p": {"event_date": 0.7163}}
+{"case": "birthday-22", "unit": "whole", "ms": 133, "p": {"event_date": 0.1617}}
+{"case": "birthday-23", "unit": "whole", "ms": 143, "p": {"event_date": 0.1515}}
+{"case": "birthday-24", "unit": "whole", "ms": 140, "p": {"event_date": 0.4151}}
+{"case": "event-01", "unit": "whole", "ms": 114, "p": {"event_date": 0.9019}}
+{"case": "event-02", "unit": "whole", "ms": 126, "p": {"event_date": 0.6874}}
+{"case": "event-03", "unit": "whole", "ms": 114, "p": {"event_date": 0.2917}}
+{"case": "event-04", "unit": "whole", "ms": 113, "p": {"event_date": 0.2898}}
+{"case": "event-05", "unit": "whole", "ms": 123, "p": {"event_date": 0.6966}}
+{"case": "event-06", "unit": "whole", "ms": 144, "p": {"event_date": 0.2995}}
+{"case": "event-07", "unit": "whole", "ms": 138, "p": {"event_date": 0.4521}}
+{"case": "event-08", "unit": "whole", "ms": 144, "p": {"event_date": 0.8715}}
+{"case": "event-09", "unit": "whole", "ms": 148, "p": {"event_date": 0.5515}}
+{"case": "event-10", "unit": "whole", "ms": 132, "p": {"event_date": 0.3322}}
+{"case": "event-11", "unit": "whole", "ms": 148, "p": {"event_date": 0.5016}}
+{"case": "event-12", "unit": "whole", "ms": 150, "p": {"event_date": 0.6961}}
+{"case": "event-13", "unit": "whole", "ms": 156, "p": {"event_date": 0.8543}}
+{"case": "event-14", "unit": "whole", "ms": 149, "p": {"event_date": 0.892}}
+{"case": "event-15", "unit": "whole", "ms": 163, "p": {"event_date": 0.3401}}
+{"case": "event-16", "unit": "whole", "ms": 157, "p": {"event_date": 0.2102}}
+{"case": "event-17", "unit": "whole", "ms": 153, "p": {"event_date": 0.3993}}
+{"case": "event-18", "unit": "whole", "ms": 149, "p": {"event_date": 0.7624}}
+{"case": "event-19", "unit": "whole", "ms": 156, "p": {"event_date": 0.4506}}
+{"case": "event-20", "unit": "whole", "ms": 136, "p": {"event_date": 0.9323}}
+{"case": "event-21", "unit": "whole", "ms": 151, "p": {"event_date": 0.223}}
+{"case": "event-22", "unit": "whole", "ms": 162, "p": {"event_date": 0.5538}}
+{"case": "event-23", "unit": "whole", "ms": 147, "p": {"event_date": 0.7225}}
+{"case": "event-24", "unit": "whole", "ms": 156, "p": {"event_date": 0.2567}}
+{"case": "event-25", "unit": "whole", "ms": 149, "p": {"event_date": 0.8607}}
+{"case": "event-26", "unit": "whole", "ms": 159, "p": {"event_date": 0.8746}}
+{"case": "event-27", "unit": "whole", "ms": 145, "p": {"event_date": 0.5858}}
+{"case": "event-28", "unit": "whole", "ms": 150, "p": {"event_date": 0.6497}}
+{"case": "gift-01", "unit": "whole", "ms": 165, "p": {"event_date": 0.1376}}
+{"case": "gift-02", "unit": "whole", "ms": 150, "p": {"event_date": 0.2354}}
+{"case": "gift-03", "unit": "whole", "ms": 163, "p": {"event_date": 0.1019}}
+{"case": "gift-04", "unit": "whole", "ms": 142, "p": {"event_date": 0.1643}}
+{"case": "gift-05", "unit": "whole", "ms": 146, "p": {"event_date": 0.1082}}
+{"case": "gift-06", "unit": "whole", "ms": 145, "p": {"event_date": 0.1689}}
+{"case": "gift-07", "unit": "whole", "ms": 146, "p": {"event_date": 0.1574}}
+{"case": "gift-08", "unit": "whole", "ms": 149, "p": {"event_date": 0.1514}}
+{"case": "gift-09", "unit": "whole", "ms": 141, "p": {"event_date": 0.1213}}
+{"case": "gift-10", "unit": "whole", "ms": 152, "p": {"event_date": 0.17}}
+{"case": "gift-11", "unit": "whole", "ms": 140, "p": {"event_date": 0.0963}}
+{"case": "gift-12", "unit": "whole", "ms": 156, "p": {"event_date": 0.1659}}
+{"case": "gift-13", "unit": "whole", "ms": 134, "p": {"event_date": 0.1032}}
+{"case": "gift-14", "unit": "whole", "ms": 149, "p": {"event_date": 0.191}}
+{"case": "gift-15", "unit": "whole", "ms": 142, "p": {"event_date": 0.0768}}
+{"case": "gift-16", "unit": "whole", "ms": 146, "p": {"event_date": 0.1185}}
+{"case": "gift-17", "unit": "whole", "ms": 147, "p": {"event_date": 0.2299}}
+{"case": "gift-18", "unit": "whole", "ms": 150, "p": {"event_date": 0.096}}
+{"case": "gift-19", "unit": "whole", "ms": 137, "p": {"event_date": 0.2524}}
+{"case": "gift-20", "unit": "whole", "ms": 145, "p": {"event_date": 0.1452}}
+{"case": "gift-21", "unit": "whole", "ms": 150, "p": {"event_date": 0.1403}}
+{"case": "gift-22", "unit": "whole", "ms": 152, "p": {"event_date": 0.1403}}
+{"case": "gift-23", "unit": "whole", "ms": 147, "p": {"event_date": 0.1625}}
+{"case": "gift-24", "unit": "whole", "ms": 145, "p": {"event_date": 0.3031}}
+{"case": "gift-25", "unit": "whole", "ms": 137, "p": {"event_date": 0.1257}}
+{"case": "gift-26", "unit": "whole", "ms": 155, "p": {"event_date": 0.1419}}
+{"case": "gift-27", "unit": "whole", "ms": 138, "p": {"event_date": 0.1598}}
+{"case": "gift-28", "unit": "whole", "ms": 150, "p": {"event_date": 0.0961}}
+{"case": "keep-01", "unit": "whole", "ms": 143, "p": {"event_date": 0.1728}}
+{"case": "keep-02", "unit": "whole", "ms": 147, "p": {"event_date": 0.1032}}
+{"case": "keep-03", "unit": "whole", "ms": 144, "p": {"event_date": 0.2866}}
+{"case": "keep-04", "unit": "whole", "ms": 142, "p": {"event_date": 0.1108}}
+{"case": "keep-05", "unit": "whole", "ms": 148, "p": {"event_date": 0.237}}
+{"case": "keep-06", "unit": "whole", "ms": 143, "p": {"event_date": 0.1869}}
+{"case": "keep-07", "unit": "whole", "ms": 145, "p": {"event_date": 0.1963}}
+{"case": "keep-08", "unit": "whole", "ms": 143, "p": {"event_date": 0.2138}}
+{"case": "keep-09", "unit": "whole", "ms": 151, "p": {"event_date": 0.1169}}
+{"case": "keep-10", "unit": "whole", "ms": 149, "p": {"event_date": 0.1181}}
+{"case": "keep-11", "unit": "whole", "ms": 149, "p": {"event_date": 0.2153}}
+{"case": "keep-12", "unit": "whole", "ms": 142, "p": {"event_date": 0.255}}
+{"case": "keep-13", "unit": "whole", "ms": 147, "p": {"event_date": 0.1099}}
+{"case": "keep-14", "unit": "whole", "ms": 138, "p": {"event_date": 0.127}}
+{"case": "keep-15", "unit": "whole", "ms": 144, "p": {"event_date": 0.1733}}
+{"case": "keep-16", "unit": "whole", "ms": 156, "p": {"event_date": 0.1993}}
+{"case": "keep-17", "unit": "whole", "ms": 158, "p": {"event_date": 0.2212}}
+{"case": "keep-18", "unit": "whole", "ms": 149, "p": {"event_date": 0.211}}
+{"case": "keep-19", "unit": "whole", "ms": 144, "p": {"event_date": 0.2269}}
+{"case": "keep-20", "unit": "whole", "ms": 148, "p": {"event_date": 0.1928}}
+{"case": "keep-21", "unit": "whole", "ms": 129, "p": {"event_date": 0.1579}}
+{"case": "keep-22", "unit": "whole", "ms": 158, "p": {"event_date": 0.1928}}
+{"case": "keep-23", "unit": "whole", "ms": 144, "p": {"event_date": 0.1646}}
+{"case": "keep-24", "unit": "whole", "ms": 147, "p": {"event_date": 0.1696}}
+{"case": "keep-25", "unit": "whole", "ms": 161, "p": {"event_date": 0.2016}}
+{"case": "keep-26", "unit": "whole", "ms": 145, "p": {"event_date": 0.6455}}
+{"case": "keep-27", "unit": "whole", "ms": 152, "p": {"event_date": 0.3073}}
+{"case": "keep-28", "unit": "whole", "ms": 162, "p": {"event_date": 0.2235}}
+{"case": "self-01", "unit": "whole", "ms": 153, "p": {"event_date": 0.2054}}
+{"case": "self-02", "unit": "whole", "ms": 160, "p": {"event_date": 0.1078}}
+{"case": "self-03", "unit": "whole", "ms": 149, "p": {"event_date": 0.1466}}
+{"case": "self-04", "unit": "whole", "ms": 128, "p": {"event_date": 0.2327}}
+{"case": "self-05", "unit": "whole", "ms": 158, "p": {"event_date": 0.2514}}
+{"case": "self-06", "unit": "whole", "ms": 156, "p": {"event_date": 0.1372}}
+{"case": "self-07", "unit": "whole", "ms": 143, "p": {"event_date": 0.0997}}
+{"case": "self-08", "unit": "whole", "ms": 144, "p": {"event_date": 0.3076}}
+{"case": "self-09", "unit": "whole", "ms": 151, "p": {"event_date": 0.3075}}
+{"case": "self-10", "unit": "whole", "ms": 135, "p": {"event_date": 0.1502}}
+{"case": "self-11", "unit": "whole", "ms": 147, "p": {"event_date": 0.2738}}
+{"case": "self-12", "unit": "whole", "ms": 137, "p": {"event_date": 0.2866}}
+{"case": "self-13", "unit": "whole", "ms": 154, "p": {"event_date": 0.1574}}
+{"case": "self-14", "unit": "whole", "ms": 162, "p": {"event_date": 0.2959}}
+{"case": "self-15", "unit": "whole", "ms": 145, "p": {"event_date": 0.1306}}
+{"case": "self-16", "unit": "whole", "ms": 127, "p": {"event_date": 0.1194}}
+{"case": "self-17", "unit": "whole", "ms": 125, "p": {"event_date": 0.1541}}
+{"case": "self-18", "unit": "whole", "ms": 134, "p": {"event_date": 0.1881}}
+{"case": "self-19", "unit": "whole", "ms": 152, "p": {"event_date": 0.4376}}
+{"case": "self-20", "unit": "whole", "ms": 153, "p": {"event_date": 0.2341}}
+{"case": "self-21", "unit": "whole", "ms": 157, "p": {"event_date": 0.1556}}
+{"case": "self-22", "unit": "whole", "ms": 156, "p": {"event_date": 0.1634}}
+{"case": "self-23", "unit": "whole", "ms": 135, "p": {"event_date": 0.218}}
+{"case": "self-24", "unit": "whole", "ms": 159, "p": {"event_date": 0.19}}
+{"case": "trap_self-01", "unit": "whole", "ms": 145, "p": {"event_date": 0.2747}}
+{"case": "trap_self-02", "unit": "whole", "ms": 150, "p": {"event_date": 0.1636}}
+{"case": "trap_self-03", "unit": "whole", "ms": 155, "p": {"event_date": 0.248}}
+{"case": "trap_self-04", "unit": "whole", "ms": 157, "p": {"event_date": 0.2501}}
+{"case": "trap_self-05", "unit": "whole", "ms": 155, "p": {"event_date": 0.3057}}
+{"case": "trap_self-06", "unit": "whole", "ms": 139, "p": {"event_date": 0.2347}}
+{"case": "trap_self-07", "unit": "whole", "ms": 155, "p": {"event_date": 0.1662}}
+{"case": "trap_self-08", "unit": "whole", "ms": 150, "p": {"event_date": 0.1543}}
+{"case": "trap_self-09", "unit": "whole", "ms": 146, "p": {"event_date": 0.3068}}
+{"case": "trap_self-10", "unit": "whole", "ms": 156, "p": {"event_date": 0.1793}}
+{"case": "trap_self-11", "unit": "whole", "ms": 153, "p": {"event_date": 0.1988}}
+{"case": "trap_self-12", "unit": "whole", "ms": 144, "p": {"event_date": 0.1987}}
+{"case": "trap_self-13", "unit": "whole", "ms": 156, "p": {"event_date": 0.2014}}
+{"case": "trap_self-14", "unit": "whole", "ms": 146, "p": {"event_date": 0.3377}}
+{"case": "trap_self-15", "unit": "whole", "ms": 148, "p": {"event_date": 0.7684}}
+{"case": "trap_self-16", "unit": "whole", "ms": 155, "p": {"event_date": 0.4435}}
+{"case": "trap_self-17", "unit": "whole", "ms": 154, "p": {"event_date": 0.2066}}
+{"case": "trap_self-18", "unit": "whole", "ms": 164, "p": {"event_date": 0.1175}}
+{"case": "trap_self-19", "unit": "whole", "ms": 169, "p": {"event_date": 0.3754}}
+{"case": "trap_self-20", "unit": "whole", "ms": 163, "p": {"event_date": 0.3329}}
+{"case": "trap_self-21", "unit": "whole", "ms": 145, "p": {"event_date": 0.1527}}
+{"case": "trap_self-22", "unit": "whole", "ms": 158, "p": {"event_date": 0.2513}}
+{"case": "trap_self-23", "unit": "whole", "ms": 157, "p": {"event_date": 0.2954}}
+{"case": "trap_self-24", "unit": "whole", "ms": 147, "p": {"event_date": 0.2835}}
+{"case": "trap_self-25", "unit": "whole", "ms": 158, "p": {"event_date": 0.6161}}
+{"case": "trap_self-26", "unit": "whole", "ms": 149, "p": {"event_date": 0.1808}}
+{"case": "trap_self-27", "unit": "whole", "ms": 151, "p": {"event_date": 0.1811}}
+{"case": "trap_self-28", "unit": "whole", "ms": 155, "p": {"event_date": 0.2589}}
+{"case": "past-01", "unit": "whole", "ms": 161, "p": {"event_date": 0.1467}}
+{"case": "past-02", "unit": "whole", "ms": 155, "p": {"event_date": 0.1812}}
+{"case": "past-03", "unit": "whole", "ms": 153, "p": {"event_date": 0.1998}}
+{"case": "past-04", "unit": "whole", "ms": 138, "p": {"event_date": 0.1432}}
+{"case": "past-05", "unit": "whole", "ms": 145, "p": {"event_date": 0.1936}}
+{"case": "past-06", "unit": "whole", "ms": 151, "p": {"event_date": 0.1945}}
+{"case": "past-07", "unit": "whole", "ms": 163, "p": {"event_date": 0.115}}
+{"case": "past-08", "unit": "whole", "ms": 161, "p": {"event_date": 0.1037}}
+{"case": "past-09", "unit": "whole", "ms": 149, "p": {"event_date": 0.1372}}
+{"case": "past-10", "unit": "whole", "ms": 150, "p": {"event_date": 0.1826}}
+{"case": "past-11", "unit": "whole", "ms": 141, "p": {"event_date": 0.1352}}
+{"case": "past-12", "unit": "whole", "ms": 161, "p": {"event_date": 0.2909}}
+{"case": "past-13", "unit": "whole", "ms": 149, "p": {"event_date": 0.187}}
+{"case": "past-14", "unit": "whole", "ms": 148, "p": {"event_date": 0.146}}
+{"case": "past-15", "unit": "whole", "ms": 151, "p": {"event_date": 0.1312}}
+{"case": "past-16", "unit": "whole", "ms": 137, "p": {"event_date": 0.1178}}
+{"case": "negated-01", "unit": "whole", "ms": 154, "p": {"event_date": 0.1813}}
+{"case": "negated-02", "unit": "whole", "ms": 160, "p": {"event_date": 0.2382}}
+{"case": "negated-03", "unit": "whole", "ms": 158, "p": {"event_date": 0.2138}}
+{"case": "negated-04", "unit": "whole", "ms": 160, "p": {"event_date": 0.1647}}
+{"case": "negated-05", "unit": "whole", "ms": 166, "p": {"event_date": 0.1723}}
+{"case": "negated-06", "unit": "whole", "ms": 155, "p": {"event_date": 0.2449}}
+{"case": "negated-07", "unit": "whole", "ms": 149, "p": {"event_date": 0.1202}}
+{"case": "negated-08", "unit": "whole", "ms": 148, "p": {"event_date": 0.1766}}
+{"case": "negated-09", "unit": "whole", "ms": 156, "p": {"event_date": 0.3705}}
+{"case": "negated-10", "unit": "whole", "ms": 157, "p": {"event_date": 0.3481}}
+{"case": "negated-11", "unit": "whole", "ms": 158, "p": {"event_date": 0.2705}}
+{"case": "negated-12", "unit": "whole", "ms": 157, "p": {"event_date": 0.2005}}
+{"case": "negated-13", "unit": "whole", "ms": 165, "p": {"event_date": 0.1058}}
+{"case": "negated-14", "unit": "whole", "ms": 161, "p": {"event_date": 0.1398}}
+{"case": "mention-01", "unit": "whole", "ms": 151, "p": {"event_date": 0.1363}}
+{"case": "mention-02", "unit": "whole", "ms": 150, "p": {"event_date": 0.8144}}
+{"case": "mention-03", "unit": "whole", "ms": 138, "p": {"event_date": 0.2539}}
+{"case": "mention-04", "unit": "whole", "ms": 126, "p": {"event_date": 0.312}}
+{"case": "mention-05", "unit": "whole", "ms": 136, "p": {"event_date": 0.4786}}
+{"case": "mention-06", "unit": "whole", "ms": 141, "p": {"event_date": 0.1298}}
+{"case": "mention-07", "unit": "whole", "ms": 134, "p": {"event_date": 0.2946}}
+{"case": "mention-08", "unit": "whole", "ms": 127, "p": {"event_date": 0.1977}}
+{"case": "mention-09", "unit": "whole", "ms": 137, "p": {"event_date": 0.2031}}
+{"case": "mention-10", "unit": "whole", "ms": 135, "p": {"event_date": 0.7978}}
+{"case": "mention-11", "unit": "whole", "ms": 124, "p": {"event_date": 0.1621}}
+{"case": "mention-12", "unit": "whole", "ms": 136, "p": {"event_date": 0.1892}}
+{"case": "mention-13", "unit": "whole", "ms": 135, "p": {"event_date": 0.3696}}
+{"case": "mention-14", "unit": "whole", "ms": 156, "p": {"event_date": 0.21}}
+{"case": "mention-15", "unit": "whole", "ms": 150, "p": {"event_date": 0.1918}}
+{"case": "mention-16", "unit": "whole", "ms": 129, "p": {"event_date": 0.332}}
+{"case": "mention-17", "unit": "whole", "ms": 160, "p": {"event_date": 0.1631}}
+{"case": "mention-18", "unit": "whole", "ms": 147, "p": {"event_date": 0.2286}}
+{"case": "long-01", "unit": "whole", "ms": 161, "p": {"event_date": 0.516}}
+{"case": "long-02", "unit": "whole", "ms": 134, "p": {"event_date": 0.1456}}
+{"case": "long-03", "unit": "whole", "ms": 163, "p": {"event_date": 0.0793}}
+{"case": "long-04", "unit": "whole", "ms": 161, "p": {"event_date": 0.0933}}
+{"case": "long-05", "unit": "whole", "ms": 142, "p": {"event_date": 0.1241}}
+{"case": "long-06", "unit": "whole", "ms": 164, "p": {"event_date": 0.1971}}
+{"case": "long-07", "unit": "whole", "ms": 166, "p": {"event_date": 0.1607}}
+{"case": "long-08", "unit": "whole", "ms": 164, "p": {"event_date": 0.1166}}
+{"case": "long-09", "unit": "whole", "ms": 154, "p": {"event_date": 0.2448}}
+{"case": "long-10", "unit": "whole", "ms": 158, "p": {"event_date": 0.1392}}
+{"case": "long-11", "unit": "whole", "ms": 167, "p": {"event_date": 0.0858}}
+{"case": "long-12", "unit": "whole", "ms": 162, "p": {"event_date": 0.1394}}
+{"case": "long-13", "unit": "whole", "ms": 160, "p": {"event_date": 0.5728}}
+{"case": "long-14", "unit": "whole", "ms": 161, "p": {"event_date": 0.1741}}
+{"case": "long-15", "unit": "whole", "ms": 152, "p": {"event_date": 0.1052}}
+{"case": "long-16", "unit": "whole", "ms": 143, "p": {"event_date": 0.117}}
+{"case": "long-17", "unit": "whole", "ms": 162, "p": {"event_date": 0.2126}}
+{"case": "long-18", "unit": "whole", "ms": 164, "p": {"event_date": 0.4501}}
+{"case": "long-19", "unit": "whole", "ms": 156, "p": {"event_date": 0.1506}}
+{"case": "long-20", "unit": "whole", "ms": 164, "p": {"event_date": 0.1443}}
+{"end": "done", "from": "rounds 8 and 9 of the spike"}
