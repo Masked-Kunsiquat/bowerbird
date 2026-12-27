@@ -8,6 +8,9 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ## [Unreleased]
 
+### Added
+- **A demo closet of one person** (`tools/demo-backup --closet mens`), for judging outfit suggestions: hand-picked pieces for every occasion, outfits that go together, and a year of wears.
+
 ### Changed
 - **Chat understands many more ways to ask for an instant answer** (#294, #254), such as "wardrobe size?" or "What haven't I worn lately?". A small model on your phone tells what kind of question it is; nothing is sent anywhere for it. Full version only, for now.
 

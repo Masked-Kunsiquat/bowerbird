@@ -7,9 +7,11 @@ import java.io.File
 import kotlin.system.exitProcess
 
 private const val USAGE = """Usage: --dataset <dir> --out <file.hangr> [--count 300] [--seed 42] [--no-history]
+       --closet mens --dataset <dir> --out <file.hangr> [--seed 42] [--no-history]
 
   --dataset     directory holding styles.csv and images/<id>.jpg (Fashion Product Images (Small))
   --out         the .hangr file to write
+  --closet      write a hand-picked closet of one person instead of sampling: mens
   --count       number of closet items (default 300)
   --seed        seed for sampling and history (default 42)
   --no-history  skip the demo outfits and wear logs"""
@@ -27,9 +29,12 @@ private const val MEASURE_COLORS_USAGE = """Usage: measure-colors <imagesDir> <i
 
 private class UsageError(message: String) : Exception(message)
 
-private fun parseArgs(args: Array<String>): Triple<File, File, BackupOptions> {
+private class Args(val dataset: File, val out: File, val closet: Closet?, val options: BackupOptions)
+
+private fun parseArgs(args: Array<String>): Args {
     var dataset: File? = null
     var out: File? = null
+    var closet: Closet? = null
     var options = BackupOptions()
     var i = 0
     fun value(flag: String): String = args.getOrNull(++i) ?: throw UsageError("$flag needs a value")
@@ -37,6 +42,9 @@ private fun parseArgs(args: Array<String>): Triple<File, File, BackupOptions> {
         when (val flag = args[i]) {
             "--dataset" -> dataset = File(value(flag))
             "--out" -> out = File(value(flag))
+            "--closet" -> closet = value(flag).let {
+                Closet.byName[it] ?: throw UsageError("Unknown closet '$it'; there is: ${Closet.byName.keys.joinToString()}")
+            }
             "--count" -> options = options.copy(
                 count = value(flag).toIntOrNull()?.takeIf { it > 0 } ?: throw UsageError("--count must be a positive integer"),
             )
@@ -47,9 +55,10 @@ private fun parseArgs(args: Array<String>): Triple<File, File, BackupOptions> {
         }
         i++
     }
-    return Triple(
+    return Args(
         dataset ?: throw UsageError("--dataset is required"),
         out ?: throw UsageError("--out is required"),
+        closet,
         options,
     )
 }
@@ -96,7 +105,7 @@ fun main(args: Array<String>) {
         }
         exitProcess(0)
     }
-    val (dataset, out, options) = try {
+    val parsed = try {
         parseArgs(args)
     } catch (e: UsageError) {
         System.err.println("${e.message}\n\n$USAGE")
@@ -104,8 +113,14 @@ fun main(args: Array<String>) {
     }
     // core/data logs every vectorized item at debug level; keep the console to the summary.
     Logger.setMinSeverity(Severity.Warn)
-    val summary = runBlocking { DemoBackup.build(dataset, out, options) }
-    println(summary.render())
+    val out = parsed.out
+    val summary = runBlocking {
+        when (val closet = parsed.closet) {
+            null -> DemoBackup.build(parsed.dataset, out, parsed.options).render()
+            else -> DemoBackup.buildCloset(closet, parsed.dataset, out, parsed.options).render()
+        }
+    }
+    println(summary)
     println("Wrote ${out.absolutePath} (${out.length() / 1024} KiB)")
     // Room and the Ktor/OkHttp classes on the classpath can leave non-daemon threads behind.
     exitProcess(0)

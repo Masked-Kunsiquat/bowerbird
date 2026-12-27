@@ -38,6 +38,20 @@ Use absolute paths; Gradle runs the tool from `tools/demo-backup/`. On Windows, 
 | `--seed` | Seed for sampling and history; the same seed gives the same closet (default 42) |
 | `--no-history` | Skip the demo outfits and wear logs |
 
+| `--closet mens` | Write the hand-picked closet of one person instead of sampling (see below) |
+
+### One person's closet
+
+The sampled closet mixes men's and women's clothes in random outfits: good for a full, busy app, but no test of
+suggestions. `--closet mens` writes one man's closet instead (`MensCloset.kt`): about 80 pieces picked by eye, tagged
+for what each photo shows, with something for every occasion, 38 named outfits that go together, and a year of wears that
+follow the week and the season. Judge outfit suggestions and the assistant with this one.
+
+It takes its photos from `<dataset>/images`, and stops with a list if one is missing. The dataset's small photos work;
+for sharper ones, use a folder with the same ids from the full-size "Fashion Product Images Dataset".
+
+### The sampled closet
+
 Items are sampled per category (at least 10 per category where available), then filled in
 proportion to the pool. With history on, you also get about 25 outfits and about 120 wear logs
 over the last 180 days, at most one outfit-of-the-day per date. Boys and Girls rows, article types
