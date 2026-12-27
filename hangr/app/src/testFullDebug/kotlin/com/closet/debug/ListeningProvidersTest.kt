@@ -1,5 +1,7 @@
 package com.closet.debug
 
+import com.closet.core.data.ai.ClothingItemDto
+import com.closet.core.data.ai.OutfitComboPayload
 import com.closet.core.data.ai.tools.ToolCall
 import com.closet.core.data.ai.tools.ToolCallResult
 import com.closet.core.data.ai.tools.ToolCallingChatProvider
@@ -46,6 +48,33 @@ class ListeningProvidersTest {
         }
         assertTrue(ListeningOutfitProvider(real, heard).selectOutfits(emptyList(), "Casual").isFailure)
         assertEquals(listOf("asked", "failure"), heard.kinds())
+    }
+
+    private fun piece(id: Long, role: String, solid: Boolean = true) = ClothingItemDto(
+        id = id, name = "Piece $id", clothingType = role, material = null, outfitRole = role, layer = null,
+        colorFamilies = setOf("Cool"), isPatternSolid = solid, suitabilityScore = 1.0,
+    )
+
+    private fun outfit(id: Int, top: Long, shoes: Long) =
+        OutfitComboPayload(id, listOf(piece(top, "Top", solid = false), piece(9, "Bottom"), piece(shoes, "Footwear")))
+
+    @Test fun `the outfits given to Nano are kept for the Decisions API, in words`() = runBlocking {
+        val real = mockk<OnDeviceRecommendationProvider> { coEvery { selectOutfits(any(), any()) } returns Result.success(emptyList()) }
+        ListeningOutfitProvider(real, heard).selectOutfits(listOf(outfit(0, 1, 20)), "Casual")
+        val (outfits, style) = checkNotNull(heard.choice)
+        assertEquals("Casual", style)
+        assertEquals(
+            listOf(listOf("Outfit 1", "Piece 1 (Top, patterned, Cool); Piece 9 (Bottom, Cool); Piece 20 (Footwear, Cool)")),
+            options(outfits),
+        )
+    }
+
+    @Test fun `favorites are the likeliest outfits, the same clothes twice only when there is nothing else`() {
+        val all = listOf(outfit(0, 1, 20), outfit(1, 1, 21), outfit(2, 2, 20), outfit(3, 3, 20))
+        val p = mapOf(0 to 0.4, 1 to 0.3, 2 to 0.1, 3 to 0.2)
+        assertEquals(listOf(0, 3, 2), favorites(all, p).map { it.comboId })
+        assertEquals(listOf(0, 3, 2), favorites(all.reversed(), p).map { it.comboId })
+        assertEquals(listOf(0, 2, 1), favorites(all.take(3), p).map { it.comboId })
     }
 
     @Test fun `a busy Nano the app hides is thrown for the round to ask again`() = runBlocking {
