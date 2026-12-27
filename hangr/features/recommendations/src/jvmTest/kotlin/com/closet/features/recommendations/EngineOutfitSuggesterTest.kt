@@ -98,6 +98,19 @@ class EngineOutfitSuggesterTest {
     }
 
     @Test
+    fun `a rainy forecast without an amount is rain`() = runTest {
+        fun day(condition: WeatherCondition, mm: Double?) =
+            DailyForecast(monday, 3.0, 8.0, condition, precipitationMm = mm, windSpeedKmh = 10.0, uvIndex = null, humidity = null)
+        for ((day, rain) in listOf(
+            day(WeatherCondition.Rainy, null) to true,
+            day(WeatherCondition.Rainy, 0.5) to false,
+            day(WeatherCondition.Sunny, null) to false,
+        )) {
+            assertEquals(rain, suggester(forecast = DataResult.Success(listOf(day))).suggest(OutfitRequest(monday)).weather?.isRaining, "$day")
+        }
+    }
+
+    @Test
     fun `without a forecast it guesses only when rain or wind was asked for`() = runTest {
         val none = suggester(forecast = DataResult.Error(AppError.Unexpected(IllegalStateException())))
         assertEquals(null, none.suggest(OutfitRequest(monday)).weather)

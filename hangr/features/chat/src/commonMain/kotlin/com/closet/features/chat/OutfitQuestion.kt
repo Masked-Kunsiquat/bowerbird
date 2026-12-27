@@ -121,7 +121,7 @@ internal object OutfitQuestion {
         fun take(words: Regex): MatchResult? {
             val first = words.find(text) ?: return null
             // A second weekday or temperature stays in, so the question isn't answered for the first one only.
-            text = if (first.groupValues.size > 1) text.replace(first.value, " ") else words.replace(text, " ")
+            text = words.replace(text) { if (it.groupValues.drop(1) == first.groupValues.drop(1)) " " else it.value }
             return first
         }
 

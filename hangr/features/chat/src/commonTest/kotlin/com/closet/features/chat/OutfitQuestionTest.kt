@@ -44,6 +44,7 @@ class OutfitQuestionTest {
         assertEquals(on(27), read("what should I wear this weekend"))
         assertNull(read("what should I wear today and tomorrow"))
         assertNull(read("what should I wear on Monday and Tuesday"))
+        assertNull(read("what should I wear on Monday and on Mondaywork"))
     }
 
     @Test
@@ -56,6 +57,8 @@ class OutfitQuestionTest {
         assertEquals(-5.0, read("what should I wear at -5 degrees celsius")?.said?.lowC)
         assertEquals(30.0, read("what should I wear at 30 degrees", TemperatureUnit.Celsius)?.said?.highC)
         assertNull(read("what should I wear when it's hot or cold"))
+        assertNull(read("what should I wear at 5 degrees celsius or -5 degrees celsius"))
+        assertNull(read("what should I wear at -5 degrees celsius or 5 degrees celsius"))
     }
 
     @Test
