@@ -3,6 +3,7 @@ package com.closet.features.chat
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.dao.LogDao
+import com.closet.core.data.dao.OutfitLogWithMeta
 import com.closet.core.data.time.FixedAppClock
 import io.mockk.coEvery
 import io.mockk.confirmVerified
@@ -87,6 +88,28 @@ class PatternChatRouterTest {
     @Test fun theClassifiersNone_isNotOverruledByAPattern() = runTest {
         isUnrouted(ChatIntent.NONE, "How often should I do laundry?")
     }
+
+    @Test fun wornOn_namesTheFullDate_andShowsTheClothes() = runTest {
+        coEvery { logDao.getLogsForDateOnce("2030-11-14") } returns listOf(log(7, "2030-11-14"), log(8, "2030-11-14"))
+        coEvery { logDao.getItemIdsForLog(7) } returns listOf(1, 2)
+        coEvery { logDao.getItemIdsForLog(8) } returns listOf(2, 3)
+        val result = router(ChatIntent.WORN_ON).route("What did I wear on November 14?") as ChatRouter.RouterResult.Routed
+        val stat = result.response as ChatResponse.WithStat
+        assertEquals("This is what you wore on Thursday, November 14, 2030.", stat.text)
+        assertEquals(listOf(1L, 2L, 3L), stat.itemIds)
+    }
+
+    @Test fun lastOutfit_showsTheClothes() = runTest {
+        coEvery { logDao.getMostRecentLog() } returns log(7, "2031-06-10")
+        coEvery { logDao.getItemIdsForLog(7) } returns listOf(4, 5)
+        val result = router(ChatIntent.LAST_OUTFIT).route("What did I wear last?") as ChatRouter.RouterResult.Routed
+        assertEquals(listOf(4L, 5L), (result.response as ChatResponse.WithStat).itemIds)
+    }
+
+    private fun log(id: Long, date: String) = OutfitLogWithMeta(
+        id = id, outfitId = null, date = date, isOotd = 0, notes = null, temperatureLow = null, temperatureHigh = null,
+        weatherCondition = null, precipitationMm = null, windSpeedKmh = null, createdAt = "", outfitName = null, itemCount = 2, coverImage = null,
+    )
 
     @Test fun lastFriday_isThatDay_notTheLastOutfit() = runTest {
         coEvery { logDao.getLogsForDateOnce(any()) } returns emptyList()

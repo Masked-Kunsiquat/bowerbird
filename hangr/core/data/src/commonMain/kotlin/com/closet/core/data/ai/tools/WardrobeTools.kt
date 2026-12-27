@@ -18,6 +18,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.format.DayOfWeekNames
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.Padding
+import kotlinx.datetime.format.char
 import kotlinx.datetime.minus
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -168,6 +172,25 @@ private sealed interface Resolved<out T> {
     data class Bad(val result: ToolResult) : Resolved<Nothing>
 }
 
+/** One category, or one [subcategory] of it. */
+private class CategoryFilter(val category: String, val subcategory: String? = null) {
+    /** The items of [items] in it, and a note for the model when only the wider category has any. */
+    fun narrow(items: List<ClothingItemDetail>): Pair<List<ClothingItemDetail>, String?> {
+        val inCategory = items.filter { it.category?.name == category }
+        if (subcategory == null || inCategory.isEmpty()) return inCategory to null
+        val exact = inCategory.filter { it.subcategory?.name == subcategory }
+        if (exact.isNotEmpty()) return exact to null
+        return inCategory to "None of these is tagged '$subcategory'; they are the matching items in '$category'."
+    }
+}
+
+private fun CategoryFilter?.narrowed(items: List<ClothingItemDetail>): Pair<List<ClothingItemDetail>, String?> =
+    this?.narrow(items) ?: (items to null)
+
+/** A `note` tells the model what the result does not show by itself. */
+private fun notes(vararg notes: String?): Map<String, JsonElement> =
+    notes.filterNotNull().takeIf { it.isNotEmpty() }?.let { mapOf("note" to JsonPrimitive(it.joinToString(" "))) }.orEmpty()
+
 /** What a color filter matches: tagged color names (lower case) and the requested words for description matching. */
 private class ColorFilter(val taggedNames: Set<String>, val words: List<String>)
 
@@ -187,13 +210,19 @@ private class LookupResolver(private val lookupDao: LookupDao) {
             (categories to subs).also { categoryTree = it }
         }
 
-    /** A category or subcategory name resolves to its category's name. */
-    suspend fun category(value: String): Resolved<String> {
+    /** A category or subcategory by name, in the singular or plural, or by a common word for it. */
+    suspend fun category(value: String): Resolved<CategoryFilter> {
         val (categories, subs) = tree()
         categories.firstOrNull { it.name.equals(value, ignoreCase = true) }
-            ?.let { return Resolved.Ok(it.name) }
+            ?.let { return Resolved.Ok(CategoryFilter(it.name)) }
         subs.firstOrNull { it.first.equals(value, ignoreCase = true) }
-            ?.let { return Resolved.Ok(it.second) }
+            ?.let { return Resolved.Ok(CategoryFilter(it.second, it.first)) }
+        categories.firstOrNull { saysName(value, it.name) }
+            ?.let { return Resolved.Ok(CategoryFilter(it.name)) }
+        subs.firstOrNull { saysName(value, it.first) }
+            ?.let { return Resolved.Ok(CategoryFilter(it.second, it.first)) }
+        categoryAlias(value)?.let { alias -> categories.firstOrNull { it.name == alias } }
+            ?.let { return Resolved.Ok(CategoryFilter(it.name)) }
         return Resolved.Bad(
             errorResult("Unknown category '$value'.", categories.map { it.name } + subs.map { it.first }),
         )
@@ -235,7 +264,10 @@ private class LookupResolver(private val lookupDao: LookupDao) {
 
     suspend fun occasion(value: String): Resolved<String> {
         val names = lookupDao.getOccasions().first().map { it.name }
-        return names.firstOrNull { it.equals(value, ignoreCase = true) }?.let { Resolved.Ok(it) }
+        val name = names.firstOrNull { it.equals(value, ignoreCase = true) }
+            ?: names.firstOrNull { saysName(value, it) }
+            ?: occasionAlias(value)?.takeIf { it in names }
+        return name?.let { Resolved.Ok(it) }
             ?: Resolved.Bad(errorResult("Unknown occasion '$value'.", names))
     }
 }
@@ -275,7 +307,7 @@ class SearchItemsTool(
                 is Resolved.Bad -> return r.result
             }
         }
-        var category: String? = null
+        var category: CategoryFilter? = null
         args.string("category")?.let {
             when (val r = resolver.category(it)) {
                 is Resolved.Ok -> category = r.value
@@ -299,7 +331,7 @@ class SearchItemsTool(
 
         val colors = colorFilter
         val matchKind = mutableMapOf<Long, String>()
-        val filtered = clothingDao.getAllClothingItemDetails().first().filter { d ->
+        val matching = clothingDao.getAllClothingItemDetails().first().filter { d ->
             val colorOk = colors == null || when {
                 d.colors.any { it.name.lowercase() in colors.taggedNames } -> true.also { matchKind[d.item.id] = MATCH_TAGGED }
                 descriptionMentions(d, colors.words) -> true.also { matchKind[d.item.id] = MATCH_DESCRIPTION }
@@ -307,12 +339,16 @@ class SearchItemsTool(
             }
             colorOk &&
                 (includeArchived || d.item.status == ClothingStatus.Active) &&
-                (category == null || d.category?.name == category) &&
                 (season == null || d.seasons.any { it.name == season }) &&
                 (occasion == null || d.occasions.any { it.name == occasion })
         }
 
-        val ranked = args.string("query")?.let { rank(it, filtered) } ?: filtered
+        val (filtered, categoryNote) = category.narrowed(matching)
+
+        val query = args.string("query")
+        val everyWord = query?.let { q -> filtered.filter { it.hasEveryWord(q) }.map { it.item.id }.toSet() }.orEmpty()
+        // Ranking returns every item, near or far: the ones that have all the words come first.
+        val ranked = query?.let { rank(it, filtered) }?.sortedByDescending { it.item.id in everyWord } ?: filtered
         // Tagged matches first, then description-only; each group keeps its ranking order.
         val ordered = if (colors == null) ranked else {
             val (tagged, described) = ranked.partition { matchKind[it.item.id] == MATCH_TAGGED }
@@ -320,10 +356,31 @@ class SearchItemsTool(
         }
         return clothingDao.itemsResult(
             ordered.take(limit),
-            mapOf("total_matches" to JsonPrimitive(ordered.size)),
+            when {
+                query == null -> mapOf("total_matches" to JsonPrimitive(ordered.size)) + notes(categoryNote)
+                // With a query the total would only say how many items were ranked.
+                else -> mapOf("match_every_word" to JsonPrimitive(everyWord.size)) + notes(
+                    categoryNote,
+                    "No item has every word of '$query'; these are only the closest. Don't say the user owns one unless an item clearly is one."
+                        .takeIf { everyWord.isEmpty() && ordered.isNotEmpty() },
+                )
+            },
             if (colors == null) null else matchKind,
         )
     }
+
+    private fun ClothingItemDetail.hasEveryWord(query: String): Boolean {
+        val said = stems(query)
+        val words = stems(
+            (listOfNotNull(item.name, category?.name, subcategory?.name, item.semanticDescription, item.imageCaption) +
+                colors.map { it.name } + materials.map { it.name }).joinToString(" "),
+        ).toSet()
+        return said.isNotEmpty() && said.all { it in words || namesCategoryOf(it) }
+    }
+
+    /** [word] is an everyday word for this item's category, such as "shoe" for Footwear. */
+    private fun ClothingItemDetail.namesCategoryOf(word: String): Boolean =
+        categoryAlias(word)?.let { it == category?.name } == true
 
     private fun descriptionMentions(d: ClothingItemDetail, words: List<String>): Boolean {
         val text = listOfNotNull(d.item.semanticDescription, d.item.imageCaption).joinToString("\n").lowercase()
@@ -360,13 +417,14 @@ class SearchItemsTool(
     }
 
     private fun substringRank(query: String, items: List<ClothingItemDetail>): List<ClothingItemDetail> {
-        val tokens = query.lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val tokens = stems(query)
         if (tokens.isEmpty()) return items
         return items
             .map { d ->
                 val text = listOfNotNull(d.item.name, d.item.semanticDescription, d.item.imageCaption)
                     .joinToString(" ").lowercase()
-                d to tokens.count { it in text }
+                    .let { "$it ${stems(it).joinToString(" ")}" }
+                d to tokens.count { it in text || d.namesCategoryOf(it) }
             }
             .filter { it.second > 0 }
             .sortedByDescending { it.second }
@@ -437,7 +495,7 @@ class ItemsNotWornSinceTool(
     override suspend fun run(args: JsonObject): ToolResult {
         val resolver = LookupResolver(lookupDao)
         val days = args.int("days")?.takeIf { it >= 0 } ?: return errorResult("days must be a non-negative integer.")
-        var category: String? = null
+        var category: CategoryFilter? = null
         args.string("category")?.let {
             when (val r = resolver.category(it)) {
                 is Resolved.Ok -> category = r.value
@@ -446,12 +504,12 @@ class ItemsNotWornSinceTool(
         }
         val cutoff = clock.today().minus(days, DateTimeUnit.DAY).toString()
         val ids = clothingDao.getItemsNotWornSince(cutoff).map { it.id }
-        val matching = clothingDao.detailsInOrder(ids).filter {
-            it.item.status == ClothingStatus.Active && (category == null || it.category?.name == category)
-        }
+        val (matching, note) = category.narrowed(
+            clothingDao.detailsInOrder(ids).filter { it.item.status == ClothingStatus.Active },
+        )
         return clothingDao.itemsResult(
             matching.take(MAX_ITEMS),
-            mapOf("total_matches" to JsonPrimitive(matching.size), "cutoff_date" to JsonPrimitive(cutoff)),
+            mapOf("total_matches" to JsonPrimitive(matching.size), "cutoff_date" to JsonPrimitive(cutoff)) + notes(note),
         )
     }
 }
@@ -474,7 +532,7 @@ class MostWornTool(
     override suspend fun run(args: JsonObject): ToolResult {
         val resolver = LookupResolver(lookupDao)
         val limit = (args.int("limit") ?: 5).coerceIn(1, MAX_ITEMS)
-        var category: String? = null
+        var category: CategoryFilter? = null
         args.string("category")?.let {
             when (val r = resolver.category(it)) {
                 is Resolved.Ok -> category = r.value
@@ -484,30 +542,64 @@ class MostWornTool(
         // The DAO has no category filter, so over-fetch and filter in memory.
         val fetch = if (category == null) limit else Int.MAX_VALUE
         val ids = statsDao.getMostWornItems(null, fetch).first().map { it.id }
-        val items = clothingDao.detailsInOrder(ids)
-            .filter { category == null || it.category?.name == category }
-            .take(limit)
-        return clothingDao.itemsResult(items)
+        val (items, note) = category.narrowed(clothingDao.detailsInOrder(ids))
+        return clothingDao.itemsResult(items.take(limit), notes(note))
     }
 }
+
+private val MONTH_AND_DAY = Regex("(\\d{1,2})-(\\d{1,2})")
+
+// February 29 can be up to eight years back.
+private const val YEARS_BACK = 8
+
+/** `MM-DD` is the latest such day that isn't in the future; null when [text] is no date. */
+private fun wornDate(text: String, today: LocalDate): LocalDate? {
+    val (month, day) = MONTH_AND_DAY.matchEntire(text)?.destructured
+        ?: return try {
+            LocalDate.parse(text)
+        } catch (e: IllegalArgumentException) {
+            null
+        }
+    return (0..YEARS_BACK).firstNotNullOfOrNull { back ->
+        try {
+            LocalDate(today.year - back, month.toInt(), day.toInt()).takeIf { it <= today }
+        } catch (e: IllegalArgumentException) {
+            null
+        }
+    }
+}
+
+private val DATE_IN_WORDS = LocalDate.Format {
+    dayOfWeek(DayOfWeekNames.ENGLISH_FULL)
+    chars(", ")
+    monthName(MonthNames.ENGLISH_FULL)
+    char(' ')
+    day(padding = Padding.NONE)
+    chars(", ")
+    year()
+}
+
+/** "Saturday, November 14, 2026", for sentences: the weekday and year show which date was meant. */
+fun LocalDate.inWords(): String = DATE_IN_WORDS.format(this)
 
 class OutfitsWornOnTool(
     private val logDao: LogDao,
     private val clothingDao: ClothingDao,
+    private val clock: AppClock,
 ) : WardrobeTool {
     override val spec = ToolSpec(
         name = "outfits_worn_on",
-        description = "Show what was worn on one date: each logged outfit with its items. The date must be YYYY-MM-DD.",
-        params = listOf(ToolParam("date", ToolParamType.STRING, "Date as YYYY-MM-DD.", required = true)),
+        description = "Show what was worn on one date: each logged outfit with its items. Name the returned date_in_words in the answer.",
+        params = listOf(ToolParam("date", ToolParamType.STRING, "YYYY-MM-DD, or MM-DD when the user names no year.", required = true)),
     )
 
     override suspend fun run(args: JsonObject): ToolResult {
-        val raw = args.string("date") ?: return errorResult("date is required (YYYY-MM-DD).")
-        val date = try {
-            LocalDate.parse(raw).toString()
-        } catch (e: IllegalArgumentException) {
-            return errorResult("'$raw' is not a valid date; use YYYY-MM-DD.")
-        }
+        val raw = args.string("date") ?: return errorResult("date is required (YYYY-MM-DD or MM-DD).")
+        val today = clock.today()
+        val day = wornDate(raw, today)
+            ?: return errorResult("'$raw' is not a valid date; use YYYY-MM-DD, or MM-DD without a year.")
+        if (day > today) return errorResult("'$raw' is in the future. Use MM-DD for the last time that date came around.")
+        val date = day.toString()
         val logs = logDao.getLogsForDateOnce(date)
         val allIds = mutableSetOf<Long>()
         // Same 20-item cap as every other item list; ids come from the capped list.
@@ -524,6 +616,7 @@ class OutfitsWornOnTool(
         return ToolResult(
             buildJsonObject {
                 put("date", date)
+                put("date_in_words", day.inWords())
                 put("outfits", JsonArray(outfits))
             },
             allIds,

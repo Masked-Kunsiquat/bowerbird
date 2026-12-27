@@ -83,7 +83,7 @@ class WardrobeToolsTest {
             WearHistoryTool(db.clothingDao(), LogRepository(db.logDao(), clock)),
             ItemsNotWornSinceTool(db.clothingDao(), db.lookupDao(), clock),
             MostWornTool(db.statsDao(), db.clothingDao(), db.lookupDao()),
-            OutfitsWornOnTool(db.logDao(), db.clothingDao()),
+            OutfitsWornOnTool(db.logDao(), db.clothingDao(), clock),
             LaundryListTool(db.clothingDao()),
             WardrobeSummaryTool(db.clothingDao(), db.statsDao()),
         ),
@@ -365,7 +365,8 @@ class WardrobeToolsTest {
         registry = buildRegistry()
         val r = search(buildJsonObject { put("query", "something warm") })
         assertEquals(overcoatId, r.itemIdsInJson().first())
-        assertEquals(3, r.obj()["total_matches"]!!.jsonPrimitive.int)
+        assertEquals(0, r.obj()["match_every_word"]!!.jsonPrimitive.int)
+        assertTrue("closest" in r.note()!!)
     }
 
     @Test
@@ -407,6 +408,83 @@ class WardrobeToolsTest {
         // 1.7 must not become 1; an invalid limit falls back to the default (10).
         val r = search(buildJsonObject { put("colors", strings("yellow")); put("limit", 1.7) })
         assertEquals(6, r.itemIdsInJson().size)
+    }
+
+    // ─── Everyday words ───────────────────────────────────────────────────────
+
+    private fun ToolResult.note(): String? = obj()["note"]?.jsonPrimitive?.content
+
+    @Test
+    fun everydayWordsFindTheirCategory() {
+        val (toteId, watchId, beltId) = runBlocking {
+            listOf(
+                insertItem("Canvas tote", "Bags", "Tote", listOf("Tan")),
+                insertItem("Steel watch", "Accessories", "Watch", listOf("Grey")),
+                insertItem("Leather belt", "Accessories", "Belt", listOf("Brown")),
+            )
+        }
+        fun idsIn(category: String) = search(buildJsonObject { put("category", category) }).itemIdsInJson()
+        assertEquals(listOf(sneakersId), idsIn("shoes"))
+        assertEquals(listOf(toteId), idsIn("Handbags"))
+        assertEquals(listOf(watchId), idsIn("watches"))
+        assertEquals(setOf(watchId, beltId), idsIn("accessory").toSet())
+    }
+
+    @Test
+    fun aSubcategoryWithoutItemsSaysThatTheseAreOthers() {
+        val r = search(buildJsonObject { put("category", "Jacket") })
+        assertEquals(listOf(overcoatId), r.itemIdsInJson())
+        assertTrue("None of these is tagged 'Jacket'" in r.note()!!)
+        assertNull(search(buildJsonObject { put("category", "Coat") }).note())
+    }
+
+    @Test
+    fun everydayWordsFindTheirOccasion() {
+        runBlocking {
+            db.clothingDao().updateItemOccasions(shirtId, listOf(idOf("occasions", "Work/Business")))
+            db.clothingDao().updateItemOccasions(overcoatId, listOf(idOf("occasions", "Special Occasion")))
+        }
+        fun idsFor(occasion: String) = search(buildJsonObject { put("occasion", occasion) }).itemIdsInJson()
+        assertEquals(listOf(shirtId), idsFor("job interview"))
+        assertEquals(listOf(shirtId), idsFor("work"))
+        assertEquals(listOf(overcoatId), idsFor("Wedding"))
+    }
+
+    @Test
+    fun aQueryFindsShoesAndPlurals() {
+        val r = search(buildJsonObject { put("query", "shoes"); put("colors", strings("yellow")) })
+        assertEquals(listOf(sneakersId), r.itemIdsInJson())
+        assertEquals(1, r.obj()["match_every_word"]!!.jsonPrimitive.int)
+        assertNull(r.note())
+        assertEquals(listOf(overcoatId), search(buildJsonObject { put("query", "overcoats") }).itemIdsInJson())
+    }
+
+    @Test
+    fun aQueryNoItemMatchesInFullSaysSo() {
+        runBlocking { insertItem("Leather belt", "Accessories", "Belt", listOf("Brown")) }
+        val r = search(buildJsonObject { put("query", "leather jacket") })
+        assertEquals(0, r.obj()["match_every_word"]!!.jsonPrimitive.int)
+        assertTrue("No item has every word of 'leather jacket'" in r.note()!!)
+        assertNull(r.obj()["total_matches"])
+    }
+
+    // ─── Dates ────────────────────────────────────────────────────────────────
+
+    private fun wornOn(date: String) = run("outfits_worn_on", buildJsonObject { put("date", date) }).obj()
+
+    @Test
+    fun aDateWithoutAYearIsTheLastTimeItCameAround() {
+        // Today is 2026-06-15.
+        assertEquals("2026-06-15", wornOn("06-15")["date"]!!.jsonPrimitive.content)
+        assertEquals("2025-06-16", wornOn("06-16")["date"]!!.jsonPrimitive.content)
+        assertEquals("2024-02-29", wornOn("2-29")["date"]!!.jsonPrimitive.content)
+        assertEquals("Friday, November 14, 2025", wornOn("11-14")["date_in_words"]!!.jsonPrimitive.content)
+        assertNotNull(wornOn("02-30")["error"])
+    }
+
+    @Test
+    fun aFutureDateIsAnError() {
+        assertTrue("future" in wornOn("2026-11-14")["error"]!!.jsonPrimitive.content)
     }
 
     // ─── other tools ──────────────────────────────────────────────────────────

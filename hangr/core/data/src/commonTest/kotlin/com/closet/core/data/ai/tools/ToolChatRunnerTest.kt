@@ -3,6 +3,7 @@ package com.closet.core.data.ai.tools
 import com.closet.core.data.ai.ChatAction
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.ai.ConversationTurn
+import com.closet.core.data.time.FixedAppClock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
@@ -15,8 +16,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 class ToolChatRunnerTest {
+
+    private val clock = FixedAppClock(Instant.parse("2026-12-27T12:00:00Z"))
 
     private class FakeTool(
         name: String,
@@ -31,7 +35,7 @@ class ToolChatRunnerTest {
     }
 
     private class ScriptedProvider(private val script: List<ToolStep>) : ToolCallingChatProvider {
-        data class Seen(val turns: List<ToolTurn>, val allowTools: Boolean)
+        data class Seen(val turns: List<ToolTurn>, val allowTools: Boolean, val system: String)
 
         val seen = mutableListOf<Seen>()
         override suspend fun supportsTools() = true
@@ -41,14 +45,21 @@ class ToolChatRunnerTest {
             tools: List<ToolSpec>,
             allowTools: Boolean,
         ): Result<ToolStep> {
-            seen += Seen(turns.toList(), allowTools)
+            seen += Seen(turns.toList(), allowTools, system)
             return Result.success(script[minOf(seen.size - 1, script.lastIndex)])
         }
     }
 
     private fun call(name: String) = ToolStep.Calls(listOf(ToolCall("c1", name, JsonObject(emptyMap()))))
 
-    private fun runner(vararg tools: WardrobeTool) = ToolChatRunner(ToolRegistry(tools.toList()))
+    private fun runner(vararg tools: WardrobeTool) = ToolChatRunner(ToolRegistry(tools.toList()), clock)
+
+    @Test
+    fun theModelIsToldTodaysDate() = runTest {
+        val provider = ScriptedProvider(listOf(ToolStep.Final("""{"type":"text","text":"Hi"}""")))
+        runner().run(provider, "hi", emptyList()).getOrThrow()
+        assertTrue("Today is Sunday, December 27, 2026 (2026-12-27)." in provider.seen.single().system)
+    }
 
     @Test
     fun finalItemsReplyIsFilteredToIdsSeenInToolResults() = runTest {

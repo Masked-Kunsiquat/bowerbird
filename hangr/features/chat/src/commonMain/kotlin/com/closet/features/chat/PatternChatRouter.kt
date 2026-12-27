@@ -2,6 +2,7 @@ package com.closet.features.chat
 
 import co.touchlab.kermit.Logger
 import com.closet.core.data.ai.ChatResponse
+import com.closet.core.data.ai.tools.inWords
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.dao.LogDao
 import com.closet.core.data.time.AppClock
@@ -179,16 +180,17 @@ class PatternChatRouter(
             logger.d("ChatRouter: worn-on question, but no date could be read")
             return ChatRouter.RouterResult.Unrouted
         }
-        if (LocalDate.parse(date) > clock.today()) return ChatRouter.RouterResult.Unrouted
+        val day = LocalDate.parse(date)
+        if (day > clock.today()) return ChatRouter.RouterResult.Unrouted
         val logs = logDao.getLogsForDateOnce(date)
         val displayDate = formatDisplayDate(date)
 
         val text = when {
-            logs.isEmpty() -> "No outfit was logged for $displayDate."
+            logs.isEmpty() -> "No outfit was logged for ${day.inWords()}."
             else -> {
                 val names = logs.mapNotNull { it.outfitName }.distinct()
-                if (names.isEmpty()) "You logged a wear on $displayDate."
-                else "On $displayDate you wore: ${names.joinToString(", ")}."
+                if (names.isEmpty()) "This is what you wore on ${day.inWords()}."
+                else "On ${day.inWords()}, you wore: ${names.joinToString(", ")}."
             }
         }
         val outfitsLabel = if (logs.size == 1) "outfit" else "outfits"
@@ -197,7 +199,7 @@ class PatternChatRouter(
                 text = text,
                 label = "Worn on $displayDate",
                 value = if (logs.isEmpty()) "Nothing logged" else "${logs.size} $outfitsLabel",
-                itemIds = emptyList(),
+                itemIds = logs.flatMap { logDao.getItemIdsForLog(it.id) }.distinct(),
             )
         )
     }
@@ -257,6 +259,7 @@ class PatternChatRouter(
                 text = text,
                 label = "Last worn",
                 value = displayDate,
+                itemIds = logDao.getItemIdsForLog(log.id),
             )
         )
     }
