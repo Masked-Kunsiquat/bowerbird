@@ -80,6 +80,7 @@ class EngineOutfitSuggester(
         Requirement.OCCASION -> OutfitMiss.OCCASION
         Requirement.FOOTWEAR -> OutfitMiss.SHOES
         Requirement.WARMTH -> OutfitMiss.WARMTH
+        Requirement.COAT -> OutfitMiss.COAT
         Requirement.RAIN -> OutfitMiss.RAIN
         Requirement.NOT_TOO_WARM -> OutfitMiss.TOO_WARM
     }

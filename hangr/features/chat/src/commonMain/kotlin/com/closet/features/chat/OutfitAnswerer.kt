@@ -67,6 +67,7 @@ class OutfitAnswerer(
         OutfitMiss.OCCASION -> "Not everything in it is meant ${FOR[request.occasion] ?: "for this"}."
         OutfitMiss.SHOES -> "It has no shoes."
         OutfitMiss.WARMTH -> "It may not be warm enough."
+        OutfitMiss.COAT -> "It has no coat, and it's cold out."
         OutfitMiss.RAIN -> "It isn't made for rain."
         OutfitMiss.TOO_WARM -> "It may be too warm."
     }
