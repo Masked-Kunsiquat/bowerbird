@@ -30,6 +30,6 @@ python -I tools/nano/show_hangr.py <demo.hangr> <page.html> tools/nano/hangr-out
 
 Restore a demo wardrobe in the debug app first (`hangr/tools/demo-backup`): the caption round names pieces by their id. A round sets that debug app to on-device AI, so no question goes to a cloud provider, and the caption round downloads Google's caption model if the phone doesn't have it. It saves no caption to the wardrobe. An outfit marked "hangr's own ranking" means Nano's answer couldn't be used.
 
-`hangr-outfits` also has a `choice` round: after each suggestion, the Decisions API picks from the same outfits Nano was given, once in hangr's order and once in reverse. Picks that change with the order say nothing about taste. Its `question` can be reworded, and `most` lowered (26 at most) if the list is too long for it, without a new build. A `case` keeps its id in every round of a folder.
+`hangr-outfits` also has a `choice` round: after each suggestion, the Decisions API picks from the same outfits Nano was given, once in hangr's order and once in reverse. Picks that change with the order say nothing about taste. Its `question` can be reworded, and `most` lowered (26 at most) if the list is too long for it, without a new build. The `again` round asks Nano itself three more times: the same list, the list in reverse, and in reverse without hangr's scores for the pieces. A `case` keeps its id in every round of a folder.
 
 The lab itself is `nano/lab`. It is in debug builds only, and only adb can start it.
