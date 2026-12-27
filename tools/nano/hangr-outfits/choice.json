@@ -1,0 +1,20 @@
+{"task": "outfits",
+ "choice": {"question": "Which outfit looks best together and suits the style?", "most": 25},
+ "cases": [
+  {"id": "o01", "vibe": "SmartCasual", "occasion": 2, "weather": {"low": 8, "high": 14, "rain": false, "wind": false}},
+  {"id": "o02", "vibe": "SmartCasual", "occasion": 1, "weather": {"low": 18, "high": 26, "rain": false, "wind": false}},
+  {"id": "o03", "vibe": "Casual", "occasion": 1},
+  {"id": "o04", "vibe": "Casual", "occasion": 1, "weather": {"low": -4, "high": 2, "rain": false, "wind": true}},
+  {"id": "o05", "vibe": "Casual", "occasion": 7, "weather": {"low": 24, "high": 33, "rain": false, "wind": false}},
+  {"id": "o06", "vibe": "Formal", "occasion": 3, "weather": {"low": 10, "high": 16, "rain": true, "wind": false}},
+  {"id": "o07", "vibe": "Formal", "occasion": 9},
+  {"id": "o08", "vibe": "Minimalist", "weather": {"low": 12, "high": 18, "rain": false, "wind": false}},
+  {"id": "o09", "vibe": "Minimalist", "occasion": 2},
+  {"id": "o10", "vibe": "Streetwear", "occasion": 1, "weather": {"low": 14, "high": 20, "rain": false, "wind": false}},
+  {"id": "o11", "vibe": "Streetwear", "occasion": 6, "weather": {"low": 9, "high": 13, "rain": true, "wind": true}},
+  {"id": "o12", "vibe": "Business", "occasion": 2, "weather": {"low": 2, "high": 7, "rain": false, "wind": false}},
+  {"id": "o13", "vibe": "Casual", "occasion": 4, "weather": {"low": 4, "high": 9, "rain": false, "wind": false}},
+  {"id": "o14", "vibe": "Casual", "occasion": 8, "weather": {"low": 9, "high": 14, "rain": true, "wind": false}},
+  {"id": "o15", "vibe": "Casual", "occasion": 5},
+  {"id": "o16", "vibe": "SmartCasual", "occasion": 6, "weather": {"low": 21, "high": 29, "rain": false, "wind": false}}
+]}
