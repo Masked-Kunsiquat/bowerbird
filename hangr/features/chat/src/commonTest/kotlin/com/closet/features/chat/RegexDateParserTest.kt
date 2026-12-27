@@ -101,7 +101,7 @@ class RegexDateParserTest {
     }
 
     @Test
-    fun `without a year it is the latest such day, today included`() {
+    fun `without a year it is the latest such day and that may be today`() {
         assertEquals("2031-06-15", regexParseDate("June 15", today))
         assertEquals("2030-06-16", regexParseDate("June 16", today))
         assertEquals("2030-12-25", regexParseDate("what did i wear on december 25", today))

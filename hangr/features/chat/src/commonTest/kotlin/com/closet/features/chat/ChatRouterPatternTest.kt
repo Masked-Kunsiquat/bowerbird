@@ -89,7 +89,7 @@ class ChatRouterPatternTest {
     }
 
     @Test
-    fun `parseDays reads words, months and a unit alone`() {
+    fun `parseDays reads words and months and a unit alone`() {
         for ((text, days) in listOf("in a month" to 30, "in three weeks" to 21, "in the last week" to 7, "in a fortnight" to 14, "for a year" to 365)) {
             assertEquals(days, ChatRouterPatterns.parseDays("what haven't i worn $text"), text)
         }
