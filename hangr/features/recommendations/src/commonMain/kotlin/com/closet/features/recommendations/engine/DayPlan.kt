@@ -19,6 +19,8 @@ enum class Requirement { OCCASION, FOOTWEAR, WARMTH, RAIN, NOT_TOO_WARM }
  * @property warmthNeedClo Insulation the outfit needs (clo), or null when no temperature is known.
  * @property lowC          The day's low (falls back to the high), or null when unknown.
  * @property highC         The day's high (falls back to the low), or null when unknown.
+ * @property coolRain      It rains and it isn't warm: no open shoes, however mild the low is.
+ * @property noShorts      Too cold for shorts, and there is something else to wear.
  */
 data class DayPlan(
     val active: Set<Requirement>,
@@ -26,7 +28,15 @@ data class DayPlan(
     val warmthNeedClo: Double?,
     val lowC: Double?,
     val highC: Double?,
+    val coolRain: Boolean = false,
+    val noShorts: Boolean = false,
 ) {
+    /** True when the weather rules [item] out, whatever is kept: open shoes in the cold or wet, shorts in the cold. */
+    fun isTooBare(item: EngineItem): Boolean {
+        if (Slots.isOpenFootwear(item)) return coolRain || (lowC != null && lowC < Warmth.OPEN_FOOTWEAR_EXCLUDED_BELOW_LOW_C)
+        return noShorts && Slots.isShorts(item)
+    }
+
     companion object {
         val NONE = DayPlan(emptySet(), null, null, null, null)
     }
@@ -115,6 +125,12 @@ object Warmth {
      */
     const val OPEN_FOOTWEAR_EXCLUDED_BELOW_LOW_C = 10.0
 
+    /**
+     * Shorts are not usable when the day's high is below this (C) and there is another bottom: the
+     * warmth need only adds up the outfit, so a warm jacket would make up for bare legs. Tunable.
+     */
+    const val SHORTS_EXCLUDED_BELOW_HIGH_C = 15.0
+
     /** Rain matters only when the effective low is below this (C). */
     const val RAIN_BELOW_LOW_C = 20.0
 
@@ -138,6 +154,8 @@ object Slots {
     fun isOpenFootwear(item: EngineItem): Boolean =
         item.outfitRole == "Footwear" && item.subcategoryName in OPEN_FOOTWEAR_SUBCATEGORIES
 
+    fun isShorts(item: EngineItem): Boolean = item.outfitRole == "Bottom" && item.subcategoryName == "Shorts"
+
     fun isWarmthAccessory(item: EngineItem): Boolean =
         item.outfitRole == "Accessory" && item.subcategoryName in WARMTH_ACCESSORY_SUBCATEGORIES
 }
@@ -160,6 +178,11 @@ fun planDay(input: EngineInput): DayPlan {
         active += Requirement.FOOTWEAR
     }
 
+    val indoors = input.occasion?.name in INDOOR_OCCASIONS
+    val coolRain = weather != null && lowC != null && weather.isRaining &&
+        Warmth.effectiveLowC(lowC, weather.isWindy) < Warmth.RAIN_BELOW_LOW_C
+    val coldForShorts = highC != null && highC < Warmth.SHORTS_EXCLUDED_BELOW_HIGH_C
+
     val need = Warmth.need(weather)
     if (weather != null && lowC != null) {
         active += Requirement.NOT_TOO_WARM
@@ -167,14 +190,21 @@ fun planDay(input: EngineInput): DayPlan {
         if (need != null && need > 0.0 && coolAfternoon && Warmth.reachesNeed(ownedWarmthBound(owned, lowC), need)) {
             active += Requirement.WARMTH
         }
-        if (weather.isRaining && Warmth.effectiveLowC(lowC, weather.isWindy) < Warmth.RAIN_BELOW_LOW_C &&
+        if (coolRain &&
             owned.any { it.rainReady && (it.outfitRole == "Outerwear" || it.outfitRole == "Footwear") }
         ) {
             active += Requirement.RAIN
         }
     }
-    return DayPlan(active, input.occasion, need, lowC, highC)
+    return DayPlan(
+        active, input.occasion, need, lowC, highC,
+        coolRain = coolRain && !indoors,
+        noShorts = coldForShorts && !indoors,
+    )
 }
+
+/** The gym and home: the weather outside doesn't rule out shorts or, in the rain, slippers. */
+private val INDOOR_OCCASIONS = setOf("Athletic", "Loungewear")
 
 /** The day's low, falling back to the high; null when neither is known. */
 private fun EngineWeather.dayLowC(): Double? = tempLowC ?: tempHighC

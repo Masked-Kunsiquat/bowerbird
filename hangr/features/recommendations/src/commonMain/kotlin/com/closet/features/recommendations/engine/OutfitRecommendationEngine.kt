@@ -27,8 +27,8 @@ import kotlin.random.Random
  *    is the same for Regenerate and for a larger page. The rest are relaxed
  *    ([EngineResult.relaxed]) and become mild preferences in step 7.
  * 1. Hard filter — wash status (dirty items only with [EngineInput.includeWash]; [usable]),
- *    no open footwear (sandals, slippers) when the low is below
- *    [Warmth.OPEN_FOOTWEAR_EXCLUDED_BELOW_LOW_C], then the item-level part of the kept requirements ([Requirement]): under OCCASION a core
+ *    nothing too bare for the weather ([DayPlan.isTooBare]: sandals and slippers in the cold or
+ *    in cool rain, shorts in the cold when there is another bottom), then the item-level part of the kept requirements ([Requirement]): under OCCASION a core
  *    item (Top, Bottom, OnePiece, so also the mid-layer) must be tagged for the occasion or be
  *    untagged; under NOT_TOO_WARM no HEAVY item when the high is at least
  *    [Warmth.HEAVY_EXCLUDED_FROM_C].
@@ -87,7 +87,8 @@ import kotlin.random.Random
  *    - Mild preferences, outside the blend ([StageTwoContext]): the warmth fit
  *      `exp(−2.0·shortfall − 0.2·overshoot)` of the outfit's clo against the day's need (1.0 with
  *      no temperature); × [RELAXED_PREFERENCE] per relaxed footwear or rain requirement the
- *      outfit does not meet; × [DIRTY_OUTFIT] when any item is not clean.
+ *      outfit does not meet; × [WRONG_OCCASION_SHOES] for shoes tagged only for other occasions
+ *      while others would suit; × [DIRTY_OUTFIT] when any item is not clean.
  * 8. Final pick — [selectTopK] orders all complete outfits; then diversity: take outfits
  *    greedily, skipping any whose core (Top + Bottom, a mid-layer over a base top not counting,
  *    or OnePiece) is already picked or was in an excluded combo, and fill the remaining slots
@@ -128,6 +129,8 @@ class OutfitRecommendationEngine private constructor(
         internal const val OVERSHOOT_PER_CLO = 0.2
         /** Applied once per relaxed requirement the outfit could still have met but does not. */
         internal const val RELAXED_PREFERENCE = 0.85
+        /** Applied when the shoes are tagged only for other occasions and better ones are there (#277). */
+        internal const val WRONG_OCCASION_SHOES = 0.85
         /** Applied to an outfit with any item that is not clean (only reachable with the wash included). */
         internal const val DIRTY_OUTFIT = 0.80
         /** The completion of no slots: adds nothing ([Completions]). */
@@ -301,7 +304,10 @@ class OutfitRecommendationEngine private constructor(
         require(topN >= 0) { "topN must be >= 0, was $topN" }
         var coreBeam = CORE_BEAM
         var beamPerCore = BEAM_PER_CORE
-        val plan = planDay(input)
+        val plan = planDay(input).let { day ->
+            // Someone with only shorts to put on still gets outfits.
+            day.copy(noShorts = day.noShorts && anyUsable(input) { it.outfitRole == ROLE_BOTTOM && !Slots.isShorts(it) })
+        }
         val floor = if (plan.active.isEmpty()) 0 else feasiblePageSize(input, plan, emptySet())
         val kept = keptRequirements(input, plan, floor)
         val relaxed = plan.active - kept
@@ -321,8 +327,11 @@ class OutfitRecommendationEngine private constructor(
         val context = StageTwoContext(
             warmthNeedClo = plan.warmthNeedClo,
             relaxedFootwearPreferred = Requirement.FOOTWEAR in relaxed &&
-                anyUsable(input) { it.outfitRole == ROLE_FOOTWEAR && !isOpenOnColdDay(it, plan) },
+                anyUsable(input) { it.outfitRole == ROLE_FOOTWEAR && !plan.isTooBare(it) },
             relaxedRainPreferred = Requirement.RAIN in relaxed && anyUsable(input) { it.isRainGear() },
+            shoesForOccasion = input.occasion?.id?.takeIf { id ->
+                anyUsable(input) { it.outfitRole == ROLE_FOOTWEAR && !plan.isTooBare(it) && it.suitsOccasion(id) }
+            },
         )
         fun assembleAtBeams() =
             assemble(input, topN, exclude, jitter, coreBeam, beamPerCore, plan, kept, context, shownPage)
@@ -418,6 +427,7 @@ class OutfitRecommendationEngine private constructor(
                 remaining.none { it.kind == SlotKind.FOOTWEAR },
             relaxedRainPreferred = context.relaxedRainPreferred &&
                 remaining.none { it.kind == SlotKind.OUTERWEAR || it.kind == SlotKind.FOOTWEAR },
+            shoesForOccasion = context.shoesForOccasion,
         )
         val score = { items: List<EngineItem>, remaining: List<Slot> ->
             scoreCombo(
@@ -665,11 +675,11 @@ class OutfitRecommendationEngine private constructor(
      * The item-level part of the kept requirements: under OCCASION a core item (Top, Bottom,
      * OnePiece, and so the mid-layer) must be tagged for the day's occasion or have no occasion
      * tags; under NOT_TOO_WARM no HEAVY item on a day whose high is at least
-     * [Warmth.HEAVY_EXCLUDED_FROM_C]. Whatever is kept, no open footwear when the low is below
-     * [Warmth.OPEN_FOOTWEAR_EXCLUDED_BELOW_LOW_C] (spec resolution 12).
+     * [Warmth.HEAVY_EXCLUDED_FROM_C]. Whatever is kept, nothing too bare for the weather
+     * ([DayPlan.isTooBare]; spec resolution 12, #277).
      */
     private fun allowedToday(item: EngineItem, plan: DayPlan, kept: Set<Requirement>): Boolean {
-        if (isOpenOnColdDay(item, plan)) return false
+        if (plan.isTooBare(item)) return false
         if (Requirement.OCCASION in kept && item.outfitRole in CORE_ROLES) {
             val occasion = plan.occasion
             if (occasion != null && item.occasionIds.isNotEmpty() && occasion.id !in item.occasionIds) return false
@@ -681,7 +691,6 @@ class OutfitRecommendationEngine private constructor(
         return true
     }
 
-    /** Open footwear on a day whose low is below [Warmth.OPEN_FOOTWEAR_EXCLUDED_BELOW_LOW_C]. */
     /**
      * Whether [item] is the kind of item that meets [requirement], for blaming a relaxed requirement
      * on the wash ([EngineResult.washWouldKeep]): rain gear for RAIN, closed-enough shoes for FOOTWEAR,
@@ -691,17 +700,12 @@ class OutfitRecommendationEngine private constructor(
     private fun meetsInTheWash(item: EngineItem, requirement: Requirement, plan: DayPlan): Boolean =
         when (requirement) {
             Requirement.RAIN -> item.isRainGear()
-            Requirement.FOOTWEAR -> item.outfitRole == ROLE_FOOTWEAR && !isOpenOnColdDay(item, plan)
+            Requirement.FOOTWEAR -> item.outfitRole == ROLE_FOOTWEAR && !plan.isTooBare(item)
             Requirement.WARMTH -> item.warmthLevel != WarmthLevel.NONE
             Requirement.OCCASION -> item.outfitRole in CORE_ROLES &&
                 (item.occasionIds.isEmpty() || plan.occasion?.id in item.occasionIds)
             Requirement.NOT_TOO_WARM -> false
         }
-
-    private fun isOpenOnColdDay(item: EngineItem, plan: DayPlan): Boolean {
-        val lowC = plan.lowC ?: return false
-        return lowC < Warmth.OPEN_FOOTWEAR_EXCLUDED_BELOW_LOW_C && Slots.isOpenFootwear(item)
-    }
 
     private enum class SlotKind { MID_LAYER, OUTERWEAR, FOOTWEAR, WARMTH_ACCESSORY, ACCESSORY }
 
@@ -904,6 +908,7 @@ class OutfitRecommendationEngine private constructor(
         // Mild preferences, outside the blend.
         multiplier *= warmthFit(items, context.warmthNeedClo)
         multiplier *= relaxedTerms(items, context)
+        multiplier *= occasionShoesTerm(items, context.shoesForOccasion)
         multiplier *= dirtyTerm(items)
 
         val defaultScore = meanScore * multiplier
@@ -1022,11 +1027,13 @@ internal fun OutfitCombo.differsFrom(other: OutfitCombo): Boolean {
  * @property warmthNeedClo            The day's insulation need (clo), or null for no warmth term.
  * @property relaxedFootwearPreferred FOOTWEAR is active but relaxed, and some usable footwear exists.
  * @property relaxedRainPreferred     RAIN is active but relaxed, and some usable rain gear exists.
+ * @property shoesForOccasion         The day's occasion, when some usable shoes suit it; else null.
  */
 internal data class StageTwoContext(
     val warmthNeedClo: Double?,
     val relaxedFootwearPreferred: Boolean,
     val relaxedRainPreferred: Boolean,
+    val shoesForOccasion: Long? = null,
 ) {
     companion object {
         val NEUTRAL = StageTwoContext(null, false, false)
@@ -1065,6 +1072,16 @@ internal fun relaxedTerms(items: List<EngineItem>, context: StageTwoContext): Do
     }
     return multiplier
 }
+
+/** × [OutfitRecommendationEngine.WRONG_OCCASION_SHOES] for shoes that don't suit [occasionId] (null: no such preference). */
+internal fun occasionShoesTerm(items: List<EngineItem>, occasionId: Long?): Double {
+    if (occasionId == null) return 1.0
+    val wrong = items.any { it.outfitRole == OutfitRecommendationEngine.ROLE_FOOTWEAR && !it.suitsOccasion(occasionId) }
+    return if (wrong) OutfitRecommendationEngine.WRONG_OCCASION_SHOES else 1.0
+}
+
+/** Tagged for the occasion, or not tagged for any. */
+private fun EngineItem.suitsOccasion(occasionId: Long): Boolean = occasionIds.isEmpty() || occasionId in occasionIds
 
 private fun EngineItem.isRainGear(): Boolean =
     rainReady &&

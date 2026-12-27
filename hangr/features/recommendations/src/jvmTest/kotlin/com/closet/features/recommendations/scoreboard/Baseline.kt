@@ -13,19 +13,23 @@ package com.closet.features.recommendations.scoreboard
  */
 object Baseline {
     /**
-     * Recorded 2026-11-30 on engine commit dfda3816 (#147, the two-stage engine with the owner's calibration: warm
+     * Re-recorded 2026-12-27 for #277 (shoes for the occasion, no open shoes in cool rain, no shorts in the
+     * cold): over all personas FORMALITY fails went from 8 to 6 and RAIN_READY from 45 to 42, for
+     * 2 more WARM_ENOUGH (of 894) and 2 more THREE_DIFFER (of 345) fails; hit@10 stayed the same in total.
+     *
+     * First recorded 2026-11-30 on engine commit dfda3816 (#147, the two-stage engine with the owner's calibration: warm
      * afternoons soften warmth, trench coats are rain-ready, the hit rule ignores a mid-layer over a base top): the five curated personas, a year each
      * from 2025-01-06, default taste weights (learned taste paused), neighbour backoff off (#149).
      * Re-record in the PR that intends to move a metric, with before and after numbers.
      */
     val byPersona: Map<String, PersonaResult> = mapOf(
         "office-commuter-menswear" to PersonaResult(
-            persona = "office-commuter-menswear", evaluatedDays = 68, hitsAt10 = 49,
+            persona = "office-commuter-menswear", evaluatedDays = 68, hitsAt10 = 50,
             noResultDays = 0, layeredCoreDays = 18, unreachableCoreDays = 0,
             savedShare = 0.32,
             checks = mapOf(
                 CheckId.COMPLETE to CheckRate(0, 204),
-                CheckId.WARM_ENOUGH to CheckRate(66, 168),
+                CheckId.WARM_ENOUGH to CheckRate(68, 168),
                 CheckId.NOT_TOO_WARM to CheckRate(0, 72),
                 CheckId.RAIN_READY to CheckRate(16, 36),
                 CheckId.FORMALITY to CheckRate(0, 204),
@@ -47,7 +51,7 @@ object Baseline {
                 CheckId.FORMALITY to CheckRate(0, 213),
                 CheckId.CLEAN to CheckRate(0, 213),
                 CheckId.NO_DOUBLED_SLOTS to CheckRate(0, 213),
-                CheckId.THREE_DIFFER to CheckRate(8, 71),
+                CheckId.THREE_DIFFER to CheckRate(9, 71),
                 CheckId.NOT_ON_REPEAT to CheckRate(0, 153),
             ),
         ),
@@ -59,11 +63,11 @@ object Baseline {
                 CheckId.COMPLETE to CheckRate(0, 192),
                 CheckId.WARM_ENOUGH to CheckRate(30, 192),
                 CheckId.NOT_TOO_WARM to CheckRate(1, 21),
-                CheckId.RAIN_READY to CheckRate(22, 78),
-                CheckId.FORMALITY to CheckRate(7, 192),
+                CheckId.RAIN_READY to CheckRate(21, 78),
+                CheckId.FORMALITY to CheckRate(6, 192),
                 CheckId.CLEAN to CheckRate(0, 192),
                 CheckId.NO_DOUBLED_SLOTS to CheckRate(0, 192),
-                CheckId.THREE_DIFFER to CheckRate(5, 64),
+                CheckId.THREE_DIFFER to CheckRate(6, 64),
                 CheckId.NOT_ON_REPEAT to CheckRate(0, 126),
             ),
         ),
@@ -76,7 +80,7 @@ object Baseline {
                 CheckId.WARM_ENOUGH to CheckRate(8, 219),
                 CheckId.NOT_TOO_WARM to CheckRate(0, 156),
                 CheckId.RAIN_READY to CheckRate(0, 3),
-                CheckId.FORMALITY to CheckRate(1, 219),
+                CheckId.FORMALITY to CheckRate(0, 219),
                 CheckId.CLEAN to CheckRate(0, 219),
                 CheckId.NO_DOUBLED_SLOTS to CheckRate(0, 219),
                 CheckId.THREE_DIFFER to CheckRate(0, 73),
@@ -84,14 +88,14 @@ object Baseline {
             ),
         ),
         "active-student" to PersonaResult(
-            persona = "active-student", evaluatedDays = 69, hitsAt10 = 51,
+            persona = "active-student", evaluatedDays = 69, hitsAt10 = 50,
             noResultDays = 0, layeredCoreDays = 13, unreachableCoreDays = 7,
             savedShare = 0.25,
             checks = mapOf(
                 CheckId.COMPLETE to CheckRate(0, 207),
                 CheckId.WARM_ENOUGH to CheckRate(33, 141),
                 CheckId.NOT_TOO_WARM to CheckRate(0, 0),
-                CheckId.RAIN_READY to CheckRate(7, 81),
+                CheckId.RAIN_READY to CheckRate(5, 81),
                 CheckId.FORMALITY to CheckRate(0, 207),
                 CheckId.CLEAN to CheckRate(0, 207),
                 CheckId.NO_DOUBLED_SLOTS to CheckRate(0, 207),

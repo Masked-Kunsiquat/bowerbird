@@ -437,6 +437,73 @@ class EngineRequirementsTest {
         assertFalse(engine.meetsAll(outfit, plan, emptySet()))
     }
 
+    @Test
+    fun `no sandals in cool rain however mild the low`() {
+        fun results(rain: Boolean, occasion: EngineOccasion? = null) = engine.recommend(
+            engineInput(
+                candidates = shoeWardrobe(5L to "Boots", 6L to "Sandals"),
+                weather = weather(tempLow = 12.0, tempHigh = 18.0, isRaining = rain),
+                occasion = occasion,
+            ),
+            topN = 20, shownPage = false,
+        )
+        assertTrue(results(rain = false).hasSandals())
+        assertFalse(results(rain = true).hasSandals())
+        assertTrue(results(rain = true, occasion = EngineOccasion(5, "Loungewear")).hasSandals())
+    }
+
+    // =========================================================================
+    // Shorts in the cold, shoes for the occasion (#277)
+    // =========================================================================
+
+    private fun legs(vararg bottoms: EngineItem) = engineInput(
+        candidates = listOf(top(1, "T-Shirt"), top(2, "Shirt"), item(4, "Outerwear", subcategoryName = "Coat", warmthLevel = WarmthLevel.HEAVY)) + bottoms,
+        weather = weather(tempLow = -4.0, tempHigh = 2.0),
+    )
+
+    private val shorts = item(7, "Bottom", subcategoryName = "Shorts")
+
+    private fun EngineInput.showsShorts(): Boolean {
+        val results = engine.recommend(this, topN = 20, shownPage = false)
+        assertTrue(results.isNotEmpty())
+        return results.any { r -> r.items.any { it.id == shorts.id } }
+    }
+
+    @Test
+    fun `no shorts in the cold even under a warm coat`() {
+        val input = legs(item(3, "Bottom", subcategoryName = "Jeans"), shorts)
+        assertFalse(input.showsShorts())
+        assertTrue(input.copy(weather = weather(tempLow = 12.0, tempHigh = 22.0)).showsShorts())
+        assertTrue(input.copy(occasion = EngineOccasion(4, "Athletic")).showsShorts())
+    }
+
+    @Test
+    fun `with nothing else clean shorts are still suggested`() {
+        assertTrue(legs(shorts).showsShorts())
+        assertTrue(legs(item(3, "Bottom", subcategoryName = "Jeans", isClean = false), shorts).showsShorts())
+    }
+
+    @Test
+    fun `shoes for the occasion come before shoes for others`() {
+        val formal = setOf(3L)
+        fun shoes(vararg footwear: EngineItem) = engine.recommend(
+            engineInput(
+                candidates = listOf(
+                    item(1, "Top", subcategoryName = "Shirt", occasionIds = formal),
+                    item(3, "Bottom", subcategoryName = "Trousers/Slacks", occasionIds = formal),
+                ) + footwear,
+                occasion = EngineOccasion(3, "Formal"),
+            ),
+            topN = 1,
+        ).single().items.single { it.outfitRole == "Footwear" }.id
+        val casual = item(5, "Footwear", subcategoryName = "Sneakers", occasionIds = setOf(1L))
+        val dress = item(6, "Footwear", subcategoryName = "Dress Shoes", occasionIds = formal)
+        val untagged = item(7, "Footwear", subcategoryName = "Boots")
+        assertEquals(6, shoes(casual, dress))
+        assertEquals(7, shoes(casual, untagged))
+        assertEquals(5, shoes(casual))
+    }
+
     // =========================================================================
     // Review findings: owned bound, warmth fit timing, duplicate removal
     // =========================================================================
