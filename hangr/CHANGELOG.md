@@ -12,7 +12,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **Photos taken upright no longer come in sideways** (#282). Photos you've already added stay as they are: open the item and pick the photo again.
 - **No more usage reports to Google** (#265). The full version uses Google's ML Kit for removing backgrounds, understanding dates and on-device AI, and that library reported when it was used. Google lists what it collects: the phone's model, the app's version, identifiers for the phone or installation, sizes, timings and the languages it recognized. The list names no photos or text, but doesn't say outright that they are left out. The sender is gone now, and the features work as before. The FOSS version never had it.
 - **A failed on-device AI setup says why in plain words** (#289), never with the library's own error text.
-- **A restore that is interrupted no longer costs you your wardrobe** (#281). hangr checks the whole backup first: its database, and that all its photos are there. It then puts everything in place when it restarts, and finishes at the next start if that is cut short. Before, an incomplete backup or a phone that died halfway could leave a wardrobe without its photos.
+- **A restore that is interrupted no longer costs you your wardrobe** (#281). hangr checks the backup first: that its database is sound, and that it has as many photos as it says. It then puts everything in place when it restarts, and finishes at the next start if that is cut short. Before, an incomplete backup or a phone that died halfway could leave a wardrobe without its photos.
 
 ---
 

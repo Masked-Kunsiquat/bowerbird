@@ -41,6 +41,7 @@ class RestoreSwap(
             generateSequence { zip.nextEntry }.forEach { entry ->
                 val target = File(root, entry.name.trimStart('/', '\\')).canonicalFile
                 if (!target.path.startsWith(root.path + File.separator)) throw IOException("Invalid backup: unexpected file path")
+                beforeStep()
                 if (entry.isDirectory) {
                     target.mkdirs()
                 } else {
@@ -59,7 +60,9 @@ class RestoreSwap(
     fun commit() {
         check(File(unpacked, DATABASE).isFile) { "no database to restore" }
         // Its photos replace all photos, also when it has none.
-        File(unpacked, IMAGES).mkdirs()
+        val images = File(unpacked, IMAGES)
+        images.mkdirs()
+        check(images.isDirectory) { "no folder for the photos" }
         discard()
         beforeStep()
         move(unpacked, ready)
@@ -76,7 +79,11 @@ class RestoreSwap(
         }
     }
 
-    /** Completes a committed restore, if there is one, and clears what an interrupted one left. */
+    /**
+     * Completes a committed restore, if there is one, and clears what an interrupted one left. When it
+     * throws, the app must not go on: the wardrobe may be half replaced, and the next start replaces
+     * whatever is changed until then.
+     */
     fun finish(): Boolean {
         delete(discarded)
         delete(unpacked)

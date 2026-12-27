@@ -60,9 +60,9 @@ class ClosetApp : Application() {
             Timber.plant(Timber.DebugTree())
         }
         // First of all, and before Koin starts WorkManager: nothing may have the old files open.
-        // A failure is tried again at the next start.
-        runCatching { restoreSwap(this).finish() }
-            .onFailure { Timber.tag("ClosetApp").e(it, "A restored backup could not be put in place yet") }
+        // A failure ends the app here, on purpose: running on a half-restored wardrobe would lose what
+        // is added to it. The next start tries again, with the backup still there.
+        restoreSwap(this).finish()
         startKoin {
             androidLogger(if (BuildConfig.DEBUG) Level.DEBUG else Level.NONE)
             androidContext(this@ClosetApp)

@@ -124,7 +124,7 @@ class RestoreSwapTest {
             },
             after = { results += it },
         )
-        assertTrue("stopped $stops times", stops >= 2)
+        assertTrue("also stopped at each of the five files, $stops times in all", stops >= 7)
         assertEquals(setOf(old), results)
     }
 
@@ -183,6 +183,16 @@ class RestoreSwapTest {
         assertEquals("old a", File(files, "closet_images/a.webp").readText())
     }
 
+    @Test
+    fun `a file in the place of the photos' folder is not committed`() {
+        swap().run {
+            unpack(ByteArrayInputStream(zip("closet.db" to "new wardrobe", "images" to "a file")))
+            assertThrows(IllegalStateException::class.java) { commit() }
+        }
+        assertFalse(swap().finish())
+        assertEquals(old, onDisk())
+    }
+
     // ─── checkBackup ──────────────────────────────────────────────────────────
 
     private fun check(schemaInFile: Int = 5, appSchema: Int = 5, change: (File) -> Unit = {}) {
@@ -205,6 +215,8 @@ class RestoreSwapTest {
         for (missing in listOf("manifest.json", "closet.db", "images/c.webp")) {
             assertThrows(missing, Exception::class.java) { check { File(it, missing).delete() } }
         }
+        assertThrows(Exception::class.java) { check { File(it, "images").run { deleteRecursively(); writeText("a file") } } }
+        assertThrows(Exception::class.java) { check { File(it, "prefs/ai_prefs.pb").mkdirs() } }
         assertThrows(Exception::class.java) { check(schemaInFile = 6) }
         assertThrows(Exception::class.java) { check(appSchema = 4) }
         assertEquals(old, onDisk().filterKeys { "restore_" !in it })

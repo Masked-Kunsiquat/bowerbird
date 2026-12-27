@@ -26,6 +26,7 @@ class RestoreRepository(
     /** Success means the backup is ready to be put in place by a restart. [onProgress] is called on IO. */
     suspend fun restore(sourceUri: Uri, onProgress: (BackupProgress) -> Unit): Result<Unit> {
         val swap = restoreSwap(context)
+        var committed = false
         return try {
             withContext(Dispatchers.IO) {
                 onProgress(BackupProgress.Running("Unpacking backup", 0, 0))
@@ -35,11 +36,13 @@ class RestoreRepository(
                 checkBackup(swap.unpacked, json, ClothingDatabase.VERSION, ::checkedSchemaVersion)
                 ensureActive()
                 swap.commit()
+                committed = true
             }
             Result.success(Unit)
         } catch (e: CancellationException) {
-            // Canceled just after the commit: the wardrobe stays as it is.
-            swap.discard()
+            // Canceled just after the commit: the wardrobe stays as it is. An earlier restore that waits
+            // for the restart is not this one's to undo.
+            if (committed) swap.discard()
             throw e
         } catch (e: Exception) {
             Timber.tag("RestoreRepository").e(e, "Restore failed")
@@ -56,7 +59,8 @@ fun restoreSwap(context: Context) = RestoreSwap(context.filesDir, context.getDat
 
 /**
  * Throws unless [folder], an unpacked backup, has everything it says it has and this app can open it:
- * a manifest, a sound database no newer than [appSchema], and all its photos.
+ * a manifest, a sound database no newer than [appSchema], as many photos as the manifest counted, and
+ * files and folders where they belong.
  */
 internal fun checkBackup(folder: File, json: Json, appSchema: Int, schemaVersion: (String) -> Int) {
     val manifestFile = File(folder, "manifest.json")
@@ -72,7 +76,12 @@ internal fun checkBackup(folder: File, json: Json, appSchema: Int, schemaVersion
                 "Update the app to restore this backup.",
         )
     }
-    val images = File(folder, RestoreSwap.IMAGES).listFiles()?.count { it.isFile } ?: 0
+    val imageFolder = File(folder, RestoreSwap.IMAGES)
+    val preferences = File(folder, "prefs")
+    if (listOf(imageFolder, preferences).any { it.exists() && !it.isDirectory } || preferences.listFiles().orEmpty().any { !it.isFile }) {
+        throw Exception("Invalid backup: unexpected files")
+    }
+    val images = imageFolder.listFiles().orEmpty().count { it.isFile }
     if (images < manifest.imageCount) {
         throw Exception("The backup is incomplete: it has $images of its ${manifest.imageCount} photos.")
     }
