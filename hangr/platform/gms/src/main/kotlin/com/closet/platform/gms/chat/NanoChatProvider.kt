@@ -88,9 +88,9 @@ class NanoChatProvider(
         }
 
         return try {
-            val systemInstruction = supports("isSystemPromptAvailable") { model.isSystemPromptAvailable() }
-            val structured = supports("isStructuredOutputFeatureAvailable") {
-                model.isStructuredOutputFeatureAvailable()
+            val systemInstruction = supports("system prompt") { Feature.SYSTEM_PROMPT in model.getAvailableFeatures() }
+            val structured = supports("structured output") {
+                Feature.STRUCTURED_OUTPUT in model.getAvailableFeatures()
             }
             val build = { turns: List<ConversationTurn> ->
                 buildRequest(turns, context, userMessage, systemInstruction)
@@ -148,10 +148,10 @@ class NanoChatProvider(
         }
 
         return try {
-            val systemInstruction = supports("isSystemPromptAvailable") { model.isSystemPromptAvailable() }
+            val systemInstruction = supports("system prompt") { Feature.SYSTEM_PROMPT in model.getAvailableFeatures() }
             // Typed output only for the forced final answer; a tool round must be free to call tools.
-            val structured = !allowTools && supports("isStructuredOutputFeatureAvailable") {
-                model.isStructuredOutputFeatureAvailable()
+            val structured = !allowTools && supports("structured output") {
+                Feature.STRUCTURED_OUTPUT in model.getAvailableFeatures()
             }
             val declarations = if (allowTools) tools.map { it.toFunctionDeclaration() } else null
             val build = { kept: List<ToolTurn> ->

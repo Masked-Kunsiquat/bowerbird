@@ -19,6 +19,7 @@ import com.google.mlkit.genai.prompt.Generation
 import com.google.mlkit.genai.prompt.TextPart
 import com.google.mlkit.genai.prompt.generateContentRequest
 import com.google.mlkit.genai.prompt.generateTypedContentRequest
+import com.google.mlkit.genai.prompt.Feature
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.Json
@@ -108,10 +109,10 @@ internal class MlKitNanoInferenceEngine : NanoInferenceEngine {
     /** Typed picks as JSON text, or null to fall back to plain text. */
     private suspend fun generateStructured(request: GenerateContentRequest): String? {
         val available = try {
-            model.isStructuredOutputFeatureAvailable()
+            Feature.STRUCTURED_OUTPUT in model.getAvailableFeatures()
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            Timber.tag(TAG).d(e, "isStructuredOutputFeatureAvailable failed — using plain text")
+            Timber.tag(TAG).d(e, "getAvailableFeatures failed — using plain text")
             false
         }
         if (!available) return null

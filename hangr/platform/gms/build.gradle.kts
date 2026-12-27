@@ -27,12 +27,20 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // Typed replies and function calling, experimental in ML Kit GenAI 1.0.0. This module is the only
+        // one that knows ML Kit, and each use falls back to plain text or to no tools.
+        optIn.add("com.google.mlkit.genai.common.ExperimentalGenAiApi")
     }
 }
 
 // GMS / ML Kit implementations of the feature capability interfaces. Only app's full
 // flavor depends on this module ("fullImplementation"), so foss builds stay GMS-free.
 dependencies {
+    constraints {
+        implementation(libs.guava) {
+            because("ML Kit brings Guava 32.0.0-jre, which has GHSA-xxph-c9ww-hj94; fixed since 33.7.2-android")
+        }
+    }
     implementation(project(":core:data"))
     implementation(project(":features:chat"))
     implementation(project(":features:recommendations"))
