@@ -91,6 +91,9 @@ kotlin {
             implementation(libs.androidx.core.ktx)
             implementation(libs.kotlinx.coroutines.android)
 
+            // Which way up a photo was taken (StorageRepository)
+            implementation(libs.androidx.exifinterface)
+
             // Encrypted storage for API keys
             implementation(libs.androidx.security.crypto)
 
