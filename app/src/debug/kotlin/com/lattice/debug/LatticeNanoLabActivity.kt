@@ -55,6 +55,8 @@ private class DetailsTask : LabTask {
                             addJsonObject {
                                 put("sentence", it.sentenceIndex)
                                 put("text", it.text)
+                                // No text means the whole sentence, which is what grounding then checks.
+                                if (it.text == null) put("whole", request.sentences.getOrNull(it.sentenceIndex))
                                 put("category", it.category)
                             }
                         }
@@ -62,7 +64,6 @@ private class DetailsTask : LabTask {
                     putJsonArray("kept") {
                         kept.forEach {
                             addJsonObject {
-                                put("sentence", it.sentenceIndex)
                                 put("text", it.text)
                                 put("category", it.category)
                             }
