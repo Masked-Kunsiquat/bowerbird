@@ -1,6 +1,7 @@
 package shared.nano.lab
 
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -50,9 +51,25 @@ class LabRoundTest {
     fun `a busy model is asked again`() = runTest {
         round()
         var calls = 0
-        LabRound(folder.root, listOf(Echo { if (calls++ < 3) error("busy") else it })).run("r1") {}
+        LabRound(folder.root, listOf(Echo { if (calls++ < 3) throw IOException("busy") else it })).run("r1") {}
         assertEquals("one", rows()[1].text("said"))
         assertEquals("0", rows().last().text("errors"))
+    }
+
+    @Test
+    fun `a mistake in the round is not asked again`() = runTest {
+        round()
+        var calls = 0
+        LabRound(
+            folder.root,
+            listOf(
+                Echo {
+                    calls++
+                    error("no")
+                },
+            ),
+        ).run("r1") {}
+        assertEquals("one call for each of the two requests", 2, calls)
     }
 
     @Test

@@ -62,11 +62,15 @@ class LabRound(private val folder: File, private val tasks: List<LabTask>) {
         return "Finished: $requests requests, $errors errors, ${start.elapsedNow().inWholeSeconds} s"
     }
 
-    /** One request, tried [TRIES] times (the model can be busy). False if it never answered. */
+    /**
+     * One request, tried again after each of [WAITS_MS]: Nano answers "busy" to an app that has asked a
+     * lot in a short time, and that can take a minute to pass. A mistake in the round or the app
+     * (`error()`, `require()`) stays one, so it isn't tried again. False if there was no answer.
+     */
     private suspend fun ask(out: Writer, id: String, request: LabRequest): Boolean {
         var failure = ""
-        repeat(TRIES) { attempt ->
-            if (attempt > 0) delay(RETRY_MS shl attempt)
+        for (wait in WAITS_MS) {
+            delay(wait)
             try {
                 val begun = TimeSource.Monotonic.markNow()
                 val answer = request.run()
@@ -83,6 +87,7 @@ class LabRound(private val folder: File, private val tasks: List<LabTask>) {
                 throw e
             } catch (e: Exception) {
                 failure = e.describe()
+                if (e is IllegalStateException || e is IllegalArgumentException) break
             }
         }
         out.row(
@@ -107,7 +112,6 @@ class LabRound(private val folder: File, private val tasks: List<LabTask>) {
 
     private companion object {
         val ROUND_NAME = Regex("[A-Za-z0-9_-]{1,40}")
-        const val TRIES = 4
-        const val RETRY_MS = 500L
+        val WAITS_MS = listOf(0L, 1_000L, 5_000L, 20_000L, 40_000L)
     }
 }
