@@ -152,14 +152,14 @@ class BatchSegmentationWorker(
                 try {
                     if (extractor != null) {
                         val extracted = extractor.extract(masked.toArgbPixels(), masked.width, masked.height)
-                        val replaced = clothingRepository.replaceAutoColors(item.id, extracted)
+                        val replaced = clothingRepository.replaceAutoColors(item.id, extracted, measuredImagePath = savedPath)
                         if (replaced is DataResult.Success && replaced.data) {
                             log.d("BatchSeg: item ${item.id} colours → ${extracted.joinToString { "${it.colorId}:${it.hex}" }}")
                             clothingRepository.revectorizeItem(item.id)
                         } else if (replaced is DataResult.Error) {
                             log.w("BatchSeg: colour write failed for item ${item.id} — ignored", replaced.throwable)
                         } else {
-                            log.d("BatchSeg: item ${item.id} colours left unchanged (user-curated or none extracted)")
+                            log.d("BatchSeg: item ${item.id} colours left unchanged (user-curated, another photo by now, or none extracted)")
                         }
                     }
                 } catch (e: CancellationException) {
