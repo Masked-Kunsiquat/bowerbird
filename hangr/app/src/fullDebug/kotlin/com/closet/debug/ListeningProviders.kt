@@ -26,6 +26,9 @@ internal class Heard {
     private val rows = mutableListOf<JsonObject>()
     private var busy: Throwable? = null
 
+    /** The outfits hangr last gave Nano to pick from, best first in hangr's own ranking, and the style asked for. */
+    @Volatile var choice: Pair<List<OutfitComboPayload>, String>? = null
+
     @Synchronized fun add(what: String, more: JsonObjectBuilder.() -> Unit) {
         rows += buildJsonObject {
             put("what", what)
@@ -101,6 +104,7 @@ internal class ListeningOutfitProvider(private val real: OnDeviceRecommendationP
     OnDeviceRecommendationProvider by real {
 
     override suspend fun selectOutfits(combos: List<OutfitComboPayload>, styleVibe: String): Result<List<OutfitSelection>> {
+        heard.choice = combos to styleVibe
         // With their pieces: the picks name only the number, and the app may replace a pick.
         heard.add("asked") {
             put("outfits", buildJsonObject { for (combo in combos) put("${combo.comboId}", combo.items.joinToString { "${it.id}" }) })

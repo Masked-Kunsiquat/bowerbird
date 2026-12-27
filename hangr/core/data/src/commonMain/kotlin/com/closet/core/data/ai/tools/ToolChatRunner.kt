@@ -98,7 +98,7 @@ class ToolChatRunner(private val registry: ToolRegistry, private val clock: AppC
             val ids = response.itemIds.filter { it in seen }
             when {
                 ids.isEmpty() -> ChatResponse.Text(response.text)
-                // An outfit must keep 2–4 items (ChatResponseParser); one survivor is just an item.
+                // An outfit must keep at least 2 items (ChatResponseParser); one survivor is just an item.
                 ids.size < MIN_OUTFIT_ITEMS -> ChatResponse.WithItems(
                     text = response.text,
                     itemIds = ids,

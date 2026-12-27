@@ -64,6 +64,11 @@ sealed interface ChatAction {
 
 /** Structured response returned by every [ChatAiProvider] implementation. */
 sealed interface ChatResponse {
+    companion object {
+        /** How many pieces an outfit may have: hangr's own suggestions go up to seven. */
+        val OUTFIT_SIZES = 2..7
+    }
+
     /** Plain conversational answer — no specific items to surface in the UI. */
     data class Text(val text: String) : ChatResponse
 
@@ -80,10 +85,10 @@ sealed interface ChatResponse {
 
     /**
      * Answer is an outfit suggestion.
-     * [itemIds] are the 2–4 items forming the outfit.
+     * [itemIds] are the items forming the outfit ([OUTFIT_SIZES] of them).
      * [reason] is the AI's one-sentence rationale.
      * [action] is an optional next action (e.g. [ChatAction.LogOutfit] — only accepted when
-     * [itemIds] has 2–4 entries, matching the outfit).
+     * [itemIds] has [OUTFIT_SIZES] entries, matching the outfit).
      */
     data class WithOutfit(
         val text: String,

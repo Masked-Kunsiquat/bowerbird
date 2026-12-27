@@ -52,19 +52,24 @@ class DecideTask : LabTask {
         val id = asked.getValue("id").jsonPrimitive.content
         val options = asked.getValue("options").jsonArray.map { option -> option.jsonArray.map { it.jsonPrimitive.content } }
         LabRequest("whole") {
-            val answer = client.decide(
-                decisionRequest(text) {
-                    choiceQuestion(id, asked.getValue("question").jsonPrimitive.content) { for ((label, meaning) in options) option(label, meaning) }
-                },
-            ).choiceResult(id) ?: error("no answer to $id")
+            val answer = choose(text, asked.getValue("question").jsonPrimitive.content, options)
             buildJsonObject {
-                putJsonObject("p") { answer.probabilities.forEach { (label, p) -> put("$id:$label", p.toDouble()) } }
+                putJsonObject("p") { answer.forEach { (label, p) -> put("$id:$label", p) } }
             }
         }
     }
 
+    /** One "choices" question about [text], for an app's own task: the probability of each of [options]' labels. */
+    suspend fun choose(text: String, question: String, options: List<List<String>>): Map<String, Double> {
+        val answer = client.decide(
+            decisionRequest(text) { choiceQuestion(CHOICE, question) { for ((label, meaning) in options) option(label, meaning) } },
+        ).choiceResult(CHOICE) ?: error("no answer to: $question")
+        return answer.probabilities.mapValues { it.value.toDouble() }
+    }
+
     internal companion object {
         private const val PER_REQUEST = 5
+        private const val CHOICE = "choice"
 
         /** The round's questions, in the groups they are asked in. */
         fun questions(round: JsonObject): List<List<List<String>>> = round["questions"]?.jsonArray.orEmpty().map { question ->

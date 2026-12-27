@@ -30,6 +30,7 @@ import com.closet.features.recommendations.ai.OutfitCoherenceScorer
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
 import com.closet.features.recommendations.model.RelaxationNote
 import com.closet.features.recommendations.model.WeatherConditions
+import com.closet.features.recommendations.model.toConditions
 import com.closet.features.recommendations.model.relaxationNotes
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -291,12 +292,7 @@ class RecommendationViewModel(
             if (result is DataResult.Success) {
                 val today = result.data.firstOrNull()
                 if (today != null) {
-                    val prefill = WeatherConditions(
-                        tempLowC = today.tempLow,
-                        tempHighC = today.tempHigh,
-                        isRaining = today.precipitationMm?.let { it > 1.0 } ?: false,
-                        isWindy = today.windSpeedKmh > 30.0
-                    )
+                    val prefill = today.toConditions()
                     // Only update if the user hasn't already moved on from WeatherSheet
                     val current = _uiState.value
                     if (current is RecommendationUiState.WeatherSheet &&

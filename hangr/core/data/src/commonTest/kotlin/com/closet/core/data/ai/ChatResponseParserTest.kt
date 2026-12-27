@@ -131,12 +131,14 @@ class ChatResponseParserTest {
     }
 
     @Test
-    fun `outfit type with 5 ids returns failure`() {
-        assertTrue(
-            ChatResponseParser.parse(
-                """{"type":"outfit","text":"ok","item_ids":[1,2,3,4,5],"reason":"too many"}"""
-            ).isFailure
+    fun `an outfit has at most seven pieces and can be logged whole`() {
+        fun parse(ids: String) = ChatResponseParser.parse(
+            """{"type":"outfit","text":"ok","item_ids":[$ids],"reason":"r","action":{"type":"log_outfit","item_ids":[$ids]}}"""
         )
+        val seven = parse("1,2,3,4,5,6,7").getOrThrow() as ChatResponse.WithOutfit
+        assertEquals(7, seven.itemIds.size)
+        assertEquals(ChatAction.LogOutfit(seven.itemIds), seven.action)
+        assertTrue(parse("1,2,3,4,5,6,7,8").isFailure)
     }
 
     @Test
@@ -207,8 +209,7 @@ class ChatResponseParserTest {
     }
 
     @Test
-    fun `log_outfit action with 5 ids returns null action`() {
-        // Parent is valid (4 ids); action exceeds the 2-4 size constraint.
+    fun `log_outfit action with more ids than its outfit returns null action`() {
         val result = ChatResponseParser.parse(
             """{"type":"outfit","text":"ok","item_ids":[1,2,3,4],"reason":"go",
                "action":{"type":"log_outfit","item_ids":[1,2,3,4,5]}}"""

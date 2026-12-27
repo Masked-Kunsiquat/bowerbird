@@ -49,9 +49,13 @@ class WeatherRepository(
     /**
      * Returns a 7-day forecast (today + 6 days), respecting the 3-hour cache.
      * Always succeeds with cached data when a fresh fetch fails and a cache exists.
+     * With the weather switched off in Settings it is an error, before the location or a service is asked.
      */
     suspend fun getForecast(): DataResult<List<DailyForecast>> {
         return try {
+            if (!weatherPrefsRepo.getWeatherEnabled().first()) {
+                return DataResult.Error(AppError.ValidationError.InvalidInput("The weather is switched off."))
+            }
             // Read all cache keys in one atomic snapshot to avoid observing partially-cleared state.
             val cache = weatherPrefsRepo.getCacheSnapshot()
             val currentService = weatherPrefsRepo.getWeatherService().first()
