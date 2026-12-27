@@ -74,6 +74,24 @@ jobs:
       - name: ./gradlew ${{ matrix.tasks }}
         run: ./gradlew ${{ matrix.tasks }} --stacktrace
 
+      # hangr promises no telemetry (#265). ML Kit's usage reports leave through a sender named in the
+      # manifest, which the full flavor removes; a library update could bring it, or another, back.
+      # Fails as well if it can't look: no APK, no aapt2, or no ML Kit where it must be.
+      - name: No usage reports in either flavor
+        if: matrix.name == 'build'
+        run: |
+          set -euo pipefail
+          AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
+          for flavor in full foss; do
+            "$AAPT2" dump xmltree --file AndroidManifest.xml "app/build/outputs/apk/$flavor/debug/app-$flavor-debug.apk" > "$RUNNER_TEMP/$flavor.txt"
+            grep -q 'com.closet.MainActivity' "$RUNNER_TEMP/$flavor.txt"
+            if grep -iE '"backend:|CctBackendFactory|firebase\.analytics|firebase\.crashlytics|android\.gms\.measurement' "$RUNNER_TEMP/$flavor.txt"; then
+              echo "::error::The $flavor APK can send usage reports: see hangr/app/src/full/AndroidManifest.xml"
+              exit 1
+            fi
+          done
+          grep -q 'MlKitComponentDiscoveryService' "$RUNNER_TEMP/full.txt"
+
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
