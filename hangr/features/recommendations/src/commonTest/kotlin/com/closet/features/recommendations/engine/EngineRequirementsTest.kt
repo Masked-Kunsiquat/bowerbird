@@ -653,4 +653,34 @@ class EngineRequirementsTest {
         assertTrue(result.combos.isNotEmpty())
         result.combos.forEach { assertTrue(4L in it.key(), "${it.key()} lacks the rain-ready boot") }
     }
+
+    @Test
+    fun `shoes too warm for the day do not make the others look wrong`() {
+        val casual = 1L
+        val lounge = 5L
+        fun page(withBoots: Boolean) = engine.recommendDetailed(
+            engineInput(
+                candidates = listOf(
+                    item(1, "Top", subcategoryName = "T-Shirt"),
+                    item(2, "Top", subcategoryName = "T-Shirt", subcategoryId = 2),
+                    item(3, "Top", subcategoryName = "T-Shirt", subcategoryId = 3),
+                    item(4, "Bottom", subcategoryName = "Jeans"),
+                    item(5, "Footwear", subcategoryName = "Sneakers", occasionIds = setOf(casual)),
+                ) + if (withBoots) {
+                    listOf(item(6, "Footwear", subcategoryName = "Boots", occasionIds = setOf(lounge), warmthLevel = WarmthLevel.HEAVY))
+                } else {
+                    emptyList()
+                },
+                weather = weather(tempLow = 18.0, tempHigh = 26.0),
+                occasion = EngineOccasion(lounge, "Loungewear"),
+                // Not worn for a while, so the sneakers win against no shoes at all.
+                today = LocalDate(2026, 3, 31),
+                lastWornDates = mapOf(5L to ItemLastWorn(5L, "2026-02-19")),
+            ),
+        ).combos.map { combo -> combo.items.map { it.id }.toSet() to combo.score }
+
+        val without = page(withBoots = false)
+        assertTrue(without.any { (ids, _) -> 5L in ids }, "$without")
+        assertEquals(without, page(withBoots = true))
+    }
 }

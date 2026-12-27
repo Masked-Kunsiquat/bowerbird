@@ -322,18 +322,22 @@ class OutfitRecommendationEngine private constructor(
         } else {
             val washed = input.copy(includeWash = true)
             val washedPlan = plan.copy(noShorts = planDay(washed).noShorts)
-            (relaxed intersect keptRequirements(washed, washedPlan, floor))
-                .filterTo(mutableSetOf()) { requirement ->
-                    input.candidates.any { !it.isClean && meetsInTheWash(it, requirement, washedPlan) }
-                }
+            val washedKept = keptRequirements(washed, washedPlan, floor)
+            val wearable = input.candidates.filter { allowedToday(it, washedPlan, washedKept) }
+            val hasShirt = wearable.any(Slots::isShirt)
+            (relaxed intersect washedKept).filterTo(mutableSetOf()) { requirement ->
+                wearable.any { !it.isClean && (hasShirt || !Slots.needsShirt(it)) && meets(it, requirement, washedPlan) }
+            }
         }
+        // Only what the outfits may hold today can make one without it look worse.
+        fun anyWearable(pick: (EngineItem) -> Boolean) = anyUsable(input) { allowedToday(it, plan, kept) && pick(it) }
         val context = StageTwoContext(
             warmthNeedClo = plan.warmthNeedClo,
             relaxedFootwearPreferred = Requirement.FOOTWEAR in relaxed &&
-                anyUsable(input) { it.outfitRole == ROLE_FOOTWEAR && !plan.isTooBare(it) },
-            relaxedRainPreferred = Requirement.RAIN in relaxed && anyUsable(input) { it.isRainGear() },
+                anyWearable { it.outfitRole == ROLE_FOOTWEAR },
+            relaxedRainPreferred = Requirement.RAIN in relaxed && anyWearable { it.isRainGear() },
             shoesForOccasion = input.occasion?.id?.takeIf { id ->
-                anyUsable(input) { it.outfitRole == ROLE_FOOTWEAR && !plan.isTooBare(it) && it.suitsOccasion(id) }
+                anyWearable { it.outfitRole == ROLE_FOOTWEAR && it.suitsOccasion(id) }
             },
         )
         fun assembleAtBeams() =
@@ -703,10 +707,11 @@ class OutfitRecommendationEngine private constructor(
      * Whether [item] is the kind of item that meets [requirement], for blaming a relaxed requirement
      * on the wash ([EngineResult.washWouldKeep]): rain gear for RAIN, closed-enough shoes for FOOTWEAR,
      * an insulating item for WARMTH, a core item tagged for the occasion (or untagged) for OCCASION.
-     * NOT_TOO_WARM is never blamed on the wash, nor is an item the day rules out anyway.
+     * NOT_TOO_WARM is never blamed on the wash. Whether the item can be worn that day at all is
+     * [allowedToday]'s to say.
      */
-    private fun meetsInTheWash(item: EngineItem, requirement: Requirement, plan: DayPlan): Boolean =
-        !plan.isTooBare(item) && !plan.isOffOccasion(item) && when (requirement) {
+    private fun meets(item: EngineItem, requirement: Requirement, plan: DayPlan): Boolean =
+        when (requirement) {
             Requirement.RAIN -> item.isRainGear()
             Requirement.FOOTWEAR -> item.outfitRole == ROLE_FOOTWEAR
             Requirement.WARMTH -> item.warmthLevel != WarmthLevel.NONE
