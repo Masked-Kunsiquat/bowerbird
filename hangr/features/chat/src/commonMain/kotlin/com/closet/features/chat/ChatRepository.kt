@@ -13,20 +13,15 @@ import com.closet.features.chat.ai.ChatAiProviderSelector
 import kotlinx.coroutines.CancellationException
 
 /**
- * Chat entry point. When the selected provider is a [ToolCallingChatProvider] that reports
- * [ToolCallingChatProvider.supportsTools], the query goes through [ToolChatRunner] and neither the
- * router nor the RAG pipeline runs. Otherwise (and if provider selection fails) the RAG path below
- * runs unchanged, so routed stat queries still answer offline with no provider configured.
+ * Chat entry point. [ChatRouter] is always asked first: an instant answer comes from the database,
+ * so it is exact, offline and free, and no provider is even selected.
  *
- * RAG query pipeline:
- * route → (if unrouted) encode query → retrieve top-K items → build context block → call AI provider.
+ * Everything else goes to the selected provider. One that is a [ToolCallingChatProvider] and reports
+ * [ToolCallingChatProvider.supportsTools] is driven by [ToolChatRunner]. For the others, and when the
+ * server rejects tools, the RAG pipeline runs:
+ * encode query → retrieve top-K items → build context block → call AI provider.
  *
- * [ChatRouter] is checked first. On a [ChatRouter.RouterResult.Routed] result the response is
- * returned immediately — the encoder and index are never touched, and the provider is never
- * invoked (it is only selected beforehand, so tool-capable providers can take the tool path).
- * This keeps routed responses zero-token-cost and fully offline.
- *
- * In the FOSS flavor [ChatRouter] is a no-op stub, so all queries go through the full pipeline.
+ * In the FOSS flavor [ChatRouter] is a no-op stub, so every query goes to the provider.
  */
 class ChatRepository(
     private val router: ChatRouter,
@@ -41,23 +36,21 @@ class ChatRepository(
         history: List<ConversationTurn> = emptyList(),
     ): Result<ChatResponse> {
         return try {
-            // Select first: Nano availability can change per query. A selection failure is not
-            // fatal yet - the router may still answer, and the RAG path reports it otherwise.
-            val selected = providerSelector.current()
-            selected.exceptionOrNull()?.let { if (it is CancellationException) throw it }
-            val selectedProvider = selected.getOrNull()
-            if (selectedProvider is ToolCallingChatProvider && supportsToolsSafely(selectedProvider)) {
-                val toolResult = toolRunner.run(selectedProvider, userMessage, history)
-                val toolError = toolResult.exceptionOrNull()
-                if (toolError is CancellationException) throw toolError
-                // The server rejected tools: retry this message once on the router + RAG path.
-                if (toolError !is ToolsUnsupportedException) return toolResult
-            }
-
-            // Router check — short-circuits the RAG pipeline for stat queries.
             when (val routed = router.route(userMessage)) {
                 is ChatRouter.RouterResult.Routed -> return Result.success(routed.response)
                 is ChatRouter.RouterResult.Unrouted -> Unit
+            }
+
+            // Selected per query, because Nano's availability can change.
+            val selected = providerSelector.current()
+            selected.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+            val provider = selected.getOrElse { return Result.failure(it) }
+            if (provider is ToolCallingChatProvider && supportsToolsSafely(provider)) {
+                val toolResult = toolRunner.run(provider, userMessage, history)
+                val toolError = toolResult.exceptionOrNull()
+                if (toolError is CancellationException) throw toolError
+                // The server rejected tools: retry this message once on the RAG path.
+                if (toolError !is ToolsUnsupportedException) return toolResult
             }
 
             val queryVec = encoder.encode(userMessage).getOrElse {
@@ -74,7 +67,6 @@ class ChatRepository(
             // Context is built once and injected into the provider's system message only.
             // History turns are passed separately — providers never re-inject context per turn.
             val context = buildContextBlock(items)
-            val provider = selected.getOrElse { return Result.failure(it) }
             val chatResult = provider.chat(userMessage, context, history)
             chatResult.exceptionOrNull()?.let { if (it is CancellationException) throw it }
             chatResult

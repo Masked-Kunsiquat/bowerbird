@@ -68,16 +68,27 @@ class ChatRepositoryToolPathTest {
     }
 
     @Test
-    fun `tool capable provider routes through the runner and skips router and encoder`() = runTest {
+    fun `a question the router leaves goes through the runner and skips the encoder`() = runTest {
         val provider = ToolProvider({ true }, ragReply)
         coEvery { selector.current() } returns Result.success(provider)
         coEvery { runner.run(provider, "hi", emptyList()) } returns Result.success(toolReply)
+        stubRagPath()
 
         val result = repo.query("hi")
 
         assertEquals(toolReply, result.getOrNull())
-        coVerify(exactly = 0) { router.route(any()) }
         coVerify(exactly = 0) { encoder.encode(any()) }
+    }
+
+    @Test
+    fun `an instant answer comes before a tool capable provider`() = runTest {
+        val routed = ChatResponse.Text("routed")
+        coEvery { selector.current() } returns Result.success(ToolProvider({ true }, ragReply))
+        coEvery { router.route(any()) } returns ChatRouter.RouterResult.Routed(routed)
+
+        assertEquals(routed, repo.query("hi").getOrNull())
+        coVerify(exactly = 0) { runner.run(any(), any(), any()) }
+        coVerify(exactly = 0) { selector.current() }
     }
 
     @Test
@@ -154,9 +165,10 @@ class ChatRepositoryToolPathTest {
         val provider = ToolProvider({ true }, ragReply)
         coEvery { selector.current() } returns Result.success(provider)
         coEvery { runner.run(provider, "hi", emptyList()) } returns Result.failure(IllegalStateException("x"))
+        stubRagPath()
 
         assertTrue(repo.query("hi").isFailure)
-        coVerify(exactly = 0) { router.route(any()) }
+        coVerify(exactly = 0) { encoder.encode(any()) }
     }
 
     @Test

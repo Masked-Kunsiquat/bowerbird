@@ -5,6 +5,7 @@ import com.closet.core.data.ai.ChatPromptPrefix
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.ai.ChatResponseParser
 import com.closet.core.data.ai.ConversationTurn
+import com.closet.core.data.time.AppClock
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -16,7 +17,7 @@ import kotlinx.serialization.json.put
  * Drives a [ToolCallingChatProvider]: runs the model's tool calls (at most [MAX_ROUNDS] rounds),
  * then parses the final reply and drops every item id no tool returned this turn.
  */
-class ToolChatRunner(private val registry: ToolRegistry) {
+class ToolChatRunner(private val registry: ToolRegistry, private val clock: AppClock) {
 
     suspend fun run(
         provider: ToolCallingChatProvider,
@@ -32,12 +33,16 @@ class ToolChatRunner(private val registry: ToolRegistry) {
         }
         turns += ToolTurn.User(userMessage)
 
+        val today = clock.today()
+        // Without this, "November 14" is looked up in a year the model remembers.
+        val system = "${ChatPromptPrefix.TOOL_SYSTEM_PROMPT}\n\nToday is ${today.inWords()} ($today)."
+
         val seenIds = mutableSetOf<Long>()
         var final: String? = null
         for (round in 0..MAX_ROUNDS) {
             val allowTools = round < MAX_ROUNDS
             val step = provider
-                .step(ChatPromptPrefix.TOOL_SYSTEM_PROMPT, turns, registry.specs, allowTools)
+                .step(system, turns, registry.specs, allowTools)
                 .getOrElse {
                     if (it is CancellationException) throw it
                     return Result.failure(it)

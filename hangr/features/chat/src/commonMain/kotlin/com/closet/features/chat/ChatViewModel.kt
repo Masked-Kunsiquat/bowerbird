@@ -70,14 +70,11 @@ class ChatViewModel(
                 onSuccess = { response ->
                     val message = response.toAssistantMessage()
 
-                    // Routed stat responses are data answers — they don't belong in conversational
-                    // history. Follow-up questions on them fall through to RAG naturally.
-                    if (response !is ChatResponse.WithStat) {
-                        history.add(ConversationTurn(ConversationTurn.Role.User, text))
-                        history.add(ConversationTurn(ConversationTurn.Role.Assistant, response.conversationText))
-                        // Cap at 6 turns (3 exchanges) — drop oldest first.
-                        while (history.size > 6) history.removeAt(0)
-                    }
+                    // Instant answers count too: "what colors were those?" may follow one.
+                    history.add(ConversationTurn(ConversationTurn.Role.User, text))
+                    history.add(ConversationTurn(ConversationTurn.Role.Assistant, response.conversationText))
+                    // Cap at 6 turns (3 exchanges) — drop oldest first.
+                    while (history.size > 6) history.removeAt(0)
 
                     _uiState.update { state ->
                         state.copy(
