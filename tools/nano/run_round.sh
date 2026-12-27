@@ -23,8 +23,12 @@ mkdir -p "$set/results"
 as_app shell "mkdir -p $dir && rm -f $dir/$round.results.jsonl"
 as_app exec-in "cat > $dir/$round.json" <"$set/$round.json"
 on_phone shell am start -S -n "$id/$activity" --es round "$round" >/dev/null
-for _ in $(seq 1 240); do
+for i in $(seq 1 240); do
   sleep 5
+  if ((i == 6)) && ! as_app shell "test -f $dir/$round.results.jsonl"; then
+    echo "the lab wrote nothing in 30 seconds: its screen says why"
+    exit 1
+  fi
   last=$(as_app exec-out "tail -n 1 $dir/$round.results.jsonl 2>/dev/null" || true)
   if grep -q '"end"' <<<"$last"; then
     as_app exec-out "cat $dir/$round.results.jsonl" >"$out"
