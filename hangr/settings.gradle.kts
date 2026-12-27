@@ -31,3 +31,10 @@ include(":features:chat")
 include(":shared")
 include(":platform:gms")
 include(":tools:demo-backup")
+
+// Shared with Lattice: one folder at the root of the repository, in both builds.
+include(":nano:core")
+include(":nano:mlkit")
+project(":nano").projectDir = file("../nano")
+project(":nano:core").projectDir = file("../nano/core")
+project(":nano:mlkit").projectDir = file("../nano/mlkit")

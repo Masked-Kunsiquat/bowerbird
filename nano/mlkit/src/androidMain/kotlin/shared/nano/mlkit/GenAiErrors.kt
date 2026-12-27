@@ -1,13 +1,12 @@
-// Copied from hangr (closet/app-android/platform/gms/src/main/kotlin/com/closet/platform/gms/GenAiErrors.kt) on 2026-12-04; merge into a shared core/ai in Phase 5.
-package com.lattice.ai
+package shared.nano.mlkit
 
 import com.google.mlkit.genai.common.GenAiException
 import com.google.mlkit.genai.common.GenAiException.ErrorCode
-import com.lattice.core.ai.OnDeviceAiException
-import com.lattice.core.ai.OnDeviceAiException.Reason
+import shared.nano.OnDeviceAiException
+import shared.nano.OnDeviceAiException.Reason
 
 /** Maps a [GenAiException.ErrorCode] to a platform-neutral [Reason]. */
-internal fun mapGenAiErrorCode(code: Int): Reason = when (code) {
+fun mapGenAiErrorCode(code: Int): Reason = when (code) {
     ErrorCode.NOT_AVAILABLE,
     ErrorCode.NOT_SUPPORTED,
     ErrorCode.AICORE_INCOMPATIBLE,
@@ -37,7 +36,7 @@ internal fun mapGenAiErrorCode(code: Int): Reason = when (code) {
  * True when this is a [GenAiException] from the structured-output path (-104..-106). Callers
  * retry those once on the plain-text path instead of failing.
  */
-internal fun Throwable.isStructuredOutputError(): Boolean =
+fun Throwable.isStructuredOutputError(): Boolean =
     this is GenAiException && when (errorCode) {
         ErrorCode.STRUCTURED_OUTPUT_REQUEST_ERROR,
         ErrorCode.STRUCTURED_OUTPUT_RESPONSE_ERROR,
@@ -56,7 +55,7 @@ internal fun Throwable.isStructuredOutputError(): Boolean =
  * - anything else (missing generated provider, decoding/serialization problems): yes;
  * - [kotlinx.coroutines.CancellationException]: never; callers rethrow it.
  */
-internal fun shouldFallBackToPlainText(error: Throwable): Boolean = when (error) {
+fun shouldFallBackToPlainText(error: Throwable): Boolean = when (error) {
     is kotlinx.coroutines.CancellationException -> false
     is GenAiException -> error.isStructuredOutputError()
     else -> true
@@ -66,13 +65,13 @@ internal fun shouldFallBackToPlainText(error: Throwable): Boolean = when (error)
  * The first typed response, or null (fall back to plain text) when there are no candidates, the
  * response is null, or [isEmpty] says it carries nothing.
  */
-internal inline fun <T : Any> typedResponseOrNull(
+inline fun <T : Any> typedResponseOrNull(
     responses: List<T?>,
     isEmpty: (T) -> Boolean = { false },
 ): T? = responses.firstOrNull()?.takeUnless(isEmpty)
 
 /** Converts any failure from the on-device stack into an [OnDeviceAiException]. */
-internal fun Throwable.toOnDeviceAiException(): OnDeviceAiException = when (this) {
+fun Throwable.toOnDeviceAiException(): OnDeviceAiException = when (this) {
     is OnDeviceAiException -> this
     is GenAiException -> OnDeviceAiException(mapGenAiErrorCode(errorCode), this)
     else -> OnDeviceAiException(Reason.FAILED, this)

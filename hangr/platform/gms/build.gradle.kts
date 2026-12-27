@@ -42,6 +42,7 @@ dependencies {
         }
     }
     implementation(project(":core:data"))
+    implementation(project(":nano:mlkit"))
     implementation(project(":features:chat"))
     implementation(project(":features:recommendations"))
     implementation(project(":features:wardrobe"))

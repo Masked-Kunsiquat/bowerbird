@@ -3,7 +3,7 @@ package com.closet.features.settings.di
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.work.WorkerParameters
-import com.closet.core.data.ai.NanoInitializer
+import shared.nano.NanoInitializer
 import com.closet.core.data.di.dataModule
 import com.closet.core.data.repository.BatchCaptioner
 import com.closet.core.data.worker.BatchSegmentationScheduler

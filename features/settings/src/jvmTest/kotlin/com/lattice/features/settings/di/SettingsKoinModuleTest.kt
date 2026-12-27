@@ -1,6 +1,5 @@
 package com.lattice.features.settings.di
 
-import com.lattice.core.ai.NanoInitializer
 import com.lattice.core.data.backup.BackupRepository
 import com.lattice.core.data.backup.BackupTransfer
 import com.lattice.core.data.repository.JournalRepository
@@ -16,6 +15,7 @@ import kotlinx.coroutines.runBlocking
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.koinApplication
 import org.koin.test.verify.verify
+import shared.nano.NanoInitializer
 
 class SettingsKoinModuleTest {
     @OptIn(KoinExperimentalAPI::class)

@@ -79,9 +79,11 @@ features/recommendations/ — KMP module: outfit recommendations (commonMain eng
 features/settings/     — KMP module: Settings screen, AI settings sub-screen, SettingsViewModel (commonMain UI, ViewModel, navigation and Koin; androidMain previews and the permission / keep-screen-on actuals)
 features/chat/         — KMP module: wardrobe chat (commonMain repository, providers, routers, UI, ViewModel, navigation and Koin; androidMain previews)
 platform/gms/          — GMS/ML Kit implementations of feature capability interfaces (full flavor only)
+../nano/core/          — KMP, shared with Lattice: `NanoInitializer`, `NanoInitResult`, `NanoSetupProblem`, `OnDeviceAiException` (codes only)
+../nano/mlkit/         — Android, shared with Lattice: `MlKitNanoInitializer`, `GenAiErrors` (full flavor only, through platform/gms)
 ```
 
-Module dependencies: `app` → `shared` → `features/*` → `core/ui` → `core/data`; `app (full)` → `platform/gms` → `features/*`.
+Module dependencies: `app` → `shared` → `features/*` → `core/ui` → `core/data`; `app (full)` → `platform/gms` → `features/*`. `nano/` lies at the repository's root and is in both apps' builds: it knows neither app, what it names from `libs` has to be in both version catalogs, and a change there runs both apps' checks. hangr words its codes in `core/data/ai/OnDeviceAiText.kt` and the settings strings.
 
 ### MVVM + Clean Architecture
 

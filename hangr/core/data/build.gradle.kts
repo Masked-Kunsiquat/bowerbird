@@ -52,6 +52,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            // api: the features bind and collect its NanoInitializer.
+            api(project(":nano:core"))
             implementation(libs.kermit)
             // Flow and CancellationException (DataResult, NanoInitializer)
             implementation(libs.kotlinx.coroutines.core)

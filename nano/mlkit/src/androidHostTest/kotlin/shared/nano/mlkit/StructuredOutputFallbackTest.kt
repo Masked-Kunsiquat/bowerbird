@@ -1,4 +1,4 @@
-package com.closet.platform.gms
+package shared.nano.mlkit
 
 import com.google.mlkit.genai.common.GenAiException
 import com.google.mlkit.genai.common.GenAiException.ErrorCode

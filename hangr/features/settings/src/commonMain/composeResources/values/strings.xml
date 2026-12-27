@@ -58,6 +58,12 @@
     <string name="settings_ai_nano_not_supported_use_gemini">Use Gemini</string>
     <string name="settings_ai_nano_not_supported_dismiss">Dismiss</string>
     <string name="settings_ai_nano_failed">Setup failed: %1$s</string>
+    <string name="settings_ai_nano_problem_unreachable">Couldn't reach on-device AI. Try again later.</string>
+    <string name="settings_ai_nano_problem_not_available">On-device AI isn't available on this phone.</string>
+    <string name="settings_ai_nano_problem_needs_update">A system update (AICore / Play services) is needed.</string>
+    <string name="settings_ai_nano_problem_busy">On-device AI is busy. Try again in a moment.</string>
+    <string name="settings_ai_nano_problem_quota_exceeded">Today's limit was reached. Try again later.</string>
+    <string name="settings_ai_nano_problem_download_failed">The model download failed. Try again later.</string>
 
     <!-- OpenAI-compatible fields -->
     <string name="settings_ai_openai_key">API key</string>

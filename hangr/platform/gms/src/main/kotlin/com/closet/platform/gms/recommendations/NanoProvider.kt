@@ -1,32 +1,30 @@
 package com.closet.platform.gms.recommendations
 
 import com.closet.core.data.ai.ClothingItemDto
-import com.closet.core.data.ai.NanoInitResult
-import com.closet.core.data.ai.NanoInitializer
-import com.closet.core.data.ai.OnDeviceAiException
 import com.closet.core.data.ai.OutfitAiProvider
 import com.closet.core.data.ai.OutfitComboPayload
 import com.closet.core.data.ai.OutfitPromptPrefix
 import com.closet.core.data.ai.OutfitSelection
 import com.closet.features.recommendations.ai.OnDeviceRecommendationProvider
-import com.closet.platform.gms.shouldFallBackToPlainText
-import com.closet.platform.gms.toOnDeviceAiException
-import com.closet.platform.gms.typedResponseOrNull
-import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.FeatureStatus
+import com.google.mlkit.genai.prompt.Feature
 import com.google.mlkit.genai.prompt.GenerateContentRequest
 import com.google.mlkit.genai.prompt.Generation
+import com.google.mlkit.genai.prompt.GenerativeModel
 import com.google.mlkit.genai.prompt.TextPart
 import com.google.mlkit.genai.prompt.generateContentRequest
 import com.google.mlkit.genai.prompt.generateTypedContentRequest
-import com.google.mlkit.genai.prompt.Feature
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.int
+import shared.nano.NanoInitializer
+import shared.nano.OnDeviceAiException
+import shared.nano.mlkit.MlKitNanoInitializer
+import shared.nano.mlkit.shouldFallBackToPlainText
+import shared.nano.mlkit.toOnDeviceAiException
+import shared.nano.mlkit.typedResponseOrNull
 import timber.log.Timber
 
 // ---------------------------------------------------------------------------
@@ -42,21 +40,11 @@ internal interface NanoInferenceEngine {
     suspend fun checkStatus(): Int
 
     /**
-     * Starts (or attaches to an in-progress) model download.
-     * Emits [DownloadStatus] events and completes on [DownloadStatus.DownloadCompleted]
-     * or [DownloadStatus.DownloadFailed].
-     */
-    fun downloadFlow(): Flow<DownloadStatus>
-
-    /**
      * Counts tokens in [prompt] with the same generation config as [generate]. Returns
      * [Int.MAX_VALUE] if counting fails, so the gate in
      * [com.closet.features.recommendations.ai.OutfitCoherenceScorer] doesn't trim the payload.
      */
     suspend fun countTokens(prompt: String): Int
-
-    /** The model's input token limit (ML Kit `getTokenLimit()`). */
-    suspend fun tokenLimit(): Int
 
     /**
      * Runs inference and returns the raw model output text.
@@ -65,16 +53,19 @@ internal interface NanoInferenceEngine {
     suspend fun generate(prompt: String): String
 }
 
+/** The Gemini Nano client for setup and outfit picks, created on first use. */
+internal object NanoModel {
+    val client: GenerativeModel by lazy { Generation.getClient() }
+}
+
 /**
  * Real implementation backed by [Generation] (com.google.mlkit:genai-prompt).
  */
 internal class MlKitNanoInferenceEngine : NanoInferenceEngine {
 
-    private val model by lazy { Generation.getClient() }
+    private val model get() = NanoModel.client
 
     override suspend fun checkStatus(): Int = model.checkStatus()
-
-    override fun downloadFlow(): Flow<DownloadStatus> = model.download()
 
     private fun request(prompt: String) = generateContentRequest(TextPart(prompt)) {
         temperature = 0.2f
@@ -89,8 +80,6 @@ internal class MlKitNanoInferenceEngine : NanoInferenceEngine {
         Timber.tag(TAG).w(e, "countTokens failed — trim gate disabled")
         Int.MAX_VALUE
     }
-
-    override suspend fun tokenLimit(): Int = model.getTokenLimit()
 
     /**
      * Uses structured output ([NanoComboPicks]) when the model supports it, serialized back to
@@ -154,9 +143,9 @@ internal class MlKitNanoInferenceEngine : NanoInferenceEngine {
  * is not [FeatureStatus.AVAILABLE].
  *
  * Token management (countTokens / trim payload) is performed by the coherence scorer
- * layer, not here. Init reports the real ML Kit getTokenLimit() in
- * [NanoInitResult.Success]; the settings screen persists it. A stored limit of 0 (Nano never
- * initialised, or getTokenLimit() failed) disables trimming in
+ * layer, not here. Setup is [MlKitNanoInitializer], shared with Lattice; the settings screen persists
+ * the token limit it reports. A stored limit of 0 (Nano never set up, or the phone couldn't say)
+ * disables trimming in
  * [com.closet.features.recommendations.ai.OutfitCoherenceScorer].
  *
  * Prompt design — constrained selection only:
@@ -173,90 +162,13 @@ internal class MlKitNanoInferenceEngine : NanoInferenceEngine {
  */
 class NanoProvider(
     private val json: Json,
-) : OnDeviceRecommendationProvider {
+) : OnDeviceRecommendationProvider, NanoInitializer by MlKitNanoInitializer({ NanoModel.client }) {
 
     private val engine: NanoInferenceEngine = MlKitNanoInferenceEngine()
 
     companion object {
         private const val TAG = "NanoProvider"
         private val SYSTEM_PROMPT get() = OutfitPromptPrefix.SYSTEM_PROMPT
-    }
-
-    // ── NanoInitializer ───────────────────────────────────────────────────────
-
-    /**
-     * Runs the Nano init sequence and emits progress + terminal result.
-     *
-     * Sequence:
-     *   1. [NanoInferenceEngine.checkStatus] — gate
-     *   2. If [FeatureStatus.UNAVAILABLE] → emit [NanoInitResult.NotSupported]
-     *   3. If [FeatureStatus.AVAILABLE] → emit [NanoInitResult.Success]
-     *   4. If [FeatureStatus.DOWNLOADABLE] or [FeatureStatus.DOWNLOADING] →
-     *      collect [NanoInferenceEngine.downloadFlow], emit [NanoInitResult.Downloading]
-     *      progress events, then emit [NanoInitResult.Success] or [NanoInitResult.Failed]
-     */
-    override fun initNanoFlow(): Flow<NanoInitResult> = flow {
-        Timber.tag(TAG).d("initNanoFlow: checking Nano availability")
-        val status = try {
-            engine.checkStatus()
-        } catch (e: Exception) {
-            if (e is kotlinx.coroutines.CancellationException) throw e
-            Timber.tag(TAG).w(e, "initNanoFlow: checkStatus threw — AICore status check failed")
-            // A thrown check is transient (AICore busy or updating), not proof the device lacks Nano.
-            emit(NanoInitResult.Failed("Couldn't reach on-device AI. Try again later."))
-            return@flow
-        }
-        when (status) {
-            FeatureStatus.UNAVAILABLE -> {
-                Timber.tag(TAG).d("initNanoFlow: Nano not supported on this device")
-                emit(NanoInitResult.NotSupported)
-            }
-
-            FeatureStatus.AVAILABLE -> {
-                Timber.tag(TAG).d("initNanoFlow: Nano already available")
-                emit(NanoInitResult.Success(tokenLimit = readTokenLimit()))
-            }
-
-            FeatureStatus.DOWNLOADABLE,
-            FeatureStatus.DOWNLOADING -> {
-                Timber.tag(TAG).d("initNanoFlow: starting Nano model download")
-                try {
-                    var totalDownloadBytes = 0L
-                    engine.downloadFlow().collect { status ->
-                        when (status) {
-                            is DownloadStatus.DownloadStarted -> {
-                                Timber.tag(TAG).d("initNanoFlow: download started")
-                                totalDownloadBytes = status.bytesToDownload
-                                emit(NanoInitResult.Downloading(0))
-                            }
-                            is DownloadStatus.DownloadProgress -> {
-                                val percent = if (totalDownloadBytes > 0L) {
-                                    (status.totalBytesDownloaded * 100L / totalDownloadBytes)
-                                        .toInt()
-                                        .coerceAtMost(99)
-                                } else {
-                                    0
-                                }
-                                emit(NanoInitResult.Downloading(percent))
-                            }
-                            is DownloadStatus.DownloadCompleted -> {
-                                Timber.tag(TAG).d("initNanoFlow: download complete")
-                                emit(NanoInitResult.Success(tokenLimit = readTokenLimit()))
-                            }
-                            is DownloadStatus.DownloadFailed -> {
-                                val reason = "Nano model download failed"
-                                Timber.tag(TAG).w("initNanoFlow: $reason")
-                                emit(NanoInitResult.Failed(reason))
-                            }
-                        }
-                    }
-                } catch (e: Exception) {
-                    if (e is kotlinx.coroutines.CancellationException) throw e
-                    Timber.tag(TAG).w(e, "initNanoFlow: download error")
-                    emit(NanoInitResult.Failed(e.message ?: "Unknown error during Nano download"))
-                }
-            }
-        }
     }
 
     // ── Token count gate (used by OutfitCoherenceScorer) ─────────────────────
@@ -267,15 +179,6 @@ class NanoProvider(
      * [com.closet.features.recommendations.ai.OutfitCoherenceScorer] inactive.
      */
     override suspend fun countTokens(prompt: String): Int = engine.countTokens(prompt)
-
-    /** Real token limit, or 0 ("unknown", trim disabled) if ML Kit can't report it. */
-    private suspend fun readTokenLimit(): Int = try {
-        engine.tokenLimit()
-    } catch (e: Exception) {
-        if (e is kotlinx.coroutines.CancellationException) throw e
-        Timber.tag(TAG).w(e, "getTokenLimit failed — token trimming disabled")
-        0
-    }
 
     // ── OutfitAiProvider ──────────────────────────────────────────────────────
 

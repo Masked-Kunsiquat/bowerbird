@@ -10,6 +10,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ### Fixed
 - **No more usage reports to Google** (#265). The full version uses Google's ML Kit for removing backgrounds, understanding dates and on-device AI, and that library reported when it was used. Google lists what it collects: the phone's model, the app's version, identifiers for the phone or installation, sizes, timings and the languages it recognized. The list names no photos or text, but doesn't say outright that they are left out. The sender is gone now, and the features work as before. The FOSS version never had it.
+- **A failed on-device AI setup says why in plain words** (#289), never with the library's own error text.
 
 ---
 

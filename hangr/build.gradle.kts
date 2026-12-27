@@ -26,12 +26,20 @@ subprojects {
     val subproject = this
     plugins.withId("org.jetbrains.kotlin.multiplatform") {
         iosCompileCheck.configure {
-            dependsOn(
-                "${subproject.path}:compileKotlinIosArm64",
-                "${subproject.path}:compileKotlinIosSimulatorArm64",
-                // Test sources too (simulator only: same sources, so one target is enough).
-                "${subproject.path}:compileTestKotlinIosSimulatorArm64",
-            )
+            // Test sources too (simulator only: same sources, so one target is enough). A module without
+            // iOS (nano/mlkit) has none of these.
+            val names = setOf("compileKotlinIosArm64", "compileKotlinIosSimulatorArm64", "compileTestKotlinIosSimulatorArm64")
+            dependsOn(subproject.tasks.matching { it.name in names })
+        }
+        // hangr's own modules each make their `test` task; the shared ones get it here, because in
+        // Lattice's build the root makes it for them.
+        if (subproject.path.startsWith(":nano:")) {
+            subproject.tasks.register("test") {
+                group = "verification"
+                description = "Runs this module's Android host tests and JVM tests."
+                val names = setOf("testAndroidHostTest", "jvmTest")
+                dependsOn(subproject.tasks.matching { it.name in names })
+            }
         }
     }
 }

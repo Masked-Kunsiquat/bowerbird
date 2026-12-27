@@ -1,4 +1,4 @@
-package com.closet.core.data.ai
+package shared.nano
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf

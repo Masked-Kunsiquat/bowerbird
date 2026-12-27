@@ -8,6 +8,9 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ## [Unreleased]
 
+### Fixed
+- **Suggestions start even when the phone can't say how much text on-device AI takes** (#289). Setting them up used to fail then.
+
 ---
 
 ## [0.5.0] — 2026-12-26

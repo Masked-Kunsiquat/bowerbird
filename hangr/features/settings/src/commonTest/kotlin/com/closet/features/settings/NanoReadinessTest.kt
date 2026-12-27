@@ -1,7 +1,8 @@
 package com.closet.features.settings
 
 import com.closet.core.data.ai.NanoAvailability
-import com.closet.core.data.ai.NanoInitResult
+import shared.nano.NanoInitResult
+import shared.nano.NanoSetupProblem
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.Test
@@ -12,7 +13,7 @@ class NanoReadinessTest {
     }
 
     @Test fun `failure and unsupported clear readiness`() {
-        assertEquals(false, nanoReadyFor(NanoInitResult.Failed("boom")))
+        assertEquals(false, nanoReadyFor(NanoInitResult.Failed(NanoSetupProblem.BUSY)))
         assertEquals(false, nanoReadyFor(NanoInitResult.NotSupported))
     }
 
@@ -24,6 +25,6 @@ class NanoReadinessTest {
         assertEquals(NanoAvailability.READY, nanoAvailabilityFor(NanoInitResult.Success(tokenLimit = 4096)))
         assertEquals(NanoAvailability.DOWNLOADING, nanoAvailabilityFor(NanoInitResult.Downloading(progressPct = 40)))
         assertEquals(NanoAvailability.NOT_SUPPORTED, nanoAvailabilityFor(NanoInitResult.NotSupported))
-        assertEquals(NanoAvailability.FAILED, nanoAvailabilityFor(NanoInitResult.Failed("boom")))
+        assertEquals(NanoAvailability.FAILED, nanoAvailabilityFor(NanoInitResult.Failed(NanoSetupProblem.BUSY)))
     }
 }

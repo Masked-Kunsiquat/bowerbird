@@ -1,6 +1,5 @@
 package com.lattice.features.journal.text
 
-import com.lattice.core.ai.OnDeviceAiException
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.uiText
 import com.lattice.features.journal.resources.Res
@@ -11,6 +10,7 @@ import com.lattice.features.journal.resources.suggestion_needs_update
 import com.lattice.features.journal.resources.suggestion_not_available
 import com.lattice.features.journal.resources.suggestion_quota_exceeded
 import com.lattice.features.journal.resources.suggestion_request_too_large
+import shared.nano.OnDeviceAiException
 
 /** The sentence the "Find details" card shows when a suggestion run fails for [this] reason. */
 internal fun OnDeviceAiException.Reason.text(): UiText = uiText(

@@ -3,8 +3,8 @@ package com.closet.features.settings
 import com.closet.core.data.ai.BatchCaptionProgress
 import com.closet.core.data.ai.BatchCaptionResult
 import com.closet.core.data.ai.NanoAvailability
-import com.closet.core.data.ai.NanoInitResult
-import com.closet.core.data.ai.NanoInitializer
+import shared.nano.NanoInitResult
+import shared.nano.NanoInitializer
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.model.AiProvider
 import com.closet.core.data.model.StyleVibe

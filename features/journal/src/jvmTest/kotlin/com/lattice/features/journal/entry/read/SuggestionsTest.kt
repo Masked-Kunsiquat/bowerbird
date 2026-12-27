@@ -8,9 +8,6 @@ import com.lattice.core.ai.GIFT_IDEA
 import com.lattice.core.ai.GroundedSuggestion
 import com.lattice.core.ai.MAX_PEOPLE
 import com.lattice.core.ai.MAX_SENTENCES
-import com.lattice.core.ai.NanoInitResult
-import com.lattice.core.ai.NanoInitializer
-import com.lattice.core.ai.OnDeviceAiException
 import com.lattice.core.ai.RawSuggestion
 import com.lattice.core.data.db.LatticeDatabase
 import com.lattice.core.data.db.getDatabaseBuilder
@@ -54,6 +51,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.job
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import shared.nano.NanoInitResult
+import shared.nano.NanoInitializer
+import shared.nano.OnDeviceAiException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SuggestionsTest {

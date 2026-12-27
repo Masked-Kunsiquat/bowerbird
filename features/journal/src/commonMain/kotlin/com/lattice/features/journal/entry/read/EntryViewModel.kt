@@ -7,7 +7,6 @@ import co.touchlab.kermit.Logger
 import com.lattice.core.ai.DetailSuggester
 import com.lattice.core.ai.GIFT_IDEA
 import com.lattice.core.ai.GroundedSuggestion
-import com.lattice.core.ai.NanoInitializer
 import com.lattice.core.ai.splitSentences
 import com.lattice.core.data.db.ContactMode
 import com.lattice.core.data.model.DetailCategory
@@ -38,6 +37,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import shared.nano.NanoInitializer
 
 /**
  * Where "Save to…" puts the text: a detail category, or the person's gift ideas. A distinct value,

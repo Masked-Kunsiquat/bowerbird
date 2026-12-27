@@ -6,7 +6,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.closet.core.data.BuildFlags
 import com.closet.core.data.ClothingDatabase
-import com.closet.core.data.ai.NanoInitializer
+import shared.nano.NanoInitializer
 import com.closet.core.data.ai.OutfitAiProvider
 import com.closet.core.data.di.AiHttpClient
 import com.closet.core.data.di.dataModule

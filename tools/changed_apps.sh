@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Which app's checks does a change need? Lattice is the repository's root, hangr is the folder hangr/.
+# Which app's checks does a change need? Lattice is the repository's root, hangr is the folder hangr/,
+# and nano/ is in both apps.
 #   bash tools/changed_apps.sh <base> <head>   what changed between two commits
 #   bash tools/changed_apps.sh                 both apps
 # Prints lattice=true|false and hangr=true|false, the form $GITHUB_OUTPUT takes.
@@ -19,7 +20,7 @@ else
     file=${file#\"} # git quotes a name with unusual characters
     case $file in
       hangr/* | .github/workflows/hangr*) hangr=true ;;
-      .github/workflows/changes.yml | tools/changed_apps.sh | '') lattice=true hangr=true ;;
+      nano/* | .github/workflows/changes.yml | tools/changed_apps.sh | '') lattice=true hangr=true ;;
       *) lattice=true ;;
     esac
   done <<<"$files"

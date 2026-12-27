@@ -1,7 +1,7 @@
 package com.closet.features.chat
 
 import com.closet.core.data.ai.ChatResponseParseException
-import com.closet.core.data.ai.OnDeviceAiException
+import shared.nano.OnDeviceAiException
 import com.closet.core.data.ai.ProviderNotConfiguredException
 import kotlin.test.assertEquals
 import kotlin.test.Test
@@ -11,7 +11,14 @@ class ChatErrorMessageTest {
     @Test
     fun `OnDeviceAiException uses the reason copy`() {
         val error = OnDeviceAiException(OnDeviceAiException.Reason.BUSY)
-        assertEquals(OnDeviceAiException.Reason.BUSY.userMessage, chatErrorMessage(error))
+        assertEquals("On-device AI is busy. Try again in a moment.", chatErrorMessage(error))
+    }
+
+    @Test
+    fun `every on-device reason has copy of its own and never its name`() {
+        val copy = OnDeviceAiException.Reason.entries.associateWith { chatErrorMessage(OnDeviceAiException(it)) }
+        assertEquals(copy.size, copy.values.toSet().size)
+        copy.forEach { (reason, text) -> assertEquals(false, reason.name in text, text) }
     }
 
     @Test

@@ -1,6 +1,6 @@
 package com.closet.features.recommendations.ai
 
-import com.closet.core.data.ai.NanoInitializer
+import shared.nano.NanoInitializer
 import com.closet.core.data.ai.OutfitAiProvider
 
 /**
