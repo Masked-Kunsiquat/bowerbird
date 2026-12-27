@@ -180,6 +180,22 @@ class DayPlanTest {
     }
 
     @Test
+    fun `the owned bound counts shorts only while they can be worn`() {
+        // Need 0.24 at 12 C: only the MEDIUM shorts reach it, and with trousers to put on they stay home.
+        val shorts = item(2, "Bottom", subcategoryName = "Shorts", warmthLevel = WarmthLevel.MEDIUM)
+        fun active(jeansClean: Boolean, includeWash: Boolean = false) = planDay(
+            engineInput(
+                candidates = listOf(item(1, "Top", subcategoryName = "T-Shirt"), shorts, item(3, "Bottom", subcategoryName = "Jeans", isClean = jeansClean)),
+                weather = weather(tempLow = 12.0, tempHigh = 14.0),
+                includeWash = includeWash,
+            ),
+        ).active
+        assertFalse(Requirement.WARMTH in active(jeansClean = true))
+        assertContains(active(jeansClean = false), Requirement.WARMTH)
+        assertFalse(Requirement.WARMTH in active(jeansClean = false, includeWash = true))
+    }
+
+    @Test
     fun `the owned bound counts a one-piece`() {
         // Need 0.52 at 5 C; three WARM dresses (0.75) and no coat reach it.
         val dresses = (1L..3L).map { item(it, "OnePiece", subcategoryName = "Dress", warmthLevel = WarmthLevel.WARM) }

@@ -549,6 +549,40 @@ class EngineRequirementsTest {
         assertFalse(accessories("T-Shirt", null, tie))
     }
 
+    @Test
+    fun `a warm tie without a shirt neither asks for warmth nor empties the page`() {
+        // 12 C low: need 0.24, which only the tie's 0.25 reaches.
+        for (sub in listOf("Tie", "Cufflinks")) {
+            val tie = item(9, "Accessory", subcategoryName = sub, warmthLevel = WarmthLevel.LIGHT)
+            val tees = engineInput(
+                candidates = listOf(top(1, "T-Shirt"), top(2, "T-Shirt"), top(3, "T-Shirt"), item(4, "Bottom", subcategoryName = "Jeans"), tie),
+                weather = weather(tempLow = 12.0, tempHigh = 14.0),
+            )
+            assertFalse(WARMTH in planDay(tees).active, sub)
+            assertTrue(engine.recommendDetailed(tees).combos.isNotEmpty(), sub)
+
+            // One shirt makes the warmth reachable, but not for a page of three: it relaxes, the page stays.
+            val oneShirt = engine.recommendDetailed(tees.copy(candidates = tees.candidates + top(5, "Shirt")))
+            assertTrue(WARMTH in planDay(tees.copy(candidates = tees.candidates + top(5, "Shirt"))).active, sub)
+            assertTrue(WARMTH in oneShirt.relaxed, sub)
+            assertEquals(3, oneShirt.combos.size, sub)
+        }
+    }
+
+    @Test
+    fun `with shirts a warm tie keeps the warmth`() {
+        val input = engineInput(
+            candidates = listOf(
+                top(1, "Shirt"), top(2, "Shirt"), top(3, "Shirt"), item(4, "Bottom", subcategoryName = "Jeans"),
+                item(9, "Accessory", subcategoryName = "Tie", warmthLevel = WarmthLevel.LIGHT),
+            ),
+            weather = weather(tempLow = 12.0, tempHigh = 14.0),
+        )
+        val result = engine.recommendDetailed(input)
+        assertFalse(WARMTH in result.relaxed)
+        assertTrue(result.combos.isNotEmpty() && result.combos.all { combo -> combo.items.any { it.id == 9L } })
+    }
+
     // =========================================================================
     // Review findings: owned bound, warmth fit timing, duplicate removal
     // =========================================================================

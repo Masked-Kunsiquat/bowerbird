@@ -108,6 +108,24 @@ class EngineWashReasonTest {
     }
 
     @Test
+    fun `shorts in the wash are not blamed when the trousers beside them rule them out`() {
+        val formal = 3L
+        fun input(withJeans: Boolean) = engineInput(
+            candidates = listOf(
+                top(1, "Shirt", occasions = setOf(formal)), top(2, "Shirt", occasions = setOf(formal)), top(3, "Shirt", occasions = setOf(formal)),
+                item(4, "Bottom", subcategoryName = "Shorts", occasionIds = setOf(1L)),
+                item(5, "Bottom", subcategoryName = "Shorts", occasionIds = setOf(formal), isClean = false),
+            ) + if (withJeans) listOf(item(6, "Bottom", subcategoryName = "Jeans", occasionIds = setOf(1L), isClean = false)) else emptyList(),
+            weather = weather(tempLow = 12.0, tempHigh = 14.0),
+            occasion = EngineOccasion(formal, "Formal"),
+        )
+        assertEquals(setOf(OCCASION), engine.recommendDetailed(input(withJeans = false)).washWouldKeep)
+        val result = engine.recommendDetailed(input(withJeans = true))
+        assertTrue(OCCASION in result.relaxed, "relaxed ${result.relaxed}")
+        assertFalse(OCCASION in result.washWouldKeep, "washWouldKeep ${result.washWouldKeep}")
+    }
+
+    @Test
     fun `nothing relaxed means nothing blamed`() {
         val input = engineInput(
             candidates = listOf(

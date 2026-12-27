@@ -307,24 +307,24 @@ class OutfitRecommendationEngine private constructor(
         require(topN >= 0) { "topN must be >= 0, was $topN" }
         var coreBeam = CORE_BEAM
         var beamPerCore = BEAM_PER_CORE
-        val plan = planDay(input).let { day ->
-            // Someone with only shorts to put on still gets outfits.
-            day.copy(noShorts = day.noShorts && anyUsable(input) { it.outfitRole == ROLE_BOTTOM && !Slots.isShorts(it) })
-        }
+        val plan = planDay(input)
         val floor = if (plan.active.isEmpty()) 0 else feasiblePageSize(input, plan, emptySet())
         val kept = keptRequirements(input, plan, floor)
         val relaxed = plan.active - kept
-        // The plan depends on what is owned, not on what is clean (resolution 2), so the same plan
-        // and floor tell whether letting the wash in would have kept each relaxed requirement.
+        // The requirements depend on what is owned, not on what is clean (resolution 2), so the same
+        // ones and the same floor tell whether letting the wash in would have kept each relaxed one.
+        // Only the shorts are judged again: trousers in the wash rule them out once it is let in.
         // A requirement is blamed on the wash only when a dirty item that meets it exists: the note
         // says "your rain-ready items are in the wash", which must not be said of clean rain gear
         // that only needed some other washed item to fit the day.
         val washWouldKeep = if (input.includeWash || relaxed.isEmpty()) {
             emptySet()
         } else {
-            (relaxed intersect keptRequirements(input.copy(includeWash = true), plan, floor))
+            val washed = input.copy(includeWash = true)
+            val washedPlan = plan.copy(noShorts = planDay(washed).noShorts)
+            (relaxed intersect keptRequirements(washed, washedPlan, floor))
                 .filterTo(mutableSetOf()) { requirement ->
-                    input.candidates.any { !it.isClean && meetsInTheWash(it, requirement, plan) }
+                    input.candidates.any { !it.isClean && meetsInTheWash(it, requirement, washedPlan) }
                 }
         }
         val context = StageTwoContext(
@@ -627,31 +627,35 @@ class OutfitRecommendationEngine private constructor(
      * slots from some index on can add — its insulation in hundredths of a clo (clo levels are
      * discrete, so this is exact), whether it adds rain gear, and whether it adds shoes — packed
      * into an Int ([code]). Each slot contributes "none" (when allowed) or one of its options.
-     * The mid-layer slot comes in two variants, since it is offered only over a base top.
+     * They come in variants, since the mid-layer slot is offered only over a base top, and a tie or
+     * cufflinks ([Slots.needsShirt]) only with a shirt.
      */
     private class Completions(private val slots: List<Slot>) {
-        private val withMidLayer = suffixes(includeMidLayer = true)
-        private val withoutMidLayer = suffixes(includeMidLayer = false)
+        private val withShirt = suffixes(includeMidLayer = true, includeShirtOnly = true)
+        private val withMidLayer = suffixes(includeMidLayer = true, includeShirtOnly = false)
+        private val withoutMidLayer = suffixes(includeMidLayer = false, includeShirtOnly = false)
 
         /**
          * The completions of the slots from [from] on, for the (partial) outfit [items]. Independent
-         * of the mid-layer slot's position: once [from] is past it, both variants are equal.
+         * of the mid-layer slot's position: once [from] is past it, the variants differ only in the
+         * shirt's accessories. A shirt is a base top, so it always allows the mid-layer.
          */
-        fun from(from: Int, items: List<EngineItem>): IntArray =
-            if (slots.any { it.kind == SlotKind.MID_LAYER && !it.availableTo(items) }) {
-                withoutMidLayer[from]
-            } else {
-                withMidLayer[from]
-            }
+        fun from(from: Int, items: List<EngineItem>): IntArray = when {
+            items.any(Slots::isShirt) -> withShirt[from]
+            slots.any { it.kind == SlotKind.MID_LAYER && !it.availableTo(items) } -> withoutMidLayer[from]
+            else -> withMidLayer[from]
+        }
 
-        private fun suffixes(includeMidLayer: Boolean): List<IntArray> {
+        private fun suffixes(includeMidLayer: Boolean, includeShirtOnly: Boolean): List<IntArray> {
             val result = arrayOfNulls<IntArray>(slots.size + 1)
             result[slots.size] = NO_COMPLETION
             for (i in slots.indices.reversed()) {
                 val slot = slots[i]
                 val contributions = HashSet<Int>()
                 if (slot.noneAllowed || (slot.kind == SlotKind.MID_LAYER && !includeMidLayer)) contributions += 0
-                if (slot.kind != SlotKind.MID_LAYER || includeMidLayer) slot.options.mapTo(contributions, ::code)
+                if (slot.kind != SlotKind.MID_LAYER || includeMidLayer) {
+                    slot.options.filter { includeShirtOnly || !Slots.needsShirt(it) }.mapTo(contributions, ::code)
+                }
                 val reachable = HashSet<Int>()
                 for (rest in result[i + 1]!!) for (c in contributions) reachable += combine(rest, c)
                 result[i] = reachable.toIntArray()
@@ -699,12 +703,12 @@ class OutfitRecommendationEngine private constructor(
      * Whether [item] is the kind of item that meets [requirement], for blaming a relaxed requirement
      * on the wash ([EngineResult.washWouldKeep]): rain gear for RAIN, closed-enough shoes for FOOTWEAR,
      * an insulating item for WARMTH, a core item tagged for the occasion (or untagged) for OCCASION.
-     * NOT_TOO_WARM is never blamed on the wash.
+     * NOT_TOO_WARM is never blamed on the wash, nor is an item the day rules out anyway.
      */
     private fun meetsInTheWash(item: EngineItem, requirement: Requirement, plan: DayPlan): Boolean =
-        when (requirement) {
+        !plan.isTooBare(item) && !plan.isOffOccasion(item) && when (requirement) {
             Requirement.RAIN -> item.isRainGear()
-            Requirement.FOOTWEAR -> item.outfitRole == ROLE_FOOTWEAR && !plan.isTooBare(item)
+            Requirement.FOOTWEAR -> item.outfitRole == ROLE_FOOTWEAR
             Requirement.WARMTH -> item.warmthLevel != WarmthLevel.NONE
             Requirement.OCCASION -> item.outfitRole in CORE_ROLES &&
                 (item.occasionIds.isEmpty() || plan.occasion?.id in item.occasionIds)
@@ -720,7 +724,7 @@ class OutfitRecommendationEngine private constructor(
     private class Slot(val kind: SlotKind, val options: List<EngineItem>, val noneAllowed: Boolean = true) {
         /** True when some option of this slot is open to [items] and adds insulation. */
         fun canAddInsulationTo(items: List<EngineItem>): Boolean =
-            availableTo(items) && options.any { Warmth.centiClo(it.warmthLevel) > 0 }
+            optionsFor(items).any { it != null && Warmth.centiClo(it.warmthLevel) > 0 }
 
         fun availableTo(items: List<EngineItem>): Boolean =
             kind != SlotKind.MID_LAYER || items.any(Slots::isBaseTop)
@@ -728,7 +732,7 @@ class OutfitRecommendationEngine private constructor(
         fun optionsFor(items: List<EngineItem>): List<EngineItem?> {
             val none: List<EngineItem?> = if (noneAllowed) listOf(null) else emptyList()
             if (!availableTo(items)) return none
-            if (kind == SlotKind.ACCESSORY && items.none { it.subcategoryName == "Shirt" }) {
+            if (kind == SlotKind.ACCESSORY && items.none(Slots::isShirt)) {
                 return none + options.filterNot(Slots::needsShirt)
             }
             if (kind != SlotKind.MID_LAYER) return none + options
