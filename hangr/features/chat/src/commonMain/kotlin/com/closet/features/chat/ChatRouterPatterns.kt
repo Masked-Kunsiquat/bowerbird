@@ -19,6 +19,10 @@ internal object ChatRouterPatterns {
     private val DAYS_PATTERN = Regex("""\b(?:(last|past)\s+)?(?:(\d+|$COUNT_WORDS)\s*)?(day|week|fortnight|month|year)(s?)\b""")
     private val HALF_PATTERN = Regex("""\bhalf\b""")
 
+    /** Any sign of a period: a number, or a unit, also one [DAYS_PATTERN] doesn't know ("5 weekdays"). */
+    private val PERIOD_SIGN_PATTERN =
+        Regex("""\d|\b(?:hour|day|night|weekday|weekend|week|fortnight|month|quarter|season|year|decade)s?\b""")
+
     private const val WEEKDAYS = "monday|tuesday|wednesday|thursday|friday|saturday|sunday"
     private const val MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
     private const val SEASONS = "spring|summer|fall|autumn|winter|season"
@@ -102,7 +106,7 @@ internal object ChatRouterPatterns {
     /** Whether it names a period that can't be counted back from today: "since March", "this winter", "a couple of weeks". */
     fun mentionsUncountablePeriod(lower: String): Boolean =
         UNCOUNTABLE_PERIOD_PATTERN.containsMatchIn(lower) ||
-            (DAYS_PATTERN.containsMatchIn(lower.replace("these days", "")) && parseDays(lower) == null)
+            (PERIOD_SIGN_PATTERN.containsMatchIn(lower.replace("these days", "")) && parseDays(lower) == null)
 
     /** Whether advice is asked for ("what should I wear"), which no fact about the wardrobe answers. */
     fun asksForAdvice(lower: String): Boolean = ADVICE_PATTERN.containsMatchIn(lower)

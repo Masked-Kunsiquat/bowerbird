@@ -24,8 +24,10 @@ import kotlinx.datetime.minus
 internal fun regexParseDate(text: String, today: LocalDate): String? {
     val lower = text.lowercase()
     if (AROUND_PATTERN.containsMatchIn(lower)) {
-        val once = AROUND_PATTERN.findAll(lower).count() == 1
-        return if (once && DAY_BEFORE_YESTERDAY_PATTERN.containsMatchIn(lower)) today.minus(2, DateTimeUnit.DAY).toString() else null
+        val match = DAY_BEFORE_YESTERDAY_PATTERN.find(lower) ?: return null
+        // "a week and a day before yesterday" counts back further than the part we read.
+        val more = MORE_OFFSET_PATTERN.containsMatchIn(lower.removeRange(match.range))
+        return if (more) null else today.minus(2, DateTimeUnit.DAY).toString()
     }
 
     ISO_DATE_PATTERN.find(lower)?.let { match ->
@@ -96,6 +98,8 @@ private val DAY_MONTH_PATTERN = Regex("""\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)
 // A date next to one of these is a point to count from, or one end of a period.
 private val AROUND_PATTERN = Regex("""\b(?:before|after|until|till|since|between)\b""")
 private val DAY_BEFORE_YESTERDAY_PATTERN = Regex("""\bday before yesterday\b""")
+private val MORE_OFFSET_PATTERN =
+    Regex("""\b(?:before|after|until|till|since|between|and|plus|half|days?|weeks?|fortnights?|months?|years?)\b""")
 private val YEAR_WORD_PATTERN = Regex("""\byears?\b""")
 
 private val YESTERDAY_PATTERN = Regex("""\byesterday\b""")
