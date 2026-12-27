@@ -23,10 +23,11 @@ features/insights/ KMP/CMP: InsightsDestination (tab): span and metric pickers, 
 features/people/   KMP/CMP: the people list and picker, the person page, labels and categories, Today (people.md)
 nano/core/    KMP, also in hangr's build: whether the phone has Gemini Nano, setting it up, and why it failed (codes only; package `shared.nano`)
 nano/mlkit/   Android only, also in hangr's build: the same with Google's library (`MlKitNanoInitializer`, `GenAiErrors`)
+nano/lab/     Android only, also in hangr's build, debug builds only: runs a round of invented examples against Nano, started by adb (tools/nano/README.md)
 features/settings/ KMP/CMP: Settings and its pages: mood faces, tracker board, reminders, suggestions, Backup & restore, Daylio import, licenses (settings.md)
 ```
 
-Every module but `app`, `architecture` and `nano/mlkit` (Android only) targets `android`, `jvm`, `iosArm64` and `iosSimulatorArm64`. Each has a `test` lifecycle task that runs `testAndroidHostTest` and `jvmTest`, so the root `./gradlew test` covers them. The "Check in" launcher shortcut (`res/xml/shortcuts.xml`, action `com.lattice.shortcut.CHECK_IN`) is routed by `MainActivity` into `App(pendingShortcut)`.
+Every module but `app`, `architecture`, `nano/mlkit` and `nano/lab` (Android only) targets `android`, `jvm`, `iosArm64` and `iosSimulatorArm64`. Each has a `test` lifecycle task that runs `testAndroidHostTest` and `jvmTest`, so the root `./gradlew test` covers them. The "Check in" launcher shortcut (`res/xml/shortcuts.xml`, action `com.lattice.shortcut.CHECK_IN`) is routed by `MainActivity` into `App(pendingShortcut)`.
 
 ## hangr
 

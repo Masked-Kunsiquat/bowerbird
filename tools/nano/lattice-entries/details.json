@@ -1,0 +1,29 @@
+{
+ "task": "details",
+ "categories": [
+  "Likes",
+  "Dislikes",
+  "Family",
+  "Work",
+  "Health",
+  "Plans"
+ ],
+ "cases": [
+  {"id": "likes-dislikes", "person": "Sam", "text": "Sam likes tea but dislikes coffee."},
+  {"id": "not-anymore", "person": "Priya", "text": "Priya doesn't eat meat anymore. She made a great lentil stew."},
+  {"id": "used-to", "person": "Leo", "text": "Leo used to play the drums, but he sold his kit years ago."},
+  {"id": "allergy", "person": "Nadia", "text": "Nadia is allergic to walnuts. We skipped the brownies."},
+  {"id": "wish", "person": "Jo", "text": "Jo has wanted a film camera for ages. We walked past the shop twice."},
+  {"id": "event-only", "person": "Ruth", "text": "Had lunch with Ruth. It rained the whole time."},
+  {"id": "writer-only", "person": "Sam", "text": "Slept badly. I hate my new pillow."},
+  {"id": "two-people", "person": "Hana", "text": "Hana starts at the hospital on Monday. Owen is still looking for work."},
+  {"id": "wrong-person", "person": "Owen", "text": "Hana starts at the hospital on Monday. Owen is still looking for work."},
+  {"id": "job", "person": "Theo", "text": "Theo got the promotion and runs the whole warehouse team now."},
+  {"id": "move", "person": "Ines", "text": "Ines is moving to Porto in March. I'll miss our walks."},
+  {"id": "hates", "person": "Marco", "text": "Marco hates surprises, so no party for his 30th."},
+  {"id": "not-hates", "person": "Lena", "text": "Lena doesn't mind the cold at all. She swims in the lake in January."},
+  {"id": "many", "person": "Dad", "text": "Dad is reading about bees again. His knee is better. He wants to visit Grandma in May."},
+  {"id": "quote", "person": "Mia", "text": "Mia said \"I would never live in a city again\" and meant it."},
+  {"id": "sarcasm", "person": "Bram", "text": "Bram just loves waiting in line, obviously. He left after five minutes."}
+ ]
+}

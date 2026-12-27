@@ -24,9 +24,9 @@ def percent(covered, missed):
 
 def module_of(package):
     parts = package.split("/")
-    # shared/nano and shared/nano/mlkit: the folder nano/, which is in hangr's build too.
+    # shared/nano, shared/nano/mlkit and shared/nano/lab: the folder nano/, which is in hangr's build too.
     if parts[:2] == ["shared", "nano"]:
-        return "nano/mlkit" if parts[2:3] == ["mlkit"] else "nano/core"
+        return "nano/" + (parts[2] if len(parts) > 2 else "core")
     # com/lattice/<group>/<module>/...: shared has no group.
     if parts[:2] == ["com", "lattice"] and len(parts) > 2:
         return parts[2] if parts[2] == "shared" else "/".join(parts[2:4])

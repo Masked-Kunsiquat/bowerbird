@@ -29,7 +29,7 @@ class HouseRulesTest {
     /** Without this, a rule over files that were never found would pass. */
     @Test fun everyModuleIsRead() {
         val modules = listOf("app", "shared") + listOf("ai", "data", "sample", "ui").map { "core/$it" } +
-            listOf("insights", "journal", "people", "settings").map { "features/$it" } + listOf("nano/core", "nano/mlkit")
+            listOf("insights", "journal", "people", "settings").map { "features/$it" } + listOf("nano/core", "nano/lab", "nano/mlkit")
         assertEquals(emptyList(), modules.filter { m -> files.none { it.place.startsWith("$m/src/") } })
     }
 
@@ -107,9 +107,9 @@ class HouseRulesTest {
         val shared = files.filter { it.place.startsWith("nano/") }
         assertNone("nano/ is in both apps:", shared.linesWith(Regex("""\bcom\.(lattice|closet)\.""")))
         assertNone(
-            "Only app brings in Google's library, through nano/mlkit:",
-            files.filterNot { it.place.startsWith("app/") || it.place.startsWith("nano/mlkit/") }
-                .linesWith(Regex("""^import (shared\.nano\.mlkit|com\.google\.mlkit)\.""")),
+            "Only app brings in Google's library, through nano/mlkit (and nano/lab in debug builds):",
+            files.filterNot { it.place.startsWith("app/") || it.place.startsWith("nano/mlkit/") || it.place.startsWith("nano/lab/") }
+                .linesWith(Regex("""^import (shared\.nano\.(mlkit|lab)|com\.google\.mlkit)\.""")),
         )
     }
 

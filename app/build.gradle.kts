@@ -188,6 +188,8 @@ dependencies {
 
     // Debug builds only: the sample-data seeder (debug/DebugModules.kt). Release never contains it.
     debugImplementation(project(":core:sample"))
+    // Debug builds only: rounds of invented entries against Nano (tools/nano).
+    debugImplementation(project(":nano:lab"))
 
     testImplementation(libs.junit)
     testImplementation(platform(libs.koin.bom))

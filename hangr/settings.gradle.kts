@@ -35,6 +35,8 @@ include(":tools:demo-backup")
 // Shared with Lattice: one folder at the root of the repository, in both builds.
 include(":nano:core")
 include(":nano:mlkit")
+include(":nano:lab")
 project(":nano").projectDir = file("../nano")
 project(":nano:core").projectDir = file("../nano/core")
 project(":nano:mlkit").projectDir = file("../nano/mlkit")
+project(":nano:lab").projectDir = file("../nano/lab")
