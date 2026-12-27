@@ -2,6 +2,7 @@ package com.closet.core.data.time
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -20,7 +21,7 @@ interface AppClock {
 /** The real clock: the system time and the device's current time zone. */
 object SystemAppClock : AppClock {
     override fun now(): Instant = Clock.System.now()
-    override fun timeZone(): TimeZone = TimeZone.currentSystemDefault()
+    override fun timeZone(): TimeZone = TimeZoneContext.System.currentTimeZone()
 }
 
 /** A clock frozen at [instant] in [zone], for tests. */

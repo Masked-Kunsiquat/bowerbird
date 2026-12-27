@@ -5,7 +5,7 @@ import com.closet.core.data.model.ClothingItemEntity
 import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.DataResult
 import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest

@@ -13,7 +13,11 @@ plugins {
 kotlin {
     android {
         namespace = "com.closet.features.outfits"
-        compileSdk = libs.versions.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+            }
+        }
         minSdk = libs.versions.minSdk.get().toInt()
 
         // Compose Multiplatform resources are packaged as Android assets only when this is on.
