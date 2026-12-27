@@ -7,11 +7,11 @@ import java.io.File
 import kotlin.system.exitProcess
 
 private const val USAGE = """Usage: --dataset <dir> --out <file.hangr> [--count 300] [--seed 42] [--no-history]
-       --closet mens --dataset <dir> --out <file.hangr> [--seed 42] [--no-history]
+       --closet mens|womens --dataset <dir> --out <file.hangr> [--seed 42] [--no-history]
 
   --dataset     directory holding styles.csv and images/<id>.jpg (Fashion Product Images (Small))
   --out         the .hangr file to write
-  --closet      write a hand-picked closet of one person instead of sampling: mens
+  --closet      write a hand-picked closet of one person instead of sampling: mens or womens
   --count       number of closet items (default 300)
   --seed        seed for sampling and history (default 42)
   --no-history  skip the demo outfits and wear logs"""

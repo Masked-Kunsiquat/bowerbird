@@ -92,7 +92,7 @@ class Closet(val pieces: List<Piece>, val outfits: List<Outfit>, val dirty: Set<
 
     companion object {
         /** The closets `--closet` knows. */
-        val byName: Map<String, Closet> by lazy { mapOf("mens" to MensCloset) }
+        val byName: Map<String, Closet> by lazy { mapOf("mens" to MensCloset, "womens" to WomensCloset) }
 
         fun seasonOf(date: LocalDate): String = when (date.monthValue) {
             in 3..5 -> "Spring"
