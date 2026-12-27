@@ -7,23 +7,20 @@ import androidx.work.WorkerParameters
 import com.closet.core.data.BuildFlags
 import com.closet.core.data.ClothingDatabase
 import shared.nano.NanoInitializer
-import com.closet.core.data.ai.OutfitAiProvider
+import shared.nano.mlkit.MlKitNanoInitializer
 import com.closet.core.data.di.dataModule
 import com.closet.core.data.repository.SecretStore
 import com.closet.core.ui.di.uiModule
 import com.closet.features.chat.ai.OnDeviceChatProvider
 import com.closet.features.chat.di.chatModule
-import com.closet.features.recommendations.ai.OnDeviceRecommendationProvider
 import com.closet.features.recommendations.di.recommendationsModule
 import com.closet.features.wardrobe.di.wardrobeModule
 import com.closet.platform.gms.chat.NanoChatProvider
-import com.closet.platform.gms.recommendations.NanoProvider
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.After
-import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.koin.core.context.startKoin
@@ -35,7 +32,7 @@ import org.koin.test.verify.verify
 /**
  * Verifies [gmsModule] against the feature modules it binds for.
  *
- * Only classes whose ML Kit client is `lazy` ([NanoProvider], [NanoChatProvider]) are resolved
+ * Only classes that ask for their ML Kit client later ([MlKitNanoInitializer], [NanoChatProvider]) are resolved
  * here. The other GMS classes create their ML Kit clients in the constructor and need a real
  * Android runtime; [graphVerifies] covers their constructor dependencies without instantiating.
  */
@@ -61,13 +58,9 @@ class GmsKoinTest {
         }
     }
 
-    @Test fun onDeviceRecommendationProviderIsOneInstance() {
+    @Test fun nanoSetupIsMlKits() {
         startWithMockedLeaves()
-        val koin = KoinPlatform.getKoin()
-        val provider = koin.get<OnDeviceRecommendationProvider>()
-        assertSame(provider, koin.get<OutfitAiProvider>())
-        assertSame(provider, koin.get<NanoInitializer>())
-        assertTrue(provider is NanoProvider)
+        assertTrue(KoinPlatform.getKoin().get<NanoInitializer>() is MlKitNanoInitializer)
     }
 
     @Test fun onDeviceChatProviderIsNano() {

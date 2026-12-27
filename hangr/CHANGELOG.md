@@ -14,7 +14,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 ### Changed
 - **Chat understands many more ways to ask for an instant answer** (#294, #254), such as "wardrobe size?" or "What haven't I worn lately?". A small model on your phone tells what kind of question it is; nothing is sent anywhere for it. Full version only, for now.
 - **Instant answers come first for everyone** (#303). With Gemini Nano or a cloud assistant set up, every question went there, even "What did I wear last?", which hangr can answer exactly and at once. The answers about a day and about your last outfit now show the clothes too.
-- **hangr always chooses your outfits itself, and shows them right away** (#303). With AI on, you waited while it picked three from hangr's list. A test showed that Gemini Nano simply took the first ones, whatever they were. AI now only says why each outfit works, and that sentence appears when it's ready.
+- **Outfit suggestions no longer use AI** (#303). hangr chooses them itself, and they're there right away. With AI on, you waited while it picked three from hangr's list and wrote a sentence about each. A test showed that Gemini Nano simply took the first ones, whatever they were, and that its sentences said little and were sometimes wrong. No suggestion sends your clothes to a cloud AI any more.
 - **The Style setting is hidden for now** (#313). Only the AI read it. It comes back when hangr's own choice can use it; what you had chosen is kept.
 
 ### Fixed

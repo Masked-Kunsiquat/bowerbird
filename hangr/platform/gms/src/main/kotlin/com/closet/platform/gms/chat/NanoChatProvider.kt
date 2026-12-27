@@ -35,7 +35,7 @@ import timber.log.Timber
  *
  * Returns [Result.failure] immediately if [Generation.getClient] reports a status
  * other than [FeatureStatus.AVAILABLE] — callers should check
- * [com.closet.core.data.repository.AiPreferencesRepository.getAiReady] before invoking.
+ * [com.closet.core.data.repository.AiPreferencesRepository.getNanoAvailability] before invoking.
  *
  * The request is multi-turn: history turns as user/model contents (oldest first), then a user
  * content holding the context block and the message. [ChatPromptPrefix.SYSTEM_PROMPT] goes in

@@ -6,7 +6,6 @@ import com.closet.core.data.ai.tools.ToolCallingChatProvider
 import com.closet.core.data.ai.tools.ToolStep
 import com.closet.core.data.ai.tools.ToolTurn
 import com.closet.features.chat.ai.OnDeviceChatProvider
-import com.closet.features.recommendations.ai.OnDeviceRecommendationProvider
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
@@ -18,7 +17,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import shared.nano.OnDeviceAiException
 
 class ListeningProvidersTest {
     private val heard = Heard()
@@ -41,18 +39,11 @@ class ListeningProvidersTest {
     }
 
     @Test fun `a failure the app hides is kept`() = runBlocking {
-        val real = mockk<OnDeviceRecommendationProvider> {
-            coEvery { explainOutfits(any()) } returns Result.failure(IllegalStateException("not JSON"))
+        val tools = mockk<ToolCallingChatProvider> {
+            coEvery { step(any(), any(), any(), any()) } returns Result.failure(IllegalStateException("not JSON"))
         }
-        assertTrue(ListeningOutfitProvider(real, heard).explainOutfits(emptyList()).isFailure)
-        assertEquals(listOf("asked", "failure"), heard.kinds())
-    }
-
-    @Test fun `a busy Nano the app hides is thrown for the round to ask again`() = runBlocking {
-        val busy = OnDeviceAiException(OnDeviceAiException.Reason.BUSY)
-        val real = mockk<OnDeviceRecommendationProvider> { coEvery { explainOutfits(any()) } returns Result.failure(busy) }
-        ListeningOutfitProvider(real, heard).explainOutfits(emptyList())
-        assertSame(busy, runCatching { heard.takeUnlessBusy() }.exceptionOrNull())
-        assertTrue("the next try starts clean", heard.takeUnlessBusy().isEmpty())
+        val listening = ListeningChatProvider(mockk<OnDeviceChatProvider>(), tools, heard)
+        assertTrue(listening.step("", listOf(ToolTurn.User("Hi")), emptyList(), true).isFailure)
+        assertEquals(listOf("failure"), heard.kinds())
     }
 }

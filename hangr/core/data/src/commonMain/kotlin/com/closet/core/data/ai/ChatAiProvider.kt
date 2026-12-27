@@ -3,7 +3,7 @@ package com.closet.core.data.ai
 /**
  * Contract for AI providers that answer free-form wardrobe questions.
  *
- * Parallel to [OutfitAiProvider] but designed for open-ended chat: the caller
+ * The caller
  * passes a user message and a pre-built wardrobe context block, and the provider
  * returns a structured [ChatResponse] describing what the UI should render.
  *

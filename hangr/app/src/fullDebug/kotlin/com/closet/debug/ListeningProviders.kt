@@ -2,16 +2,12 @@ package com.closet.debug
 
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.ai.ConversationTurn
-import com.closet.core.data.ai.OutfitComboPayload
-import com.closet.core.data.ai.OutfitReason
 import com.closet.core.data.ai.tools.ToolCallingChatProvider
 import com.closet.core.data.ai.tools.ToolSpec
 import com.closet.core.data.ai.tools.ToolStep
 import com.closet.core.data.ai.tools.ToolTurn
 import com.closet.features.chat.ai.OnDeviceChatProvider
-import com.closet.features.recommendations.ai.OnDeviceRecommendationProvider
 import com.closet.platform.gms.chat.NanoChatProvider
-import com.closet.platform.gms.recommendations.NanoProvider
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -24,7 +20,6 @@ import shared.nano.OnDeviceAiException
 /** What passed between hangr and Nano during one request, in order. */
 internal class Heard {
     private val rows = mutableListOf<JsonObject>()
-    private var busy: Throwable? = null
 
     @Synchronized fun add(what: String, more: JsonObjectBuilder.() -> Unit) {
         rows += buildJsonObject {
@@ -33,33 +28,19 @@ internal class Heard {
         }
     }
 
-    fun failure(e: Throwable) {
-        if (e.isBusy()) busy = e
-        add("failure") { put("error", "${e::class.simpleName}: ${e.message.orEmpty()}") }
-    }
-
-    /**
-     * Everything since the last call. If Nano was busy, throws that instead, so the round asks again:
-     * the app may have hidden it behind its own ranking.
-     */
-    @Synchronized fun takeUnlessBusy(): JsonArray {
-        val hidden = busy
-        return take().also { if (hidden != null) throw hidden }
-    }
+    fun failure(e: Throwable) = add("failure") { put("error", "${e::class.simpleName}: ${e.message.orEmpty()}") }
 
     /** Everything since the last call. */
     @Synchronized fun take(): JsonArray = JsonArray(rows.toList()).also {
         rows.clear()
-        busy = null
     }
 }
 
 internal fun Throwable.isBusy() = (this as? OnDeviceAiException)?.reason == OnDeviceAiException.Reason.BUSY
 
-/** Puts the listening providers in the place of the app's, so everything around them stays the app's own. */
+/** Puts the listening provider in the place of the app's, so everything around them stays the app's own. */
 internal fun listeningModule(heard: Heard): Module = module {
     single<OnDeviceChatProvider> { NanoChatProvider(get()).let { ListeningChatProvider(it, it, heard) } }
-    single<OnDeviceRecommendationProvider> { ListeningOutfitProvider(NanoProvider(get()), heard) }
 }
 
 /** [chat] and [tools] are the two sides of one provider. */
@@ -90,26 +71,6 @@ internal class ListeningChatProvider(
                             put("name", call.name)
                             put("args", call.args)
                         }
-                    }
-                }
-            }
-            .onFailure { heard.failure(it) }
-    }
-}
-
-internal class ListeningOutfitProvider(private val real: OnDeviceRecommendationProvider, private val heard: Heard) :
-    OnDeviceRecommendationProvider by real {
-
-    override suspend fun explainOutfits(outfits: List<OutfitComboPayload>): Result<List<OutfitReason>> {
-        heard.add("asked") {
-            put("outfits", buildJsonObject { for (outfit in outfits) put("${outfit.comboId}", outfit.items.joinToString { "${it.id}" }) })
-        }
-        return real.explainOutfits(outfits)
-            .onSuccess { reasons ->
-                reasons.forEach { outfit ->
-                    heard.add("reason") {
-                        put("outfit", outfit.comboId)
-                        put("reason", outfit.reason)
                     }
                 }
             }

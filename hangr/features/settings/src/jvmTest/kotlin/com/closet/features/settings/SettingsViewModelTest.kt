@@ -172,24 +172,14 @@ class SettingsViewModelTest {
     @Test fun `nano success persists readiness and shows Ready`() = runTest(dispatcher) {
         every { nanoInitializer.initNanoFlow() } returns flowOf(NanoInitResult.Success(tokenLimit = 4096))
         val vm = started(buildViewModel())
-        coVerify { aiPrefs.setAiReady(true) }
         coVerify { aiPrefs.setNanoAvailability(NanoAvailability.READY) }
-        coVerify { aiPrefs.setTokenLimit(4096) }
         assertEquals(NanoStatus.Ready, vm.uiState.value.nanoStatus)
     }
 
-    @Test fun `nano is Ready without a token limit, and stores none`() = runTest(dispatcher) {
-        every { nanoInitializer.initNanoFlow() } returns flowOf(NanoInitResult.Success(tokenLimit = null))
-        val vm = started(buildViewModel())
-        coVerify { aiPrefs.setAiReady(true) }
-        coVerify(exactly = 0) { aiPrefs.setTokenLimit(any()) }
-        assertEquals(NanoStatus.Ready, vm.uiState.value.nanoStatus)
-    }
-
-    @Test fun `nano downloading does not change readiness`() = runTest(dispatcher) {
+    @Test fun `nano downloading is stored and shown`() = runTest(dispatcher) {
         every { nanoInitializer.initNanoFlow() } returns flowOf(NanoInitResult.Downloading(progressPct = 40))
         val vm = started(buildViewModel())
-        coVerify(exactly = 0) { aiPrefs.setAiReady(any()) }
+        coVerify { aiPrefs.setNanoAvailability(NanoAvailability.DOWNLOADING) }
         assertEquals(NanoStatus.Downloading(40), vm.uiState.value.nanoStatus)
     }
 
@@ -198,7 +188,6 @@ class SettingsViewModelTest {
         coEvery { aiPrefs.setNanoAvailability(any()) } throws IllegalStateException("disk")
         val vm = started(buildViewModel())
         coVerify { aiPrefs.setNanoAvailability(any()) }
-        coVerify(exactly = 0) { aiPrefs.setTokenLimit(any()) }
         assertEquals(NanoStatus.Ready, vm.uiState.value.nanoStatus)
     }
 

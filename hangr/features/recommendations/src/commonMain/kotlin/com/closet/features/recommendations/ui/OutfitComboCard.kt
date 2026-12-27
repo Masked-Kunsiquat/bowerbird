@@ -27,17 +27,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -48,9 +42,6 @@ import com.closet.features.recommendations.resources.Res
 import com.closet.features.recommendations.resources.recs_action_log_it
 import com.closet.features.recommendations.resources.recs_action_regenerate
 import com.closet.features.recommendations.resources.recs_action_save_for_later
-import com.closet.features.recommendations.resources.recs_reason_hide
-import com.closet.features.recommendations.resources.recs_reason_loading
-import com.closet.features.recommendations.resources.recs_reason_show
 import com.closet.features.recommendations.resources.recs_combo_item_image_description
 import com.closet.features.recommendations.resources.recs_needs_wash_label
 import com.closet.core.ui.resources.Res as CoreRes
@@ -64,14 +55,9 @@ import org.jetbrains.compose.resources.painterResource
  * is available), a list of item names below the grid, and three action buttons
  * at the bottom.
  *
- * With [combo.reason], a "Why it works" button below the item names shows and hides the AI's sentence.
- * While [explaining] the button is already there but disabled, so that the action buttons don't move
- * under the user's finger when the sentence arrives.
- *
  * This composable is stateless for all actions — they are delegated to the caller.
  *
  * @param combo           The outfit combination to display.
- * @param explaining      Whether the AI's sentence may still come.
  * @param resolveImage    Maps a relative [EngineItem.imagePath] to an absolute path for Coil,
  *                        or returns null when the item has no image path.
  * @param logItEnabled    When false, the "Log it" button is disabled. Set to false until
@@ -84,7 +70,6 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 fun OutfitComboCard(
     combo: OutfitCombo,
-    explaining: Boolean = false,
     resolveImage: (String?) -> String?,
     logItEnabled: Boolean = false,
     onLogIt: () -> Unit,
@@ -92,10 +77,6 @@ fun OutfitComboCard(
     onRegenerate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Local state for the "why?" expand/collapse — not surfaced to the ViewModel.
-    // Keyed on combo so the state resets when the pager swipes to a different combo.
-    var reasonExpanded by remember(key1 = combo) { mutableStateOf(false) }
-
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -140,39 +121,6 @@ fun OutfitComboCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                }
-            }
-
-            // ── Why it works ──────────────────────────────────────────────────
-            if (explaining || combo.reason != null) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(
-                        onClick = { reasonExpanded = !reasonExpanded },
-                        enabled = combo.reason != null,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                            horizontal = 0.dp,
-                            vertical = 0.dp,
-                        ),
-                    ) {
-                        Text(
-                            text = stringResource(
-                                when {
-                                    combo.reason == null -> Res.string.recs_reason_loading
-                                    reasonExpanded -> Res.string.recs_reason_hide
-                                    else -> Res.string.recs_reason_show
-                                },
-                            ),
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                    }
-                    AnimatedVisibility(visible = reasonExpanded) {
-                        Text(
-                            text = combo.reason.orEmpty(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
                 }
             }
 

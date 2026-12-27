@@ -194,13 +194,10 @@ data class EngineWeather(
  *                        general accessory.
  * @property score        Final outfit score: mean of item suitability scores × outfit-level
  *                        multipliers. Higher is better. Always > 0.
- * @property reason       One sentence from the AI on why the pieces go together, added after the
- *                        engine chose the outfit. Null without AI or a usable answer.
  */
 data class OutfitCombo(
     val items: List<EngineItem>,
     val score: Double,
-    val reason: String? = null,
 )
 
 /**

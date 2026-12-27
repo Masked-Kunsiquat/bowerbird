@@ -17,7 +17,7 @@ import kotlin.random.Random
  *
  * Takes pre-fetched data as [EngineInput] and returns the top-N ranked [OutfitCombo]s
  * (or fewer if the wardrobe cannot form that many valid combos). The page size defaults to
- * [TOP_N]; the ViewModel asks for 25 when AI curation is on.
+ * [TOP_N].
  *
  * ### Pipeline (engine v2, #96: a per-core stochastic beam)
  * 0. Relaxation (#147) — [planDay] gives the day's active [Requirement]s. The floor is how many
@@ -278,8 +278,6 @@ class OutfitRecommendationEngine private constructor(
      *
      * @param input     Pre-fetched engine input (no I/O performed inside this call).
      * @param topN      Maximum number of combos to return. Defaults to [TOP_N] (3).
-     *                  Pass a larger value (e.g. 25) when AI is enabled so the
-     *                  coherence scorer has a wider pool to curate from.
      * @param exclude   Combo keys ([OutfitCombo.key]) never to return — the combos already shown
      *                  in the current session. Empty by default. When it leaves fewer than [topN]
      *                  outfits, the beams widen (bounded) before giving up. It never changes the

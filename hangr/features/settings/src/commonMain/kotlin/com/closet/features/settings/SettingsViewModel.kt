@@ -286,13 +286,9 @@ class SettingsViewModel(
         viewModelScope.launch {
             _nanoStatus.value = NanoStatus.Checking
             nanoInitializer.initNanoFlow().collect { result ->
-                // Persist the outcome: chat, recommendations and the coherence scorer gate Nano on
-                // getAiReady(); chat words its "not ready" error from the availability; the token
-                // limit feeds the recommendations trim gate (0 = unknown).
+                // Kept for chat, which uses Nano, or says why it can't, by this.
                 try {
-                    nanoReadyFor(result)?.let { aiPreferencesRepository.setAiReady(it) }
                     aiPreferencesRepository.setNanoAvailability(nanoAvailabilityFor(result))
-                    (result as? NanoInitResult.Success)?.tokenLimit?.let { aiPreferencesRepository.setTokenLimit(it) }
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
                     log.w(e) { "failed to persist Nano readiness" }

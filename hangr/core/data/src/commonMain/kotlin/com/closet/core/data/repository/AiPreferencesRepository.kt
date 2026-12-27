@@ -4,7 +4,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.closet.core.data.ai.NanoAvailability
 import com.closet.core.data.model.AiProvider
@@ -42,9 +41,7 @@ class AiPreferencesRepository(
     private val openAiModelKey = stringPreferencesKey("ai_openai_model")
     private val anthropicModelKey = stringPreferencesKey("ai_anthropic_model")
     private val geminiModelKey = stringPreferencesKey("ai_gemini_model")
-    private val nanoAiReadyKey = booleanPreferencesKey("ai_nano_ready")
     private val nanoAvailabilityKey = stringPreferencesKey("ai_nano_availability")
-    private val nanoTokenLimitKey = intPreferencesKey("ai_nano_token_limit")
     private val styleVibeKey = stringPreferencesKey("ai_style_vibe")
     private val tasteWeightsKey = stringPreferencesKey("taste_weights")
     private val tasteWeightsWatermarkKey = stringPreferencesKey("taste_weights_watermark")
@@ -52,8 +49,7 @@ class AiPreferencesRepository(
     // ── Master AI toggle ─────────────────────────────────────────────────────
 
     /**
-     * Whether AI coherence scoring is enabled at all. Independent of [getAiReady] —
-     * a user can have AI enabled with an OpenAI key without Nano ever being downloaded.
+     * Whether Settings shows the AI provider and the tools that need it. Chat doesn't read it.
      * Defaults to false (off by default).
      */
     fun getAiEnabled(): Flow<Boolean> = aiDataStore.data.map { prefs ->
@@ -168,26 +164,10 @@ class AiPreferencesRepository(
         }
     }
 
-    // ── Nano — ready flag ────────────────────────────────────────────────────
-
-    /**
-     * Whether Gemini Nano is downloaded and ready for inference on this device.
-     */
-    fun getAiReady(): Flow<Boolean> = aiDataStore.data.map { prefs ->
-        prefs[nanoAiReadyKey] ?: false
-    }
-
-    suspend fun setAiReady(ready: Boolean) {
-        aiDataStore.edit { prefs ->
-            prefs[nanoAiReadyKey] = ready
-        }
-    }
-
     // ── Nano — availability ──────────────────────────────────────────────────
 
     /**
-     * The outcome of the last Nano init, written alongside [setAiReady] (which existing callers
-     * still read). [NanoAvailability.UNKNOWN] until an init has run.
+     * The outcome of the last Nano init. [NanoAvailability.UNKNOWN] until an init has run.
      */
     fun getNanoAvailability(): Flow<NanoAvailability> = aiDataStore.data.map { prefs ->
         prefs[nanoAvailabilityKey]?.let { stored -> NanoAvailability.entries.firstOrNull { it.name == stored } }
@@ -197,23 +177,6 @@ class AiPreferencesRepository(
     suspend fun setNanoAvailability(availability: NanoAvailability) {
         aiDataStore.edit { prefs ->
             prefs[nanoAvailabilityKey] = availability.name
-        }
-    }
-
-    // ── Nano — token limit ───────────────────────────────────────────────────
-
-    /**
-     * The maximum token count supported by the on-device Nano model.
-     * Returns 0 when not yet populated (i.e. [getAiReady] is false).
-     * Never hardcode a token limit — always read from DataStore.
-     */
-    fun getTokenLimit(): Flow<Int> = aiDataStore.data.map { prefs ->
-        prefs[nanoTokenLimitKey] ?: 0
-    }
-
-    suspend fun setTokenLimit(limit: Int) {
-        aiDataStore.edit { prefs ->
-            prefs[nanoTokenLimitKey] = limit
         }
     }
 
@@ -323,14 +286,12 @@ class AiPreferencesRepository(
     }
 
     /**
-     * Clears the Nano ready flag, availability and token limit.
+     * Forgets the outcome of the last Nano init.
      * Called when the AI toggle is turned off or model init fails.
      */
     suspend fun clearNanoState() {
         aiDataStore.edit { prefs ->
-            prefs[nanoAiReadyKey] = false
             prefs.remove(nanoAvailabilityKey)
-            prefs.remove(nanoTokenLimitKey)
         }
     }
 }

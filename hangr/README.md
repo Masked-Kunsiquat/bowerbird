@@ -8,7 +8,7 @@ A native Android personal digital wardrobe app. Built with Kotlin and Jetpack Co
 - **Outfit Builder**: Create and save outfits from your wardrobe.
 - **OOTD Journal**: Log your daily outfits and track wear history.
 - **Statistics**: Insightful breakdowns of your wardrobe usage, costs, and habits.
-- **AI Recommendations**: Outfit suggestions chosen on your phone. Gemini Nano or a cloud AI can say why each one works.
+- **AI Recommendations**: Outfit suggestions worked out on your phone from the weather, the occasion and what you wear. A chat assistant that can use Gemini Nano or a cloud AI.
 - **Privacy First**: No accounts, no cloud sync, no telemetry. All data stays on your device in a Room/SQLite database, unless you turn on the weather or a cloud AI provider. The `full` flavor uses Google's ML Kit on the phone, with its usage reports removed; it downloads its models from Google.
 
 ## Architecture & Tech Stack

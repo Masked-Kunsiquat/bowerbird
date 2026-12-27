@@ -13,9 +13,8 @@ import kotlinx.coroutines.flow.map
  * Selects the active [ChatAiProvider] based on the user's configured provider and
  * its current readiness state.
  *
- * Mirrors the provider-selection logic in `OutfitExplainer` but returns a
- * [Result] rather than a nullable value, so callers can surface a human-readable
- * error message when the active provider is not configured.
+ * Returns a [Result], so callers can show a readable error when the active provider is not
+ * configured.
  */
 class ChatAiProviderSelector(
     private val nanoProvider: OnDeviceChatProvider,

@@ -7,7 +7,7 @@ import shared.nano.lab.LabTask
 import shared.nano.lab.NanoLabActivity
 
 /**
- * hangr's Nano lab: loose questions, and the three features that use Nano, run as the app runs them on
+ * hangr's Nano lab: loose questions, and the two features that use Nano, run as the app runs them on
  * the wardrobe in this debug app. Load an invented one first (tools/demo-backup).
  */
 class HangrNanoLabActivity : NanoLabActivity() {
@@ -15,7 +15,7 @@ class HangrNanoLabActivity : NanoLabActivity() {
 
     override val tasks: List<LabTask> by lazy {
         val koin = getKoin()
-        listOf(DecideTask(), AssistantTask(koin, heard), OutfitTask(koin, heard), CaptionTask(koin))
+        listOf(DecideTask(), AssistantTask(koin, heard), CaptionTask(koin))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

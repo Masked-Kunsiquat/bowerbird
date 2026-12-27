@@ -10,7 +10,6 @@ import com.closet.core.data.repository.RecommendationRepository
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.DataResult
-import com.closet.features.recommendations.ai.OutfitExplainer
 import com.closet.features.recommendations.engine.CoWearStats
 import com.closet.features.recommendations.engine.ColorHex
 import com.closet.features.recommendations.engine.core
@@ -28,7 +27,6 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -43,7 +41,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
@@ -65,21 +62,13 @@ class RecommendationViewModelSessionTest {
         subcategoryId = id, outfitRole = role, warmthLayer = null, washStatus = "Clean",
     )
 
-    /** An AI that is set up or not, and answers with [answer]. */
-    private fun explainer(ready: Boolean, answer: suspend (List<OutfitCombo>) -> List<OutfitCombo> = { it }) = mockk<OutfitExplainer> {
-        coEvery { isReady() } returns ready
-        coEvery { explain(any()) } coAnswers { answer(firstArg()) }
-    }
-
     // 2 tops x 2 bottoms = exactly 4 valid combos; the engine returns 3 per run.
-    private val viewModel by lazy { buildViewModel(aiReady = false) }
+    private val viewModel by lazy { buildViewModel() }
 
     private fun buildViewModel(
-        aiReady: Boolean,
         clock: AppClock = FixedAppClock(Instant.parse("2031-07-10T12:00:00Z")),
         repo: RecommendationRepository = mockk<RecommendationRepository>(),
         engine: OutfitRecommendationEngine = OutfitRecommendationEngine(),
-        explainer: OutfitExplainer = explainer(aiReady),
     ): RecommendationViewModel {
         coEvery { repo.getCandidates() } returns DataResult.Success(
             listOf(candidate(1, "Top"), candidate(2, "Top"), candidate(3, "Bottom"), candidate(4, "Bottom"))
@@ -114,7 +103,6 @@ class RecommendationViewModelSessionTest {
         return RecommendationViewModel(
             recommendationRepository = repo,
             engine = engine,
-            explainer = explainer,
             weatherRepository = mockk(relaxed = true),
             outfitRepository = mockk(relaxed = true),
             lookupRepository = mockk(relaxed = true),
@@ -145,7 +133,7 @@ class RecommendationViewModelSessionTest {
         val engine = mockk<OutfitRecommendationEngine>()
         val captured = slot<EngineInput>()
         every { engine.recommendDetailed(capture(captured), any(), any(), any(), any()) } returns EngineResult(emptyList(), emptySet())
-        val vm = buildViewModel(aiReady = false, repo = repo, engine = engine)
+        val vm = buildViewModel(repo = repo, engine = engine)
         coEvery { repo.getCoWearPairs(any()) } returns DataResult.Success(listOf(ItemPair(1, 3, 4)))
         coEvery { repo.getItemLogCounts(any()) } returns
             DataResult.Success(listOf(ItemCount(1, 4), ItemCount(3, 5)))
@@ -226,7 +214,6 @@ class RecommendationViewModelSessionTest {
             val captured = slot<EngineInput>()
             every { engine.recommendDetailed(capture(captured), any(), any(), any(), any()) } returns EngineResult(emptyList(), emptySet())
             buildViewModel(
-                aiReady = false,
                 clock = FixedAppClock(Instant.parse(instant)),
                 repo = mockk<RecommendationRepository>(),
                 engine = engine,
@@ -261,7 +248,7 @@ class RecommendationViewModelSessionTest {
      */
     private fun echoChamberViewModel(withHistory: Boolean): RecommendationViewModel {
         val repo = mockk<RecommendationRepository>()
-        val vm = buildViewModel(aiReady = false, repo = repo)
+        val vm = buildViewModel(repo = repo)
         coEvery { repo.getCandidates() } returns DataResult.Success(
             listOf(1L, 2L, 3L).map { candidate(it, "Top") } + listOf(4L, 5L, 6L).map { candidate(it, "Bottom") }
         )
@@ -319,50 +306,10 @@ class RecommendationViewModelSessionTest {
         every { itemScore(any(), any()) } returns 1.0
     }
 
-    @Test fun `with or without AI the engine is asked for the page it shows`() {
-        for (aiReady in listOf(false, true)) {
-            val calls = mutableListOf<Pair<Int, Boolean>>()
-            buildViewModel(aiReady, engine = recordingEngine(emptyList(), calls)).onWeatherConfirmed(weather)
-            assertEquals(listOf(OutfitRecommendationEngine.TOP_N to true), calls, "aiReady = $aiReady")
-        }
-    }
-
-    private fun page(vm: RecommendationViewModel) = assertIs<RecommendationUiState.Results>(vm.uiState.value)
-
-    private fun List<OutfitCombo>.explained() = map { it.copy(reason = "Because.") }
-
-    @Test fun `the outfits are there before the reasons, which change neither them nor their order`() {
-        val thinking = CompletableDeferred<Unit>()
-        val vm = buildViewModel(aiReady = true, explainer = explainer(ready = true) { thinking.await(); it.explained() })
-        vm.onWeatherConfirmed(weather)
-        val before = page(vm)
-        assertTrue(before.explaining && before.combos.size == 3 && before.combos.all { it.reason == null }, "$before")
-        thinking.complete(Unit)
-        assertEquals(before.copy(combos = before.combos.explained(), explaining = false), page(vm))
-    }
-
-    @Test fun `the reasons for an earlier page don't replace the page on screen`() {
-        val asked = mutableListOf<CompletableDeferred<Unit>>()
-        val vm = buildViewModel(
-            aiReady = true,
-            explainer = explainer(ready = true) { CompletableDeferred<Unit>().also(asked::add).await(); it.explained() },
-        )
-        vm.onWeatherConfirmed(weather)
-        vm.onRegenerate()
-        val second = page(vm)
-        asked[0].complete(Unit)
-        assertEquals(second, page(vm))
-        vm.onDismiss()
-        asked[1].complete(Unit)
-        assertEquals(RecommendationUiState.Idle, vm.uiState.value)
-    }
-
-    @Test fun `without AI nothing is asked and nothing is awaited`() {
-        val explainer = explainer(ready = false)
-        val vm = buildViewModel(aiReady = false, explainer = explainer)
-        vm.onWeatherConfirmed(weather)
-        assertFalse(page(vm).explaining)
-        coVerify(exactly = 0) { explainer.explain(any()) }
+    @Test fun `the engine is asked for the page it shows`() {
+        val calls = mutableListOf<Pair<Int, Boolean>>()
+        buildViewModel(engine = recordingEngine(emptyList(), calls)).onWeatherConfirmed(weather)
+        assertEquals(listOf(OutfitRecommendationEngine.TOP_N to true), calls)
     }
 
     // Learned taste is paused (#142): stored weights are ignored and nothing is trained,
@@ -379,13 +326,12 @@ class RecommendationViewModelSessionTest {
             every { getTasteWeightsRaw() } returns flowOf(customWeights.serialize())
         }
         val inputs = mutableListOf<EngineInput>()
-        val vm = buildViewModel(aiReady = true, repo = repo).let {
+        val vm = buildViewModel(repo = repo).let {
             coEvery { repo.getTotalLogCount() } returns DataResult.Success(25)
             coEvery { repo.getMaxLogId() } returns DataResult.Success(42L)
             RecommendationViewModel(
                 recommendationRepository = repo,
                 engine = washEngine(EngineResult(onePage, emptySet()), inputs),
-                explainer = explainer(ready = false),
                 weatherRepository = mockk(relaxed = true),
                 outfitRepository = mockk(relaxed = true),
                 lookupRepository = mockk(relaxed = true),
@@ -422,7 +368,7 @@ class RecommendationViewModelSessionTest {
 
     @Test fun `the wash choice reaches the pipeline`() {
         val inputs = mutableListOf<EngineInput>()
-        val vm = buildViewModel(aiReady = false, engine = washEngine(EngineResult(onePage, emptySet()), inputs))
+        val vm = buildViewModel(engine = washEngine(EngineResult(onePage, emptySet()), inputs))
         vm.onWeatherConfirmed(weather, includeWash = true)
         assertTrue(inputs.isNotEmpty() && inputs.all { it.includeWash }, "inputs ${inputs.map { it.includeWash }}")
         assertEquals(true, (vm.uiState.value as RecommendationUiState.Results).includeWash)
@@ -430,7 +376,7 @@ class RecommendationViewModelSessionTest {
 
     @Test fun `regenerate keeps the wash choice`() {
         val inputs = mutableListOf<EngineInput>()
-        val vm = buildViewModel(aiReady = false, engine = washEngine(EngineResult(onePage, emptySet()), inputs))
+        val vm = buildViewModel(engine = washEngine(EngineResult(onePage, emptySet()), inputs))
         vm.onWeatherConfirmed(weather, includeWash = true)
         inputs.clear()
         vm.onRegenerate()
@@ -439,7 +385,7 @@ class RecommendationViewModelSessionTest {
 
     @Test fun `a new session starts with the wash off`() {
         val inputs = mutableListOf<EngineInput>()
-        val vm = buildViewModel(aiReady = false, engine = washEngine(EngineResult(onePage, emptySet()), inputs))
+        val vm = buildViewModel(engine = washEngine(EngineResult(onePage, emptySet()), inputs))
         vm.onWeatherConfirmed(weather, includeWash = true)
         inputs.clear()
         vm.onGetSuggestionsClicked()
@@ -450,14 +396,14 @@ class RecommendationViewModelSessionTest {
 
     @Test fun `skipping the weather keeps the wash choice`() {
         val inputs = mutableListOf<EngineInput>()
-        val vm = buildViewModel(aiReady = false, engine = washEngine(EngineResult(onePage, emptySet()), inputs))
+        val vm = buildViewModel(engine = washEngine(EngineResult(onePage, emptySet()), inputs))
         vm.onWeatherSkipped(includeWash = true)
         assertTrue(inputs.isNotEmpty() && inputs.all { it.includeWash }, "inputs ${inputs.map { it.includeWash }}")
     }
 
     @Test fun `results carry the run's notes`() {
         val result = EngineResult(onePage, setOf(Requirement.RAIN), washWouldKeep = setOf(Requirement.RAIN))
-        val vm = buildViewModel(aiReady = false, engine = washEngine(result, mutableListOf()))
+        val vm = buildViewModel(engine = washEngine(result, mutableListOf()))
         vm.onWeatherConfirmed(weather)
         val state = assertIs<RecommendationUiState.Results>(vm.uiState.value)
         assertEquals(listOf(RelaxationNote(Requirement.RAIN, inWash = true)), state.notes)

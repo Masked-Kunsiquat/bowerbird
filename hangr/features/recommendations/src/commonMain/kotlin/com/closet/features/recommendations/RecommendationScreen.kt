@@ -129,7 +129,6 @@ fun RecommendationScreen(
                 is RecommendationUiState.Results -> ResultsContent(
                     combos = contentState.combos,
                     notes = contentState.notes,
-                    explaining = contentState.explaining,
                     resolveImage = { path -> viewModel.resolveImage(path) },
                     logItEnabled = onNavigateToLog != null,
                     onLogIt = viewModel::onLogIt,
@@ -227,7 +226,6 @@ private fun LoadingContent(
 internal fun ResultsContent(
     combos: List<OutfitCombo>,
     notes: List<RelaxationNote>,
-    explaining: Boolean,
     resolveImage: (String?) -> String?,
     logItEnabled: Boolean,
     onLogIt: (OutfitCombo) -> Unit,
@@ -258,7 +256,6 @@ internal fun ResultsContent(
             val combo = combos[page]
             OutfitComboCard(
                 combo = combo,
-                explaining = explaining,
                 resolveImage = resolveImage,
                 logItEnabled = logItEnabled,
                 onLogIt = { onLogIt(combo) },

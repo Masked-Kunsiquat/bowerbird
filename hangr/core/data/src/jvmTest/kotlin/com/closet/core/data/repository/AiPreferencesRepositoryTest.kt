@@ -76,15 +76,6 @@ class AiPreferencesRepositoryTest {
     }
 
     @Test
-    fun readyFlagAloneDoesNotSetAvailability() = runBlocking {
-        withDataStore { store ->
-            val repository = AiPreferencesRepository(store, InMemorySecretStore())
-            repository.setAiReady(true)
-            assertEquals(NanoAvailability.UNKNOWN, repository.getNanoAvailability().first())
-        }
-    }
-
-    @Test
     fun clearNanoStateResetsAvailability() = runBlocking {
         withDataStore { store ->
             val repository = AiPreferencesRepository(store, InMemorySecretStore())

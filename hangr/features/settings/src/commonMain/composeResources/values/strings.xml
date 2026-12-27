@@ -79,13 +79,13 @@
 
     <!-- AI & Image Tools nav row (main settings screen) -->
     <string name="settings_section_ai_tools">AI &amp; Image Tools</string>
-    <string name="settings_ai_tools_summary">AI scoring, image tools, search index</string>
+    <string name="settings_ai_tools_summary">Chat assistant, image tools, search index</string>
     <string name="settings_ai_tools_navigate">Open AI &amp; Image Tools settings</string>
 
     <!-- AI settings sub-screen -->
     <string name="settings_ai_title">AI &amp; Image Tools</string>
     <string name="settings_ai_enable">AI features</string>
-    <string name="settings_ai_enable_summary">A sentence on why each suggested outfit works, and wardrobe tools</string>
+    <string name="settings_ai_enable_summary">The chat assistant's AI, and wardrobe tools</string>
     <string name="settings_wardrobe_management">Wardrobe management</string>
     <string name="settings_ai_nano_status_not_supported">On-device AI isn't supported on this phone. Choose another provider below.</string>
     <string name="settings_ai_nano_status_loading">Checking device compatibility…</string>

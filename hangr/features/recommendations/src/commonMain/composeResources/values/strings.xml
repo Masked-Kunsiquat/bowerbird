@@ -49,10 +49,6 @@
     <!-- Save for later snackbar -->
     <string name="recs_saved_confirmation">Outfit saved</string>
 
-    <!-- The AI's sentence on an outfit -->
-    <string name="recs_reason_loading">AI is looking at why it works…</string>
-    <string name="recs_reason_show">Why it works (AI)</string>
-    <string name="recs_reason_hide">Hide why it works</string>
     <string name="recs_weather_include_wash">Include items in the wash</string>
     <string name="recs_needs_wash_label">Needs a quick wash</string>
     <string name="recs_note_occasion_wash">Your “%1$s” pieces are in the wash. Showing other occasions.</string>

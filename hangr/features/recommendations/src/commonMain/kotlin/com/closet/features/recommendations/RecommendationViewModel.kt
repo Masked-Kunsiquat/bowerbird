@@ -25,7 +25,6 @@ import com.closet.features.recommendations.engine.learning.ConditionalLogitOptim
 import com.closet.features.recommendations.engine.learning.HistoricalWearLog
 import com.closet.features.recommendations.engine.learning.TasteWeightTrainer
 import com.closet.features.recommendations.engine.learning.TasteWeights
-import com.closet.features.recommendations.ai.OutfitExplainer
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
 import com.closet.features.recommendations.model.RelaxationNote
 import com.closet.features.recommendations.model.WeatherConditions
@@ -50,7 +49,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 import co.touchlab.kermit.Logger
@@ -81,7 +79,6 @@ private val logger = Logger.withTag("RecommendationViewModel")
 class RecommendationViewModel(
     private val recommendationRepository: RecommendationRepository,
     private val engine: OutfitRecommendationEngine,
-    private val explainer: OutfitExplainer,
     private val weatherRepository: WeatherRepository,
     private val outfitRepository: OutfitRepository,
     private val lookupRepository: LookupRepository,
@@ -298,7 +295,6 @@ class RecommendationViewModel(
      *    ([lastPageKeys]), then with no exclusion, and resets the session set — the cycle
      *    restarts instead of showing "no results".
      * 7. Records the page's keys in [shownComboKeys] and transitions to [Results], [NoResults] or [Error].
-     * 8. With AI set up, asks why each outfit works; the reasons join the page already on screen.
      */
     private fun runEngine(
         occasionId: Long?,
@@ -318,23 +314,16 @@ class RecommendationViewModel(
                 val combos = outcome.combos
                 lastPageKeys = combos.map { it.key() }.toSet()
                 shownComboKeys.addAll(lastPageKeys)
-                if (combos.isEmpty()) {
-                    _uiState.value = RecommendationUiState.NoResults(occasionId, weather, includeWash)
-                    return@launch
-                }
-                val page = RecommendationUiState.Results(
-                    combos = combos,
-                    occasionId = occasionId,
-                    weather = weather,
-                    notes = outcome.notes,
-                    includeWash = includeWash,
-                    explaining = explainer.isReady(),
-                )
-                _uiState.value = page
-                if (page.explaining) {
-                    val explained = page.copy(combos = explainer.explain(combos), explaining = false)
-                    // Not if the user has moved on.
-                    _uiState.update { if (it === page) explained else it }
+                _uiState.value = if (combos.isEmpty()) {
+                    RecommendationUiState.NoResults(occasionId = occasionId, weather = weather, includeWash = includeWash)
+                } else {
+                    RecommendationUiState.Results(
+                        combos = combos,
+                        occasionId = occasionId,
+                        weather = weather,
+                        notes = outcome.notes,
+                        includeWash = includeWash,
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e
