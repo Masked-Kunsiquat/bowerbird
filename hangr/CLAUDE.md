@@ -12,6 +12,8 @@ hangr has shared a repository with Lattice since 2026-12-26, but not a build: it
 
 **Releases:** push a tag `hangr-v<version>` (`.github/workflows/hangr-release.yml`). Plain `v*` tags are Lattice's.
 
+**Debug builds are a separate app:** `com.closet.debug`, "hangr debug" on the launcher, with its own data, so installing one never touches the real wardrobe. `src/debug` has its own `app_name` and `res/xml/shortcuts.xml`; change both copies of the shortcuts together (`DebugShortcutsTest` compares them).
+
 **Git note:** paths in git commands are relative to where you run them: from `hangr/`, `git add CLAUDE.md`, not `git add hangr/CLAUDE.md`.
 
 ## Commands
