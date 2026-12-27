@@ -6,9 +6,11 @@ import com.closet.core.data.model.AiProvider
 import com.closet.core.data.repository.AiPreferencesRepository
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.test.Test
@@ -16,7 +18,7 @@ import kotlin.test.Test
 class ChatAiProviderSelectorNanoTest {
 
     private val nano = mockk<OnDeviceChatProvider>()
-    private val prefs = mockk<AiPreferencesRepository>()
+    private val prefs = mockk<AiPreferencesRepository> { every { getAiEnabled() } returns flowOf(true) }
     private val selector = ChatAiProviderSelector(nano, mockk(), mockk(), mockk(), prefs)
 
     private suspend fun failureMessage(availability: NanoAvailability): String? {
@@ -32,6 +34,20 @@ class ChatAiProviderSelectorNanoTest {
         every { prefs.getSelectedProvider() } returns flowOf(AiProvider.Nano)
         every { prefs.getNanoAvailability() } returns flowOf(NanoAvailability.READY)
         assertSame(nano, selector.current().getOrThrow())
+    }
+
+    @Test
+    fun `with AI switched off no provider is given, whichever is set up`() = runTest {
+        every { prefs.getAiEnabled() } returns flowOf(false)
+        every { prefs.getNanoAvailability() } returns flowOf(NanoAvailability.READY)
+        every { prefs.getOpenAiApiKey() } returns flowOf("key")
+        every { prefs.getAnthropicApiKey() } returns flowOf("key")
+        every { prefs.getGeminiApiKey() } returns flowOf("key")
+        for (provider in AiProvider.entries) {
+            every { prefs.getSelectedProvider() } returns flowOf(provider)
+            assertTrue(selector.current().exceptionOrNull() is AiSwitchedOffException, "$provider")
+            assertNull(selector.providerLabel().first(), "$provider")
+        }
     }
 
     @Test
