@@ -21,7 +21,7 @@ The phone needs the debug app (`:app:installDebug`, or `installFullDebug` in `ha
 
 ## hangr's own features
 
-`hangr-assistant`, `hangr-outfits` and `hangr-captions` run hangr's real assistant, suggestions and photo captions on the wardrobe in the debug app, and also keep what the app asked Nano and what it said. Nano is slow at writing, so allow some minutes for each.
+`hangr-assistant`, `hangr-outfits` and `hangr-captions` run hangr's real assistant, suggestions and photo captions on the wardrobe in the debug app, and also keep what the app asked Nano and what it said. Nano is slow at writing, so allow some minutes for each. After many requests in a row it answers "busy" for up to a minute; the lab waits and asks again, and that wait is not in an answer's time.
 
 ```bash
 for set in hangr-assistant hangr-outfits hangr-captions; do bash tools/nano/run_round.sh <adb serial> hangr tools/nano/$set; done
