@@ -35,6 +35,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            // api: DetailSuggester's failures are its OnDeviceAiException.
+            api(project(":nano:core"))
             implementation(libs.kotlinx.coroutines.core)
         }
         commonTest.dependencies {

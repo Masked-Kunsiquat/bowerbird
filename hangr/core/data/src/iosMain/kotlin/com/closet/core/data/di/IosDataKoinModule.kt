@@ -3,8 +3,8 @@ package com.closet.core.data.di
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.closet.core.data.ClothingDatabase
-import com.closet.core.data.ai.NanoInitializer
-import com.closet.core.data.ai.UnavailableNanoInitializer
+import shared.nano.NanoInitializer
+import shared.nano.UnavailableNanoInitializer
 import com.closet.core.data.getDatabaseBuilder
 import com.closet.core.data.location.LocationProvider
 import com.closet.core.data.location.NoLocationProvider

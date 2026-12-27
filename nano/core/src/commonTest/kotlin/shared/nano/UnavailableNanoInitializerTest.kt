@@ -1,9 +1,9 @@
-package com.closet.core.data.ai
+package shared.nano
 
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
 
 class UnavailableNanoInitializerTest {
     @Test fun emitsNotSupportedOnce() = runTest {

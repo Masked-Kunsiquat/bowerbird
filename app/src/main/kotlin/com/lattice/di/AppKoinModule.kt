@@ -2,7 +2,7 @@ package com.lattice.di
 
 import com.lattice.BuildConfig
 import com.lattice.ai.MlKitDetailSuggester
-import com.lattice.ai.MlKitNanoInitializer
+import com.lattice.ai.NanoModel
 import com.lattice.appearance.AppearanceStore
 import com.lattice.backup.AndroidPhoneBackup
 import com.lattice.backup.BackupFolderStore
@@ -11,7 +11,6 @@ import com.lattice.backup.BackupSharing
 import com.lattice.backup.BackupWorker
 import com.lattice.backup.PhoneBackupWorker
 import com.lattice.core.ai.DetailSuggester
-import com.lattice.core.ai.NanoInitializer
 import com.lattice.core.data.di.dataModule
 import com.lattice.core.data.photos.PhotoMaintenance
 import com.lattice.core.data.settings.AppearanceSettings
@@ -41,6 +40,8 @@ import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.withOptions
 import org.koin.dsl.module
+import shared.nano.NanoInitializer
+import shared.nano.mlkit.MlKitNanoInitializer
 
 /**
  * App-level definitions. The SAF launchers and the notification permission launcher are not here:
@@ -85,7 +86,7 @@ val appModule = module {
         }
     }
     // Gemini Nano via ML Kit (AICore). The client is created on first use, not here.
-    single<NanoInitializer> { MlKitNanoInitializer() }
+    single<NanoInitializer> { MlKitNanoInitializer { NanoModel.client } }
     single<DetailSuggester> { MlKitDetailSuggester() }
 }
 

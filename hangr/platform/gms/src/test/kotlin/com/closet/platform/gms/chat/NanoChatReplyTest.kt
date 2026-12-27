@@ -13,7 +13,7 @@ class NanoChatReplyTest {
         val blank = NanoChatReply(type = "text", text = "  ", itemIds = emptyList(), reason = null)
         assertTrue(blank.isEmpty())
         // typedResponseOrNull returning null is what makes NanoChatProvider fall back to plain text.
-        assertEquals(null, com.closet.platform.gms.typedResponseOrNull(listOf(blank)) { it.isEmpty() })
+        assertEquals(null, shared.nano.mlkit.typedResponseOrNull(listOf(blank)) { it.isEmpty() })
     }
 
     @Test
@@ -22,7 +22,7 @@ class NanoChatReplyTest {
         val items = NanoChatReply(type = "items", text = "", itemIds = listOf(2L), reason = null)
         assertEquals(false, text.isEmpty())
         assertEquals(false, items.isEmpty())
-        assertEquals(text, com.closet.platform.gms.typedResponseOrNull(listOf(text)) { it.isEmpty() })
+        assertEquals(text, shared.nano.mlkit.typedResponseOrNull(listOf(text)) { it.isEmpty() })
     }
 
     @Test

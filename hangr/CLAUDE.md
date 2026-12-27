@@ -81,9 +81,11 @@ features/recommendations/ — KMP module: outfit recommendations (commonMain eng
 features/settings/     — KMP module: Settings screen, AI settings sub-screen, SettingsViewModel (commonMain UI, ViewModel, navigation and Koin; androidMain previews and the permission / keep-screen-on actuals)
 features/chat/         — KMP module: wardrobe chat (commonMain repository, providers, routers, UI, ViewModel, navigation and Koin; androidMain previews)
 platform/gms/          — GMS/ML Kit implementations of feature capability interfaces (full flavor only)
+../nano/core/          — KMP, shared with Lattice: `NanoInitializer`, `NanoInitResult`, `NanoSetupProblem`, `OnDeviceAiException` (codes only)
+../nano/mlkit/         — Android, shared with Lattice: `MlKitNanoInitializer`, `GenAiErrors` (full flavor only, through platform/gms)
 ```
 
-Module dependencies: `app` → `shared` → `features/*` → `core/ui` → `core/data`; `app (full)` → `platform/gms` → `features/*`.
+Module dependencies: `app` → `shared` → `features/*` → `core/ui` → `core/data`; `app (full)` → `platform/gms` → `features/*`. `nano/` lies at the repository's root and is in both apps' builds: it knows neither app, what it names from `libs` has to be in both version catalogs, and a change there runs both apps' checks. hangr words its codes in `core/data/ai/OnDeviceAiText.kt` and the settings strings.
 
 ### MVVM + Clean Architecture
 
@@ -98,7 +100,7 @@ Two flavors on the `distribution` dimension. Only `app/` declares flavors; every
 - **`full`** — includes GMS-backed features (MLKit GenAI Prompt API / Gemini Nano). Use for local dev, GitHub releases, sideload APKs. Android Studio defaults to `fullDebug`.
 - **`foss`** — no Google Play Services dependencies. GMS features are stubbed to no-ops. Target: F-Droid distribution.
 
-GMS code lives in `platform/gms` and is bound by its `gmsModule`. Pure-Kotlin no-op stubs live in each feature's main code (`commonMain` for the KMP features; `features/wardrobe`'s stubs stay in `androidMain` because they are `Bitmap`-typed), bound by a `<feature>NoOpModule` (`chatNoOpModule`, `recommendationsNoOpModule`, `wardrobeNoOpModule`). `app/src/full` and `app/src/foss` each define `flavorModule` (full includes `gmsModule`; foss includes the three `*NoOpModule`s), so the active source set decides the bindings at compile time — no runtime conditionals needed. `"fullImplementation"(project(":platform:gms"))` in `app/build.gradle.kts` is the only GMS scoping; ML Kit / Play Services deps are declared only in `platform/gms/build.gradle.kts`.
+GMS code lives in `platform/gms` and is bound by its `gmsModule`; the part shared with Lattice (Nano's setup and errors) is in `../nano/mlkit`, which only `platform/gms` depends on. Pure-Kotlin no-op stubs live in each feature's main code (`commonMain` for the KMP features; `features/wardrobe`'s stubs stay in `androidMain` because they are `Bitmap`-typed), bound by a `<feature>NoOpModule` (`chatNoOpModule`, `recommendationsNoOpModule`, `wardrobeNoOpModule`). `app/src/full` and `app/src/foss` each define `flavorModule` (full includes `gmsModule`; foss includes the three `*NoOpModule`s), so the active source set decides the bindings at compile time — no runtime conditionals needed. `"fullImplementation"(project(":platform:gms"))` in `app/build.gradle.kts` is the only GMS scoping; ML Kit / Play Services deps are declared only in `platform/gms/build.gradle.kts` and, for the Prompt API, `../nano/mlkit/build.gradle.kts`.
 
 ### Dependency injection
 
@@ -177,7 +179,7 @@ Provider details:
 
 ### MLKit namespaces
 
-Two distinct MLKit namespaces — do not confuse them. Both are used only from `platform/gms` (full flavor); no feature module may import either:
+Two distinct MLKit namespaces — do not confuse them. Both are used only from `platform/gms` and `../nano/mlkit` (full flavor); no feature module may import either:
 - `com.google.mlkit:genai-*` — AICore-backed GenAI APIs (Gemini Nano Prompt API, Image Description, etc.). Not available on all devices. Full flavor only.
 - `com.google.android.gms:play-services-mlkit-*` — traditional Vision ML APIs (Subject Segmentation, Barcode Scanning, etc.). Work on all devices via Play Services. No AICore required.
 

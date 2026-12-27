@@ -1,11 +1,13 @@
 package com.closet.features.settings
 
+import shared.nano.NanoSetupProblem
+
 /**
  * UI state for the Nano (on-device) AI model init sequence shown in the Settings AI section.
  *
  * Lifecycle:
  *   Idle → Checking → Downloading(pct)* → Ready
- *                  → Failed(msg)
+ *                  → Failed(problem)
  *                  → NotSupported
  *
  * [Downloading] may be emitted zero or more times between [Checking] and the terminal state.
@@ -26,8 +28,8 @@ sealed class NanoStatus {
     /** Model is downloaded and ready for inference. Show a green checkmark. */
     data object Ready : NanoStatus()
 
-    /** Init failed. Show [message] in [MaterialTheme.colorScheme.error]. */
-    data class Failed(val message: String) : NanoStatus()
+    /** Setup failed. Show why ([problem], worded by the screen) in [MaterialTheme.colorScheme.error]. */
+    data class Failed(val problem: NanoSetupProblem) : NanoStatus()
 
     /** The device does not meet hardware/software requirements for Gemini Nano. */
     data object NotSupported : NanoStatus()

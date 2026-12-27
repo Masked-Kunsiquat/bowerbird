@@ -1,10 +1,9 @@
-// Copied from hangr (closet/app-android/core/data/src/commonMain/kotlin/com/closet/core/data/ai/OnDeviceAiException.kt) on 2026-12-04; merge into a shared core/ai in Phase 5.
-package com.lattice.core.ai
+package shared.nano
 
 /**
  * Platform-neutral failure from on-device AI (Gemini Nano). The platform layer maps ML Kit's
  * `GenAiException` codes onto [Reason] so features can show an actionable message without
- * importing any GMS type. [message] is the reason's name; the journal words the [Reason].
+ * importing any GMS type. [message] is the reason's name, never copy: each app words the [Reason].
  */
 class OnDeviceAiException(
     val reason: Reason,

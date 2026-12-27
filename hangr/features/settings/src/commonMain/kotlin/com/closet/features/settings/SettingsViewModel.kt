@@ -2,8 +2,8 @@ package com.closet.features.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.closet.core.data.ai.NanoInitResult
-import com.closet.core.data.ai.NanoInitializer
+import shared.nano.NanoInitResult
+import shared.nano.NanoInitializer
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.model.AiProvider
 import com.closet.core.data.repository.BatchCaptioner
@@ -296,9 +296,7 @@ class SettingsViewModel(
                 try {
                     nanoReadyFor(result)?.let { aiPreferencesRepository.setAiReady(it) }
                     aiPreferencesRepository.setNanoAvailability(nanoAvailabilityFor(result))
-                    if (result is NanoInitResult.Success && result.tokenLimit > 0) {
-                        aiPreferencesRepository.setTokenLimit(result.tokenLimit)
-                    }
+                    (result as? NanoInitResult.Success)?.tokenLimit?.let { aiPreferencesRepository.setTokenLimit(it) }
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
                     log.w(e) { "failed to persist Nano readiness" }
@@ -306,7 +304,7 @@ class SettingsViewModel(
                 _nanoStatus.value = when (result) {
                     is NanoInitResult.Downloading -> NanoStatus.Downloading(result.progressPct)
                     is NanoInitResult.Success -> NanoStatus.Ready
-                    is NanoInitResult.Failed -> NanoStatus.Failed(result.reason)
+                    is NanoInitResult.Failed -> NanoStatus.Failed(result.problem)
                     NanoInitResult.NotSupported -> NanoStatus.NotSupported
                 }
             }

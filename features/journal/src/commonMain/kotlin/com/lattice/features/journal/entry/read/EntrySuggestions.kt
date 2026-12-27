@@ -7,9 +7,6 @@ import com.lattice.core.ai.GIFT_IDEA
 import com.lattice.core.ai.GroundedSuggestion
 import com.lattice.core.ai.MAX_PEOPLE
 import com.lattice.core.ai.MAX_SENTENCES
-import com.lattice.core.ai.NanoInitResult
-import com.lattice.core.ai.NanoInitializer
-import com.lattice.core.ai.OnDeviceAiException
 import com.lattice.core.ai.SuggestionRequest
 import com.lattice.core.ai.ground
 import com.lattice.core.ai.splitSentences
@@ -40,6 +37,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import shared.nano.NanoInitResult
+import shared.nano.NanoInitializer
+import shared.nano.OnDeviceAiException
 
 /** One person's grounded suggestions on the card. */
 data class PersonSuggestions(val person: PersonRef, val items: List<GroundedSuggestion>)

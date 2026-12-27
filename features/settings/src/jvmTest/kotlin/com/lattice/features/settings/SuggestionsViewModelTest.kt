@@ -1,8 +1,5 @@
 package com.lattice.features.settings
 
-import com.lattice.core.ai.NanoInitResult
-import com.lattice.core.ai.NanoInitializer
-import com.lattice.core.ai.NanoSetupProblem
 import com.lattice.core.data.settings.SuggestionSettings
 import com.lattice.core.data.testing.InMemorySuggestionSettings
 import com.lattice.core.ui.testing.TestViewModels
@@ -26,6 +23,9 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import shared.nano.NanoInitResult
+import shared.nano.NanoInitializer
+import shared.nano.NanoSetupProblem
 
 private class ScriptedNano : NanoInitializer {
     var calls = 0

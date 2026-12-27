@@ -1,14 +1,14 @@
 package com.lattice.features.journal.entry.read
 
 import com.lattice.core.ai.DetailSuggester
-import com.lattice.core.ai.NanoInitResult
-import com.lattice.core.ai.NanoInitializer
 import com.lattice.core.ai.RawSuggestion
 import com.lattice.core.ai.SuggestionRequest
 import com.lattice.core.data.settings.SuggestionSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import shared.nano.NanoInitResult
+import shared.nano.NanoInitializer
 
 /** A [DetailSuggester] that records every request and answers with [answer] (which may throw or suspend). */
 internal class ScriptedSuggester(

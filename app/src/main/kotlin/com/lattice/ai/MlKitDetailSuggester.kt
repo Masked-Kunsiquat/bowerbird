@@ -13,10 +13,13 @@ import com.google.mlkit.genai.prompt.generateContentRequest
 import com.google.mlkit.genai.prompt.generateTypedContentRequest
 import com.lattice.core.ai.DetailPrompt
 import com.lattice.core.ai.DetailSuggester
-import com.lattice.core.ai.OnDeviceAiException
 import com.lattice.core.ai.RawSuggestion
 import com.lattice.core.ai.SuggestionRequest
 import kotlinx.coroutines.CancellationException
+import shared.nano.OnDeviceAiException
+import shared.nano.mlkit.shouldFallBackToPlainText
+import shared.nano.mlkit.toOnDeviceAiException
+import shared.nano.mlkit.typedResponseOrNull
 
 /**
  * The one Gemini Nano client, shared by setup and suggestions and created on first use (never in

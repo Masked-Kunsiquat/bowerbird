@@ -4,11 +4,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -46,27 +46,9 @@ import com.closet.core.data.model.AiProvider
 import com.closet.core.data.model.StyleVibe
 import com.closet.core.data.worker.WorkState
 import com.closet.core.data.worker.WorkStatus
+import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.core.ui.resources.ic_symbol_arrow_back
-import com.closet.features.settings.resources.settings_image_compress_result
-import com.closet.features.settings.resources.settings_image_compress_result_with_failures
-import com.closet.features.settings.resources.settings_wardrobe_batch_result
-import com.closet.features.settings.resources.settings_wardrobe_batch_result_with_failures
-import com.closet.features.settings.resources.settings_wardrobe_caption_result
-import com.closet.features.settings.resources.settings_wardrobe_color_redetect
-import com.closet.features.settings.resources.settings_wardrobe_color_redetect_confirm_count
-import com.closet.features.settings.resources.settings_wardrobe_color_redetect_confirm_ok
-import com.closet.features.settings.resources.settings_wardrobe_color_redetect_confirm_title
-import com.closet.features.settings.resources.settings_wardrobe_color_redetect_no_photos
-import com.closet.features.settings.resources.settings_wardrobe_color_redetect_only_uncurated
-import com.closet.features.settings.resources.settings_wardrobe_color_redetect_progress
-import com.closet.features.settings.resources.settings_wardrobe_color_redetect_replaces_yours
-import com.closet.features.settings.resources.settings_wardrobe_color_redetect_result
-import com.closet.features.settings.resources.settings_wardrobe_color_redetect_summary
-import com.closet.features.settings.resources.settings_wardrobe_color_redetecting
-import com.closet.features.settings.resources.settings_wardrobe_caption_result_with_failures
-import com.closet.features.settings.resources.settings_wardrobe_enrich_descriptions_summary
-import com.closet.features.settings.resources.settings_wardrobe_remove_backgrounds_summary
-import com.closet.features.settings.resources.settings_wardrobe_search_index_summary
+import com.closet.features.settings.resources.Res
 import com.closet.features.settings.resources.settings_ai_anthropic_key
 import com.closet.features.settings.resources.settings_ai_anthropic_model
 import com.closet.features.settings.resources.settings_ai_enable
@@ -83,6 +65,12 @@ import com.closet.features.settings.resources.settings_ai_nano_not_supported_dis
 import com.closet.features.settings.resources.settings_ai_nano_not_supported_use_anthropic
 import com.closet.features.settings.resources.settings_ai_nano_not_supported_use_gemini
 import com.closet.features.settings.resources.settings_ai_nano_not_supported_use_openai
+import com.closet.features.settings.resources.settings_ai_nano_problem_busy
+import com.closet.features.settings.resources.settings_ai_nano_problem_download_failed
+import com.closet.features.settings.resources.settings_ai_nano_problem_needs_update
+import com.closet.features.settings.resources.settings_ai_nano_problem_not_available
+import com.closet.features.settings.resources.settings_ai_nano_problem_quota_exceeded
+import com.closet.features.settings.resources.settings_ai_nano_problem_unreachable
 import com.closet.features.settings.resources.settings_ai_nano_status_idle
 import com.closet.features.settings.resources.settings_ai_nano_status_loading
 import com.closet.features.settings.resources.settings_ai_nano_status_not_supported
@@ -99,6 +87,8 @@ import com.closet.features.settings.resources.settings_ai_style_vibe
 import com.closet.features.settings.resources.settings_ai_title
 import com.closet.features.settings.resources.settings_image_compress
 import com.closet.features.settings.resources.settings_image_compress_progress
+import com.closet.features.settings.resources.settings_image_compress_result
+import com.closet.features.settings.resources.settings_image_compress_result_with_failures
 import com.closet.features.settings.resources.settings_image_compress_run
 import com.closet.features.settings.resources.settings_image_compress_running
 import com.closet.features.settings.resources.settings_image_compress_summary
@@ -123,26 +113,43 @@ import com.closet.features.settings.resources.settings_wardrobe_batch_confirm_ca
 import com.closet.features.settings.resources.settings_wardrobe_batch_confirm_message
 import com.closet.features.settings.resources.settings_wardrobe_batch_confirm_ok
 import com.closet.features.settings.resources.settings_wardrobe_batch_confirm_title
+import com.closet.features.settings.resources.settings_wardrobe_batch_result
+import com.closet.features.settings.resources.settings_wardrobe_batch_result_with_failures
+import com.closet.features.settings.resources.settings_wardrobe_caption_result
+import com.closet.features.settings.resources.settings_wardrobe_caption_result_with_failures
+import com.closet.features.settings.resources.settings_wardrobe_color_redetect
+import com.closet.features.settings.resources.settings_wardrobe_color_redetect_confirm_count
+import com.closet.features.settings.resources.settings_wardrobe_color_redetect_confirm_ok
+import com.closet.features.settings.resources.settings_wardrobe_color_redetect_confirm_title
+import com.closet.features.settings.resources.settings_wardrobe_color_redetect_no_photos
+import com.closet.features.settings.resources.settings_wardrobe_color_redetect_only_uncurated
+import com.closet.features.settings.resources.settings_wardrobe_color_redetect_progress
+import com.closet.features.settings.resources.settings_wardrobe_color_redetect_replaces_yours
+import com.closet.features.settings.resources.settings_wardrobe_color_redetect_result
+import com.closet.features.settings.resources.settings_wardrobe_color_redetect_summary
+import com.closet.features.settings.resources.settings_wardrobe_color_redetecting
 import com.closet.features.settings.resources.settings_wardrobe_descriptions_up_to_date
 import com.closet.features.settings.resources.settings_wardrobe_enrich_descriptions
+import com.closet.features.settings.resources.settings_wardrobe_enrich_descriptions_summary
 import com.closet.features.settings.resources.settings_wardrobe_enriching_descriptions
 import com.closet.features.settings.resources.settings_wardrobe_enriching_descriptions_progress
 import com.closet.features.settings.resources.settings_wardrobe_management
 import com.closet.features.settings.resources.settings_wardrobe_remove_backgrounds
+import com.closet.features.settings.resources.settings_wardrobe_remove_backgrounds_summary
 import com.closet.features.settings.resources.settings_wardrobe_removing_backgrounds
 import com.closet.features.settings.resources.settings_wardrobe_removing_backgrounds_progress
 import com.closet.features.settings.resources.settings_wardrobe_search_index
 import com.closet.features.settings.resources.settings_wardrobe_search_index_rebuild
 import com.closet.features.settings.resources.settings_wardrobe_search_index_rebuilding
-import org.jetbrains.compose.resources.StringResource
+import com.closet.features.settings.resources.settings_wardrobe_search_index_summary
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.features.settings.resources.Res
 import org.koin.compose.viewmodel.koinViewModel
+import shared.nano.NanoSetupProblem
 
 private val AiProvider.labelRes: StringResource
     get() = when (this) {
@@ -636,7 +643,7 @@ private fun AiProviderSection(
                                 is NanoStatus.Downloading -> stringResource(Res.string.settings_ai_nano_downloading, nanoStatus.progressPct)
                                 is NanoStatus.Ready -> stringResource(Res.string.settings_ai_nano_status_ready)
                                 is NanoStatus.Idle -> stringResource(Res.string.settings_ai_nano_status_idle)
-                                is NanoStatus.Failed -> stringResource(Res.string.settings_ai_nano_failed, nanoStatus.message)
+                                is NanoStatus.Failed -> stringResource(Res.string.settings_ai_nano_failed, stringResource(nanoStatus.problem.text()))
                             },
                             color = color,
                         )
@@ -1251,4 +1258,14 @@ private fun NanoNotSupportedDialog(
             }
         },
     )
+}
+
+/** Completes "Setup failed: ..." for a failed Gemini Nano setup. */
+private fun NanoSetupProblem.text() = when (this) {
+    NanoSetupProblem.UNREACHABLE -> Res.string.settings_ai_nano_problem_unreachable
+    NanoSetupProblem.NOT_AVAILABLE -> Res.string.settings_ai_nano_problem_not_available
+    NanoSetupProblem.NEEDS_UPDATE -> Res.string.settings_ai_nano_problem_needs_update
+    NanoSetupProblem.BUSY -> Res.string.settings_ai_nano_problem_busy
+    NanoSetupProblem.QUOTA_EXCEEDED -> Res.string.settings_ai_nano_problem_quota_exceeded
+    NanoSetupProblem.DOWNLOAD_FAILED -> Res.string.settings_ai_nano_problem_download_failed
 }

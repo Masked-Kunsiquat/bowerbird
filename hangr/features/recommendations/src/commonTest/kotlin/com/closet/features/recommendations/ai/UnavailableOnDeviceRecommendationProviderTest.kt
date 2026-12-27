@@ -1,6 +1,6 @@
 package com.closet.features.recommendations.ai
 
-import com.closet.core.data.ai.NanoInitResult
+import shared.nano.NanoInitResult
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test

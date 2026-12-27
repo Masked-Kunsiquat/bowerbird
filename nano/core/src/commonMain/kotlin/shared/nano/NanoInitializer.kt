@@ -1,15 +1,9 @@
-package com.closet.core.data.ai
+package shared.nano
 
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Abstraction over the Gemini Nano init sequence used by [SettingsViewModel].
- *
- * Defined in core/data so that features/settings can inject it without depending
- * on features/recommendations (which owns the MLKit surface).
- *
- * Implementation: `com.closet.platform.gms.recommendations.NanoProvider`, bound in `gmsModule`
- * (`platform/gms`, full flavor). FOSS binds the no-op stub via `recommendationsNoOpModule`.
+ * Abstraction over the Gemini Nano init sequence.
  *
  * Init sequence:
  *   1. checkStatus() — isAvailable() gate
@@ -18,8 +12,8 @@ import kotlinx.coroutines.flow.Flow
  *   4. Set aiReady = true
  *
  * [initNanoFlow] emits [NanoInitResult.Downloading] zero or more times during
- * download, then emits exactly one terminal [NanoInitResult] ([Success], [Failed],
- * or [NotSupported]) and completes.
+ * download, then emits exactly one terminal [NanoInitResult] ([NanoInitResult.Success],
+ * [NanoInitResult.Failed], or [NanoInitResult.NotSupported]) and completes.
  */
 interface NanoInitializer {
     /**

@@ -4,18 +4,21 @@ import android.content.Context
 import android.graphics.Bitmap
 import com.closet.core.data.ai.BatchCaptionProgress
 import com.closet.core.data.ai.BatchCaptionResult
-import com.closet.core.data.ai.OnDeviceAiException
-import com.closet.platform.gms.mapGenAiErrorCode
+import com.closet.core.data.ai.userMessage
 import com.closet.core.data.dao.ClothingDao
-import com.closet.core.data.time.AppClock
 import com.closet.core.data.repository.CaptionEnrichmentProvider
+import com.closet.core.data.time.AppClock
 import com.closet.core.data.util.BitmapUtils
 import com.google.mlkit.genai.common.DownloadCallback
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.common.GenAiException
+import com.google.mlkit.genai.imagedescription.ImageDescriberOptions
 import com.google.mlkit.genai.imagedescription.ImageDescription
 import com.google.mlkit.genai.imagedescription.ImageDescriptionRequest
-import com.google.mlkit.genai.imagedescription.ImageDescriberOptions
+import java.io.File
+import java.util.concurrent.ExecutionException
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,11 +30,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import shared.nano.OnDeviceAiException
+import shared.nano.mlkit.mapGenAiErrorCode
 import timber.log.Timber
-import java.io.File
-import java.util.concurrent.ExecutionException
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 /**
  * Wraps the ML Kit GenAI Image Description API to produce a one-sentence photo caption.

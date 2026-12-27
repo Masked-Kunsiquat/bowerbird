@@ -26,11 +26,12 @@ It refuses if the journal already has entries or people.
 
 | Module | Holds |
 |---|---|
-| `app` | The Android app: start-up, background work, notifications, ML Kit |
+| `app` | The Android app: start-up, background work, notifications, suggestions with ML Kit |
 | `shared` | `App()` and navigation |
 | `core/data` | Database, repositories, backup, search, insights, Daylio import |
 | `core/ui` | Theme and shared components |
 | `core/ai` | What suggestions ask, and how answers are checked |
+| `nano/*` | Finding and setting up Gemini Nano, shared with [hangr](https://github.com/Masked-Kunsiquat/lattice/tree/main/hangr) |
 | `core/sample` | The invented journal, in debug builds only |
 | `features/*` | `journal`, `people`, `insights`, `settings` |
 

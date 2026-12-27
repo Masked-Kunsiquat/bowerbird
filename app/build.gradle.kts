@@ -158,6 +158,7 @@ dependencies {
         }
     }
     implementation(project(":core:ai"))
+    implementation(project(":nano:mlkit"))
     implementation(project(":core:data"))
     implementation(project(":core:ui"))
     implementation(project(":features:journal"))

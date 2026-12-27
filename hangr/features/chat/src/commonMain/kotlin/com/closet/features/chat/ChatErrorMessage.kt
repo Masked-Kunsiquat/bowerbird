@@ -1,8 +1,9 @@
 package com.closet.features.chat
 
 import com.closet.core.data.ai.ChatResponseParseException
-import com.closet.core.data.ai.OnDeviceAiException
 import com.closet.core.data.ai.ProviderNotConfiguredException
+import com.closet.core.data.ai.userMessage
+import shared.nano.OnDeviceAiException
 
 private const val GENERIC_CHAT_ERROR = "Something went wrong. Please try again."
 

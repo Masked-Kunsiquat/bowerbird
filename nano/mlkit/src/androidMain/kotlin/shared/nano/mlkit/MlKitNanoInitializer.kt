@@ -1,36 +1,35 @@
-// Copied from hangr (closet/app-android/platform/gms/src/main/kotlin/com/closet/platform/gms/recommendations/NanoProvider.kt) on 2026-12-04; merge into a shared core/ai in Phase 5.
-package com.lattice.ai
+package shared.nano.mlkit
 
 import co.touchlab.kermit.Logger
 import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.common.GenAiException
 import com.google.mlkit.genai.prompt.GenerativeModel
-import com.lattice.core.ai.NanoInitResult
-import com.lattice.core.ai.NanoInitializer
-import com.lattice.core.ai.NanoSetupProblem
-import com.lattice.core.ai.OnDeviceAiException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.transform
+import shared.nano.NanoInitResult
+import shared.nano.NanoInitializer
+import shared.nano.NanoSetupProblem
+import shared.nano.OnDeviceAiException
 
 /**
- * [NanoInitializer] backed by the ML Kit GenAI Prompt API (Gemini Nano in AICore). Adapted from
- * hangr's `NanoProvider.initNanoFlow()`; Kermit instead of Timber.
+ * [NanoInitializer] backed by the ML Kit GenAI Prompt API (Gemini Nano in AICore). [model] gives the
+ * app's client; it is asked for on each run, never at construction, so a graph can be built in a test.
  *
  * Sequence:
  *   1. `checkStatus()`; a thrown check ⇒ [NanoInitResult.Failed] (transient, not proof the device lacks Nano)
  *   2. UNAVAILABLE ⇒ [NanoInitResult.NotSupported]
- *   3. AVAILABLE ⇒ [NanoInitResult.Success] once the token limit is read (a failed read ⇒ Failed)
+ *   3. AVAILABLE ⇒ [NanoInitResult.Success], with the token limit if the phone can say it
  *   4. DOWNLOADABLE / DOWNLOADING ⇒ [NanoInitResult.Downloading] (0..99) …, then Success or Failed
  *
- * The model download runs in AICore (a system app), so Lattice needs no network permission.
+ * The model download runs in AICore (a system app), so the app needs no network permission for it.
  */
 class MlKitNanoInitializer(
-    private val model: () -> GenerativeModel = { NanoModel.client },
+    private val model: () -> GenerativeModel,
 ) : NanoInitializer {
 
     override fun initNanoFlow(): Flow<NanoInitResult> = flow {
@@ -63,16 +62,16 @@ class MlKitNanoInitializer(
                 // (the collector) must reach it unchanged (flow exception transparency).
                 // download() itself is called upstream too, so a synchronous throw is caught the same way.
                 val progress = flow { emitAll(model().download()) }
-                    .transform { download ->
-                        when (download) {
+                    .transform { step ->
+                        when (step) {
                             is DownloadStatus.DownloadStarted -> {
-                                totalDownloadBytes = download.bytesToDownload
+                                totalDownloadBytes = step.bytesToDownload
                                 emit(NanoInitResult.Downloading(0))
                             }
 
                             is DownloadStatus.DownloadProgress -> {
                                 val percent = if (totalDownloadBytes > 0L) {
-                                    (download.totalBytesDownloaded * 100L / totalDownloadBytes)
+                                    (step.totalBytesDownloaded * 100L / totalDownloadBytes)
                                         .toInt()
                                         .coerceIn(0, 99)
                                 } else {
@@ -107,17 +106,16 @@ class MlKitNanoInitializer(
         }
     }
 
-    /**
-     * [NanoInitResult.Success] with the real token limit, or [NanoInitResult.Failed] if ML Kit
-     * cannot report it (Success promises the limit was fetched).
-     */
-    private suspend fun ready(): NanoInitResult = try {
-        NanoInitResult.Success(tokenLimit = model().getTokenLimit())
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        log.w { "getTokenLimit failed: ${e::class.simpleName}" }
-        NanoInitResult.Failed(NanoSetupProblem.UNREACHABLE)
-    }
+    /** Ready, with the token limit where ML Kit can report it. */
+    private suspend fun ready(): NanoInitResult.Success = NanoInitResult.Success(
+        tokenLimit = try {
+            model().getTokenLimit()
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            log.w { "getTokenLimit failed: ${e::class.simpleName}" }
+            null
+        },
+    )
 
     private companion object {
         /** Fixed copy only: never the SDK's exception text. */

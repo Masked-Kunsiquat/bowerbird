@@ -1,7 +1,7 @@
 package com.closet.core.data.repository
 
 import com.closet.core.data.BuildFlags
-import com.closet.core.data.ai.NanoInitializer
+import shared.nano.NanoInitializer
 import com.closet.core.data.di.commonDataModule
 import com.closet.core.data.di.jvmDataModule
 import org.koin.dsl.koinApplication

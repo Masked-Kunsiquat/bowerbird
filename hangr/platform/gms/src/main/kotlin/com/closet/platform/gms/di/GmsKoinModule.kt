@@ -1,6 +1,6 @@
 package com.closet.platform.gms.di
 
-import com.closet.core.data.ai.NanoInitializer
+import shared.nano.NanoInitializer
 import com.closet.core.data.ai.OutfitAiProvider
 import com.closet.core.data.repository.BatchCaptioner
 import com.closet.core.data.repository.CaptionEnrichmentProvider

@@ -29,7 +29,7 @@ class HouseRulesTest {
     /** Without this, a rule over files that were never found would pass. */
     @Test fun everyModuleIsRead() {
         val modules = listOf("app", "shared") + listOf("ai", "data", "sample", "ui").map { "core/$it" } +
-            listOf("insights", "journal", "people", "settings").map { "features/$it" }
+            listOf("insights", "journal", "people", "settings").map { "features/$it" } + listOf("nano/core", "nano/mlkit")
         assertEquals(emptyList(), modules.filter { m -> files.none { it.place.startsWith("$m/src/") } })
     }
 
@@ -97,9 +97,21 @@ class HouseRulesTest {
     }
 
     @Test fun theAiContractsUseNoAndroidAndNoCompose() = assertNone(
-        "core/ai stays plain Kotlin; the ML Kit code is in app:",
-        files.filter { it.place.startsWith("core/ai/") }.linesWith(Regex("""^import (android|androidx|org\.jetbrains\.compose)\.""")),
+        "core/ai and nano/core stay plain Kotlin; the ML Kit code is in nano/mlkit and app:",
+        files.filter { it.place.startsWith("core/ai/") || it.place.startsWith("nano/core/") }
+            .linesWith(Regex("""^import (android|androidx|org\.jetbrains\.compose|com\.google)\.""")),
     )
+
+    /** `nano/` is in hangr's build too, so it can know neither app. */
+    @Test fun theSharedNanoCodeKnowsNoApp() {
+        val shared = files.filter { it.place.startsWith("nano/") }
+        assertNone("nano/ is in both apps:", shared.linesWith(Regex("""\bcom\.(lattice|closet)\.""")))
+        assertNone(
+            "Only app brings in Google's library, through nano/mlkit:",
+            files.filterNot { it.place.startsWith("app/") || it.place.startsWith("nano/mlkit/") }
+                .linesWith(Regex("""^import (shared\.nano\.mlkit|com\.google\.mlkit)\.""")),
+        )
+    }
 
     private val opensTheDatabase = setOf(
         "MainActivity", // opens it at start, before any screen, and closes it for an import's restart
@@ -127,7 +139,7 @@ class HouseRulesTest {
     /** An exception's message can quote what was typed (a search the database refused does), so only its kind is logged. */
     @Test fun codeThatHoldsTheJournalNeverLogsAnException() = assertNone(
         "Log `e::class.simpleName`, never the exception or its message:",
-        files.filter { it.place.startsWith("features/") || it.place.startsWith("core/") }.linesWith(logsTheException),
+        files.filter { it.place.startsWith("features/") || it.place.startsWith("core/") || it.place.startsWith("nano/") }.linesWith(logsTheException),
     )
 
     @Test fun theLogRuleKnowsEveryWayToLogAnException() {

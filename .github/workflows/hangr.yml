@@ -44,10 +44,13 @@ jobs:
             tasks: test :core:data:jvmTest :features:recommendations:scoreboard
             reports: |
               hangr/**/build/reports/tests/
+              hangr/build/nano-*/reports/tests/
               hangr/**/build/reports/scoreboard/
           - name: lint
             tasks: lint
-            reports: hangr/**/build/reports/lint-results-*.html
+            reports: |
+              hangr/**/build/reports/lint-results-*.html
+              hangr/build/nano-*/reports/lint-results-*.html
           - name: build
             tasks: assembleFullDebug assembleFossDebug
             reports: hangr/build/reports/problems/

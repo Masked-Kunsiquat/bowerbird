@@ -1,7 +1,7 @@
 package com.closet.features.settings
 
 import com.closet.core.data.ai.NanoAvailability
-import com.closet.core.data.ai.NanoInitResult
+import shared.nano.NanoInitResult
 
 /**
  * The `aiReady` value to persist for a Nano init [result]: `true` once Nano is ready,

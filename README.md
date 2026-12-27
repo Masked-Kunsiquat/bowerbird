@@ -37,7 +37,8 @@ app/               Android entry point, workers, ML Kit
 shared/            App() and navigation
 core/data          database, repositories, backup, search, insights, Daylio import
 core/ui            theme and shared components
-core/ai            Nano contracts and prompts
+core/ai            what suggestions ask, and how answers are checked
+nano/              finding and setting up Gemini Nano, shared with hangr
 core/sample        debug-only sample data
 features/journal   timeline, entry form, search, photos
 features/people    people, Today digest
@@ -45,7 +46,7 @@ features/insights  the Insights tab
 features/settings  settings, reminders, data
 ```
 
-[`hangr/`](hangr/README.md) is another app, a digital wardrobe, that shares this repository but not the build or the data.
+[`hangr/`](hangr/README.md) is another app, a digital wardrobe, that shares this repository and the `nano/` folder, but not the build or the data.
 
 ## Building
 

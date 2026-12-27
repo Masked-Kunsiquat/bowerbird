@@ -22,13 +22,22 @@ def percent(covered, missed):
     return f"{100 * covered / total:.1f}%" if total else "n/a"
 
 
+def module_of(package):
+    parts = package.split("/")
+    # shared/nano and shared/nano/mlkit: the folder nano/, which is in hangr's build too.
+    if parts[:2] == ["shared", "nano"]:
+        return "nano/mlkit" if parts[2:3] == ["mlkit"] else "nano/core"
+    # com/lattice/<group>/<module>/...: shared has no group.
+    if parts[:2] == ["com", "lattice"] and len(parts) > 2:
+        return parts[2] if parts[2] == "shared" else "/".join(parts[2:4])
+    return package
+
+
 def main(path):
     root = ET.parse(path).getroot()
     modules = defaultdict(lambda: [0, 0])
     for package in root.findall("package"):
-        parts = package.get("name").split("/")
-        # com/lattice/<group>/<module>/...: shared has no group.
-        module = parts[2] if parts[2] == "shared" else "/".join(parts[2:4])
+        module = module_of(package.get("name"))
         covered, missed = lines(package)
         modules[module][0] += covered
         modules[module][1] += missed

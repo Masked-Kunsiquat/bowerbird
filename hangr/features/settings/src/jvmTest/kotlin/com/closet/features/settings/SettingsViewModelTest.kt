@@ -3,8 +3,8 @@ package com.closet.features.settings
 import com.closet.core.data.ai.BatchCaptionProgress
 import com.closet.core.data.ai.BatchCaptionResult
 import com.closet.core.data.ai.NanoAvailability
-import com.closet.core.data.ai.NanoInitResult
-import com.closet.core.data.ai.NanoInitializer
+import shared.nano.NanoInitResult
+import shared.nano.NanoInitializer
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.model.AiProvider
 import com.closet.core.data.model.StyleVibe
@@ -177,6 +177,14 @@ class SettingsViewModelTest {
         coVerify { aiPrefs.setAiReady(true) }
         coVerify { aiPrefs.setNanoAvailability(NanoAvailability.READY) }
         coVerify { aiPrefs.setTokenLimit(4096) }
+        assertEquals(NanoStatus.Ready, vm.uiState.value.nanoStatus)
+    }
+
+    @Test fun `nano is Ready without a token limit, and stores none`() = runTest(dispatcher) {
+        every { nanoInitializer.initNanoFlow() } returns flowOf(NanoInitResult.Success(tokenLimit = null))
+        val vm = started(buildViewModel())
+        coVerify { aiPrefs.setAiReady(true) }
+        coVerify(exactly = 0) { aiPrefs.setTokenLimit(any()) }
         assertEquals(NanoStatus.Ready, vm.uiState.value.nanoStatus)
     }
 
