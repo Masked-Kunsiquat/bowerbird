@@ -65,7 +65,7 @@ Releases are signed with the same key as hangr (alias `hangr`): the planned cros
 CI runs the full verification: open a **draft** PR and mark it ready when CI is green (the machine here has 16 GB, and CI is faster). Locally, run the affected modules' tests, and `:core:data:assembleAndroidDeviceTest` when device tests change (CI does not compile them). The full list, for a run without CI:
 
 ```bash
-./gradlew spotlessCheck test lint assembleDebug :core:ai:compileCommonMainKotlinMetadata :core:data:compileCommonMainKotlinMetadata :core:sample:compileCommonMainKotlinMetadata :core:ui:compileCommonMainKotlinMetadata :features:insights:compileCommonMainKotlinMetadata :features:journal:compileCommonMainKotlinMetadata :features:people:compileCommonMainKotlinMetadata :features:settings:compileCommonMainKotlinMetadata :shared:compileCommonMainKotlinMetadata
+./gradlew spotlessCheck test lint assembleDebug :core:ai:compileCommonMainKotlinMetadata :core:data:compileCommonMainKotlinMetadata :core:sample:compileCommonMainKotlinMetadata :core:ui:compileCommonMainKotlinMetadata :features:insights:compileCommonMainKotlinMetadata :features:journal:compileCommonMainKotlinMetadata :features:people:compileCommonMainKotlinMetadata :features:settings:compileCommonMainKotlinMetadata :nano:core:compileCommonMainKotlinMetadata :shared:compileCommonMainKotlinMetadata
 ```
 
 Then check that the debug APK requests no network permission (no output and exit 0 expected; it fails if the APK or aapt2 is missing; CI's `build` job runs the same check; the subshell keeps `set -e` out of your shell):
