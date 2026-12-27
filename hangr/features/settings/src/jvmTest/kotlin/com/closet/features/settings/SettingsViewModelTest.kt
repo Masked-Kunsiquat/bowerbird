@@ -180,6 +180,14 @@ class SettingsViewModelTest {
         assertEquals(NanoStatus.Ready, vm.uiState.value.nanoStatus)
     }
 
+    @Test fun `nano is Ready without a token limit, and stores none`() = runTest(dispatcher) {
+        every { nanoInitializer.initNanoFlow() } returns flowOf(NanoInitResult.Success(tokenLimit = null))
+        val vm = started(buildViewModel())
+        coVerify { aiPrefs.setAiReady(true) }
+        coVerify(exactly = 0) { aiPrefs.setTokenLimit(any()) }
+        assertEquals(NanoStatus.Ready, vm.uiState.value.nanoStatus)
+    }
+
     @Test fun `nano downloading does not change readiness`() = runTest(dispatcher) {
         every { nanoInitializer.initNanoFlow() } returns flowOf(NanoInitResult.Downloading(progressPct = 40))
         val vm = started(buildViewModel())

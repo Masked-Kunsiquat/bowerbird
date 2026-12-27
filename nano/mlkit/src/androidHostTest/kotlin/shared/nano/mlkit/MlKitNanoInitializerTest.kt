@@ -4,6 +4,8 @@ import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.common.GenAiException
 import com.google.mlkit.genai.common.GenAiException.ErrorCode
+import com.google.mlkit.genai.prompt.GenerativeModel
+import java.lang.reflect.Proxy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -23,15 +25,39 @@ import shared.nano.NanoSetupProblem
 
 class MlKitNanoInitializerTest {
 
+    /** Google's model, of which only the three calls the setup makes answer. */
     private fun setup(
-        status: suspend () -> Int = { FeatureStatus.AVAILABLE },
+        status: () -> Int = { FeatureStatus.AVAILABLE },
         download: () -> Flow<DownloadStatus> = { error("no download expected") },
-        tokenLimit: suspend () -> Int = { 4096 },
-    ) = MlKitNanoInitializer(status, download, tokenLimit)
+        tokenLimit: () -> Int = { 4096 },
+    ): MlKitNanoInitializer {
+        val model = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(GenerativeModel::class.java)) { _, method, _ ->
+            when (method.name) {
+                "checkStatus" -> status()
+                "download" -> download()
+                "getTokenLimit" -> tokenLimit()
+                else -> error("unexpected call: ${method.name}")
+            }
+        } as GenerativeModel
+        return MlKitNanoInitializer { model }
+    }
 
     private fun downloading(download: () -> Flow<DownloadStatus>) = setup(status = { FeatureStatus.DOWNLOADABLE }, download = download)
 
     private suspend fun MlKitNanoInitializer.results(): List<NanoInitResult> = initNanoFlow().toList()
+
+    @Test
+    fun `Google's model is asked for when the setup runs, not when the app is put together`() = runTest {
+        var asked = 0
+        val nano = MlKitNanoInitializer {
+            asked++
+            error("no model")
+        }
+        val run = nano.initNanoFlow()
+        assertEquals(0, asked)
+        assertEquals(listOf(Failed(NanoSetupProblem.UNREACHABLE)), run.toList())
+        assertEquals(1, asked)
+    }
 
     @Test
     fun `a phone that has the model is ready, with its token limit`() = runTest {
@@ -69,7 +95,8 @@ class MlKitNanoInitializerTest {
     @Test
     fun `a download already running, whose size is unknown, stays at 0`() = runTest {
         val steps = flowOf(DownloadStatus.DownloadProgress(50), DownloadStatus.DownloadCompleted)
-        assertEquals(listOf(Downloading(0), Success(4096)), downloading { steps }.results())
+        val nano = setup(status = { FeatureStatus.DOWNLOADING }, download = { steps })
+        assertEquals(listOf(Downloading(0), Success(4096)), nano.results())
     }
 
     @Test
@@ -100,6 +127,7 @@ class MlKitNanoInitializerTest {
             setup(status = { throw CancellationException("x") }),
             setup(tokenLimit = { throw CancellationException("x") }),
             downloading { flow { throw CancellationException("x") } },
+            downloading { throw CancellationException("x") },
         )
         stopped.forEach { nano ->
             val seen = mutableListOf<NanoInitResult>()

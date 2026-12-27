@@ -42,3 +42,12 @@ kotlin {
         }
     }
 }
+
+// The apps pin it for what they ship; this is for this module's own tests and lint.
+dependencies {
+    constraints {
+        add("androidMainImplementation", libs.guava) {
+            because("ML Kit brings Guava 32.0.0-jre, which has GHSA-xxph-c9ww-hj94; fixed since 33.7.2-android")
+        }
+    }
+}

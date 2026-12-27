@@ -17,7 +17,7 @@ import shared.nano.NanoSetupProblem
 import shared.nano.OnDeviceAiException
 
 /**
- * [NanoInitializer] backed by the ML Kit GenAI Prompt API (Gemini Nano in AICore). `model` gives the
+ * [NanoInitializer] backed by the ML Kit GenAI Prompt API (Gemini Nano in AICore). [model] gives the
  * app's client; it is asked for on each run, never at construction, so a graph can be built in a test.
  *
  * Sequence:
@@ -28,22 +28,14 @@ import shared.nano.OnDeviceAiException
  *
  * The model download runs in AICore (a system app), so the app needs no network permission for it.
  */
-class MlKitNanoInitializer internal constructor(
-    private val checkStatus: suspend () -> Int,
-    private val download: () -> Flow<DownloadStatus>,
-    private val tokenLimit: suspend () -> Int,
+class MlKitNanoInitializer(
+    private val model: () -> GenerativeModel,
 ) : NanoInitializer {
-
-    constructor(model: () -> GenerativeModel) : this(
-        checkStatus = { model().checkStatus() },
-        download = { model().download() },
-        tokenLimit = { model().getTokenLimit() },
-    )
 
     override fun initNanoFlow(): Flow<NanoInitResult> = flow {
         log.d { "initNanoFlow: checking Nano availability" }
         val status = try {
-            checkStatus()
+            model().checkStatus()
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             log.w { "initNanoFlow: checkStatus threw ${e::class.simpleName}" }
@@ -69,7 +61,7 @@ class MlKitNanoInitializer internal constructor(
                 // catch() on the download flow, not try around collect: an exception from downstream
                 // (the collector) must reach it unchanged (flow exception transparency).
                 // download() itself is called upstream too, so a synchronous throw is caught the same way.
-                val progress = flow { emitAll(download()) }
+                val progress = flow { emitAll(model().download()) }
                     .transform { step ->
                         when (step) {
                             is DownloadStatus.DownloadStarted -> {
@@ -117,7 +109,7 @@ class MlKitNanoInitializer internal constructor(
     /** Ready, with the token limit where ML Kit can report it. */
     private suspend fun ready(): NanoInitResult.Success = NanoInitResult.Success(
         tokenLimit = try {
-            tokenLimit()
+            model().getTokenLimit()
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             log.w { "getTokenLimit failed: ${e::class.simpleName}" }

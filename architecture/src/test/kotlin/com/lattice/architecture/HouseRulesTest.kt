@@ -29,7 +29,7 @@ class HouseRulesTest {
     /** Without this, a rule over files that were never found would pass. */
     @Test fun everyModuleIsRead() {
         val modules = listOf("app", "shared") + listOf("ai", "data", "sample", "ui").map { "core/$it" } +
-            listOf("insights", "journal", "people", "settings").map { "features/$it" }
+            listOf("insights", "journal", "people", "settings").map { "features/$it" } + listOf("nano/core", "nano/mlkit")
         assertEquals(emptyList(), modules.filter { m -> files.none { it.place.startsWith("$m/src/") } })
     }
 
@@ -105,7 +105,6 @@ class HouseRulesTest {
     /** `nano/` is in hangr's build too, so it can know neither app. */
     @Test fun theSharedNanoCodeKnowsNoApp() {
         val shared = files.filter { it.place.startsWith("nano/") }
-        assertTrue(shared.isNotEmpty(), "nano/ was not read")
         assertNone("nano/ is in both apps:", shared.linesWith(Regex("""\bcom\.(lattice|closet)\.""")))
         assertNone(
             "Only app brings in Google's library, through nano/mlkit:",
