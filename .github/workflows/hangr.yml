@@ -108,7 +108,7 @@ jobs:
         working-directory: hangr
         run: |
           allowed='core/data/src/commonMain/kotlin/com/closet/core/data/(time/AppClock|model/ClothingItemEntity|model/OutfitEntities)\.kt'
-          hits=$(grep -rlE 'Clock\.System|currentSystemDefault\(\)|System\.currentTimeMillis\(\)' --include=*.kt \
+          hits=$(grep -rlE 'Clock\.System|currentSystemDefault\(\)|currentTimeZone\(\)|System\.currentTimeMillis\(\)' --include=*.kt \
             core features shared platform app \
             | grep -E '/src/(commonMain|androidMain|jvmMain|iosMain|main)/' \
             | grep -vE "$allowed" || true)
