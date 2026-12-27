@@ -39,8 +39,12 @@ internal object ChatRouterPatterns {
     private val WHICH_KIND_PATTERN = Regex("""\b(?:which|what) (?!(?:$ANY_PIECE|one|is|are|do|did|have|has|of|was|gets?)\b)[a-z]+(?: [a-z]+)? (?:do|did|have) i\b""")
 
     private val ADVICE_PATTERN = Regex("""\bshould (?:i|you|one) (?:never |not )?(?:wear|do)\b|\bhow (?:often|many times)\b.*\bshould\b""")
-    private val HOW_OFTEN_PATTERN = Regex("""^how (?:often|many times)\b""")
+    // Near the start: "what do i wear the most, and how many times?" is still about the most worn.
+    private val HOW_OFTEN_PATTERN = Regex("""^.{0,16}\bhow (?:often|many times)\b""")
     private val PLAIN_WORN_ON_PATTERN = Regex("""^what (?:did i wear|was i wearing) [^,.;]{3,30}$""")
+
+    private val WEAR_PATTERN = Regex("""\b(?:worn|wore|wear|wears|wearing|put on|used)\b""")
+    private val NEGATIVE_PATTERN = Regex("""n'?t\b|\b(?:not|no|never|none|nothing|without|zero|yet|unworn|unused|overdue|neglect\w*|ignor\w*|forg\w*|tags?)\b""")
 
     /** Words that point at something said before, or are no name. */
     private val NOT_A_NAME = Regex("""(?:it|this|that|them|these|those|one|ones|most|least|both|all|any|something|anything|everything|out|more|a lot)\b.*""")
@@ -98,6 +102,12 @@ internal object ChatRouterPatterns {
 
     /** Whether it plainly asks what was worn, and nothing else; the date still has to be read. */
     fun plainlyAsksWhatIWore(lower: String): Boolean = PLAIN_WORN_ON_PATTERN.containsMatchIn(lower) && " with" !in lower
+
+    /**
+     * Whether it asks what *was* worn: a form of "wear" and nothing that turns it around. The
+     * classifier hardly tells "what have I worn lately" from "what haven't I worn lately".
+     */
+    fun asksWhatWasWorn(lower: String): Boolean = WEAR_PATTERN.containsMatchIn(lower) && !NEGATIVE_PATTERN.containsMatchIn(lower)
 
     /** Whether "most worn" is about one kind of clothes ("my most worn shirt", "which shoes do I wear most"). */
     fun asksMostWornOfAKind(lower: String): Boolean =

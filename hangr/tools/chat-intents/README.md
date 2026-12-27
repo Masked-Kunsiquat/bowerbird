@@ -19,4 +19,4 @@ venv/bin/python train.py        # writes features/chat/.../files/chat_intents.bi
 | Through `PatternChatRouter` | 167 right, 5 wrong | 157 right, 6 wrong |
 | Its text patterns without the classifier | 110 right, 6 wrong | 115 right, 9 wrong |
 
-Rules were added after that and aren't in these numbers: a few more phrasings ("two days ago", "how many wears does my parka have", "what haven't I worn" in the text patterns), and guards for questions that ask for advice or for a number of times.
+Rules were added after that and aren't in these numbers: a few more phrasings ("two days ago", "how many wears does my parka have", "what haven't I worn" in the text patterns), and guards for questions that ask for advice, for a number of times, or for what *was* worn ("what have I worn lately" looks like "what haven't I worn lately" to the model).

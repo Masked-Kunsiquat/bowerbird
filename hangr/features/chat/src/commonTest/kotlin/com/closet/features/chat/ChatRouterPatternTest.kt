@@ -118,6 +118,31 @@ class ChatRouterPatternTest {
         }
     }
 
+    @Test
+    fun `matchesNotWornSince takes the subject before or after worn`() {
+        for (text in listOf("what haven't i worn lately?", "what haven't i worn in 2 weeks", "what have i not worn recently", "clothes i haven't worn lately")) {
+            assertTrue(ChatRouterPatterns.matchesNotWornSince(text), text)
+        }
+        assertFalse(ChatRouterPatterns.matchesNotWornSince("what have i worn lately"))
+    }
+
+    @Test
+    fun `asksHowOften leaves out a question that only ends with it`() {
+        assertTrue(ChatRouterPatterns.asksHowOften("ok so how many times have i worn it"))
+        assertFalse(ChatRouterPatterns.asksHowOften("what do i wear the most, and how many times?"))
+    }
+
+    @Test
+    fun `asksWhatWasWorn tells worn from not worn`() {
+        for (text in listOf("what have i worn lately", "which clothes did i wear this month", "what have i put on recently")) {
+            assertTrue(ChatRouterPatterns.asksWhatWasWorn(text), text)
+        }
+        for (text in listOf("what haven't i worn lately", "what havent i worn", "clothes i have not worn", "never worn clothes",
+            "items with zero wears", "which things have i yet to wear", "what have i been neglecting", "unworn recently?")) {
+            assertFalse(ChatRouterPatterns.asksWhatWasWorn(text), text)
+        }
+    }
+
     // ── Periods and kinds ─────────────────────────────────────────────────────
 
     @Test

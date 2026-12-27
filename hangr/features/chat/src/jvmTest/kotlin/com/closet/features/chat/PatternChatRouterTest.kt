@@ -109,8 +109,11 @@ class PatternChatRouterTest {
         // Whatever the classifier says.
         isUnrouted(ChatIntent.NEEDS_WASH, "How often should I do laundry?")
         isUnrouted(ChatIntent.MOST_WORN, "How many times did I wear it?")
+        isUnrouted(ChatIntent.MOST_WORN, "hey, how many times did I wear it?")
         isUnrouted(ChatIntent.WORN_ON, "What should I wear on Friday?")
         isUnrouted(ChatIntent.NONE, "What did I wear with my boots on Friday?")
+        isUnrouted(ChatIntent.NOT_WORN_SINCE, "What have I worn lately?")
+        isUnrouted(ChatIntent.NEVER_WORN, "What have I worn at least once?")
         // The same without the classifier.
         isUnrouted(null, "How often should I do laundry?")
         isUnrouted(null, "How many times did I wear it?")

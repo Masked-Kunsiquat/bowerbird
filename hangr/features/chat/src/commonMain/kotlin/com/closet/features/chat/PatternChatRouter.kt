@@ -56,6 +56,9 @@ class PatternChatRouter(
         var intent = classifier.classify(message) ?: patternIntent(lower)
         if (intent == ChatIntent.NONE && ChatRouterPatterns.plainlyAsksWhatIWore(lower)) intent = ChatIntent.WORN_ON
         if (intent != ChatIntent.WEAR_COUNT && ChatRouterPatterns.asksHowOften(lower)) intent = ChatIntent.NONE
+        if ((intent == ChatIntent.NOT_WORN_SINCE || intent == ChatIntent.NEVER_WORN) && ChatRouterPatterns.asksWhatWasWorn(lower)) {
+            intent = ChatIntent.NONE
+        }
         val period = ChatRouterPatterns.mentionsPeriod(lower)
 
         return when (intent) {
