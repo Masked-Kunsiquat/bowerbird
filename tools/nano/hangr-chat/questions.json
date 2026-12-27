@@ -10,6 +10,19 @@
   ["item_count", "Does the person ask how many pieces their whole wardrobe has?", "Yes, they want the total number of everything they own", "No, they ask about only some of their clothes or about something else"],
   ["most_worn", "Does the person ask which piece they have worn the most of all?", "Yes, they want the single piece they wear most often", "No, they don't ask for the piece they wear most often"]
  ],
+ "choices": [
+  {"id": "kind", "question": "What does the person want to know about their clothes?", "options": [
+    ["wear_count", "How many times they have worn one piece they name"],
+    ["not_worn_since", "Which clothes they haven't worn for a while"],
+    ["worn_on", "What they wore on a past day they name"],
+    ["never_worn", "Which clothes they have never worn, not even once"],
+    ["needs_wash", "Which clothes are dirty or waiting to be washed"],
+    ["last_outfit", "What they wore most recently, with no day named"],
+    ["item_count", "How many pieces their whole wardrobe has"],
+    ["most_worn", "Which piece they wear most of all"],
+    ["none", "Anything else: advice, an outfit idea, or a question about only some of their clothes"]
+  ]}
+ ],
  "cases": [
   {"id": "q001", "tag": "most_worn", "half": "dev", "want": ["most_worn"], "fine": [], "text": "which one thing do I reach for all the time?"},
   {"id": "q002", "tag": "last_outfit", "half": "dev", "want": ["last_outfit"], "fine": [], "text": "whts my last outfit"},

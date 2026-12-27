@@ -1,52 +1,13 @@
 {
+ "one_of": {"else": "kind:none"},
  "routes": {
-  "wear_count": {
-   "mean": [
-    "wear_count"
-   ],
-   "at": 0.5
-  },
-  "not_worn_since": {
-   "mean": [
-    "not_worn_since"
-   ],
-   "at": 0.5
-  },
-  "worn_on": {
-   "mean": [
-    "worn_on"
-   ],
-   "at": 0.5
-  },
-  "never_worn": {
-   "mean": [
-    "never_worn"
-   ],
-   "at": 0.5
-  },
-  "needs_wash": {
-   "mean": [
-    "needs_wash"
-   ],
-   "at": 0.5
-  },
-  "last_outfit": {
-   "mean": [
-    "last_outfit"
-   ],
-   "at": 0.5
-  },
-  "item_count": {
-   "mean": [
-    "item_count"
-   ],
-   "at": 0.5
-  },
-  "most_worn": {
-   "mean": [
-    "most_worn"
-   ],
-   "at": 0.5
-  }
+  "wear_count": {"mean": ["kind:wear_count"], "at": 0.0},
+  "not_worn_since": {"mean": ["kind:not_worn_since"], "at": 0.0},
+  "worn_on": {"mean": ["kind:worn_on"], "at": 0.0},
+  "never_worn": {"mean": ["kind:never_worn"], "at": 0.0},
+  "needs_wash": {"mean": ["kind:needs_wash"], "at": 0.0},
+  "last_outfit": {"mean": ["kind:last_outfit"], "at": 0.0},
+  "item_count": {"mean": ["kind:item_count"], "at": 0.0},
+  "most_worn": {"mean": ["kind:most_worn"], "at": 0.0}
  }
 }

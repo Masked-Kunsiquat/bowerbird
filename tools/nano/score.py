@@ -37,7 +37,12 @@ def answers(path):
 
 
 def verdict(rules, p, text):
-    """The routes that say yes: the mean of their questions reaches "at", and their gate is open."""
+    """The routes that say yes: the mean of their questions reaches "at", and their gate is open.
+    With "one_of", only the most likely of them, and none if "else" is more likely."""
+    if "one_of" in rules:
+        chance = {route: statistics.mean(p[q] for q in rule["mean"]) for route, rule in rules["routes"].items()}
+        best = max(chance, key=chance.get)
+        return {best} if chance[best] >= max(rules["routes"][best]["at"], p.get(rules["one_of"]["else"], 0)) else set()
     got = set()
     for route, rule in rules["routes"].items():
         gate = rules.get("gate") if rule.get("gated") else None
@@ -62,6 +67,7 @@ def main():
     cases = [c for c in json.loads((a.set / "questions.json").read_text(encoding="utf-8"))["cases"] if a.half in ("all", c["half"])]
     rules = json.loads((a.set / "rules.json").read_text(encoding="utf-8"))
     needed = {q for rule in rules["routes"].values() for q in rule["mean"]}
+    needed |= {rules["one_of"]["else"]} if "one_of" in rules else set()
 
     def judged(path):
         found, ms, errors, end = answers(path)
