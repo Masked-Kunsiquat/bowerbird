@@ -44,7 +44,8 @@ class Closet(val pieces: List<Piece>, val outfits: List<Outfit>, val dirty: Set<
 
     /**
      * What was worn over the [days] days up to [today], oldest first: work clothes on weekdays, a beach week in
-     * July, dates on some Fridays and Saturdays, always for the season, and never the same outfit twice in five days.
+     * July, dates on some Fridays and Saturdays, always for the season, and never the same outfit twice in five days
+     * (on the trip, with its small suitcase, never two days in a row).
      */
     fun wears(today: LocalDate, days: Int, seed: Long): List<Wear> {
         val random = Random(seed)
@@ -59,8 +60,9 @@ class Closet(val pieces: List<Piece>, val outfits: List<Outfit>, val dirty: Set<
             val eveningPick = random.nextInt(1000)
 
             fun wear(day: Day, roll: Int, ootd: Boolean) {
+                val gap = if (day == Day.TRIP) 2L else 5L
                 val options = outfits.filter { o ->
-                    o.day == day && season in o.seasons && lastWorn[o.name]?.let { it.plusDays(5) > date } != true
+                    o.day == day && season in o.seasons && lastWorn[o.name]?.let { it.plusDays(gap) > date } != true
                 }
                 if (options.isEmpty()) return
                 val outfit = options[roll % options.size]

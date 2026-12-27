@@ -75,8 +75,10 @@ class ClosetTest {
         assertTrue(wears.all { it.date <= today })
         assertTrue(wears.filter { it.ootd }.groupBy { it.date }.values.all { it.size == 1 })
         for ((name, worn) in wears.groupBy { it.outfit.name }) {
-            assertTrue(worn.zipWithNext().all { (a, b) -> a.date.plusDays(5) <= b.date }, "$name twice in five days")
+            val gap = if (worn.first().outfit.day == Closet.Day.TRIP) 2L else 5L
+            assertTrue(worn.zipWithNext().all { (a, b) -> a.date.plusDays(gap) <= b.date }, "$name again within $gap days")
         }
+        assertEquals((10..16).toList(), wears.filter { it.outfit.day == Closet.Day.TRIP }.map { it.date.dayOfMonth })
         assertEquals(closet.outfits.map { it.day }.toSet(), wears.map { it.outfit.day }.toSet())
     }
 
