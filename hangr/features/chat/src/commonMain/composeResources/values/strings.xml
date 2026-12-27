@@ -23,11 +23,11 @@
     <string name="chat_send_button_description">Send</string>
 
     <!-- Outfit card actions -->
-    <string name="chat_action_log_it">Log it</string>
+    <string name="chat_action_log_it">Save outfit</string>
     <string name="chat_action_alternatives">Alternatives →</string>
 
     <!-- Action intent chips -->
-    <string name="chat_action_chip_log_outfit">Log outfit</string>
+    <string name="chat_action_chip_log_outfit">Save outfit</string>
     <string name="chat_action_chip_view_item">View item</string>
     <string name="chat_action_chip_explore_outfits">Explore outfits</string>
 
