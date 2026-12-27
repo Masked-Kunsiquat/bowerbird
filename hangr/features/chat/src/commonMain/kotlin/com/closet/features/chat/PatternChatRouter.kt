@@ -149,7 +149,7 @@ class PatternChatRouter(
     }
 
     private suspend fun routeNotWornSince(lower: String): ChatRouter.RouterResult {
-        // "since March", "this winter": a period, but not one we can count back.
+        // "since March", "a couple of weeks": a period, but not one we can count back.
         if (ChatRouterPatterns.mentionsUncountablePeriod(lower)) return ChatRouter.RouterResult.Unrouted
         val days = ChatRouterPatterns.parseDays(lower) ?: DEFAULT_UNWORN_DAYS
         // Use strict "> cutoffDate" semantics: an item last worn exactly `days` days ago

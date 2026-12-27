@@ -94,7 +94,19 @@ class ChatRouterPatternTest {
             assertEquals(days, ChatRouterPatterns.parseDays("what haven't i worn $text"), text)
         }
         assertNull(ChatRouterPatterns.parseDays("what haven't i worn these days"))
-        assertNull(ChatRouterPatterns.parseDays("what haven't i worn in 99999999 days"))
+        assertFalse(ChatRouterPatterns.mentionsUncountablePeriod("what haven't i worn these days"))
+        assertFalse(ChatRouterPatterns.mentionsUncountablePeriod("what haven't i worn lately"))
+    }
+
+    @Test
+    fun `a period that can't be read as a whole is no other period`() {
+        for (text in listOf(
+            "in a year and two months", "in a year and a half", "in the last couple of weeks", "in a few days", "for months",
+            "in 99999999 days", "in 99999999999 days", "in 2147483648 months", "since march", "this winter",
+        )) {
+            assertNull(ChatRouterPatterns.parseDays("what haven't i worn $text"), text)
+            assertTrue(ChatRouterPatterns.mentionsUncountablePeriod("what haven't i worn $text"), text)
+        }
     }
 
     // ── matchItemName ─────────────────────────────────────────────────────────

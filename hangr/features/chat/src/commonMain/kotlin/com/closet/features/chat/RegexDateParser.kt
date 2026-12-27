@@ -15,13 +15,18 @@ import kotlinx.datetime.minus
  *
  * These are questions about what was worn, so a date without a year and a weekday are the latest
  * ones that aren't in the future. A month without a day ("April 2026") and a day that doesn't exist
- * give null. Everything else is left to ML Kit Entity Extraction in the full flavor.
+ * give null, and so does a date that is only part of what is said ("two days before yesterday",
+ * "the week after April 4"). Everything else is left to ML Kit Entity Extraction in the full flavor.
  *
  * @param today The current date per the injected clock.
  * @return An ISO date string (`YYYY-MM-DD`) or `null` if no date can be parsed.
  */
 internal fun regexParseDate(text: String, today: LocalDate): String? {
     val lower = text.lowercase()
+    if (AROUND_PATTERN.containsMatchIn(lower)) {
+        val once = AROUND_PATTERN.findAll(lower).count() == 1
+        return if (once && DAY_BEFORE_YESTERDAY_PATTERN.containsMatchIn(lower)) today.minus(2, DateTimeUnit.DAY).toString() else null
+    }
 
     ISO_DATE_PATTERN.find(lower)?.let { match ->
         return try {
@@ -33,9 +38,21 @@ internal fun regexParseDate(text: String, today: LocalDate): String? {
 
     val monthFirst = MONTH_DAY_PATTERN.find(lower)
     val dayFirst = DAY_MONTH_PATTERN.find(lower)
-    if (monthFirst != null) return date(monthFirst.groupValues[1], monthFirst.groupValues[2], monthFirst.groupValues[3], today)
-    if (dayFirst != null) return date(dayFirst.groupValues[2], dayFirst.groupValues[1], dayFirst.groupValues[3], today)
-    return relativeDate(lower, today)?.toString()
+    val saidYear = when {
+        "last year" in lower -> "${today.year - 1}"
+        "this year" in lower -> "${today.year}"
+        else -> ""
+    }
+    // "two years ago", "the same year": a year, but not one we can tell.
+    val unclearYear = saidYear.isEmpty() && YEAR_WORD_PATTERN.containsMatchIn(lower)
+    val (month, day, year) = when {
+        monthFirst != null -> monthFirst.destructured.toList()
+        dayFirst != null -> dayFirst.destructured.toList().let { (day, month, year) -> listOf(month, day, year) }
+        saidYear.isNotEmpty() || unclearYear -> return null
+        else -> return relativeDate(lower, today)?.toString()
+    }
+    if (year.isEmpty() && unclearYear) return null
+    return date(month, day, year.ifEmpty { saidYear }, today)
 }
 
 private fun date(month: String, day: String, year: String, today: LocalDate): String? {
@@ -50,10 +67,12 @@ private fun date(month: String, day: String, year: String, today: LocalDate): St
 }
 
 private fun relativeDate(lower: String, today: LocalDate): LocalDate? {
-    if ("before yesterday" in lower) return today.minus(2, DateTimeUnit.DAY)
-    AGO_PATTERN.find(lower)?.let { match ->
-        val (count, unit) = match.destructured
-        val number = ChatRouterPatterns.parseCount(count)
+    if ("ago" in lower) {
+        // "a week and 3 days ago", "Friday two weeks ago" and "a month ago" aren't just the part we read.
+        val match = AGO_PATTERN.find(lower) ?: return null
+        val (more, count, unit) = match.destructured
+        if (more.isNotEmpty() || WEEKDAY_PATTERN.containsMatchIn(lower)) return null
+        val number = ChatRouterPatterns.parseCount(count) ?: return null
         return today.minus(if (unit == "week") number * 7 else number, DateTimeUnit.DAY)
     }
     if (YESTERDAY_PATTERN.containsMatchIn(lower)) return today.minus(1, DateTimeUnit.DAY)
@@ -74,9 +93,14 @@ private val ISO_DATE_PATTERN = Regex("""\b\d{4}-\d{2}-\d{2}\b""")
 private val MONTH_DAY_PATTERN = Regex("""\b$MONTH\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s*(\d{4})\b)?""")
 private val DAY_MONTH_PATTERN = Regex("""\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?$MONTH(?:,?\s*(\d{4})\b)?""")
 
+// A date next to one of these is a point to count from, or one end of a period.
+private val AROUND_PATTERN = Regex("""\b(?:before|after|until|till|since|between)\b""")
+private val DAY_BEFORE_YESTERDAY_PATTERN = Regex("""\bday before yesterday\b""")
+private val YEAR_WORD_PATTERN = Regex("""\byears?\b""")
+
 private val YESTERDAY_PATTERN = Regex("""\byesterday\b""")
 private val TODAY_PATTERN = Regex("""\btoday\b""")
-private val AGO_PATTERN = Regex("""\b(\d{1,3}|${ChatRouterPatterns.COUNT_WORDS})\s+(day|week)s?\s+ago\b""")
+private val AGO_PATTERN = Regex("""\b(and |half )?(\d{1,3}|${ChatRouterPatterns.COUNT_WORDS})\s+(day|week)s?\s+ago\b""")
 
 private val WEEKDAYS = listOf("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 private val WEEKDAY_PATTERN = Regex("""\b(next |every |before |after |each )?(${WEEKDAYS.joinToString("|")})\b""")

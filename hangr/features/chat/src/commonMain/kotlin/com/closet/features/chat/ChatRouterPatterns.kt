@@ -16,7 +16,8 @@ internal object ChatRouterPatterns {
     internal const val COUNT_WORDS = "a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
     private val DAYS_PER_UNIT = mapOf("day" to 1, "week" to 7, "fortnight" to 14, "month" to 30, "year" to 365)
 
-    private val DAYS_PATTERN = Regex("""\b(?:(\d+|$COUNT_WORDS)\s*)?(day|week|fortnight|month|year)(s?)\b""")
+    private val DAYS_PATTERN = Regex("""\b(?:(last|past)\s+)?(?:(\d+|$COUNT_WORDS)\s*)?(day|week|fortnight|month|year)(s?)\b""")
+    private val HALF_PATTERN = Regex("""\bhalf\b""")
 
     private const val WEEKDAYS = "monday|tuesday|wednesday|thursday|friday|saturday|sunday"
     private const val MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
@@ -74,25 +75,34 @@ internal object ChatRouterPatterns {
 
     /**
      * Extracts a day count from a not-worn-since query: "2 weeks" → 14, "a month" and "the last
-     * month" → 30. Returns null for "lately", "recently" and "these days".
+     * month" → 30. Returns null when there is none ("lately") and when it can't be read as a whole:
+     * [mentionsUncountablePeriod] tells the two apart.
      */
     fun parseDays(lower: String): Int? {
-        val (count, unit, plural) = DAYS_PATTERN.find(lower)?.destructured ?: return null
-        if (count.isEmpty() && plural.isNotEmpty()) return null
-        val number = if (count.isEmpty()) 1 else parseCount(count)
+        // One period only: "a year and two months" is not a year.
+        val match = DAYS_PATTERN.findAll(lower.replace("these days", "")).singleOrNull() ?: return null
+        if (HALF_PATTERN.containsMatchIn(lower)) return null
+        val (last, count, unit, plural) = match.destructured
+        val number = when {
+            count.isNotEmpty() -> parseCount(count) ?: return null
+            last.isNotEmpty() && plural.isEmpty() -> 1
+            else -> return null
+        }
         // More than a few decades is a typo, or a number too big to count back.
         return (number.toLong() * DAYS_PER_UNIT.getValue(unit)).takeIf { it in 1..20_000 }?.toInt()
     }
 
-    /** "3" → 3, "three" → 3, "a" → 1; [count] is digits or one of [COUNT_WORDS]. */
-    internal fun parseCount(count: String): Int =
-        count.toIntOrNull() ?: COUNT_WORDS.split("|").indexOf(count).minus(1).coerceAtLeast(1)
+    /** "3" → 3, "three" → 3, "a" → 1; null for a number too big to be one. [count] is digits or one of [COUNT_WORDS]. */
+    internal fun parseCount(count: String): Int? =
+        if (count[0].isDigit()) count.toIntOrNull() else COUNT_WORDS.split("|").indexOf(count).minus(1).coerceAtLeast(1)
 
     /** Whether the question is about some time, and not simply about all of it. */
     fun mentionsPeriod(lower: String): Boolean = PERIOD_PATTERN.containsMatchIn(lower)
 
-    /** Whether it names a period that is no number of days back from today: "since March", "this winter". */
-    fun mentionsUncountablePeriod(lower: String): Boolean = UNCOUNTABLE_PERIOD_PATTERN.containsMatchIn(lower)
+    /** Whether it names a period that can't be counted back from today: "since March", "this winter", "a couple of weeks". */
+    fun mentionsUncountablePeriod(lower: String): Boolean =
+        UNCOUNTABLE_PERIOD_PATTERN.containsMatchIn(lower) ||
+            (DAYS_PATTERN.containsMatchIn(lower.replace("these days", "")) && parseDays(lower) == null)
 
     /** Whether advice is asked for ("what should I wear"), which no fact about the wardrobe answers. */
     fun asksForAdvice(lower: String): Boolean = ADVICE_PATTERN.containsMatchIn(lower)

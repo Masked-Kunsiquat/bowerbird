@@ -107,6 +107,23 @@ class RegexDateParserTest {
         assertEquals("2030-12-25", regexParseDate("what did i wear on december 25", today))
     }
 
+    @Test
+    fun `last year and this year are read`() {
+        assertEquals("2030-04-04", regexParseDate("what did i wear on 4 april last year", today))
+        assertEquals("2030-04-04", regexParseDate("april 4th of last year", today))
+        assertEquals("2031-04-04", regexParseDate("april 4 this year", today))
+        assertNull(regexParseDate("april 4 two years ago", today))
+        assertNull(regexParseDate("last year", today))
+    }
+
+    @Test
+    fun `a date that is only part of what is said returns null`() {
+        for (text in listOf(
+            "two days before yesterday", "the week before yesterday", "the day after april 4", "before april 4", "between april 4 and april 8",
+            "the day before 2026-04-04", "the friday before last", "a week and 3 days ago", "friday two weeks ago", "a month ago", "a day before the day before yesterday",
+        )) assertNull(regexParseDate(text, today), text)
+    }
+
     // ─── Relative days ────────────────────────────────────────────────────────
 
     @Test
