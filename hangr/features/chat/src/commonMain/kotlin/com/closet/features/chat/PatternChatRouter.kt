@@ -13,14 +13,15 @@ import kotlinx.datetime.format.Padding
 import kotlinx.datetime.minus
 
 /**
- * Shared [ChatRouter]: uses a [LanguageDetector] to gate English-only
- * pattern matching, then routes stat queries directly from DAO results.
+ * Shared [ChatRouter]: uses a [LanguageDetector] to let only English through, a
+ * [ChatIntentClassifier] to tell what kind of question it is (text patterns where that isn't
+ * available), then answers stat queries directly from DAO results.
  *
  * Intercepts user messages that have unambiguous, data-only answers and returns
  * them directly from DAO queries without going through the RAG + provider pipeline.
  * Faster, zero token cost, works fully offline.
  *
- * Eight patterns are handled:
+ * Eight kinds are handled:
  * 1. "How many times have I worn [item]?" → [ClothingDao.getWearCountByName]
  * 2. "What haven't I worn in [N] days?"   → [ClothingDao.getItemsNotWornSince]
  * 3. "What did I wear on [date]?"         → [LogDao.getLogsForDateOnce]
@@ -30,8 +31,10 @@ import kotlinx.datetime.minus
  * 7. "How many items do I own?"          → [ClothingDao.getItemCount]
  * 8. "What's my most worn item?"         → [ClothingDao.getMostWornItem]
  *
- * If a pattern doesn't match confidently, or the DAO returns an ambiguous result,
- * [ChatRouter.RouterResult.Unrouted] is returned and the caller falls through to RAG.
+ * The item, date or period is read from the text by strict rules. When the kind isn't certain, a
+ * detail can't be read, or the question asks for something narrower than the answer would say (a
+ * month, "my most worn *jeans*"), [ChatRouter.RouterResult.Unrouted] is returned and the caller
+ * falls through to RAG: a wrong instant answer is worse than none.
  */
 class PatternChatRouter(
     private val clothingDao: ClothingDao,
@@ -39,6 +42,7 @@ class PatternChatRouter(
     private val dateParser: ChatDateParser,
     private val languageDetector: LanguageDetector,
     private val clock: AppClock,
+    private val classifier: ChatIntentClassifier,
 ) : ChatRouter {
 
     override suspend fun route(message: String): ChatRouter.RouterResult {
@@ -47,23 +51,43 @@ class PatternChatRouter(
         // multilingual prompts naturally via the provider.
         if (!languageDetector.isEnglish(message)) return ChatRouter.RouterResult.Unrouted
 
-        val lower = message.lowercase().trim()
+        val lower = message.lowercase().replace('’', '\'').trim()
+        if (ChatRouterPatterns.asksForAdvice(lower)) return ChatRouter.RouterResult.Unrouted
+        var intent = classifier.classify(message) ?: patternIntent(lower)
+        if (intent == ChatIntent.NONE && ChatRouterPatterns.plainlyAsksWhatIWore(lower)) intent = ChatIntent.WORN_ON
+        if (intent != ChatIntent.WEAR_COUNT && ChatRouterPatterns.asksHowOften(lower)) intent = ChatIntent.NONE
+        val period = ChatRouterPatterns.mentionsPeriod(lower)
 
-        return when {
-            // Order matters: neverWorn before notWornSince (both contain "worn")
-            ChatRouterPatterns.matchesNeverWorn(lower)    -> routeNeverWorn()
-            matchesWearCount(lower)                       -> routeWearCount(lower)
-            ChatRouterPatterns.matchesNotWornSince(lower) -> routeNotWornSince(lower)
-            matchesWornOn(lower)                          -> routeWornOn(lower)
-            matchesNeedsWash(lower)    -> routeNeedsWash()
-            matchesLastOutfit(lower)   -> routeLastOutfit()
-            matchesItemCount(lower)    -> routeItemCount()
-            matchesMostWorn(lower)     -> routeMostWorn()
-            else                       -> ChatRouter.RouterResult.Unrouted
+        return when (intent) {
+            ChatIntent.NONE           -> ChatRouter.RouterResult.Unrouted
+            ChatIntent.NOT_WORN_SINCE -> routeNotWornSince(lower)
+            ChatIntent.WORN_ON        -> routeWornOn(lower)
+            // "What did I wear last Friday?" is about a day, "… last month" about neither.
+            ChatIntent.LAST_OUTFIT    -> if (period) routeWornOn(lower) else routeLastOutfit()
+            // These answers are about all time.
+            ChatIntent.WEAR_COUNT     -> if (period) ChatRouter.RouterResult.Unrouted else routeWearCount(lower)
+            ChatIntent.NEVER_WORN     -> if (period) ChatRouter.RouterResult.Unrouted else routeNeverWorn()
+            ChatIntent.ITEM_COUNT     -> if (period) ChatRouter.RouterResult.Unrouted else routeItemCount()
+            ChatIntent.NEEDS_WASH     -> if (period) ChatRouter.RouterResult.Unrouted else routeNeedsWash()
+            ChatIntent.MOST_WORN      ->
+                if (period || ChatRouterPatterns.asksMostWornOfAKind(lower)) ChatRouter.RouterResult.Unrouted else routeMostWorn()
         }
     }
 
-    // ── Pattern matching ──────────────────────────────────────────────────────
+    // ── Pattern matching, for builds and phones without the classifier ─────────
+
+    private fun patternIntent(lower: String): ChatIntent = when {
+        // Order matters: neverWorn before notWornSince (both contain "worn")
+        ChatRouterPatterns.matchesNeverWorn(lower)    -> ChatIntent.NEVER_WORN
+        matchesWearCount(lower)                       -> ChatIntent.WEAR_COUNT
+        ChatRouterPatterns.matchesNotWornSince(lower) -> ChatIntent.NOT_WORN_SINCE
+        matchesWornOn(lower)                          -> ChatIntent.WORN_ON
+        matchesNeedsWash(lower)                       -> ChatIntent.NEEDS_WASH
+        matchesLastOutfit(lower)                      -> ChatIntent.LAST_OUTFIT
+        matchesItemCount(lower)                       -> ChatIntent.ITEM_COUNT
+        matchesMostWorn(lower)                        -> ChatIntent.MOST_WORN
+        else                                          -> ChatIntent.NONE
+    }
 
     private fun matchesWearCount(lower: String): Boolean =
         ("how many times" in lower || "wear count" in lower) &&
@@ -102,12 +126,12 @@ class PatternChatRouter(
     // ── Routing handlers ─────────────────────────────────────────────────────
 
     private suspend fun routeWearCount(lower: String): ChatRouter.RouterResult {
-        val itemName = extractItemName(lower) ?: run {
-            logger.d("ChatRouter: wear-count pattern matched but item name not extractable")
+        val itemName = ChatRouterPatterns.matchItemName(lower) ?: run {
+            logger.d("ChatRouter: wear-count question, but no item name could be read")
             return ChatRouter.RouterResult.Unrouted
         }
         val result = clothingDao.getWearCountByName(itemName) ?: run {
-            logger.d("ChatRouter: no item matched name query '$itemName'")
+            logger.d("ChatRouter: no item has that name")
             return ChatRouter.RouterResult.Unrouted
         }
         val timesLabel = if (result.wearCount == 1) "time" else "times"
@@ -122,7 +146,9 @@ class PatternChatRouter(
     }
 
     private suspend fun routeNotWornSince(lower: String): ChatRouter.RouterResult {
-        val days = extractDays(lower) ?: DEFAULT_UNWORN_DAYS
+        // "since March", "this winter": a period, but not one we can count back.
+        if (ChatRouterPatterns.mentionsUncountablePeriod(lower)) return ChatRouter.RouterResult.Unrouted
+        val days = ChatRouterPatterns.parseDays(lower) ?: DEFAULT_UNWORN_DAYS
         // Use strict "> cutoffDate" semantics: an item last worn exactly `days` days ago
         // should appear in the results ("haven't worn in 30 days" includes day-30 boundary).
         // The DAO predicate is now "ol.date > :cutoffDate" (exclusive), so cutoffDate = today - days.
@@ -147,9 +173,10 @@ class PatternChatRouter(
 
     private suspend fun routeWornOn(lower: String): ChatRouter.RouterResult {
         val date = dateParser.parseDate(lower) ?: run {
-            logger.d("ChatRouter: worn-on pattern matched but date not parseable")
+            logger.d("ChatRouter: worn-on question, but no date could be read")
             return ChatRouter.RouterResult.Unrouted
         }
+        if (LocalDate.parse(date) > clock.today()) return ChatRouter.RouterResult.Unrouted
         val logs = logDao.getLogsForDateOnce(date)
         val displayDate = formatDisplayDate(date)
 
@@ -261,12 +288,6 @@ class PatternChatRouter(
             )
         )
     }
-
-    // ── Extraction helpers ────────────────────────────────────────────────────
-
-    private fun extractItemName(lower: String): String? = ChatRouterPatterns.matchItemName(lower)
-
-    private fun extractDays(lower: String): Int? = ChatRouterPatterns.parseDays(lower)
 
     // ── Constants ─────────────────────────────────────────────────────────────
 

@@ -24,9 +24,9 @@ class RegexDateParserTest {
     }
 
     @Test
-    fun `ISO pattern is a regex match not a validator - invalid calendar date is returned as-is`() {
-        // The ISO fast path returns the first \d{4}-\d{2}-\d{2} match without date validation.
-        assertEquals("2026-13-01", regexParseDate("2026-13-01", today))
+    fun `an ISO date that doesn't exist returns null`() {
+        assertNull(regexParseDate("2026-13-01", today))
+        assertNull(regexParseDate("what did i wear on 2026-02-30", today))
     }
 
     // ─── Month Day patterns ───────────────────────────────────────────────────
@@ -68,7 +68,7 @@ class RegexDateParserTest {
             "september" to 9, "october" to 10, "november" to 11, "december" to 12,
         )
         months.forEach { (name, num) ->
-            val expected = "${currentYear.toString().padStart(4, '0')}-${num.toString().padStart(2, '0')}-01"
+            val expected = "${if (num > 6) currentYear - 1 else currentYear}-${num.toString().padStart(2, '0')}-01"
             assertEquals(expected, regexParseDate("$name 1", today), "Failed for: $name")
         }
     }
@@ -82,7 +82,7 @@ class RegexDateParserTest {
             "oct" to 10, "nov" to 11, "dec" to 12,
         )
         abbrevs.forEach { (abbr, num) ->
-            val expected = "${currentYear.toString().padStart(4, '0')}-${num.toString().padStart(2, '0')}-01"
+            val expected = "${if (num > 6) currentYear - 1 else currentYear}-${num.toString().padStart(2, '0')}-01"
             assertEquals(expected, regexParseDate("$abbr 1", today), "Failed for: $abbr")
         }
     }
@@ -93,21 +93,58 @@ class RegexDateParserTest {
         assertNull(regexParseDate("April 31", today))
     }
 
+    @Test
+    fun `the day may come first`() {
+        assertEquals("2031-04-04", regexParseDate("4 April", today))
+        assertEquals("2031-04-04", regexParseDate("the 4th of april", today))
+        assertEquals("2025-04-04", regexParseDate("4 Apr 2025", today))
+    }
+
+    @Test
+    fun `without a year it is the latest such day, today included`() {
+        assertEquals("2031-06-15", regexParseDate("June 15", today))
+        assertEquals("2030-06-16", regexParseDate("June 16", today))
+        assertEquals("2030-12-25", regexParseDate("what did i wear on december 25", today))
+    }
+
+    // ─── Relative days ────────────────────────────────────────────────────────
+
+    @Test
+    fun `days counted from today`() {
+        assertEquals("2031-06-15", regexParseDate("what did I wear today?", today))
+        assertEquals("2031-06-14", regexParseDate("yesterday", today))
+        assertEquals("2031-06-13", regexParseDate("the day before yesterday", today))
+        assertEquals("2031-06-12", regexParseDate("3 days ago", today))
+        assertEquals("2031-06-13", regexParseDate("two days ago", today))
+        assertEquals("2031-06-08", regexParseDate("a week ago", today))
+    }
+
+    @Test
+    fun `a weekday is the latest one before today`() {
+        // June 15, 2031 is a Sunday.
+        assertEquals("2031-06-09", regexParseDate("last Monday", today))
+        assertEquals("2031-06-13", regexParseDate("what did i wear on friday", today))
+        assertEquals("2031-06-08", regexParseDate("sunday", today))
+    }
+
     // ─── Unhandled patterns (must return null) ────────────────────────────────
 
     @Test
-    fun `yesterday returns null`() {
-        assertNull(regexParseDate("yesterday", today))
+    fun `a month without a day returns null`() {
+        assertNull(regexParseDate("what did i wear in april 2026", today))
+        assertNull(regexParseDate("in april", today))
     }
 
     @Test
-    fun `last Monday returns null`() {
-        assertNull(regexParseDate("last Monday", today))
+    fun `a weekday that isn't one past day returns null`() {
+        assertNull(regexParseDate("next friday", today))
+        assertNull(regexParseDate("every friday", today))
+        assertNull(regexParseDate("fridays", today))
     }
 
     @Test
-    fun `3 days ago returns null`() {
-        assertNull(regexParseDate("3 days ago", today))
+    fun `a date that reads two ways returns null`() {
+        assertNull(regexParseDate("04/05/2026", today))
     }
 
     @Test

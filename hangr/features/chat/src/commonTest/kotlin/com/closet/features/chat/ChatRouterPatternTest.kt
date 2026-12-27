@@ -88,6 +88,58 @@ class ChatRouterPatternTest {
         assertNull(ChatRouterPatterns.parseDays("what haven't i worn in 5 weekdays"))
     }
 
+    @Test
+    fun `parseDays reads words, months and a unit alone`() {
+        for ((text, days) in listOf("in a month" to 30, "in three weeks" to 21, "in the last week" to 7, "in a fortnight" to 14, "for a year" to 365)) {
+            assertEquals(days, ChatRouterPatterns.parseDays("what haven't i worn $text"), text)
+        }
+        assertNull(ChatRouterPatterns.parseDays("what haven't i worn these days"))
+        assertNull(ChatRouterPatterns.parseDays("what haven't i worn in 99999999 days"))
+    }
+
+    // ── matchItemName ─────────────────────────────────────────────────────────
+
+    @Test
+    fun `matchItemName reads the name and drops what follows it`() {
+        for ((text, name) in listOf(
+            "how many times have i worn my grey blazer?" to "grey blazer",
+            "how many times have i worn that olive jacket so far lol" to "olive jacket",
+            "total wears of my white sneakers" to "white sneakers",
+            "how many wears does my green parka have?" to "green parka",
+            "count how many times i've put on my wool coat" to "wool coat",
+            "how many times have i worn my laundry day tee?" to "laundry day tee",
+        )) assertEquals(name, ChatRouterPatterns.matchItemName(text), text)
+    }
+
+    @Test
+    fun `matchItemName takes no pronoun for a name`() {
+        for (word in listOf("it", "this", "them", "that one", "these", "everything")) {
+            assertNull(ChatRouterPatterns.matchItemName("how many times have i worn $word?"), word)
+        }
+    }
+
+    // ── Periods and kinds ─────────────────────────────────────────────────────
+
+    @Test
+    fun `mentionsPeriod tells a time from a name with one in it`() {
+        for (text in listOf("last friday", "this month", "times a week", "in april", "since march", "yesterday", "in 2025", "last summer")) {
+            assertTrue(ChatRouterPatterns.mentionsPeriod("how often did i wear jeans $text"), text)
+        }
+        for (text in listOf("my laundry day tee", "my summer dress", "my march madness shirt", "the most, and how many times")) {
+            assertFalse(ChatRouterPatterns.mentionsPeriod("how many times have i worn $text"), text)
+        }
+    }
+
+    @Test
+    fun `asksMostWornOfAKind tells one kind of clothes from all of them`() {
+        for (text in listOf("what's my most worn shirt?", "what goes with my most worn jeans?", "which shoes do i wear most", "which blue shirt have i worn the most")) {
+            assertTrue(ChatRouterPatterns.asksMostWornOfAKind(text), text)
+        }
+        for (text in listOf("what's my most worn item?", "my most-worn piece of clothing", "what do i wear most", "which item do i wear most", "what's most worn")) {
+            assertFalse(ChatRouterPatterns.asksMostWornOfAKind(text), text)
+        }
+    }
+
     // ── WORE_ON_INTERROGATIVE_PATTERN ─────────────────────────────────────────
 
     @Test
