@@ -175,10 +175,9 @@ object Slots {
 
 /**
  * The day's requirements, triggered by what the user owns (clean or dirty), not by what is clean
- * today; only [DayPlan.noShorts] asks what is clean. Warmth, rain and not-too-warm follow the
- * day's low, but WARMTH is a requirement only when
- * the high is below [Warmth.WARMTH_REQUIRED_BELOW_HIGH_C]. "Windy" reuses
- * [EngineWeather.isWindy].
+ * today; only [DayPlan.noShorts] asks what is clean. Warmth, rain and not-too-warm follow the day's
+ * low, but WARMTH is a requirement only when the high is below [Warmth.WARMTH_REQUIRED_BELOW_HIGH_C].
+ * "Windy" reuses [EngineWeather.isWindy].
  */
 fun planDay(input: EngineInput): DayPlan {
     val weather = input.weather
@@ -193,32 +192,28 @@ fun planDay(input: EngineInput): DayPlan {
     }
 
     val indoors = input.occasion?.name in INDOOR_OCCASIONS
-    val coolRain = weather != null && lowC != null && weather.isRaining &&
+    val rainMatters = weather != null && lowC != null && weather.isRaining &&
         Warmth.effectiveLowC(lowC, weather.isWindy) < Warmth.RAIN_BELOW_LOW_C
     // Someone with only shorts to put on still gets outfits.
     val noShorts = !indoors && highC != null && highC < Warmth.SHORTS_EXCLUDED_BELOW_HIGH_C &&
         owned.any { it.outfitRole == "Bottom" && !Slots.isShorts(it) && (it.isClean || input.includeWash) }
 
     val need = Warmth.need(weather)
-    val plan = DayPlan.NONE.copy(occasion = input.occasion, noShorts = noShorts)
+    val plan = DayPlan(active, input.occasion, need, lowC, highC, coolRain = rainMatters && !indoors, noShorts = noShorts)
     val wearable = owned.filterNot { plan.isOffOccasion(it) || plan.isTooBare(it) }
     if (weather != null && lowC != null) {
         active += Requirement.NOT_TOO_WARM
         val coolAfternoon = highC == null || highC < Warmth.WARMTH_REQUIRED_BELOW_HIGH_C
-        if (need != null && need > 0.0 && coolAfternoon && Warmth.reachesNeed(ownedWarmthBound(wearable, lowC), need)) {
+        if (need != null && need > 0.0 && coolAfternoon && Warmth.reachesNeed(ownedWarmthBound(wearable), need)) {
             active += Requirement.WARMTH
         }
-        if (coolRain &&
+        if (rainMatters &&
             owned.any { it.rainReady && (it.outfitRole == "Outerwear" || it.outfitRole == "Footwear") }
         ) {
             active += Requirement.RAIN
         }
     }
-    return DayPlan(
-        active, input.occasion, need, lowC, highC,
-        coolRain = coolRain && !indoors,
-        noShorts = noShorts,
-    )
+    return plan
 }
 
 /** The gym and home: the weather outside doesn't rule out shorts or, in the rain, slippers. */
@@ -236,15 +231,13 @@ private fun EngineWeather.dayLowC(): Double? = tempLowC ?: tempHighC
  * warmth accessory slot). A role nobody owns adds nothing, a Top + Bottom core needs both, and a tie
  * or cufflinks ([Slots.needsShirt]) count only over a shirt.
  *
- * Owned means clean or dirty (spec resolution 2). Only the filters that hold whatever is kept apply:
- * no open shoes when the low is below [Warmth.OPEN_FOOTWEAR_EXCLUDED_BELOW_LOW_C]. Heavy items
- * count, since they are excluded only while NOT_TOO_WARM is kept.
+ * Owned means clean or dirty (spec resolution 2). [wearable] leaves out what the day rules out whatever
+ * is kept ([DayPlan.isTooBare], [DayPlan.isOffOccasion]). Heavy items count, since they are excluded
+ * only while NOT_TOO_WARM is kept.
  */
-internal fun ownedWarmthBound(owned: List<EngineItem>, lowC: Double?): Int {
-    val coldLow = lowC != null && lowC < Warmth.OPEN_FOOTWEAR_EXCLUDED_BELOW_LOW_C
-    val usable = owned.filterNot { coldLow && Slots.isOpenFootwear(it) }
+internal fun ownedWarmthBound(wearable: List<EngineItem>): Int {
     fun best(pick: (EngineItem) -> Boolean): Int? =
-        usable.filter(pick).maxOfOrNull { Warmth.centiClo(it.warmthLevel) }
+        wearable.filter(pick).maxOfOrNull { Warmth.centiClo(it.warmthLevel) }
 
     val anyTop = best { it.outfitRole == "Top" }
     val baseTop = best(Slots::isBaseTop)
