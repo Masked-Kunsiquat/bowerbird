@@ -20,7 +20,7 @@ import java.util.Locale
 /**
  * GMS (full-flavor) [ChatDateParser]: uses ML Kit Entity Extraction to handle the full range of
  * natural date expressions ("yesterday", "last Monday", "3 days ago") that the regex parser
- * cannot handle. Falls back to [RegexChatDateParser] if the model is unavailable or returns no result.
+ * cannot handle. [RegexChatDateParser] goes first: what it reads has one meaning.
  *
  * The English model (~5.6 MB) is downloaded via Play Services on first use. The download is
  * triggered lazily in [init] so it's typically ready by the time the user first queries a date.
@@ -42,16 +42,15 @@ class MlKitChatDateParser(private val clock: AppClock) : ChatDateParser {
     /**
      * Parses a date from [text], returning an ISO date string (`YYYY-MM-DD`) or `null`.
      *
-     * Tries ML Kit Entity Extraction first with a reference time of "now" so relative
-     * expressions resolve correctly. Falls back to [RegexChatDateParser] if ML Kit returns no
-     * date entity or the model is not yet available.
+     * Tries [RegexChatDateParser] first, then ML Kit Entity Extraction with a reference time of
+     * "now" so relative expressions resolve correctly.
      */
     override suspend fun parseDate(text: String): String? {
-        // One (instant, zone) pair per request, shared by ML Kit and both fallback paths, so a
+        // One (instant, zone) pair per request, shared by ML Kit and the regex parser, so a
         // request that straddles midnight can't resolve "today" two different ways.
         val now = clock.now()
         val zone = clock.timeZone()
-        val regexFallback = RegexChatDateParser(FixedAppClock(now, zone))
+        RegexChatDateParser(FixedAppClock(now, zone)).parseDate(text)?.let { return it }
         return try {
         val params = EntityExtractionParams.Builder(text)
             .setEntityTypesFilter(setOf(Entity.TYPE_DATE_TIME))
@@ -73,11 +72,10 @@ class MlKitChatDateParser(private val clock: AppClock) : ChatDateParser {
                     .toLocalDate()
                     .format(DateTimeFormatter.ISO_LOCAL_DATE)
             }
-            ?: regexFallback.parseDate(text) // model returned nothing — regex fallback
     } catch (e: Exception) {
         if (e is kotlinx.coroutines.CancellationException) throw e
-        Timber.w(e, "ChatDateParser: ML Kit annotation failed, falling back to regex")
-        regexFallback.parseDate(text)
+        Timber.w(e, "ChatDateParser: ML Kit annotation failed")
+        null
     }
     }
 }

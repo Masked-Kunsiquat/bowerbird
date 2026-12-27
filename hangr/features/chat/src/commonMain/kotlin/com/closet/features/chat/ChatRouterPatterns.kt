@@ -9,10 +9,51 @@ package com.closet.features.chat
 internal object ChatRouterPatterns {
 
     val ITEM_NAME_PATTERN = Regex(
-        """(?:how many times (?:have i |did i |i've )?(?:worn|wear)|wear count(?:\s+for)?|worn|wear) (?:my |the )?(.+?)(?:\?|$)"""
+        """(?:how many times (?:have i |did i |i've )?(?:worn|wear|wore)|(?:wear count|wears)(?: for| on| of| does| do| has| have)?|worn|wear|wore|put on) """ +
+            """(?:my |the |that |this |those |these )?(.+?)(?:\?|$)"""
     )
 
-    val DAYS_PATTERN = Regex("""(\d+)\s*(days?|weeks?)\b""")
+    internal const val COUNT_WORDS = "a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
+    private val DAYS_PER_UNIT = mapOf("day" to 1, "week" to 7, "fortnight" to 14, "month" to 30, "year" to 365)
+
+    private val DAYS_PATTERN = Regex("""\b(?:(last|past)\s+)?(?:(\d+|$COUNT_WORDS)\s*)?(day|week|fortnight|month|year)(s?)\b""")
+    private val HALF_PATTERN = Regex("""\bhalf\b""")
+
+    /** Any sign of a period: a number, or a unit, also one [DAYS_PATTERN] doesn't know ("5 weekdays"). */
+    private val PERIOD_SIGN_PATTERN =
+        Regex("""\d|\b(?:hour|day|night|weekday|weekend|week|fortnight|month|quarter|season|year|decade)s?\b""")
+
+    private const val WEEKDAYS = "monday|tuesday|wednesday|thursday|friday|saturday|sunday"
+    private const val MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
+    private const val SEASONS = "spring|summer|fall|autumn|winter|season"
+
+    private val PERIOD_PATTERN = Regex(
+        """\b(?:days|(?:\d+|a|an|one|per|every|this|last) day|weeks?|weekend|fortnight|months?|years?|since|yesterday|ago|night|$WEEKDAYS)\b|""" +
+            """\b(?:in|on|during|last|this|since|over|for|of) (?:the )?(?:$MONTHS|$SEASONS)\b|\b(?:$MONTHS) \d|\d{4}-\d{2}|\b(?:19|20)\d{2}\b"""
+    )
+
+    private val UNCOUNTABLE_PERIOD_PATTERN = Regex(
+        """\bsince\b|\bthis (?:week|month|year)\b|\b(?:in|during|last|this|all|over) (?:the )?(?:$MONTHS|$SEASONS)\b|\b(?:19|20)\d{2}\b"""
+    )
+
+    private val NOT_WORN_PATTERN = Regex("""\b(?:haven'?t|have i not|not) (?:i )?worn\b|\bunworn\b""")
+
+    /** What can follow "most worn" when all pieces are meant: nothing, or a word for any piece. */
+    private const val ANY_PIECE = "items?|things?|pieces?|garments?|articles?|clothes|clothing"
+    private val MOST_WORN_OF_PATTERN = Regex("""\bmost[- ](?:frequently )?worn (?!(?:$ANY_PIECE|in|of|by)\b)[a-z]""")
+    private val WHICH_KIND_PATTERN = Regex("""\b(?:which|what) (?!(?:$ANY_PIECE|one|is|are|do|did|have|has|of|was|gets?)\b)[a-z]+(?: [a-z]+)? (?:do|did|have) i\b""")
+
+    private val ADVICE_PATTERN = Regex("""\bshould (?:i|you|one) (?:never |not )?(?:wear|do)\b|\bhow (?:often|many times)\b.*\bshould\b""")
+    // Near the start: "what do i wear the most, and how many times?" is still about the most worn.
+    private val HOW_OFTEN_PATTERN = Regex("""^.{0,16}\bhow (?:often|many times)\b""")
+    private val PLAIN_WORN_ON_PATTERN = Regex("""^what (?:did i wear|was i wearing) [^,.;]{3,30}$""")
+
+    private val WEAR_PATTERN = Regex("""\b(?:worn|wore|wear|wears|wearing|put on|used)\b""")
+    private val NEGATIVE_PATTERN = Regex("""n'?t\b|\b(?:not|no|never|none|nothing|without|zero|yet|unworn|unused|overdue|neglect\w*|ignor\w*|forg\w*|tags?)\b""")
+
+    /** Words that point at something said before, or are no name. */
+    private val NOT_A_NAME = Regex("""(?:it|this|that|them|these|those|one|ones|most|least|both|all|any|something|anything|everything|out|more|a lot)\b.*""")
+    private val AFTER_THE_NAME = Regex("""[\s,]+(?:lol|please|pls|thanks|so far|in total|total|altogether|ever|now|yet|before|have|has|had|got|gotten)$""")
 
     // Anchored at ^ so only the leading "what" is checked against the 15-char gap limit.
     // Without the anchor, containsMatchIn() would find a second "what" mid-sentence
@@ -31,19 +72,60 @@ internal object ChatRouterPatterns {
      */
     fun matchItemName(lower: String): String? {
         val match = ITEM_NAME_PATTERN.find(lower) ?: return null
-        return match.groupValues[1].trim().removeSuffix("?").trim().takeIf { it.isNotBlank() }
+        var name = match.groupValues[1].trim().trimEnd('.', '!', ',').trim()
+        while (true) name = AFTER_THE_NAME.replace(name, "").takeIf { it != name } ?: break
+        return name.takeIf { it.isNotBlank() && !NOT_A_NAME.matches(it) }
     }
 
     /**
-     * Extracts a day count from a not-worn-since query.
-     * Converts "2 weeks" → 14. Returns null for "lately"/"recently".
+     * Extracts a day count from a not-worn-since query: "2 weeks" → 14, "a month" and "the last
+     * month" → 30. Returns null when there is none ("lately") and when it can't be read as a whole:
+     * [mentionsUncountablePeriod] tells the two apart.
      */
     fun parseDays(lower: String): Int? {
-        val match = DAYS_PATTERN.find(lower) ?: return null
-        val count = match.groupValues[1].toIntOrNull() ?: return null
-        val unit = match.groupValues[2]
-        return if ("week" in unit) count * 7 else count
+        // One period only: "a year and two months" is not a year.
+        val match = DAYS_PATTERN.findAll(lower.replace("these days", "")).singleOrNull() ?: return null
+        if (HALF_PATTERN.containsMatchIn(lower)) return null
+        val (last, count, unit, plural) = match.destructured
+        val number = when {
+            count.isNotEmpty() -> parseCount(count) ?: return null
+            last.isNotEmpty() && plural.isEmpty() -> 1
+            else -> return null
+        }
+        // More than a few decades is a typo, or a number too big to count back.
+        return (number.toLong() * DAYS_PER_UNIT.getValue(unit)).takeIf { it in 1..20_000 }?.toInt()
     }
+
+    /** "3" → 3, "three" → 3, "a" → 1; null for a number too big to be one. [count] is digits or one of [COUNT_WORDS]. */
+    internal fun parseCount(count: String): Int? =
+        if (count[0].isDigit()) count.toIntOrNull() else COUNT_WORDS.split("|").indexOf(count).minus(1).coerceAtLeast(1)
+
+    /** Whether the question is about some time, and not simply about all of it. */
+    fun mentionsPeriod(lower: String): Boolean = PERIOD_PATTERN.containsMatchIn(lower)
+
+    /** Whether it names a period that can't be counted back from today: "since March", "this winter", "a couple of weeks". */
+    fun mentionsUncountablePeriod(lower: String): Boolean =
+        UNCOUNTABLE_PERIOD_PATTERN.containsMatchIn(lower) ||
+            (PERIOD_SIGN_PATTERN.containsMatchIn(lower.replace("these days", "")) && parseDays(lower) == null)
+
+    /** Whether advice is asked for ("what should I wear"), which no fact about the wardrobe answers. */
+    fun asksForAdvice(lower: String): Boolean = ADVICE_PATTERN.containsMatchIn(lower)
+
+    /** Whether a number of times is asked for, so only a wear count can be the answer. */
+    fun asksHowOften(lower: String): Boolean = HOW_OFTEN_PATTERN.containsMatchIn(lower)
+
+    /** Whether it plainly asks what was worn, and nothing else; the date still has to be read. */
+    fun plainlyAsksWhatIWore(lower: String): Boolean = PLAIN_WORN_ON_PATTERN.containsMatchIn(lower) && " with" !in lower
+
+    /**
+     * Whether it asks what *was* worn: a form of "wear" and nothing that turns it around. The
+     * classifier hardly tells "what have I worn lately" from "what haven't I worn lately".
+     */
+    fun asksWhatWasWorn(lower: String): Boolean = WEAR_PATTERN.containsMatchIn(lower) && !NEGATIVE_PATTERN.containsMatchIn(lower)
+
+    /** Whether "most worn" is about one kind of clothes ("my most worn shirt", "which shoes do I wear most"). */
+    fun asksMostWornOfAKind(lower: String): Boolean =
+        MOST_WORN_OF_PATTERN.containsMatchIn(lower) || WHICH_KIND_PATTERN.containsMatchIn(lower)
 
     fun matchesWoreOnInterrogative(lower: String): Boolean =
         WORE_ON_INTERROGATIVE_PATTERN.containsMatchIn(lower)
@@ -52,7 +134,6 @@ internal object ChatRouterPatterns {
         NEVER_WORN_PATTERN.containsMatchIn(lower)
 
     fun matchesNotWornSince(lower: String): Boolean =
-        ("haven't worn" in lower || "havent worn" in lower ||
-         "not worn" in lower || "unworn" in lower) &&
+        NOT_WORN_PATTERN.containsMatchIn(lower) &&
         (DAYS_PATTERN.containsMatchIn(lower) || "lately" in lower || "recently" in lower)
 }
