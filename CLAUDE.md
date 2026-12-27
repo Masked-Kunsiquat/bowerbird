@@ -87,7 +87,7 @@ Test rules and anything that could lose or expose data thoroughly. For a screen,
 
 Coverage (#75) is a report, never a gate: Kover (applied to every KMP module from the root `build.gradle.kts`, with generated code and the test fixtures excluded) merges the JVM tests into `./gradlew :koverHtmlReport :koverXmlReport` (`build/reports/kover/`), and `python -I tools/coverage_summary.py build/reports/kover/report.xml` prints the per-module table. CI's `test` job writes that table to the run summary and uploads the report as the `coverage` artifact. Add no verify rules or thresholds.
 
-CI runs only the checks of the app a PR changes: `tools/changed_apps.sh` decides (`hangr/` is hangr's, everything else Lattice's), and a push to `main` checks both. The required checks `android` and `ios-compile` always report, so never put a path filter on their workflows.
+CI runs only the checks of the app a PR changes: `tools/changed_apps.sh` decides (`hangr/` is hangr's, everything else Lattice's), and a push to `main` checks both. The required checks `android`, `ios-compile` and `hangr` always report, so never put a path filter on their workflows.
 
 CI (`ci.yml`) also runs Kover's report; `ios-compile.yml` runs `iosCompileCheck` (add `-Pkotlin.native.enableKlibsCrossCompilation=true` locally). A new module is added to the list above.
 

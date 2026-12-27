@@ -151,7 +151,7 @@ private fun AppContent(
     LaunchedEffect(shortcut) {
         val pending = shortcut ?: return@LaunchedEffect
         navController.navigate(pending.shortcut.destination()) {
-            popUpTo(navController.graph.startDestinationId) { inclusive = false }
+            popUpTo<ClosetDestination> { inclusive = false }
             launchSingleTop = true
         }
         onShortcutConsumed()
@@ -168,7 +168,7 @@ private fun AppContent(
                     currentDestination = currentDestination,
                     onNavigate = { destination ->
                         navController.navigate(destination) {
-                            popUpTo(navController.graph.startDestinationId) {
+                            popUpTo<ClosetDestination> {
                                 saveState = true
                             }
                             launchSingleTop = true
@@ -207,7 +207,7 @@ private fun AppContent(
                     onEdit = { itemId -> navController.navigate(EditClothingDestination(itemId)) },
                     onNavigateToJournal = { date ->
                         navController.navigate(JournalRoute(initialDate = date)) {
-                            popUpTo(navController.graph.startDestinationId) { saveState = true }
+                            popUpTo<ClosetDestination> { saveState = true }
                             launchSingleTop = true
                             restoreState = false
                         }
