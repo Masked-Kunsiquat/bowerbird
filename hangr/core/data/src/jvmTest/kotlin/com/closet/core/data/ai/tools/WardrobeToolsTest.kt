@@ -30,6 +30,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -457,6 +458,32 @@ class WardrobeToolsTest {
         assertEquals(1, r.obj()["match_every_word"]!!.jsonPrimitive.int)
         assertNull(r.note())
         assertEquals(listOf(overcoatId), search(buildJsonObject { put("query", "overcoats") }).itemIdsInJson())
+    }
+
+    @Test
+    fun scarvesFindTheScarf() {
+        val scarfId = runBlocking { insertItem("Striped wrap", "Accessories", "Scarf", listOf("Brown")) }
+        assertEquals(listOf(scarfId), search(buildJsonObject { put("category", "scarves") }).itemIdsInJson())
+        // Only its subcategory says so: the text ranking alone finds nothing.
+        val r = search(buildJsonObject { put("query", "scarves") })
+        assertEquals(listOf(scarfId), r.itemIdsInJson())
+        assertEquals(1, r.obj()["match_every_word"]!!.jsonPrimitive.int)
+    }
+
+    @Test
+    fun aWordForAnotherCategoryBeatsAnEverydayWord() {
+        assertTrue("Unknown category 'gym bag'" in search(buildJsonObject { put("category", "gym bag") }).toString())
+        assertFalse("Unknown category" in search(buildJsonObject { put("category", "gym clothes") }).toString())
+    }
+
+    @Test
+    fun everyWordOfTheQueryComesBeforeATaggedColor() {
+        val mentionedId = runBlocking {
+            insertItem("Quilted wrap", "Accessories", "Belt", listOf("Red"))
+            insertItem("Lined wrap", "Accessories", "Belt", listOf("Brown"), description = "A teal quilted lined wrap")
+        }
+        val r = search(buildJsonObject { put("query", "quilted lined"); put("colors", strings("red", "teal")); put("limit", 1) })
+        assertEquals(listOf(mentionedId), r.itemIdsInJson())
     }
 
     @Test

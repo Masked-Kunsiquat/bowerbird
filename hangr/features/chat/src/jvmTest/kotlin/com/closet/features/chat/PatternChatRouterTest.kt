@@ -132,6 +132,14 @@ class PatternChatRouterTest {
         isUnrouted(ChatIntent.NOT_WORN_SINCE, "What haven't I worn in 5 weekdays?")
         isUnrouted(ChatIntent.NOT_WORN_SINCE, "What haven't I worn in 2147483648 months?")
         isUnrouted(ChatIntent.ITEM_COUNT, "How many items did I wear last week?")
+        // About some of the clothes only.
+        isUnrouted(ChatIntent.NOT_WORN_SINCE, "Which shoes haven't I worn in 30 days?")
+        isUnrouted(ChatIntent.NEVER_WORN, "Which dresses have I never worn?")
+        isUnrouted(ChatIntent.NEVER_WORN, "Is there anything black I've never worn?")
+        isUnrouted(ChatIntent.ITEM_COUNT, "How many scarves do I own?")
+        isUnrouted(ChatIntent.ITEM_COUNT, "How many winter clothes do I have?")
+        isUnrouted(ChatIntent.NEEDS_WASH, "Are any of my work clothes dirty?")
+        isUnrouted(null, "How many clothes do I have for the gym?")
         // Whatever the classifier says.
         isUnrouted(ChatIntent.NEEDS_WASH, "How often should I do laundry?")
         isUnrouted(ChatIntent.MOST_WORN, "How many times did I wear it?")

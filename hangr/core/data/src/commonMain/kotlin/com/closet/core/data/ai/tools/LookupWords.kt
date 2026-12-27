@@ -21,7 +21,10 @@ private val OCCASION_ALIASES = mapOf(
 internal fun stems(text: String): List<String> =
     text.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }.map(::stem)
 
-private fun stem(word: String): String = when {
+/** Plurals the endings below get wrong. A rule for "-ves" would break "olives" and "gloves". */
+private val IRREGULAR_PLURALS = mapOf("scarves" to "scarf")
+
+private fun stem(word: String): String = IRREGULAR_PLURALS[word] ?: when {
     word.length <= 3 || word.endsWith("ss") -> word
     word.endsWith("ies") -> word.dropLast(3) + "y"
     word.endsWith("ie") -> word.dropLast(2) + "y"
@@ -37,6 +40,10 @@ internal fun saysName(value: String, name: String): Boolean {
 }
 
 internal fun categoryAlias(value: String): String? = alias(value, CATEGORY_ALIASES)
+
+/** Whether one word of [value] is itself one of [names]: the "bag" in "gym bag". */
+internal fun namesOneOf(value: String, names: List<String>): Boolean =
+    stems(value).any { word -> names.any { saysName(word, it) } }
 
 internal fun occasionAlias(value: String): String? = alias(value, OCCASION_ALIASES)
 

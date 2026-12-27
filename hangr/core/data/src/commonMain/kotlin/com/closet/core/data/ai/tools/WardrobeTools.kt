@@ -221,7 +221,13 @@ private class LookupResolver(private val lookupDao: LookupDao) {
             ?.let { return Resolved.Ok(CategoryFilter(it.name)) }
         subs.firstOrNull { saysName(value, it.first) }
             ?.let { return Resolved.Ok(CategoryFilter(it.second, it.first)) }
+        // "gym bag" is not Activewear: a word that names something else beats an everyday word.
         categoryAlias(value)?.let { alias -> categories.firstOrNull { it.name == alias } }
+            ?.takeIf { found ->
+                val others = categories.map { it.name }.filter { it != found.name } +
+                    subs.filter { it.second != found.name }.map { it.first }
+                !namesOneOf(value, others)
+            }
             ?.let { return Resolved.Ok(CategoryFilter(it.name)) }
         return Resolved.Bad(
             errorResult("Unknown category '$value'.", categories.map { it.name } + subs.map { it.first }),
@@ -347,13 +353,18 @@ class SearchItemsTool(
 
         val query = args.string("query")
         val everyWord = query?.let { q -> filtered.filter { it.hasEveryWord(q) }.map { it.item.id }.toSet() }.orEmpty()
-        // Ranking returns every item, near or far: the ones that have all the words come first.
-        val ranked = query?.let { rank(it, filtered) }?.sortedByDescending { it.item.id in everyWord } ?: filtered
-        // Tagged matches first, then description-only; each group keeps its ranking order.
-        val ordered = if (colors == null) ranked else {
-            val (tagged, described) = ranked.partition { matchKind[it.item.id] == MATCH_TAGGED }
-            tagged + described
-        }
+        // Ranking by text can miss an item whose category is what matched.
+        val ranked = query?.let { q ->
+            val found = rank(q, filtered)
+            val foundIds = found.map { it.item.id }.toSet()
+            found + filtered.filter { it.item.id in everyWord && it.item.id !in foundIds }
+        } ?: filtered
+        // Items with every word of the query come first, then items tagged with the color before
+        // those that only mention it; within that the ranking order stays.
+        val ordered = ranked.sortedWith(
+            compareByDescending<ClothingItemDetail> { it.item.id in everyWord }
+                .thenByDescending { matchKind[it.item.id] == MATCH_TAGGED },
+        )
         return clothingDao.itemsResult(
             ordered.take(limit),
             when {

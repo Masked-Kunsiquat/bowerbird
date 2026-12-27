@@ -34,7 +34,7 @@ import kotlinx.datetime.minus
  *
  * The item, date or period is read from the text by strict rules. When the kind isn't certain, a
  * detail can't be read, or the question asks for something narrower than the answer would say (a
- * month, "my most worn *jeans*"), [ChatRouter.RouterResult.Unrouted] is returned and the caller
+ * month, "my most worn *jeans*", "which *shoes* have I never worn"), [ChatRouter.RouterResult.Unrouted] is returned and the caller
  * falls through to RAG: a wrong instant answer is worse than none.
  */
 class PatternChatRouter(
@@ -61,18 +61,20 @@ class PatternChatRouter(
             intent = ChatIntent.NONE
         }
         val period = ChatRouterPatterns.mentionsPeriod(lower)
+        val aKind = ChatRouterPatterns.asksAboutAKind(lower)
+        val narrowed = period || aKind
 
         return when (intent) {
             ChatIntent.NONE           -> ChatRouter.RouterResult.Unrouted
-            ChatIntent.NOT_WORN_SINCE -> routeNotWornSince(lower)
+            // These answers are about all the clothes, and all but the first about all time.
+            ChatIntent.NOT_WORN_SINCE -> if (aKind) ChatRouter.RouterResult.Unrouted else routeNotWornSince(lower)
             ChatIntent.WORN_ON        -> routeWornOn(lower)
             // "What did I wear last Friday?" is about a day, "… last month" about neither.
             ChatIntent.LAST_OUTFIT    -> if (period) routeWornOn(lower) else routeLastOutfit()
-            // These answers are about all time.
             ChatIntent.WEAR_COUNT     -> if (period) ChatRouter.RouterResult.Unrouted else routeWearCount(lower)
-            ChatIntent.NEVER_WORN     -> if (period) ChatRouter.RouterResult.Unrouted else routeNeverWorn()
-            ChatIntent.ITEM_COUNT     -> if (period) ChatRouter.RouterResult.Unrouted else routeItemCount()
-            ChatIntent.NEEDS_WASH     -> if (period) ChatRouter.RouterResult.Unrouted else routeNeedsWash()
+            ChatIntent.NEVER_WORN     -> if (narrowed) ChatRouter.RouterResult.Unrouted else routeNeverWorn()
+            ChatIntent.ITEM_COUNT     -> if (narrowed) ChatRouter.RouterResult.Unrouted else routeItemCount()
+            ChatIntent.NEEDS_WASH     -> if (narrowed) ChatRouter.RouterResult.Unrouted else routeNeedsWash()
             ChatIntent.MOST_WORN      ->
                 if (period || ChatRouterPatterns.asksMostWornOfAKind(lower)) ChatRouter.RouterResult.Unrouted else routeMostWorn()
         }
