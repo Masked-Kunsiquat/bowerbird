@@ -20,6 +20,10 @@ private class FakeLanguageDetector(private val english: Boolean) : LanguageDetec
     }
 }
 
+private class FakeClassifier(private val intent: ChatIntent?) : ChatIntentClassifier {
+    override suspend fun classify(message: String) = intent
+}
+
 class PatternChatRouterTest {
     private val clock = FixedAppClock(kotlin.time.Instant.parse("2031-06-15T12:00:00Z"))
     private val clothingDao = mockk<ClothingDao>()
@@ -27,7 +31,7 @@ class PatternChatRouterTest {
 
     @Test fun nonEnglishMessage_isUnrouted_andTouchesNoDao() = runTest {
         val detector = FakeLanguageDetector(english = false)
-        val router = PatternChatRouter(clothingDao, logDao, RegexChatDateParser(clock), detector, clock)
+        val router = PatternChatRouter(clothingDao, logDao, RegexChatDateParser(clock), detector, clock, FakeClassifier(null))
         assertEquals(ChatRouter.RouterResult.Unrouted, router.route("¿Cuántas prendas tengo?"))
         assertEquals(listOf("¿Cuántas prendas tengo?"), detector.seen) // original text, not lowercased
         confirmVerified(clothingDao, logDao)
@@ -35,7 +39,7 @@ class PatternChatRouterTest {
 
     @Test fun nonEnglishDetector_blocksAMessageThatWouldOtherwiseRoute() = runTest {
         val detector = FakeLanguageDetector(english = false)
-        val router = PatternChatRouter(clothingDao, logDao, RegexChatDateParser(clock), detector, clock)
+        val router = PatternChatRouter(clothingDao, logDao, RegexChatDateParser(clock), detector, clock, FakeClassifier(null))
         assertEquals(ChatRouter.RouterResult.Unrouted, router.route("How many items do I own?"))
         assertEquals(listOf("How many items do I own?"), detector.seen)
         confirmVerified(clothingDao, logDao)
@@ -43,7 +47,7 @@ class PatternChatRouterTest {
 
     @Test fun englishItemCount_isRoutedFromDao() = runTest {
         coEvery { clothingDao.getItemCount() } returns 3
-        val router = PatternChatRouter(clothingDao, logDao, RegexChatDateParser(clock), FakeLanguageDetector(english = true), clock)
+        val router = PatternChatRouter(clothingDao, logDao, RegexChatDateParser(clock), FakeLanguageDetector(english = true), clock, FakeClassifier(null))
         val result = router.route("How many items do I own?") as ChatRouter.RouterResult.Routed
         val stat = result.response as ChatResponse.WithStat
         assertEquals("You have 3 items in your wardrobe.", stat.text)
@@ -52,15 +56,76 @@ class PatternChatRouterTest {
     }
 
     @Test fun englishUnmatchedMessage_isUnrouted() = runTest {
-        val router = PatternChatRouter(clothingDao, logDao, RegexChatDateParser(clock), FakeLanguageDetector(english = true), clock)
+        val router = PatternChatRouter(clothingDao, logDao, RegexChatDateParser(clock), FakeLanguageDetector(english = true), clock, FakeClassifier(null))
         assertEquals(ChatRouter.RouterResult.Unrouted, router.route("Suggest something for a wedding"))
     }
 
     @Test fun notWornSince_usesTheClockDateForTheCutoff() = runTest {
         coEvery { clothingDao.getItemsNotWornSince(any()) } returns emptyList()
-        val router = PatternChatRouter(clothingDao, logDao, RegexChatDateParser(clock), FakeLanguageDetector(english = true), clock)
+        val router = PatternChatRouter(clothingDao, logDao, RegexChatDateParser(clock), FakeLanguageDetector(english = true), clock, FakeClassifier(null))
         router.route("Show clothes I haven't worn in 30 days")
         // 30 days before 2031-06-15
+        coVerify { clothingDao.getItemsNotWornSince("2031-05-16") }
+    }
+
+    // ─── With the classifier ──────────────────────────────────────────────────
+
+    private fun router(intent: ChatIntent?) =
+        PatternChatRouter(clothingDao, logDao, RegexChatDateParser(clock), FakeLanguageDetector(english = true), clock, FakeClassifier(intent))
+
+    private suspend fun isUnrouted(intent: ChatIntent?, message: String) {
+        assertEquals(ChatRouter.RouterResult.Unrouted, router(intent).route(message), message)
+        confirmVerified(clothingDao, logDao)
+    }
+
+    @Test fun theClassifierDecides_alsoWithoutAnyPatternWord() = runTest {
+        coEvery { clothingDao.getItemCount() } returns 3
+        val result = router(ChatIntent.ITEM_COUNT).route("wardrobe size?") as ChatRouter.RouterResult.Routed
+        assertEquals("3 items", (result.response as ChatResponse.WithStat).value)
+    }
+
+    @Test fun theClassifiersNone_isNotOverruledByAPattern() = runTest {
+        isUnrouted(ChatIntent.NONE, "How often should I do laundry?")
+    }
+
+    @Test fun lastFriday_isThatDay_notTheLastOutfit() = runTest {
+        coEvery { logDao.getLogsForDateOnce(any()) } returns emptyList()
+        val intents = listOf(ChatIntent.LAST_OUTFIT, ChatIntent.WORN_ON, ChatIntent.NONE, null)
+        for (intent in intents) router(intent).route("What did I wear last Friday?")
+        coVerify(exactly = 4) { logDao.getLogsForDateOnce("2031-06-13") }
+        confirmVerified(clothingDao, logDao)
+    }
+
+    @Test fun whatTheAnswerWouldNotSay_isUnrouted() = runTest {
+        isUnrouted(ChatIntent.LAST_OUTFIT, "What did I wear last month?")
+        isUnrouted(ChatIntent.WORN_ON, "What did I wear in April 2026?")
+        isUnrouted(ChatIntent.WORN_ON, "What should I wear on 2031-06-20?")
+        isUnrouted(ChatIntent.WEAR_COUNT, "How many times did I wear it?")
+        isUnrouted(ChatIntent.WEAR_COUNT, "How many times a week should I wear jeans?")
+        isUnrouted(ChatIntent.WEAR_COUNT, "How many times have I worn my jeans this month?")
+        isUnrouted(ChatIntent.MOST_WORN, "What's my most worn shirt?")
+        isUnrouted(ChatIntent.NOT_WORN_SINCE, "What haven't I worn since March?")
+        isUnrouted(ChatIntent.NOT_WORN_SINCE, "What haven't I worn in the last couple of weeks?")
+        isUnrouted(ChatIntent.NOT_WORN_SINCE, "What haven't I worn in 5 weekdays?")
+        isUnrouted(ChatIntent.NOT_WORN_SINCE, "What haven't I worn in 2147483648 months?")
+        isUnrouted(ChatIntent.ITEM_COUNT, "How many items did I wear last week?")
+        // Whatever the classifier says.
+        isUnrouted(ChatIntent.NEEDS_WASH, "How often should I do laundry?")
+        isUnrouted(ChatIntent.MOST_WORN, "How many times did I wear it?")
+        isUnrouted(ChatIntent.MOST_WORN, "hey, how many times did I wear it?")
+        isUnrouted(ChatIntent.WORN_ON, "What should I wear on Friday?")
+        isUnrouted(ChatIntent.NONE, "What did I wear with my boots on Friday?")
+        isUnrouted(ChatIntent.NOT_WORN_SINCE, "What have I worn lately?")
+        isUnrouted(ChatIntent.NEVER_WORN, "What have I worn at least once?")
+        // The same without the classifier.
+        isUnrouted(null, "How often should I do laundry?")
+        isUnrouted(null, "How many times did I wear it?")
+        isUnrouted(null, "What goes with my most worn jeans?")
+    }
+
+    @Test fun lately_isThirtyDays_alsoWithACurlyApostrophe() = runTest {
+        coEvery { clothingDao.getItemsNotWornSince(any()) } returns emptyList()
+        router(null).route("What haven\u2019t I worn lately?")
         coVerify { clothingDao.getItemsNotWornSince("2031-05-16") }
     }
 }

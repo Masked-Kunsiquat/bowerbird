@@ -139,6 +139,20 @@ fun RoomDatabase.Builder<ClothingDatabase>.configureClosetDatabase(): RoomDataba
         })
 
 /**
+ * Opens the database this builder is for the way the app does, with its migrations and Room's check of
+ * every table, and closes it again with everything in the one file. Throws when the app couldn't use it.
+ */
+suspend fun RoomDatabase.Builder<ClothingDatabase>.openOnce() {
+    val database = build()
+    try {
+        database.databaseVersion()
+        database.checkpointWal()
+    } finally {
+        database.close()
+    }
+}
+
+/**
  * Creates SQLite triggers to enforce consistency between categories and subcategories.
  * 1. Ensures both category_id and subcategory_id are either both NULL or both NOT NULL.
  * 2. Verifies that a selected subcategory actually belongs to the selected parent category.

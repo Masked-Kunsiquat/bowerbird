@@ -3,179 +3,113 @@ package com.closet.backup
 import android.content.Context
 import android.net.Uri
 import com.closet.core.data.ClothingDatabase
-import com.closet.core.data.closeAndReset
-import com.closet.core.data.getDatabase
+import com.closet.core.data.builderFor
+import com.closet.core.data.checkedSchemaVersion
+import com.closet.core.data.openOnce
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import timber.log.Timber
-import java.io.File
-import java.util.zip.ZipInputStream
 
 /**
- * Handles the restore operation from a `.hangr` backup archive.
+ * Prepares a restore from a `.hangr` backup: unpacks it, checks that it is complete and sound, and
+ * commits it. Nothing of the wardrobe in use changes here. The caller restarts the process, and
+ * `ClosetApp` puts the files in place before anything opens them ([RestoreSwap.finish]).
  *
- * Restore order:
- * 1. Unzip the archive to `filesDir/restore_temp/`
- * 2. Read and validate `manifest.json` (reject if schema version is newer than the app)
- * 3. Close Room DB and delete WAL sidecar files
- * 4. Overwrite `closet.db` with the restored copy
- * 5. Reopen Room DB — triggers any pending migrations automatically
- * 6. Replace `closet_images/` with the restored images (full replacement)
- * 7. Overwrite DataStore preference files
- * 8. Delete `filesDir/restore_temp/`
- * 9. Return [kotlin.Result] success — caller must restart the process for the refreshed DB and
- *    DataStore instances to take effect across all Koin singletons
- *
- * API keys are device-locked and are never in the backup; the "re-enter keys" banner is
- * shown by the UI layer after a successful restore.
+ * API keys are locked to the device and are never in a backup; the screen says to enter them again.
  */
 class RestoreRepository(
     private val context: Context,
-    private val database: ClothingDatabase,
     private val json: Json,
 ) {
-
-    companion object {
-        private const val DB_NAME = "closet.db"
-        private const val IMAGES_DIR_NAME = "closet_images"
-        private val PREF_STORE_NAMES = listOf("closet_prefs", "ai_prefs", "weather_prefs")
-        private const val TEMP_DIR_NAME = "restore_temp"
-        private const val TAG = "RestoreRepository"
+    /** Success means the backup is ready to be put in place by a restart. [onProgress] is called on IO. */
+    suspend fun restore(sourceUri: Uri, onProgress: (BackupProgress) -> Unit): Result<Unit> {
+        val swap = restoreSwap(context)
+        var committed = false
+        // One at a time: they unpack into the same folder.
+        if (!running.tryLock()) return Result.failure(Exception("Another restore is still running"))
+        return try {
+            withContext(Dispatchers.IO) {
+                onProgress(BackupProgress.Running("Unpacking backup", 0, 0))
+                val backup = context.contentResolver.openInputStream(sourceUri) ?: throw Exception("Could not open backup file")
+                backup.use { swap.unpack(it) }
+                onProgress(BackupProgress.Running("Checking backup", 0, 0))
+                checkBackup(swap.unpacked, json, ClothingDatabase.VERSION, ::checkedSchemaVersion)
+                openLikeTheApp(File(swap.unpacked, RestoreSwap.DATABASE))
+                ensureActive()
+                swap.commit()
+                committed = true
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            // Canceled just after the commit: the wardrobe stays as it is. An earlier restore that waits
+            // for the restart is not this one's to undo.
+            if (committed) swap.discard()
+            throw e
+        } catch (e: Exception) {
+            Timber.tag("RestoreRepository").e(e, "Restore failed")
+            Result.failure(e)
+        } finally {
+            // Gone already when it was committed.
+            swap.unpacked.deleteRecursively()
+            running.unlock()
+        }
     }
 
     /**
-     * Restores a complete backup from [sourceUri].
-     *
-     * @param sourceUri SAF URI of the `.hangr` ZIP to restore from.
-     * @param onProgress Progress callback — called on the IO dispatcher.
-     * @return [Result.success] on completion. Caller is responsible for restarting the process.
+     * Opens the unpacked [database] as the app will after the restart, so one it can't use (tables
+     * missing, a migration that fails) is refused while the old wardrobe is still there. It is
+     * upgraded on the way.
      */
-    suspend fun restore(sourceUri: Uri, onProgress: (BackupProgress) -> Unit): Result<Unit> =
-        withContext(Dispatchers.IO) {
-            val tempDir = File(context.filesDir, TEMP_DIR_NAME)
-            try {
-                tempDir.deleteRecursively()
-                tempDir.mkdirs()
-
-                // 1. Unzip archive to restore_temp/
-                onProgress(BackupProgress.Running("Unpacking backup", 0, 0))
-                unzip(sourceUri, tempDir)
-
-                // 2. Validate manifest
-                onProgress(BackupProgress.Running("Validating backup", 0, 0))
-                val manifestFile = File(tempDir, "manifest.json")
-                if (!manifestFile.exists()) {
-                    return@withContext Result.failure(Exception("Invalid backup: manifest.json not found"))
-                }
-                val manifest = json.decodeFromString<BackupManifest>(manifestFile.readText())
-                val currentVersion = database.databaseVersion()
-                if (manifest.schemaVersion > currentVersion) {
-                    return@withContext Result.failure(
-                        Exception(
-                            "Backup was created with a newer version of the app " +
-                                "(backup schema ${manifest.schemaVersion}, app schema $currentVersion). " +
-                                "Update the app to restore this backup."
-                        )
-                    )
-                }
-
-                // 3. Close Room DB and remove WAL sidecar files
-                onProgress(BackupProgress.Running("Closing database", 0, 0))
-                ClothingDatabase.closeAndReset()
-                val dbFile = context.getDatabasePath(DB_NAME)
-                File(dbFile.path + "-wal").delete()
-                File(dbFile.path + "-shm").delete()
-
-                // 4. Overwrite closet.db
-                onProgress(BackupProgress.Running("Restoring database", 0, 1))
-                val restoredDb = File(tempDir, DB_NAME)
-                if (!restoredDb.exists()) {
-                    return@withContext Result.failure(Exception("Invalid backup: closet.db not found"))
-                }
-                dbFile.parentFile?.mkdirs()
-                restoredDb.copyTo(dbFile, overwrite = true)
-                onProgress(BackupProgress.Running("Restoring database", 1, 1))
-
-                // 5. Reopen DB — Room runs any pending migrations automatically
-                onProgress(BackupProgress.Running("Running migrations", 0, 0))
-                ClothingDatabase.getDatabase(context)
-
-                // 6. Replace images (full replacement — DB and images must stay in sync)
-                val imagesSrc = File(tempDir, "images")
-                val imagesDest = File(context.filesDir, IMAGES_DIR_NAME)
-                imagesDest.deleteRecursively()
-                imagesDest.mkdirs()
-                val imageFiles = imagesSrc.listFiles()?.filter { it.isFile } ?: emptyList()
-                imageFiles.forEachIndexed { index, file ->
-                    onProgress(BackupProgress.Running("Restoring images", index, imageFiles.size))
-                    file.copyTo(File(imagesDest, file.name), overwrite = true)
-                }
-                onProgress(BackupProgress.Running("Restoring images", imageFiles.size, imageFiles.size))
-
-                // 7. Overwrite DataStore preference files.
-                // Note: copying .preferences_pb files on disk does NOT invalidate the in-memory
-                // DataStore caches held by Koin singletons (closet_prefs, ai_prefs, weather_prefs).
-                // A full process restart is required for the restored prefs to take effect —
-                // BackupScreen shows a non-dismissable restart dialog after this step completes.
-                val datastoreDir = File(context.filesDir, "datastore").also { it.mkdirs() }
-                val prefsSrc = File(tempDir, "prefs")
-                PREF_STORE_NAMES.forEach { name ->
-                    val src = File(prefsSrc, "$name.pb")
-                    if (src.exists()) {
-                        src.copyTo(File(datastoreDir, "$name.preferences_pb"), overwrite = true)
-                    } else {
-                        Timber.tag(TAG).w("Preference file not in backup: $name.pb")
-                    }
-                }
-
-                Result.success(Unit)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Timber.tag(TAG).e(e, "Restore failed")
-                Result.failure(e)
-            } finally {
-                tempDir.deleteRecursively()
-            }
+    private suspend fun openLikeTheApp(database: File) {
+        try {
+            ClothingDatabase.builderFor(context, database.path).openOnce()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw Exception("Invalid backup: hangr can't open its database", e)
         }
+        if (File(database.path + "-wal").length() > 0) throw Exception("The backup's database could not be prepared")
+    }
 
-    /**
-     * Unzips [sourceUri] into [destDir]. Uses canonical-path comparison to ensure every
-     * extracted file lands inside [destDir], guarding against path-traversal attacks
-     * regardless of `..` encoding or leading separators in the entry name.
-     */
-    private fun unzip(sourceUri: Uri, destDir: File) {
-        val destDirCanonical = destDir.canonicalFile
-        context.contentResolver.openInputStream(sourceUri)?.use { inputStream ->
-            ZipInputStream(inputStream).use { zis ->
-                var entry = zis.nextEntry
-                while (entry != null) {
-                    // Strip any leading separators so File(destDir, name) always resolves
-                    // relative to destDir, even for entries like "/etc/passwd".
-                    val sanitizedName = entry.name.trimStart('/', '\\')
-                    val outFile = File(destDir, sanitizedName)
-                    val outFileCanonical = outFile.canonicalFile
-                    val isInsideDest = outFileCanonical.path.startsWith(
-                        destDirCanonical.path + File.separator
-                    ) || outFileCanonical.path == destDirCanonical.path
-                    if (!isInsideDest) {
-                        Timber.tag(TAG).w("Skipping path-traversal zip entry: ${entry.name}")
-                        zis.closeEntry()
-                        entry = zis.nextEntry
-                        continue
-                    }
-                    if (entry.isDirectory) {
-                        outFile.mkdirs()
-                    } else {
-                        outFile.parentFile?.mkdirs()
-                        outFile.outputStream().use { zis.copyTo(it) }
-                    }
-                    zis.closeEntry()
-                    entry = zis.nextEntry
-                }
-            }
-        } ?: throw Exception("Could not open backup file")
+    private companion object {
+        val running = Mutex()
+    }
+}
+
+/** The app's one [RestoreSwap], over its own files and database. */
+fun restoreSwap(context: Context) = RestoreSwap(context.filesDir, context.getDatabasePath(RestoreSwap.DATABASE))
+
+/**
+ * Throws unless [folder], an unpacked backup, has everything it says it has and this app can open it:
+ * a manifest, a sound database no newer than [appSchema], as many photos as the manifest counted, and
+ * files and folders where they belong.
+ */
+internal fun checkBackup(folder: File, json: Json, appSchema: Int, schemaVersion: (String) -> Int) {
+    val manifestFile = File(folder, "manifest.json")
+    if (!manifestFile.isFile) throw Exception("Invalid backup: manifest.json not found")
+    val manifest = json.decodeFromString<BackupManifest>(manifestFile.readText())
+    val database = File(folder, RestoreSwap.DATABASE)
+    if (!database.isFile) throw Exception("Invalid backup: closet.db not found")
+    val backupSchema = maxOf(manifest.schemaVersion, schemaVersion(database.path))
+    for (suffix in listOf("-wal", "-shm")) File(database.path + suffix).delete()
+    if (backupSchema > appSchema) {
+        throw Exception(
+            "Backup was created with a newer version of the app (backup schema $backupSchema, app schema $appSchema). " +
+                "Update the app to restore this backup.",
+        )
+    }
+    val imageFolder = File(folder, RestoreSwap.IMAGES)
+    val preferences = File(folder, "prefs")
+    if (listOf(imageFolder, preferences).any { it.exists() && !it.isDirectory } || preferences.listFiles().orEmpty().any { !it.isFile }) {
+        throw Exception("Invalid backup: unexpected files")
+    }
+    val images = imageFolder.listFiles().orEmpty().count { it.isFile }
+    if (images < manifest.imageCount) {
+        throw Exception("The backup is incomplete: it has $images of its ${manifest.imageCount} photos.")
     }
 }

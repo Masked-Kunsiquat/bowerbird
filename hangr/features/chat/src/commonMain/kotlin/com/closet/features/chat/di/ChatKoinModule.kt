@@ -1,7 +1,9 @@
 package com.closet.features.chat.di
 
+import com.closet.features.chat.ChatIntentClassifier
 import com.closet.features.chat.ChatRepository
 import com.closet.features.chat.ChatViewModel
+import com.closet.features.chat.EmbeddingChatIntentClassifier
 import com.closet.features.chat.ai.AnthropicChatProvider
 import com.closet.features.chat.ai.ChatAiProviderSelector
 import com.closet.features.chat.ai.GeminiChatProvider
@@ -21,5 +23,6 @@ val chatModule = module {
     singleOf(::OpenAiChatProvider)
     singleOf(::ChatAiProviderSelector)
     singleOf(::ChatRepository)
+    single<ChatIntentClassifier> { EmbeddingChatIntentClassifier(get()) }
     viewModelOf(::ChatViewModel)
 }
