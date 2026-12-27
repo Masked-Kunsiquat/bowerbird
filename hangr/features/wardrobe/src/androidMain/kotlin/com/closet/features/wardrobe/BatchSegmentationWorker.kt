@@ -124,7 +124,16 @@ class BatchSegmentationWorker(
                 var savedPath: String? = null
                 try {
                     savedPath = storageRepository.saveBitmap(masked, UUID.randomUUID().toString())
-                    clothingDao.updateItemImagePath(item.id, savedPath, clock.now())
+                    if (clothingDao.updateItemImagePath(item.id, from = originalPath, savedPath, clock.now()) == 0) {
+                        // Another photo was chosen (or the item deleted) meanwhile: that choice stands.
+                        log.d("BatchSeg: item ${item.id} has another photo by now; its cut-out is dropped")
+                        runCatching { storageRepository.deleteImage(savedPath) }
+                            .onFailure { log.d("BatchSeg: failed to delete unused cut-out $savedPath", it) }
+                        done++
+                        setProgress(workDataOf(KEY_DONE to done, KEY_TOTAL to total))
+                        setForeground(createForegroundInfo(done, total))
+                        continue
+                    }
                 } catch (e: Exception) {
                     // Best-effort cleanup of the orphaned PNG before re-throwing so
                     // the outer catch can count this item as failed.
@@ -143,14 +152,14 @@ class BatchSegmentationWorker(
                 try {
                     if (extractor != null) {
                         val extracted = extractor.extract(masked.toArgbPixels(), masked.width, masked.height)
-                        val replaced = clothingRepository.replaceAutoColors(item.id, extracted)
+                        val replaced = clothingRepository.replaceAutoColors(item.id, extracted, measuredImagePath = savedPath)
                         if (replaced is DataResult.Success && replaced.data) {
                             log.d("BatchSeg: item ${item.id} colours → ${extracted.joinToString { "${it.colorId}:${it.hex}" }}")
                             clothingRepository.revectorizeItem(item.id)
                         } else if (replaced is DataResult.Error) {
                             log.w("BatchSeg: colour write failed for item ${item.id} — ignored", replaced.throwable)
                         } else {
-                            log.d("BatchSeg: item ${item.id} colours left unchanged (user-curated or none extracted)")
+                            log.d("BatchSeg: item ${item.id} colours left unchanged (user-curated, another photo by now, or none extracted)")
                         }
                     }
                 } catch (e: CancellationException) {

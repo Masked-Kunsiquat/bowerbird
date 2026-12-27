@@ -942,6 +942,8 @@ class ClothingFormViewModel(
                         state.selectedOccasionIds.toList(),
                         state.selectedMaterialIds.toList(),
                         state.selectedPatternIds.toList(),
+                        // Likewise the photo: background removal may have replaced its file since.
+                        keepPhoto = state.imagePath == originalImagePath,
                     )
                 } else {
                     clothingRepository.insertItemWithAttributes(

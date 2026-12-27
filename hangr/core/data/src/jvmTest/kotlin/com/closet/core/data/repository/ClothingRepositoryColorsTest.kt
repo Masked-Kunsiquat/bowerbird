@@ -74,7 +74,7 @@ class ClothingRepositoryColorsTest {
         val user = TaggedColor(colorId("Red"))
         repo.updateItemColors(item, listOf(user))
 
-        val result = repo.replaceAutoColors(item, listOf(ExtractedColor(colorId("Navy"), "#1F2A44", 1.0)))
+        val result = repo.replaceAutoColors(item, listOf(ExtractedColor(colorId("Navy"), "#1F2A44", 1.0)), measuredImagePath = null)
 
         assertEquals(false, assertIs<DataResult.Success<Boolean>>(result).data)
         assertEquals(setOf(user.row(item)), rows(item))
@@ -89,7 +89,7 @@ class ClothingRepositoryColorsTest {
             ExtractedColor(colorId("White"), "#F4F4F2", 0.4),
         )
 
-        val result = repo.replaceAutoColors(item, extracted)
+        val result = repo.replaceAutoColors(item, extracted, measuredImagePath = null)
 
         assertEquals(true, assertIs<DataResult.Success<Boolean>>(result).data)
         assertEquals(
@@ -104,7 +104,7 @@ class ClothingRepositoryColorsTest {
         val auto = TaggedColor(colorId("Red"), "#D62B2B", 1.0, ColorSource.AUTO)
         repo.updateItemColors(item, listOf(auto))
 
-        val result = repo.replaceAutoColors(item, emptyList())
+        val result = repo.replaceAutoColors(item, emptyList(), measuredImagePath = null)
 
         assertEquals(false, assertIs<DataResult.Success<Boolean>>(result).data)
         assertEquals(setOf(auto.row(item)), rows(item))
@@ -115,7 +115,7 @@ class ClothingRepositoryColorsTest {
         val item = newItem()
         val extracted = listOf(ExtractedColor(colorId("Olive"), "#6B6B3A", 1.0))
 
-        val result = repo.replaceAutoColors(item, extracted)
+        val result = repo.replaceAutoColors(item, extracted, measuredImagePath = null)
 
         assertEquals(true, assertIs<DataResult.Success<Boolean>>(result).data)
         assertEquals(setOf(ClothingItemColorEntity(item, colorId("Olive"), "#6B6B3A", 1.0, ColorSource.AUTO)), rows(item))
@@ -217,7 +217,7 @@ class ClothingRepositoryColorsTest {
         // The user cleared every colour (#127 review): zero rows, so only the flag records the choice.
         val item = newItem(curated = true)
 
-        val result = repo.replaceAutoColors(item, listOf(ExtractedColor(colorId("Navy"), "#1F2A44", 1.0)))
+        val result = repo.replaceAutoColors(item, listOf(ExtractedColor(colorId("Navy"), "#1F2A44", 1.0)), measuredImagePath = null)
 
         assertEquals(false, assertIs<DataResult.Success<Boolean>>(result).data)
         assertEquals(emptySet(), rows(item))
@@ -229,7 +229,7 @@ class ClothingRepositoryColorsTest {
         val item = newItem()
         val extracted = ExtractedColor(colorId("Navy"), "#1F2A44", 1.0)
 
-        val result = repo.replaceAutoColors(item, listOf(extracted))
+        val result = repo.replaceAutoColors(item, listOf(extracted), measuredImagePath = null)
 
         assertEquals(true, assertIs<DataResult.Success<Boolean>>(result).data)
         assertEquals(setOf(ClothingItemColorEntity(item, extracted.colorId, extracted.hex, extracted.share, ColorSource.AUTO)), rows(item))
@@ -242,7 +242,7 @@ class ClothingRepositoryColorsTest {
         repo.updateItemColors(item, listOf(TaggedColor(colorId("Navy"), "#1F2A44", 1.0, ColorSource.AUTO)))
         assertEquals(true, assertIs<DataResult.Success<Boolean>>(repo.updateColorsAsUser(item, emptyList())).data)
 
-        val result = repo.replaceAutoColors(item, listOf(ExtractedColor(colorId("Navy"), "#1F2A44", 1.0)))
+        val result = repo.replaceAutoColors(item, listOf(ExtractedColor(colorId("Navy"), "#1F2A44", 1.0)), measuredImagePath = null)
 
         assertEquals(false, assertIs<DataResult.Success<Boolean>>(result).data)
         assertEquals(emptySet(), rows(item))
@@ -358,8 +358,8 @@ class ClothingRepositoryColorsTest {
         testDb.db.clothingDao().getClothingItemEntityById(itemId)!!
     }
 
-    private fun save(item: ClothingItemEntity, colors: List<TaggedColor>?): DataResult<Int> = runBlocking {
-        repo.updateItemWithAttributes(item, colors, emptyList(), emptyList(), emptyList(), emptyList())
+    private fun save(item: ClothingItemEntity, colors: List<TaggedColor>?, keepPhoto: Boolean = true): DataResult<Int> = runBlocking {
+        repo.updateItemWithAttributes(item, colors, emptyList(), emptyList(), emptyList(), emptyList(), keepPhoto)
     }
 
     @Test
@@ -394,6 +394,61 @@ class ClothingRepositoryColorsTest {
 
         assertEquals(setOf(user.row(item)), rows(item))
         assertTrue(curated(item))
+    }
+
+    // ─── updateItemWithAttributes and the photo (#248) ─────────────────────────
+
+    private val now = Instant.fromEpochSeconds(1_800_000_000)
+
+    @Test
+    fun `a save that left the photo alone keeps the cut-out and caption written meanwhile`() = runBlocking {
+        val item = newItem(imagePath = "item.jpg")
+        val stale = entity(item) // the edit form loads the item
+        val dao = testDb.db.clothingDao()
+        assertEquals(1, dao.updateItemImagePath(item, from = "item.jpg", "cutout.webp", now))
+        dao.updateImageCaption(item, "a blue shirt", now)
+
+        assertIs<DataResult.Success<Int>>(save(stale.copy(name = "Renamed"), colors = null))
+
+        assertEquals("cutout.webp", entity(item).imagePath)
+        assertEquals("a blue shirt", entity(item).imageCaption)
+        assertEquals("Renamed", entity(item).name)
+    }
+
+    @Test
+    fun `a save with another photo writes it, and removing the photo too`() = runBlocking {
+        val item = newItem(imagePath = "item.jpg")
+
+        assertIs<DataResult.Success<Int>>(save(entity(item).copy(imagePath = "new.jpg", imageCaption = null), null, keepPhoto = false))
+        assertEquals("new.jpg", entity(item).imagePath)
+
+        assertIs<DataResult.Success<Int>>(save(entity(item).copy(imagePath = null), null, keepPhoto = false))
+        assertEquals(null, entity(item).imagePath)
+    }
+
+    @Test
+    fun `a cut-out never replaces a photo chosen while it was made`() = runBlocking {
+        val item = newItem(imagePath = "old.jpg")
+        assertIs<DataResult.Success<Int>>(save(entity(item).copy(imagePath = "new.jpg"), null, keepPhoto = false))
+
+        assertEquals(0, testDb.db.clothingDao().updateItemImagePath(item, from = "old.jpg", "cutout.webp", now))
+
+        assertEquals("new.jpg", entity(item).imagePath)
+    }
+
+    @Test
+    fun `colors measured from a photo don't land on the one chosen after it`() = runBlocking {
+        val item = newItem(imagePath = "new.jpg")
+        val auto = TaggedColor(colorId("Red"), "#D62B2B", 1.0, ColorSource.AUTO)
+        repo.updateItemColors(item, listOf(auto))
+        val extracted = listOf(ExtractedColor(colorId("Navy"), "#1F2A44", 1.0))
+
+        val late = repo.replaceAutoColors(item, extracted, measuredImagePath = "cutout.webp")
+        assertEquals(false, assertIs<DataResult.Success<Boolean>>(late).data)
+        assertEquals(setOf(auto.row(item)), rows(item))
+
+        val current = repo.replaceAutoColors(item, extracted, measuredImagePath = "new.jpg")
+        assertEquals(true, assertIs<DataResult.Success<Boolean>>(current).data)
     }
 
     @Test

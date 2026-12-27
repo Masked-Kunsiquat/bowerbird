@@ -174,6 +174,8 @@ class ClothingRepository(
      * stored `colors_curated` flag is kept over [item]'s, both read inside the transaction, so a
      * re-detect that ran while the caller held a stale copy is not undone. Non-null [colors]
      * replace the rows, and [item]'s flag is written.
+     * [keepPhoto] means the caller left the photo untouched: the stored path and caption are kept
+     * over [item]'s in the same way, so a background removal or captioning that ran meanwhile stays.
      * Best-effort: re-runs ItemVectorizer after a successful update.
      */
     suspend fun updateItemWithAttributes(
@@ -183,14 +185,13 @@ class ClothingRepository(
         occasionIds: List<Long>,
         materialIds: List<Long>,
         patternIds: List<Long>,
+        keepPhoto: Boolean,
     ): DataResult<Int> {
         val result = wrapInTransaction {
-            val toWrite = if (colors == null) {
-                val storedCurated = clothingDao.isColorsCurated(item.id) ?: return@wrapInTransaction 0
-                item.copy(colorsCurated = storedCurated)
-            } else {
-                item
-            }
+            val stored = clothingDao.getClothingItemEntityById(item.id) ?: return@wrapInTransaction 0
+            var toWrite = item
+            if (colors == null) toWrite = toWrite.copy(colorsCurated = stored.colorsCurated)
+            if (keepPhoto) toWrite = toWrite.copy(imagePath = stored.imagePath, imageCaption = stored.imageCaption)
             val rowsAffected = clothingDao.updateClothingItem(toWrite)
             if (rowsAffected == 0) return@wrapInTransaction 0
             if (colors != null) clothingDao.updateItemColors(item.id, colors)
@@ -348,16 +349,22 @@ class ClothingRepository(
      * Replaces an item's colors with freshly [extracted] ones as [ColorSource.AUTO] rows. Nothing is
      * written when the user has curated them (`colors_curated` is set, or any existing row has
      * source [ColorSource.USER]) or when [extracted] is empty (the extractor found no colour), so a
-     * failed extraction never wipes the existing rows. The flag is checked as well as the rows
+     * failed extraction never wipes the existing rows. Nor is it when the item's photo is no longer
+     * [measuredImagePath], the one these colors come from. The flag is checked as well as the rows
      * because a user who cleared every colour leaves no row behind. The check and the write run in
      * one transaction, and the flag stays as it was (unset).
      * [ColorSource.NANO] rows are replaceable like auto rows, intentionally: Nano tagging arrives in PR 3.
      * @return A [DataResult] with true when the rows were replaced, false when they were left
-     *   unchanged (user-curated, or nothing extracted).
+     *   unchanged (user-curated, another photo, or nothing extracted).
      */
-    suspend fun replaceAutoColors(itemId: Long, extracted: List<ExtractedColor>): DataResult<Boolean> = wrapInTransaction {
+    suspend fun replaceAutoColors(
+        itemId: Long,
+        extracted: List<ExtractedColor>,
+        measuredImagePath: String?,
+    ): DataResult<Boolean> = wrapInTransaction {
         if (extracted.isEmpty()) return@wrapInTransaction false
-        if (clothingDao.isColorsCurated(itemId) == true) return@wrapInTransaction false
+        val stored = clothingDao.getClothingItemEntityById(itemId) ?: return@wrapInTransaction false
+        if (stored.colorsCurated || stored.imagePath != measuredImagePath) return@wrapInTransaction false
         val curated = clothingDao.getItemColorRows(itemId).any { it.source == ColorSource.USER }
         if (curated) return@wrapInTransaction false
         clothingDao.updateItemColors(
