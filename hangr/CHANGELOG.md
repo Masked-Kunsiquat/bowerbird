@@ -17,6 +17,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **No more usage reports to Google** (#265). The full version uses Google's ML Kit for removing backgrounds, understanding dates and on-device AI, and that library reported when it was used. Google lists what it collects: the phone's model, the app's version, identifiers for the phone or installation, sizes, timings and the languages it recognized. The list names no photos or text, but doesn't say outright that they are left out. The sender is gone now, and the features work as before. The FOSS version never had it.
 - **Instant chat answers no longer answer a different question** (#294). "What did I wear last Friday?" is about Friday, not your last outfit. When hangr can't read the date, the period or the item, or you ask about one kind of clothes ("my most worn jeans"), the question goes to the assistant instead.
 - **A failed on-device AI setup says why in plain words** (#289), never with the library's own error text.
+- **A restore that is interrupted no longer costs you your wardrobe** (#281). hangr checks the backup first: that it can open the database, and that it has as many photos as it says. It then puts everything in place when it restarts, and finishes at the next start if that is cut short. Before, an incomplete backup or a phone that died halfway could leave a wardrobe without its photos.
 
 ---
 

@@ -12,6 +12,7 @@ import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertTrue
 
 /**
@@ -75,6 +76,52 @@ class ProductionUpgradeTest {
             "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'one_ootd_per_day'"
         ) { it.getText(0) }
         assertTrue(ootdIndex.isNotEmpty(), "onOpen recreates one_ootd_per_day")
+    }
+
+    @Test
+    fun `openOnce upgrades an older file and leaves it whole, without a journal`() {
+        val v1 = helper.createDatabase(1)
+        v1.execSQL("DROP INDEX IF EXISTS one_ootd_per_day")
+        v1.execSQL(
+            "INSERT INTO clothing_items (id, name, is_favorite, created_at, updated_at) " +
+                "VALUES (1, 'Grey blazer', 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')"
+        )
+        v1.close()
+
+        runBlocking { getDatabaseBuilder(file).openOnce() }
+
+        assertEquals(0L, File(file.path + "-wal").length())
+        // Only the file itself, as a restore moves it.
+        val moved = File(dir, "moved.db").also { file.copyTo(it) }
+        assertEquals(ClothingDatabase.VERSION, checkedSchemaVersion(moved.path))
+        val names = getDatabaseBuilder(moved).build().also { db = it }.rows("SELECT name FROM clothing_items") { it.getText(0) }
+        assertEquals(listOf("Grey blazer"), names)
+    }
+
+    @Test
+    fun `openOnce throws for a sound file that is no wardrobe the app can use`() {
+        fun file(name: String, vararg sql: String) = File(dir, name).also { other ->
+            BundledSQLiteDriver().open(other.path).run {
+                sql.forEach { execSQL(it) }
+                close()
+            }
+            // What the first check lets through.
+            checkedSchemaVersion(other.path)
+        }
+        val current = file("one-table.db", "CREATE TABLE clothing_items (id INTEGER PRIMARY KEY)", "PRAGMA user_version = 5")
+        val older = file("failing-migration.db", "CREATE TABLE clothing_items (id INTEGER PRIMARY KEY)", "PRAGMA user_version = 3")
+        for (other in listOf(current, older)) {
+            assertFails(other.name) { runBlocking { getDatabaseBuilder(other).openOnce() } }
+        }
+    }
+
+    @Test
+    fun `openOnce throws for the current version with another schema's identity`() {
+        helper.createDatabase(ClothingDatabase.VERSION).run {
+            execSQL("UPDATE room_master_table SET identity_hash = 'another schema'")
+            close()
+        }
+        assertFails { runBlocking { getDatabaseBuilder(file).openOnce() } }
     }
 
     private fun <T> ClothingDatabase.rows(sql: String, map: (SQLiteStatement) -> T): List<T> = runBlocking {

@@ -1,6 +1,5 @@
 package com.closet.backup
 
-import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,7 +31,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,7 +46,6 @@ fun BackupScreen(
 ) {
     val progress by viewModel.progress.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
 
     // Pending restore URI — set when the user picks a file, cleared when the dialog
     // is dismissed (user cancels) or after the service starts (user confirms).
@@ -85,27 +82,6 @@ fun BackupScreen(
             dismissButton = {
                 TextButton(onClick = { pendingRestoreUri = null }) {
                     Text(stringResource(R.string.backup_confirm_cancel))
-                }
-            },
-        )
-    }
-
-    // Restore success → non-dismissable restart dialog
-    if (progress is BackupProgress.Success && (progress as BackupProgress.Success).outputUri == null) {
-        AlertDialog(
-            onDismissRequest = { /* non-dismissable — must restart */ },
-            title = { Text(stringResource(R.string.backup_restart_title)) },
-            text = { Text(stringResource(R.string.backup_restart_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.resetProgress()
-                    val intent = context.packageManager
-                        .getLaunchIntentForPackage(context.packageName)
-                        ?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK) }
-                    if (intent != null) context.startActivity(intent)
-                    android.os.Process.killProcess(android.os.Process.myPid())
-                }) {
-                    Text(stringResource(R.string.backup_restart_ok))
                 }
             },
         )

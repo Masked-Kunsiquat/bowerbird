@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import com.closet.backup.RestartAfterRestore
 import com.closet.backup.backupScreen
 import com.closet.backup.navigateToBackup
 import com.closet.shared.App
@@ -50,6 +51,7 @@ class MainActivity : ComponentActivity() {
                         onNavigateUp = { nav.popBackStack() },
                     )
                 },
+                overlay = { RestartAfterRestore() },
             )
         }
     }
