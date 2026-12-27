@@ -8,6 +8,9 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ## [Unreleased]
 
+### Fixed
+- **Photos taken upright no longer come in sideways** (#282). Photos you've already added stay as they are: open the item and pick the photo again.
+
 ---
 
 ## [0.10.0] — 2026-12-03

@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
+import com.closet.core.data.util.PhotoOrientation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import co.touchlab.kermit.Logger
@@ -29,7 +30,8 @@ class StorageRepository(
     }
 
     /**
-     * Saves an image from a Uri to the app's internal storage, resizing and re-encoding to JPEG.
+     * Saves an image from a Uri to the app's internal storage, turned upright, resized and re-encoded
+     * to JPEG.
      *
      * Uses a two-pass decode: first reads image bounds without allocating a full bitmap, then
      * decodes at the largest power-of-two [inSampleSize] that keeps the longest edge ≤ [MAX_DIMENSION].
@@ -62,8 +64,11 @@ class StorageRepository(
 
             // Second pass: decode at computed sample size.
             val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-            val sampled = BitmapFactory.decodeFile(tempFile.absolutePath, decodeOpts)
+            val decoded = BitmapFactory.decodeFile(tempFile.absolutePath, decodeOpts)
                 ?: throw IllegalStateException("Could not decode bitmap from Uri: $uri")
+
+            // The JPEG written below has no orientation tag, so the pixels themselves are turned.
+            val sampled = PhotoOrientation.upright(decoded, PhotoOrientation.read(tempFile))
 
             // Final scale-down if the long edge is still > MAX_DIMENSION after power-of-two sampling.
             val finalBitmap = if (maxOf(sampled.width, sampled.height) > MAX_DIMENSION) {
