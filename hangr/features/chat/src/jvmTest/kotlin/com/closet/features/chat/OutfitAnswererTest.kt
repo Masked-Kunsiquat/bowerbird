@@ -40,6 +40,7 @@ class OutfitAnswererTest {
             answer(question, outfit),
         )
         assertEquals(OutfitRequest(LocalDate(2026, 12, 28), "Work/Business"), asked)
+        assertEquals("Here's an outfit for Friday, January 1, going by 2 to 7 °C with rain.", said("What should I wear on Friday?", outfit))
         assertEquals("Here's an outfit for work tomorrow, going by 36 to 45 °F with rain.", said(question, outfit, TemperatureUnit.Fahrenheit))
     }
 

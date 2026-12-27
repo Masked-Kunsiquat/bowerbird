@@ -5,7 +5,6 @@ import com.closet.core.data.ai.OutfitMiss
 import com.closet.core.data.ai.OutfitRequest
 import com.closet.core.data.ai.OutfitSuggester
 import com.closet.core.data.ai.OutfitWeather
-import com.closet.core.data.ai.tools.inWords
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.time.AppClock
@@ -13,6 +12,10 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.format.DayOfWeekNames
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.Padding
+import kotlinx.datetime.format.char
 import kotlinx.datetime.plus
 
 /**
@@ -38,13 +41,13 @@ class OutfitAnswerer(
         return ChatResponse.WithOutfit(sentences.joinToString(" "), outfit.itemIds, reason = "")
     }
 
-    /** "for work tomorrow", "for today". */
+    /** "for work tomorrow", "for Friday, January 1". */
     private fun asked(request: OutfitRequest, today: LocalDate): String {
         val occasion = request.occasion?.let { FOR.getValue(it) }
         val day = when (request.date) {
             today -> "today"
             today.plus(1, DateTimeUnit.DAY) -> "tomorrow"
-            else -> if (occasion == null) request.date.inWords() else "on ${request.date.inWords()}"
+            else -> if (occasion == null) DAY.format(request.date) else "on ${DAY.format(request.date)}"
         }
         return "${occasion ?: "for"} $day"
     }
@@ -69,6 +72,15 @@ class OutfitAnswerer(
     }
 
     private companion object {
+        /** Without the year: a forecast never reaches further than a week. */
+        val DAY = LocalDate.Format {
+            dayOfWeek(DayOfWeekNames.ENGLISH_FULL)
+            chars(", ")
+            monthName(MonthNames.ENGLISH_FULL)
+            char(' ')
+            day(padding = Padding.NONE)
+        }
+
         val FOR = mapOf(
             "Casual" to "for a casual day",
             "Work/Business" to "for work",
