@@ -22,7 +22,8 @@ internal object PhotoOrientation {
 
     /**
      * [bitmap] turned upright for a photo tagged [orientation]. Returns [bitmap] itself when it already
-     * is; otherwise a new one, and [bitmap] is recycled.
+     * is; otherwise a new one, and [bitmap] is recycled,
+     * also when turning it fails.
      */
     fun upright(bitmap: Bitmap, orientation: Int): Bitmap {
         val matrix = Matrix()
@@ -36,7 +37,12 @@ internal object PhotoOrientation {
             ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
             else -> return bitmap
         }
-        val turned = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        val turned = try {
+            Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        } catch (e: Throwable) {
+            bitmap.recycle() // too little memory for a second copy: at least free this one
+            throw e
+        }
         if (turned !== bitmap) bitmap.recycle()
         return turned
     }
