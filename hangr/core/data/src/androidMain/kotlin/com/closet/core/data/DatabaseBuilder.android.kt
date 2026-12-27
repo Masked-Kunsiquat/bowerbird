@@ -13,9 +13,8 @@ private object ClothingDatabaseHolder {
 
 /**
  * Closes the current database connection and clears the singleton so the next call to
- * [getDatabase] builds a fresh instance. Called by `RestoreRepository` before overwriting
- * the database file; the process is restarted afterward so stale DAO references are never
- * used in production code.
+ * [getDatabase] builds a fresh instance. Only device tests use it: a restore replaces the file at
+ * start-up, before the database is opened.
  */
 fun ClothingDatabase.Companion.closeAndReset() {
     synchronized(ClothingDatabaseHolder) {

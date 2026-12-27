@@ -4,6 +4,7 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import com.closet.backup.BackupForegroundService
+import com.closet.backup.restoreSwap
 import com.closet.core.data.BuildFlags
 import com.closet.core.data.logging.configureLogging
 import com.closet.core.data.repository.AiPreferencesRepository
@@ -55,14 +56,18 @@ class ClosetApp : Application() {
     override fun onCreate() {
         super.onCreate()
         configureLogging(BuildFlags(BuildConfig.DEBUG))
+        if (BuildConfig.DEBUG) {
+            Timber.plant(Timber.DebugTree())
+        }
+        // First of all, and before Koin starts WorkManager: nothing may have the old files open.
+        // A failure is tried again at the next start.
+        runCatching { restoreSwap(this).finish() }
+            .onFailure { Timber.tag("ClosetApp").e(it, "A restored backup could not be put in place yet") }
         startKoin {
             androidLogger(if (BuildConfig.DEBUG) Level.DEBUG else Level.NONE)
             androidContext(this@ClosetApp)
             workManagerFactory()
             modules(allModules)
-        }
-        if (BuildConfig.DEBUG) {
-            Timber.plant(Timber.DebugTree())
         }
         createNotificationChannels()
         // Register the periodic embedding worker (charging + idle; no-op if already queued).

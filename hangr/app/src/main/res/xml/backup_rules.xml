@@ -14,6 +14,8 @@
 <full-backup-content>
     <!-- User wardrobe data (clothing, outfits, logs, embeddings) -->
     <include domain="database" path="closet.db" />
+    <!-- Where the newest changes may still be; the two files belong together. -->
+    <include domain="database" path="closet.db-wal" />
 
     <!-- Wardrobe images — UUID-named JPG/PNG files referenced by relative path in closet.db -->
     <include domain="file" path="closet_images" />
