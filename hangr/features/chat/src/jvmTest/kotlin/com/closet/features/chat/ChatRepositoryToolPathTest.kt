@@ -30,7 +30,9 @@ class ChatRepositoryToolPathTest {
     private val selector = mockk<ChatAiProviderSelector>()
     private val runner = mockk<ToolChatRunner>()
 
-    private val repo = ChatRepository(router, encoder, index, dao, selector, runner)
+    private val outfits = mockk<OutfitAnswerer> { coEvery { answer(any()) } returns null }
+
+    private val repo = ChatRepository(outfits, router, encoder, index, dao, selector, runner)
 
     private val toolReply = ChatResponse.Text("from tools")
     private val ragReply = ChatResponse.Text("from rag")
@@ -78,6 +80,20 @@ class ChatRepositoryToolPathTest {
 
         assertEquals(toolReply, result.getOrNull())
         coVerify(exactly = 0) { encoder.encode(any()) }
+    }
+
+    @Test
+    fun `an outfit question is answered before anything else and a failing one goes on to the assistant`() = runTest {
+        val outfit = ChatResponse.WithOutfit("Here", listOf(1L, 2L), "")
+        coEvery { outfits.answer("hi") } returns outfit
+        assertEquals(outfit, repo.query("hi").getOrNull())
+
+        val provider = ToolProvider({ true }, ragReply)
+        coEvery { outfits.answer("hi") } throws IllegalStateException("no wardrobe")
+        coEvery { selector.current() } returns Result.success(provider)
+        coEvery { runner.run(provider, "hi", emptyList()) } returns Result.success(toolReply)
+        stubRagPath()
+        assertEquals(toolReply, repo.query("hi").getOrNull())
     }
 
     @Test

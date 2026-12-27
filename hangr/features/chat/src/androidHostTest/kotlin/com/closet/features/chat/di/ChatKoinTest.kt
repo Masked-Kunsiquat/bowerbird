@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.work.WorkerParameters
 import androidx.work.WorkManager
+import com.closet.core.data.ai.OutfitSuggester
 import com.closet.core.data.BuildFlags
 import com.closet.core.data.ClothingDatabase
 import com.closet.core.data.di.AiHttpClient
@@ -91,6 +92,8 @@ class ChatKoinTest {
         module { includes(dataModule, uiModule, chatModule, chatNoOpModule) }.verify(
             extraTypes = listOf(
                 Context::class,
+                // Bound by recommendationsModule.
+                OutfitSuggester::class,
                 SavedStateHandle::class,
                 WorkerParameters::class,
                 HttpClientEngine::class,
