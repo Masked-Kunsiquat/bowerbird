@@ -16,6 +16,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **Instant answers come first for everyone** (#303). With Gemini Nano or a cloud assistant set up, every question went there, even "What did I wear last?", which hangr can answer exactly and at once. The answers about a day and about your last outfit now show the clothes too.
 
 ### Fixed
+- **Suggestions mind the shoes and the cold better** (#277): flip-flops with formal wear, or shorts in the frost, could come up. Shoes meant for other occasions now count clearly against an outfit when you have better ones. Open shoes are left out in cool rain, and shorts when the day stays below 15 °C (59 °F), unless you have nothing else, or it's for sports or lounging at home. Accessories for other occasions stay home (no tie at the gym, no beanie with a suit; a scarf goes with anything), and a tie or cufflinks come only with a shirt.
 - **The assistant knows what day it is** (#303). It could look up "November 14" in the wrong year. A date without a year now means the last time it came around, and the answer names the full date.
 - **The assistant finds shoes, handbags and watches** (#303), and clothes for a wedding or an interview, where it could say you had none. It is also told when nothing fully matches what you asked for.
 - **Editing an item while backgrounds are being removed no longer loses its photo** (#248). Saving the edit put back the old photo's file, which was already deleted. The other way around, a photo you choose during the run is no longer replaced by the old one's cut-out.

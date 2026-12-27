@@ -19,6 +19,8 @@ enum class Requirement { OCCASION, FOOTWEAR, WARMTH, RAIN, NOT_TOO_WARM }
  * @property warmthNeedClo Insulation the outfit needs (clo), or null when no temperature is known.
  * @property lowC          The day's low (falls back to the high), or null when unknown.
  * @property highC         The day's high (falls back to the low), or null when unknown.
+ * @property coolRain      It rains and it isn't warm: no open shoes, however mild the low is.
+ * @property noShorts      Too cold for shorts, and there is something else to put on (clean, or the wash is included).
  */
 data class DayPlan(
     val active: Set<Requirement>,
@@ -26,7 +28,22 @@ data class DayPlan(
     val warmthNeedClo: Double?,
     val lowC: Double?,
     val highC: Double?,
+    val coolRain: Boolean = false,
+    val noShorts: Boolean = false,
 ) {
+    /** True when the weather rules [item] out, whatever is kept: open shoes in the cold or wet, shorts in the cold. */
+    fun isTooBare(item: EngineItem): Boolean {
+        if (Slots.isOpenFootwear(item)) return coolRain || (lowC != null && lowC < Warmth.OPEN_FOOTWEAR_EXCLUDED_BELOW_LOW_C)
+        return noShorts && Slots.isShorts(item)
+    }
+
+    /**
+     * True for an accessory meant only for other occasions (a tie at the gym, a beanie with a suit). It is left out
+     * whatever is kept: an outfit does without an accessory. A scarf goes with anything.
+     */
+    fun isOffOccasion(item: EngineItem): Boolean =
+        occasion != null && item.outfitRole == "Accessory" && item.subcategoryName != "Scarf" && !item.suitsOccasion(occasion.id)
+
     companion object {
         val NONE = DayPlan(emptySet(), null, null, null, null)
     }
@@ -115,6 +132,12 @@ object Warmth {
      */
     const val OPEN_FOOTWEAR_EXCLUDED_BELOW_LOW_C = 10.0
 
+    /**
+     * Shorts are not usable when the day's high is below this (C) and there is another bottom: the
+     * warmth need only adds up the outfit, so a warm jacket would make up for bare legs. Tunable.
+     */
+    const val SHORTS_EXCLUDED_BELOW_HIGH_C = 15.0
+
     /** Rain matters only when the effective low is below this (C). */
     const val RAIN_BELOW_LOW_C = 20.0
 
@@ -138,15 +161,23 @@ object Slots {
     fun isOpenFootwear(item: EngineItem): Boolean =
         item.outfitRole == "Footwear" && item.subcategoryName in OPEN_FOOTWEAR_SUBCATEGORIES
 
+    fun isShorts(item: EngineItem): Boolean = item.outfitRole == "Bottom" && item.subcategoryName == "Shorts"
+
+    /** A tie or cufflinks: worn only with a shirt. */
+    fun needsShirt(item: EngineItem): Boolean =
+        item.outfitRole == "Accessory" && item.subcategoryName in setOf("Tie", "Cufflinks")
+
+    fun isShirt(item: EngineItem): Boolean = item.outfitRole == "Top" && item.subcategoryName == "Shirt"
+
     fun isWarmthAccessory(item: EngineItem): Boolean =
         item.outfitRole == "Accessory" && item.subcategoryName in WARMTH_ACCESSORY_SUBCATEGORIES
 }
 
 /**
  * The day's requirements, triggered by what the user owns (clean or dirty), not by what is clean
- * today. Warmth, rain and not-too-warm follow the day's low, but WARMTH is a requirement only when
- * the high is below [Warmth.WARMTH_REQUIRED_BELOW_HIGH_C]. "Windy" reuses
- * [EngineWeather.isWindy].
+ * today; only [DayPlan.noShorts] asks what is clean. Warmth, rain and not-too-warm follow the day's
+ * low, but WARMTH is a requirement only when the high is below [Warmth.WARMTH_REQUIRED_BELOW_HIGH_C].
+ * "Windy" reuses [EngineWeather.isWindy].
  */
 fun planDay(input: EngineInput): DayPlan {
     val weather = input.weather
@@ -160,21 +191,33 @@ fun planDay(input: EngineInput): DayPlan {
         active += Requirement.FOOTWEAR
     }
 
+    val indoors = input.occasion?.name in INDOOR_OCCASIONS
+    val rainMatters = weather != null && lowC != null && weather.isRaining &&
+        Warmth.effectiveLowC(lowC, weather.isWindy) < Warmth.RAIN_BELOW_LOW_C
+    // Someone with only shorts to put on still gets outfits.
+    val noShorts = !indoors && highC != null && highC < Warmth.SHORTS_EXCLUDED_BELOW_HIGH_C &&
+        owned.any { it.outfitRole == "Bottom" && !Slots.isShorts(it) && (it.isClean || input.includeWash) }
+
     val need = Warmth.need(weather)
+    val plan = DayPlan(active, input.occasion, need, lowC, highC, coolRain = rainMatters && !indoors, noShorts = noShorts)
+    val wearable = owned.filterNot { plan.isOffOccasion(it) || plan.isTooBare(it) }
     if (weather != null && lowC != null) {
         active += Requirement.NOT_TOO_WARM
         val coolAfternoon = highC == null || highC < Warmth.WARMTH_REQUIRED_BELOW_HIGH_C
-        if (need != null && need > 0.0 && coolAfternoon && Warmth.reachesNeed(ownedWarmthBound(owned, lowC), need)) {
+        if (need != null && need > 0.0 && coolAfternoon && Warmth.reachesNeed(ownedWarmthBound(wearable), need)) {
             active += Requirement.WARMTH
         }
-        if (weather.isRaining && Warmth.effectiveLowC(lowC, weather.isWindy) < Warmth.RAIN_BELOW_LOW_C &&
+        if (rainMatters &&
             owned.any { it.rainReady && (it.outfitRole == "Outerwear" || it.outfitRole == "Footwear") }
         ) {
             active += Requirement.RAIN
         }
     }
-    return DayPlan(active, input.occasion, need, lowC, highC)
+    return plan
 }
+
+/** The gym and home: the weather outside doesn't rule out shorts or, in the rain, slippers. */
+private val INDOOR_OCCASIONS = setOf("Athletic", "Loungewear")
 
 /** The day's low, falling back to the high; null when neither is known. */
 private fun EngineWeather.dayLowC(): Double? = tempLowC ?: tempHighC
@@ -185,17 +228,16 @@ private fun EngineWeather.dayLowC(): Double? = tempLowC ?: tempHighC
  * top, or the warmest base top under the warmest mid-layer when a base top is owned, plus the
  * warmest bottom) and the warmest OnePiece, plus the warmest outerwear, shoes, warmth accessory and
  * other accessory (the day needs warmth whenever this is asked, so a scarf or hat fills only the
- * warmth accessory slot). A role nobody owns adds nothing, and a Top + Bottom core needs both.
+ * warmth accessory slot). A role nobody owns adds nothing, a Top + Bottom core needs both, and a tie
+ * or cufflinks ([Slots.needsShirt]) count only over a shirt.
  *
- * Owned means clean or dirty (spec resolution 2). Only the filters that hold whatever is kept apply:
- * no open shoes when the low is below [Warmth.OPEN_FOOTWEAR_EXCLUDED_BELOW_LOW_C]. Heavy items
- * count, since they are excluded only while NOT_TOO_WARM is kept.
+ * Owned means clean or dirty (spec resolution 2). [wearable] leaves out what the day rules out whatever
+ * is kept ([DayPlan.isTooBare], [DayPlan.isOffOccasion]). Heavy items count, since they are excluded
+ * only while NOT_TOO_WARM is kept.
  */
-internal fun ownedWarmthBound(owned: List<EngineItem>, lowC: Double?): Int {
-    val coldLow = lowC != null && lowC < Warmth.OPEN_FOOTWEAR_EXCLUDED_BELOW_LOW_C
-    val usable = owned.filterNot { coldLow && Slots.isOpenFootwear(it) }
+internal fun ownedWarmthBound(wearable: List<EngineItem>): Int {
     fun best(pick: (EngineItem) -> Boolean): Int? =
-        usable.filter(pick).maxOfOrNull { Warmth.centiClo(it.warmthLevel) }
+        wearable.filter(pick).maxOfOrNull { Warmth.centiClo(it.warmthLevel) }
 
     val anyTop = best { it.outfitRole == "Top" }
     val baseTop = best(Slots::isBaseTop)
@@ -206,9 +248,13 @@ internal fun ownedWarmthBound(owned: List<EngineItem>, lowC: Double?): Int {
     val pairCore = if (top != null && bottom != null) top + bottom else null
     val core = listOfNotNull(pairCore, best { it.outfitRole == "OnePiece" }).maxOrNull() ?: return 0
 
-    return core +
+    val accessory = best { it.outfitRole == "Accessory" && !Slots.isWarmthAccessory(it) && !Slots.needsShirt(it) } ?: 0
+    val shirt = best(Slots::isShirt)
+    val shirtCore = if (shirt != null && bottom != null) shirt + (midLayer ?: 0) + bottom else null
+    val withShirt = shirtCore?.let { it + maxOf(accessory, best(Slots::needsShirt) ?: 0) } ?: 0
+
+    return maxOf(core + accessory, withShirt) +
         (best { it.outfitRole == "Outerwear" } ?: 0) +
         (best { it.outfitRole == "Footwear" } ?: 0) +
-        (best(Slots::isWarmthAccessory) ?: 0) +
-        (best { it.outfitRole == "Accessory" && !Slots.isWarmthAccessory(it) } ?: 0)
+        (best(Slots::isWarmthAccessory) ?: 0)
 }

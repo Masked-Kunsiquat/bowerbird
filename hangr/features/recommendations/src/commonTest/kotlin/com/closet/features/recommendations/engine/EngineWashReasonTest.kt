@@ -4,6 +4,7 @@ import com.closet.core.data.weather.WarmthLevel
 import com.closet.features.recommendations.engine.Requirement.FOOTWEAR
 import com.closet.features.recommendations.engine.Requirement.OCCASION
 import com.closet.features.recommendations.engine.Requirement.RAIN
+import com.closet.features.recommendations.engine.Requirement.WARMTH
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -105,6 +106,45 @@ class EngineWashReasonTest {
         val result = engine.recommendDetailed(input)
         assertTrue(RAIN in result.relaxed, "relaxed ${result.relaxed}")
         assertFalse(RAIN in result.washWouldKeep, "washWouldKeep ${result.washWouldKeep}")
+    }
+
+    @Test
+    fun `shorts in the wash are not blamed when the trousers beside them rule them out`() {
+        val formal = 3L
+        fun input(withJeans: Boolean) = engineInput(
+            candidates = listOf(
+                top(1, "Shirt", occasions = setOf(formal)), top(2, "Shirt", occasions = setOf(formal)), top(3, "Shirt", occasions = setOf(formal)),
+                item(4, "Bottom", subcategoryName = "Shorts", occasionIds = setOf(1L)),
+                item(5, "Bottom", subcategoryName = "Shorts", occasionIds = setOf(formal), isClean = false),
+            ) + if (withJeans) listOf(item(6, "Bottom", subcategoryName = "Jeans", occasionIds = setOf(1L), isClean = false)) else emptyList(),
+            weather = weather(tempLow = 12.0, tempHigh = 14.0),
+            occasion = EngineOccasion(formal, "Formal"),
+        )
+        assertEquals(setOf(OCCASION), engine.recommendDetailed(input(withJeans = false)).washWouldKeep)
+        val result = engine.recommendDetailed(input(withJeans = true))
+        assertTrue(OCCASION in result.relaxed, "relaxed ${result.relaxed}")
+        assertFalse(OCCASION in result.washWouldKeep, "washWouldKeep ${result.washWouldKeep}")
+    }
+
+    @Test
+    fun `a tie or cufflinks in the wash are blamed only when a shirt could go with them`() {
+        for (accessory in listOf("Tie", "Cufflinks")) {
+            fun input(vararg shirts: EngineItem) = engineInput(
+                candidates = listOf(
+                    item(1, "OnePiece", subcategoryName = "Dress", warmthLevel = WarmthLevel.WARM),
+                    item(2, "OnePiece", subcategoryName = "Dress"),
+                    item(3, "Outerwear", subcategoryName = "Coat", isClean = false),
+                    item(4, "Accessory", subcategoryName = accessory, warmthLevel = WarmthLevel.LIGHT, isClean = false),
+                ) + shirts,
+                weather = weather(tempLow = 0.0, tempHigh = 4.0),
+            )
+            val alone = engine.recommendDetailed(input())
+            assertTrue(WARMTH in alone.relaxed, "relaxed ${alone.relaxed}")
+            assertFalse(WARMTH in alone.washWouldKeep, "$accessory: washWouldKeep ${alone.washWouldKeep}")
+            val withShirt = engine.recommendDetailed(input(top(5, "Shirt")))
+            assertTrue(WARMTH in withShirt.relaxed, "relaxed ${withShirt.relaxed}")
+            assertTrue(WARMTH in withShirt.washWouldKeep, "$accessory: washWouldKeep ${withShirt.washWouldKeep}")
+        }
     }
 
     @Test
