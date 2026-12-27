@@ -5,6 +5,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.nio.channels.FileChannel
+import java.nio.file.AccessDeniedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
@@ -167,7 +168,7 @@ class RestoreSwap(
 private fun syncToDisk(folder: File) {
     val channel = try {
         FileChannel.open(folder.toPath(), READ)
-    } catch (_: IOException) {
+    } catch (_: AccessDeniedException) {
         return // A system that opens no folders (Windows, in tests): the renames still reach the disk in their order.
     }
     channel.use { it.force(true) }
