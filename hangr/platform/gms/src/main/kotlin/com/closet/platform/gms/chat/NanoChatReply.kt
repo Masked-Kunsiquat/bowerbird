@@ -33,7 +33,7 @@ data class NanoChatReply(
     val text: String,
     @Guide(
         description = "The numbers inside [ID:…] of only the items whose listed attributes match " +
-            "the question; empty when none match. 2 to 4 items forming a complete outfit for outfit",
+            "the question; empty when none match. 2 to 7 items forming a complete outfit for outfit",
     )
     val itemIds: List<Long>,
     @Guide(description = "One-sentence rationale. Required for outfit, otherwise null")

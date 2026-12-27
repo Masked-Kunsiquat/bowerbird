@@ -64,7 +64,7 @@ object ChatPromptPrefix {
         Rules:
         - item_ids must only contain IDs from the wardrobe context below. Never invent IDs.
         - Never return item_ids for items that don't match the question.
-        - For "outfit": item_ids should be 2–4 items forming a complete outfit.
+        - For "outfit": item_ids should be 2–7 items forming a complete outfit.
         - For "items": item_ids should be IDs directly relevant to the question.
         - Keep "text" concise and conversational (1–3 sentences).
     """.trimIndent()

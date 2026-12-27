@@ -583,7 +583,7 @@ private fun OutfitMiniCard(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             OutfitImageGrid(
-                items = items.take(4),
+                items = items,
                 onItemTapped = onItemTapped,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -660,14 +660,16 @@ private fun OutfitImageGrid(
     modifier: Modifier = Modifier,
 ) {
     val cellSpacing = 8.dp
-    val rowCount = (items.size + 1) / 2
+    // A bigger outfit gets smaller pictures, so the card stays about as tall.
+    val columns = if (items.size > 4) 3 else 2
+    val rowCount = (items.size + columns - 1) / columns
 
     BoxWithConstraints(modifier = modifier) {
-        val cellSize = (maxWidth - cellSpacing) / 2
+        val cellSize = (maxWidth - cellSpacing * (columns - 1)) / columns
         val gridHeight = cellSize * rowCount + cellSpacing * (rowCount - 1).coerceAtLeast(0)
 
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+            columns = GridCells.Fixed(columns),
             modifier = Modifier.height(gridHeight),
             contentPadding = PaddingValues(0.dp),
             horizontalArrangement = Arrangement.spacedBy(cellSpacing),
