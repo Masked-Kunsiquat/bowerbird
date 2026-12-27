@@ -1,6 +1,7 @@
 package com.closet.features.chat.di
 
 import androidx.lifecycle.SavedStateHandle
+import com.closet.core.data.ai.OutfitSuggester
 import com.closet.core.data.di.commonDataModule
 import com.closet.core.data.di.jvmDataModule
 import com.closet.core.ui.di.jvmUiModule
@@ -31,6 +32,8 @@ class ChatJvmKoinGraphTest {
             )
         }.verify(
             extraTypes = listOf(
+                // Bound by recommendationsModule.
+                OutfitSuggester::class,
                 SavedStateHandle::class,
                 HttpClientEngine::class,
                 HttpClientConfig::class,

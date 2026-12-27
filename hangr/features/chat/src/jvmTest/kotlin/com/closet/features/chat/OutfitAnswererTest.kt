@@ -1,0 +1,68 @@
+package com.closet.features.chat
+
+import com.closet.core.data.ai.ChatResponse
+import com.closet.core.data.ai.OutfitMiss
+import com.closet.core.data.ai.OutfitRequest
+import com.closet.core.data.ai.OutfitSuggester
+import com.closet.core.data.ai.OutfitWeather
+import com.closet.core.data.ai.SuggestedOutfit
+import com.closet.core.data.model.TemperatureUnit
+import com.closet.core.data.repository.WeatherPreferencesRepository
+import com.closet.core.data.time.AppClock
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class OutfitAnswererTest {
+    private val clock = mockk<AppClock> { every { today() } returns LocalDate(2026, 12, 27) }
+    private var asked: OutfitRequest? = null
+
+    private suspend fun answer(text: String, outfit: SuggestedOutfit, unit: TemperatureUnit = TemperatureUnit.Celsius): ChatResponse? {
+        val preferences = mockk<WeatherPreferencesRepository> { every { getTemperatureUnit() } returns flowOf(unit) }
+        val suggester = OutfitSuggester { request -> outfit.also { asked = request } }
+        return OutfitAnswerer(suggester, preferences, clock).answer(text)
+    }
+
+    private suspend fun said(text: String, outfit: SuggestedOutfit, unit: TemperatureUnit = TemperatureUnit.Celsius) =
+        (answer(text, outfit, unit) as ChatResponse.WithOutfit).text
+
+    @Test
+    fun `the outfit comes with the weather it went by`() = runTest {
+        val outfit = SuggestedOutfit(listOf(3, 1, 2), OutfitWeather(2.0, 7.0, isRaining = true))
+        val question = "What should I wear to work tomorrow?"
+        assertEquals(
+            ChatResponse.WithOutfit("Here's an outfit for work tomorrow, going by 2 to 7 °C with rain.", listOf(3, 1, 2), ""),
+            answer(question, outfit),
+        )
+        assertEquals(OutfitRequest(LocalDate(2026, 12, 28), "Work/Business"), asked)
+        assertEquals("Here's an outfit for work tomorrow, going by 36 to 45 °F with rain.", said(question, outfit, TemperatureUnit.Fahrenheit))
+    }
+
+    @Test
+    fun `it says what it could not count on`() = runTest {
+        assertEquals(
+            "Here's an outfit for today. I have no forecast, so it doesn't take the weather into account. " +
+                "It has no shoes.",
+            said("What should I wear?", SuggestedOutfit(listOf(1, 2), misses = listOf(OutfitMiss.SHOES))),
+        )
+        assertEquals(
+            "Here's an outfit for today, going by 10 to 16 °C with rain. I have no forecast, so the temperatures are a guess.",
+            said("What should I wear in the rain?", SuggestedOutfit(listOf(1, 2), OutfitWeather(10.0, 16.0, isRaining = true, guessed = true))),
+        )
+        assertEquals(
+            ChatResponse.Text("I can't put together an outfit for a date today from your clean clothes. It takes a top and a bottom, or a dress."),
+            answer("Pick an outfit for a date", SuggestedOutfit(emptyList())),
+        )
+    }
+
+    @Test
+    fun `another question asks the engine nothing`() = runTest {
+        assertNull(answer("What goes with my black trousers?", SuggestedOutfit(listOf(1, 2))))
+        assertNull(asked)
+    }
+}

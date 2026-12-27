@@ -601,8 +601,8 @@ private fun OutfitMiniCard(
                 }
             }
 
-            // AI reason with AutoAwesome prefix
-            Row(
+            // AI reason with AutoAwesome prefix; hangr's own suggestion has none
+            if (reason.isNotEmpty()) Row(
                 verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {

@@ -1,5 +1,6 @@
 package com.closet.features.chat
 
+import co.touchlab.kermit.Logger
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.ai.ConversationTurn
 import com.closet.core.data.ai.tools.ToolCallingChatProvider
@@ -12,18 +13,21 @@ import com.closet.core.data.util.EmbeddingIndex
 import com.closet.features.chat.ai.ChatAiProviderSelector
 import kotlinx.coroutines.CancellationException
 
+private val logger = Logger.withTag("ChatRepository")
+
 /**
- * Chat entry point. [ChatRouter] is always asked first: an instant answer comes from the database,
- * so it is exact, offline and free, and no provider is even selected.
+ * Chat entry point. [OutfitAnswerer] and [ChatRouter] are always asked first: a suggestion comes from
+ * hangr's own engine and an instant answer from the database, so no provider is even selected.
  *
  * Everything else goes to the selected provider. One that is a [ToolCallingChatProvider] and reports
  * [ToolCallingChatProvider.supportsTools] is driven by [ToolChatRunner]. For the others, and when the
  * server rejects tools, the RAG pipeline runs:
  * encode query → retrieve top-K items → build context block → call AI provider.
  *
- * In the FOSS flavor [ChatRouter] is a no-op stub, so every query goes to the provider.
+ * In the FOSS flavor [ChatRouter] is a no-op stub, so every other query goes to the provider.
  */
 class ChatRepository(
+    private val outfits: OutfitAnswerer,
     private val router: ChatRouter,
     private val encoder: EmbeddingEncoder,
     private val index: EmbeddingIndex,
@@ -36,6 +40,7 @@ class ChatRepository(
         history: List<ConversationTurn> = emptyList(),
     ): Result<ChatResponse> {
         return try {
+            suggestionSafely(userMessage)?.let { return Result.success(it) }
             when (val routed = router.route(userMessage)) {
                 is ChatRouter.RouterResult.Routed -> return Result.success(routed.response)
                 is ChatRouter.RouterResult.Unrouted -> Unit
@@ -75,6 +80,16 @@ class ChatRepository(
             Result.failure(e)
         }
     }
+
+    /** Null as well when the suggestion fails: the assistant may still have an answer. */
+    private suspend fun suggestionSafely(message: String): ChatResponse? =
+        try {
+            outfits.answer(message)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            logger.w("ChatRepository: no outfit suggestion", e)
+            null
+        }
 
     private suspend fun supportsToolsSafely(provider: ToolCallingChatProvider): Boolean =
         try {

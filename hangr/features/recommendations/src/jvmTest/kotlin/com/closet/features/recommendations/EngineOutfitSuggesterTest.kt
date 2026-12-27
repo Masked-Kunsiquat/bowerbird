@@ -1,0 +1,118 @@
+package com.closet.features.recommendations
+
+import com.closet.core.data.ai.OutfitMiss
+import com.closet.core.data.ai.OutfitRequest
+import com.closet.core.data.ai.OutfitWeather
+import com.closet.core.data.ai.SaidWeather
+import com.closet.core.data.dao.CandidateItem
+import com.closet.core.data.dao.ItemOccasionName
+import com.closet.core.data.model.DailyForecast
+import com.closet.core.data.model.OccasionEntity
+import com.closet.core.data.model.WeatherCondition
+import com.closet.core.data.repository.LookupRepository
+import com.closet.core.data.repository.RecommendationRepository
+import com.closet.core.data.repository.WeatherRepository
+import com.closet.core.data.util.AppError
+import com.closet.core.data.util.DataResult
+import com.closet.features.recommendations.engine.OutfitRecommendationEngine
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class EngineOutfitSuggesterTest {
+    private val monday = LocalDate(2026, 12, 28)
+
+    private fun candidate(id: Long, role: String, clean: Boolean = true) = CandidateItem(
+        id = id, name = "Item $id", imagePath = null, categoryId = null,
+        subcategoryId = id, outfitRole = role, warmthLayer = null, washStatus = if (clean) "Clean" else "Dirty",
+    )
+
+    private val wardrobe = listOf(candidate(1, "Top"), candidate(2, "Top"), candidate(3, "Bottom"), candidate(4, "Footwear"))
+
+    private fun suggester(
+        clothes: List<CandidateItem> = wardrobe,
+        forecast: DataResult<List<DailyForecast>> = DataResult.Success(
+            listOf(DailyForecast(monday, 3.0, 8.0, WeatherCondition.entries.first(), precipitationMm = 4.0, windSpeedKmh = 10.0, uvIndex = null, humidity = null)),
+        ),
+    ): EngineOutfitSuggester {
+        val repo = mockk<RecommendationRepository>()
+        coEvery { repo.getCandidates() } returns DataResult.Success(clothes)
+        coEvery { repo.getTempPercentiles(any()) } returns DataResult.Success(emptyList())
+        coEvery { repo.getRainSuitability(any()) } returns DataResult.Success(emptyList())
+        coEvery { repo.getWindSuitability(any()) } returns DataResult.Success(emptyList())
+        coEvery { repo.getLastWornDates(any()) } returns DataResult.Success(emptyList())
+        coEvery { repo.getItemColorFamilies(any()) } returns DataResult.Success(emptyList())
+        coEvery { repo.getItemPatternNames(any()) } returns DataResult.Success(emptyList())
+        coEvery { repo.getCoWearPairs(any()) } returns DataResult.Success(emptyList())
+        coEvery { repo.getItemLogCounts(any()) } returns DataResult.Success(emptyList())
+        coEvery { repo.getTotalLogCount() } returns DataResult.Success(0)
+        coEvery { repo.getSavedOutfitPairs(any()) } returns DataResult.Success(emptyList())
+        coEvery { repo.getSavedItemCounts(any()) } returns DataResult.Success(emptyList())
+        coEvery { repo.getSavedOutfitCount() } returns DataResult.Success(0)
+        // Everything but the first top is for work.
+        coEvery { repo.getItemOccasionNames(any()) } returns DataResult.Success(
+            clothes.map { if (it.id == 1L) ItemOccasionName(1, "Casual", 1) else ItemOccasionName(it.id, "Work/Business", 2) },
+        )
+        coEvery { repo.getItemSubcategoryNames(any()) } returns DataResult.Success(mapOf(4L to "Oxfords"))
+        coEvery { repo.getOccasionName(2) } returns DataResult.Success("Work/Business")
+        coEvery { repo.getItemSeasonNames(any()) } returns DataResult.Success(emptyList())
+        coEvery { repo.getItemColorHexes(any()) } returns DataResult.Success(emptyList())
+        coEvery { repo.getItemEmbeddings(any(), any()) } returns DataResult.Success(emptyMap())
+        coEvery { repo.getItemEmbeddings(any()) } returns DataResult.Success(emptyMap())
+        coEvery { repo.getSubcategoryCoWearPairs() } returns DataResult.Success(emptyList())
+        coEvery { repo.getSubcategorySavedOutfitPairs() } returns DataResult.Success(emptyList())
+        coEvery { repo.getSubcategoryLogCounts() } returns DataResult.Success(emptyList())
+        coEvery { repo.getSubcategorySavedItemCounts() } returns DataResult.Success(emptyList())
+        coEvery { repo.getItemMaterialNames(any()) } returns DataResult.Success(emptyMap())
+        return EngineOutfitSuggester(
+            repo,
+            OutfitRecommendationEngine(),
+            mockk<WeatherRepository> { coEvery { getForecast() } returns forecast },
+            mockk<LookupRepository> { every { getOccasions() } returns flowOf(listOf(OccasionEntity(1, "Casual"), OccasionEntity(2, "Work/Business"))) },
+            UnconfinedTestDispatcher(),
+        )
+    }
+
+    @Test
+    fun `the outfit is for the occasion and the forecast of that day`() = runTest {
+        val outfit = suggester().suggest(OutfitRequest(monday, "Work/Business"))
+        assertTrue(2L in outfit.itemIds && 3L in outfit.itemIds, "${outfit.itemIds}")
+        assertEquals(OutfitWeather(3.0, 8.0, isRaining = true), outfit.weather)
+    }
+
+    @Test
+    fun `what is said counts over the forecast`() = runTest {
+        val hot = suggester().suggest(OutfitRequest(monday, said = SaidWeather(22.0, 31.0)))
+        assertEquals(OutfitWeather(22.0, 31.0), hot.weather)
+        val windy = suggester().suggest(OutfitRequest(monday, said = SaidWeather(isWindy = true)))
+        assertEquals(OutfitWeather(3.0, 8.0, isRaining = true, isWindy = true), windy.weather)
+    }
+
+    @Test
+    fun `without a forecast it guesses only when rain or wind was asked for`() = runTest {
+        val none = suggester(forecast = DataResult.Error(AppError.Unexpected(IllegalStateException())))
+        assertEquals(null, none.suggest(OutfitRequest(monday)).weather)
+        assertEquals(OutfitWeather(10.0, 16.0, isRaining = true, guessed = true), none.suggest(OutfitRequest(monday, said = SaidWeather(isRaining = true))).weather)
+        assertEquals(null, suggester().suggest(OutfitRequest(LocalDate(2027, 1, 1))).weather)
+    }
+
+    @Test
+    fun `it says what clean clothes cannot do`() = runTest {
+        val casualOnly = wardrobe.map { if (it.id == 2L) it.copy(washStatus = "Dirty") else it }
+        assertEquals(listOf(OutfitMiss.OCCASION), suggester(casualOnly).suggest(OutfitRequest(monday, "Work/Business")).misses)
+        // Shoes for one outfit only: the page can't have them on every outfit, this one has.
+        val withShoes = suggester().suggest(OutfitRequest(monday))
+        assertTrue(4L in withShoes.itemIds && withShoes.misses.isEmpty(), "$withShoes")
+        assertEquals(emptyList(), suggester(listOf(candidate(1, "Top"), candidate(3, "Bottom", clean = false))).suggest(OutfitRequest(monday)).itemIds)
+        assertEquals(emptyList(), suggester(emptyList()).suggest(OutfitRequest(monday)).itemIds)
+    }
+}

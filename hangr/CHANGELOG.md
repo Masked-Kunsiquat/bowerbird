@@ -12,6 +12,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **Two demo closets of one person each** (`tools/demo-backup --closet mens` or `womens`), for judging outfit suggestions: hand-picked pieces for every occasion, outfits that go together, and a year of wears.
 
 ### Changed
+- **Ask the assistant for an outfit** (#303): "What should I wear to a job interview tomorrow?" now gets one from hangr's own suggestions, chosen for the occasion and that day's forecast, with its pictures. It names the weather it went by, and says when something is missing, such as shoes. It needs no AI, so it works on every phone.
 - **Chat understands many more ways to ask for an instant answer** (#294, #254), such as "wardrobe size?" or "What haven't I worn lately?". A small model on your phone tells what kind of question it is; nothing is sent anywhere for it. Full version only, for now.
 - **Instant answers come first for everyone** (#303). With Gemini Nano or a cloud assistant set up, every question went there, even "What did I wear last?", which hangr can answer exactly and at once. The answers about a day and about your last outfit now show the clothes too.
 

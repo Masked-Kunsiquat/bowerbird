@@ -1,5 +1,7 @@
 package com.closet.features.recommendations.model
 
+import com.closet.core.data.model.DailyForecast
+
 /**
  * Weather conditions for today, passed directly to the recommendation engine.
  *
@@ -17,4 +19,12 @@ data class WeatherConditions(
     val tempHighC: Double?,
     val isRaining: Boolean,
     val isWindy: Boolean
+)
+
+/** A forecast day as the engine sees it: rain over 1 mm, wind over 30 km/h. */
+internal fun DailyForecast.toConditions() = WeatherConditions(
+    tempLowC = tempLow,
+    tempHighC = tempHigh,
+    isRaining = precipitationMm?.let { it > 1.0 } ?: false,
+    isWindy = windSpeedKmh > 30.0,
 )
