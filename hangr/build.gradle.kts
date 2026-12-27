@@ -17,7 +17,7 @@ plugins {
 // Aggregate iOS compile check for KMP modules (main sources for both iOS targets,
 // test sources for the simulator). Wiring uses task paths (strings), so it is lazy
 // and independent of project evaluation order.
-val iosCompileCheck by tasks.registering {
+val iosCompileCheck = tasks.register("iosCompileCheck") {
     group = "verification"
     description = "Compiles every Kotlin Multiplatform module for iOS (arm64 device + simulator)."
 }
