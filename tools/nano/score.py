@@ -38,11 +38,11 @@ def answers(path):
 
 def verdict(rules, p, text):
     """The routes that say yes: the mean of their questions reaches "at", and their gate is open.
-    With "one_of", only the most likely of them, and none if "else" is more likely."""
+    With "one_of", only the most likely of them, and none if one of the "else" is more likely."""
     if "one_of" in rules:
         chance = {route: statistics.mean(p[q] for q in rule["mean"]) for route, rule in rules["routes"].items()}
         best = max(chance, key=chance.get)
-        return {best} if chance[best] >= max(rules["routes"][best]["at"], p.get(rules["one_of"]["else"], 0)) else set()
+        return {best} if chance[best] >= max(rules["routes"][best]["at"], *(p[q] for q in rules["one_of"]["else"])) else set()
     got = set()
     for route, rule in rules["routes"].items():
         gate = rules.get("gate") if rule.get("gated") else None
@@ -52,8 +52,10 @@ def verdict(rules, p, text):
     return got
 
 
-def is_right(case, got):
-    return set(case["want"]) <= got <= set(case["want"]) | set(case["fine"])
+def is_right(case, got, one=False):
+    """All that is wanted and nothing else. When only [one] can be named, one of several wanted is enough."""
+    wanted = bool(got) if one and len(case["want"]) > 1 else set(case["want"]) <= got
+    return wanted and got <= set(case["want"]) | set(case["fine"])
 
 
 def main():
@@ -67,7 +69,7 @@ def main():
     cases = [c for c in json.loads((a.set / "questions.json").read_text(encoding="utf-8"))["cases"] if a.half in ("all", c["half"])]
     rules = json.loads((a.set / "rules.json").read_text(encoding="utf-8"))
     needed = {q for rule in rules["routes"].values() for q in rule["mean"]}
-    needed |= {rules["one_of"]["else"]} if "one_of" in rules else set()
+    needed |= set(rules.get("one_of", {}).get("else", []))
 
     def judged(path):
         found, ms, errors, end = answers(path)
@@ -79,8 +81,11 @@ def main():
     if not asked:
         raise SystemExit("nothing to score")
     print(f"speed: median {statistics.median(ms):.0f} ms a request, slowest {max(ms)} ms")
-    right = sum(is_right(c, now[c["id"]]) for c in asked)
+    one = "one_of" in rules
+    right = sum(is_right(c, now[c["id"]], one) for c in asked)
     print(f"entirely right: {right} of {len(asked)} {wilson(right, len(asked))}\n")
+    if one and (several := sum(len(c["want"]) > 1 for c in asked)):
+        print(f"({several} want more than one answer; this kind of question names one, and that counts as right)\n")
     for route in rules["routes"]:
         yes = [c for c in asked if route in c["want"]]
         no = [c for c in asked if route not in c["want"] and route not in c["fine"]]
@@ -89,7 +94,7 @@ def main():
     print("\nby kind:")
     for tag in dict.fromkeys(c["tag"] for c in asked):
         some = [c for c in asked if c["tag"] == tag]
-        print(f"  {tag:16} {sum(is_right(c, now[c['id']]) for c in some):3} of {len(some)}")
+        print(f"  {tag:16} {sum(is_right(c, now[c['id']], one) for c in some):3} of {len(some)}")
 
     def show(title, some):
         print(f"\n{title}: {len(some)}")
@@ -99,11 +104,11 @@ def main():
     if a.before:
         old = judged(a.before)[0]
         both = [c for c in asked if c["id"] in old]
-        print(f"\nagainst {pathlib.Path(a.before).name}: {sum(is_right(c, old[c['id']]) for c in both)} right then, {sum(is_right(c, now[c['id']]) for c in both)} now, of {len(both)}")
-        show("got worse", [c for c in both if is_right(c, old[c["id"]]) and not is_right(c, now[c["id"]])])
-        show("got better", [c for c in both if not is_right(c, old[c["id"]]) and is_right(c, now[c["id"]])])
+        print(f"\nagainst {pathlib.Path(a.before).name}: {sum(is_right(c, old[c['id']], one) for c in both)} right then, {sum(is_right(c, now[c['id']], one) for c in both)} now, of {len(both)}")
+        show("got worse", [c for c in both if is_right(c, old[c["id"]], one) and not is_right(c, now[c["id"]], one)])
+        show("got better", [c for c in both if not is_right(c, old[c["id"]], one) and is_right(c, now[c["id"]], one)])
     if a.misses:
-        show("wrong", [c for c in asked if not is_right(c, now[c["id"]])])
+        show("wrong", [c for c in asked if not is_right(c, now[c["id"]], one)])
 
 
 if __name__ == "__main__":

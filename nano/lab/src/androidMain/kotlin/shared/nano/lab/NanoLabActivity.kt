@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
  * shared one, a folder made by adb belongs to adb, and a new app can't write in it.
  *
  * An app declares its own subclass in its debug manifest, behind `android.permission.DUMP`: adb has
- * that permission and other apps don't.
+ * that permission and other apps don't. Its `configChanges` let a round go on when the phone is turned.
  */
 abstract class NanoLabActivity : ComponentActivity() {
     /** What this app can test. */
@@ -34,6 +34,11 @@ abstract class NanoLabActivity : ComponentActivity() {
         }
         setContentView(status)
         val round = intent.getStringExtra("round") ?: return
+        if (savedInstanceState != null) {
+            // Android made this screen again: running now would replace the answers the round already has.
+            status.text = "$round was interrupted. Start it again from the computer."
+            return
+        }
         val folder = File(filesDir, "nano-lab")
         lifecycleScope.launch {
             status.text = try {

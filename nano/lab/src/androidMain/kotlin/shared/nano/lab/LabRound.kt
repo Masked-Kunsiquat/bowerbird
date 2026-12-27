@@ -48,10 +48,7 @@ class LabRound(private val folder: File, private val tasks: List<LabTask>) {
                         requests++
                         if (!ask(out, id, request)) errors++
                     }
-                    if (i % 5 == 0) {
-                        out.flush()
-                        progress("${i + 1} of ${cases.size}, $errors errors")
-                    }
+                    if (i % 5 == 0) progress("${i + 1} of ${cases.size}, $errors errors")
                 }
                 out.row(end("done"))
             } catch (e: CancellationException) {
@@ -98,9 +95,11 @@ class LabRound(private val folder: File, private val tasks: List<LabTask>) {
         return false
     }
 
+    /** Written out at once: an answer is safe even if the app is stopped during the next one. */
     private fun Writer.row(line: JsonObject) {
         write(line.toString())
         write("\n")
+        flush()
     }
 
     private fun Exception.describe(): String =

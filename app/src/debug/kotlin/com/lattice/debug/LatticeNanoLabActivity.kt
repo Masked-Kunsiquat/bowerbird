@@ -62,6 +62,7 @@ private class DetailsTask : LabTask {
                     putJsonArray("kept") {
                         kept.forEach {
                             addJsonObject {
+                                put("sentence", it.sentenceIndex)
                                 put("text", it.text)
                                 put("category", it.category)
                             }

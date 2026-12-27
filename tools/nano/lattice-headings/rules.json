@@ -1,0 +1,11 @@
+{
+ "one_of": {"else": ["full:none"]},
+ "routes": {
+  "Likes": {"mean": ["full:Likes"], "at": 0.0},
+  "Dislikes": {"mean": ["full:Dislikes"], "at": 0.0},
+  "Family": {"mean": ["full:Family"], "at": 0.0},
+  "Work": {"mean": ["full:Work"], "at": 0.0},
+  "Health": {"mean": ["full:Health"], "at": 0.0},
+  "Plans": {"mean": ["full:Plans"], "at": 0.0}
+ }
+}

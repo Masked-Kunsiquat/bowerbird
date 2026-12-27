@@ -1,15 +1,5 @@
 {
  "task": "decide",
- "questions": [
-  ["wear_count", "Does the person ask how many times they have worn one particular piece of clothing?", "Yes, they want a number of wears for one piece they name", "No, they ask about something else or about more than one piece"],
-  ["not_worn_since", "Does the person ask which of their clothes they haven't worn lately?", "Yes, they want to see clothes that have gone unworn for a while", "No, they don't ask about clothes left unworn for a while"],
-  ["worn_on", "Does the person ask what they wore on one particular day in the past?", "Yes, they name a past day and want the outfit from it", "No, they name no past day or don't ask what they wore"],
-  ["never_worn", "Does the person ask which of their clothes they have never worn at all?", "Yes, they want to see clothes that were never worn, not even once", "No, they don't ask about clothes that were never worn"],
-  ["needs_wash", "Does the person ask which of their clothes are dirty right now?", "Yes, they want to see what is waiting to be washed", "No, they don't ask what is waiting to be washed"],
-  ["last_outfit", "Does the person ask what they wore most recently, without naming a day?", "Yes, they want their latest outfit and name no day", "No, they name a day or ask about something else"],
-  ["item_count", "Does the person ask how many pieces their whole wardrobe has?", "Yes, they want the total number of everything they own", "No, they ask about only some of their clothes or about something else"],
-  ["most_worn", "Does the person ask which piece they have worn the most of all?", "Yes, they want the single piece they wear most often", "No, they don't ask for the piece they wear most often"]
- ],
  "choices": [
   {"id": "kind", "question": "What does the person want to know about their clothes?", "options": [
     ["wear_count", "How many times they have worn one piece they name"],
@@ -21,6 +11,31 @@
     ["item_count", "How many pieces their whole wardrobe has"],
     ["most_worn", "Which piece they wear most of all"],
     ["none", "Anything else: advice, an outfit idea, or a question about only some of their clothes"]
+  ]},
+  {"id": "sharp", "question": "What does the person want to know about their clothes?", "options": [
+    ["wear_count", "The number of times they have worn one single piece they name"],
+    ["not_worn_since", "A list of clothes they haven't worn for a while"],
+    ["worn_on", "What they wore on one past day they name, or today"],
+    ["never_worn", "A list of clothes they have never worn, not even once"],
+    ["needs_wash", "Which clothes are dirty, in the hamper or in the laundry"],
+    ["last_outfit", "What they wore last, their latest or previous outfit, with no day named"],
+    ["item_count", "The size of their whole wardrobe: how many pieces in all"],
+    ["most_worn", "Which single piece they wear the most"],
+    ["none", "Anything else: advice, an outfit idea, or a question about only some of their clothes"]
+  ]},
+  {"id": "more", "question": "What does the person want to know about their clothes?", "options": [
+    ["wear_count", "The number of times they have worn one single piece they name"],
+    ["not_worn_since", "A list of clothes they haven't worn for a while"],
+    ["worn_on", "What they wore on one past day they name, or today"],
+    ["never_worn", "A list of clothes they have never worn, not even once"],
+    ["needs_wash", "Which clothes are dirty, in the hamper or in the laundry"],
+    ["last_outfit", "What they wore last, their latest or previous outfit, with no day named"],
+    ["item_count", "The size of their whole wardrobe: how many pieces in all"],
+    ["most_worn", "Which single piece they wear the most"],
+    ["part_count", "How many pieces of one sort, color or brand they have"],
+    ["one_piece", "Something else about one piece: is it dirty, when was it last worn"],
+    ["advice", "Advice, an outfit idea, or how to do something"],
+    ["other", "Anything else, such as least worn, cost, brands, or a whole week or month"]
   ]}
  ],
  "cases": [

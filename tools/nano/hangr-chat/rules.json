@@ -1,5 +1,5 @@
 {
- "one_of": {"else": "kind:none"},
+ "one_of": {"else": ["kind:none"]},
  "routes": {
   "wear_count": {"mean": ["kind:wear_count"], "at": 0.0},
   "not_worn_since": {"mean": ["kind:not_worn_since"], "at": 0.0},

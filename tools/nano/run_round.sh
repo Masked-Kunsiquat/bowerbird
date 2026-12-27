@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs one round of invented examples against Nano on a phone and brings the raw answers back.
 #   bash tools/nano/run_round.sh <adb serial> lattice|hangr <set folder> [round, default questions]
-# The set folder holds <round>.json; the answers go to its results/<date>-<round>.jsonl.
+# The set folder holds <round>.json; the answers go to its results/<date>-<round>.jsonl (-2, -3 for more that day).
 # It touches only the debug app: it copies the round in, opens the lab, waits, and copies the answers out.
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
@@ -18,7 +18,8 @@ on_phone shell pm path "$id" >/dev/null || { echo "$id is not installed"; exit 1
 # As the app itself, in its private folder (only a debug app allows that).
 as_app() { on_phone "$1" "run-as $id sh -c '$2'"; }
 dir=files/nano-lab
-out="$set/results/$(date +%Y-%m-%d)-$round.jsonl"
+name="$set/results/$(date +%Y-%m-%d)-$round" out=$name.jsonl n=1
+while [[ -e $out ]]; do out=$name-$((++n)).jsonl; done
 mkdir -p "$set/results"
 as_app shell "mkdir -p $dir && rm -f $dir/$round.results.jsonl"
 as_app exec-in "cat > $dir/$round.json" <"$set/$round.json"
@@ -30,11 +31,11 @@ for i in $(seq 1 240); do
     exit 1
   fi
   last=$(as_app exec-out "tail -n 1 $dir/$round.results.jsonl 2>/dev/null" || true)
-  if grep -q '"end"' <<<"$last"; then
+  if [[ $last == '{"end":'* ]]; then
     as_app exec-out "cat $dir/$round.results.jsonl" >"$out"
     echo "$last"
     echo "saved $out"
-    grep -q '"end":"done"' <<<"$last"
+    [[ $last == '{"end":"done"'* ]]
     exit
   fi
 done

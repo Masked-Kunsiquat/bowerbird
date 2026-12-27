@@ -30,8 +30,10 @@ for case in json.loads((a.set / "details.json").read_text(encoding="utf-8"))["ca
         continue
     for detail in kept(row) or ["nothing"]:
         print(f"  kept     {detail}")
-    dropped = [d for d in row["said"] if (d["text"] or "").strip() not in [k["text"] for k in row["kept"]]]
+    # No text means the whole sentence.
+    let_through = [k["text"] for k in row["kept"]] + [k.get("sentence") for k in row["kept"]]
+    dropped = [d for d in row["said"] if (d["sentence"] if d["text"] is None else d["text"].strip()) not in let_through]
     for d in dropped:
-        print(f"  dropped  {d['category']}: {d['text']} (sentence {d['sentence'] + 1})")
+        print(f"  dropped  {d['category']}: {d['text'] or 'the whole sentence'} (sentence {d['sentence'] + 1})")
     if case["id"] in old and kept(old[case["id"]]) != kept(row):
         print(f"  before   {kept(old[case['id']])}")
