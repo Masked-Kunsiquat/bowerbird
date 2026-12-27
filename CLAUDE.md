@@ -28,7 +28,7 @@ Every module but `app` and `architecture` targets `android`, `jvm`, `iosArm64` a
 
 ## hangr
 
-hangr, the wardrobe app, is moving into `hangr/` (#234): its own Gradle build, application id, data, version and `CLAUDE.md`. Nothing in this file applies there (it uses the internet), and Lattice's formatter and house rules leave it out. Its checks are `hangr.yml`; its releases are `hangr-v*` tags (`hangr-release.yml`), never marked as the latest release, because the README, the guide and the download button link to that one for Lattice.
+hangr, the wardrobe app, lives in `hangr/` since 2026-12-26 (#234), with its own Gradle build, application id, data, version and `CLAUDE.md`. The rest of this file doesn't apply there (it uses the internet), and Lattice's formatter and house rules leave it out. Its checks are `hangr.yml`; its releases are `hangr-v*` tags (`hangr-release.yml`), never marked as the latest release, because the README, the guide and the download button link to that one for Lattice.
 
 ## Where the details are
 
