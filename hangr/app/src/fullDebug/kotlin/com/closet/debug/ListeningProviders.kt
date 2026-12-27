@@ -19,10 +19,12 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import shared.nano.OnDeviceAiException
 
 /** What passed between hangr and Nano during one request, in order. */
 internal class Heard {
     private val rows = mutableListOf<JsonObject>()
+    private var busy: Throwable? = null
 
     @Synchronized fun add(what: String, more: JsonObjectBuilder.() -> Unit) {
         rows += buildJsonObject {
@@ -31,9 +33,28 @@ internal class Heard {
         }
     }
 
+    fun failure(e: Throwable) {
+        if (e.isBusy()) busy = e
+        add("failure") { put("error", "${e::class.simpleName}: ${e.message.orEmpty()}") }
+    }
+
+    /**
+     * Everything since the last call. If Nano was busy, throws that instead, so the round asks again:
+     * the app may have hidden it behind its own ranking.
+     */
+    @Synchronized fun takeUnlessBusy(): JsonArray {
+        val hidden = busy
+        return take().also { if (hidden != null) throw hidden }
+    }
+
     /** Everything since the last call. */
-    @Synchronized fun take(): JsonArray = JsonArray(rows.toList()).also { rows.clear() }
+    @Synchronized fun take(): JsonArray = JsonArray(rows.toList()).also {
+        rows.clear()
+        busy = null
+    }
 }
+
+internal fun Throwable.isBusy() = (this as? OnDeviceAiException)?.reason == OnDeviceAiException.Reason.BUSY
 
 /** Puts the listening providers in the place of the app's, so everything around them stays the app's own. */
 internal fun listeningModule(heard: Heard): Module = module {
@@ -80,7 +101,10 @@ internal class ListeningOutfitProvider(private val real: OnDeviceRecommendationP
     OnDeviceRecommendationProvider by real {
 
     override suspend fun selectOutfits(combos: List<OutfitComboPayload>, styleVibe: String): Result<List<OutfitSelection>> {
-        heard.add("asked") { put("outfits", combos.size) }
+        // With their pieces: the picks name only the number, and the app may replace a pick.
+        heard.add("asked") {
+            put("outfits", buildJsonObject { for (combo in combos) put("${combo.comboId}", combo.items.joinToString { "${it.id}" }) })
+        }
         return real.selectOutfits(combos, styleVibe)
             .onSuccess { picks ->
                 picks.forEach { pick ->
@@ -93,5 +117,3 @@ internal class ListeningOutfitProvider(private val real: OnDeviceRecommendationP
             .onFailure { heard.failure(it) }
     }
 }
-
-private fun Heard.failure(e: Throwable) = add("failure") { put("error", "${e::class.simpleName}: ${e.message.orEmpty()}") }

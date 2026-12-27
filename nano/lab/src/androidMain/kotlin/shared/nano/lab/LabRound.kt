@@ -64,7 +64,8 @@ class LabRound(private val folder: File, private val tasks: List<LabTask>) {
 
     /**
      * One request, tried again after each of [WAITS_MS]: Nano answers "busy" to an app that has asked a
-     * lot in a short time, and that can take a minute to pass. False if it never answered.
+     * lot in a short time, and that can take a minute to pass. A mistake in the round or the app
+     * (`error()`, `require()`) stays one, so it isn't tried again. False if there was no answer.
      */
     private suspend fun ask(out: Writer, id: String, request: LabRequest): Boolean {
         var failure = ""
@@ -86,6 +87,7 @@ class LabRound(private val folder: File, private val tasks: List<LabTask>) {
                 throw e
             } catch (e: Exception) {
                 failure = e.describe()
+                if (e is IllegalStateException || e is IllegalArgumentException) break
             }
         }
         out.row(

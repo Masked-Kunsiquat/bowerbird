@@ -42,6 +42,8 @@ def answer(row):
         yield pieces(row["items"])
         if row["item_count"] > len(row["items"]):
             yield f'<p>and {row["item_count"] - len(row["items"])} more</p>'
+    if row.get("notes"):
+        yield f'<p><i>hangr noted: {text(row["notes"])}</i></p>'
     for outfit in row.get("outfits", []):
         by = "Nano" if outfit["by_nano"] else "hangr's own ranking"
         yield f'<p><b>{by}</b> {text(outfit["reason"] or "")}</p>' + pieces(outfit["items"])
@@ -64,14 +66,18 @@ body = []
 for folder, results in zip(rounds[::2], rounds[1::2]):
     cases = {case["id"]: case for case in json.loads(pathlib.Path(folder, "questions.json").read_text(encoding="utf-8"))["cases"]}
     rows = [json.loads(line) for line in pathlib.Path(results).read_text(encoding="utf-8").splitlines()]
+    end = next((row for row in rows if "end" in row), {"end": "cut off"})
     rows = [row for row in rows if "case" in row]
     times = [row["ms"] for row in rows if "ms" in row]
     speed = f", {statistics.median(times) / 1000:.1f} s in the middle, {max(times) / 1000:.1f} s at most" if times else ""
     body.append(f"<h1>{text(pathlib.Path(folder).name)}</h1><p>{len(rows)} answers{speed}</p>")
+    if end["end"] != "done":
+        body.append(f'<p class="bad">The round didn\'t finish: {text(end["end"])} {text(end.get("error", ""))}</p>')
     for row in rows:
         case = cases[row["case"]]
         shown = pieces([{"id": case["item"], "name": row.get("name", "")}]) if "item" in case else ""
-        body.append(f'<section><h2>{row["case"]} {text(asked(case))} <small>{row.get("ms", 0) / 1000:.1f} s</small></h2>{shown}{"".join(answer(row))}</section>')
+        took = f'{row["ms"] / 1000:.1f} s' if "ms" in row else "not timed"
+        body.append(f'<section><h2>{row["case"]} {text(asked(case))} <small>{took}</small></h2>{shown}{"".join(answer(row))}</section>')
 style = "body{font:16px system-ui;max-width:60rem;margin:2rem auto;padding:0 1rem;background:#fff;color:#222}section{border-top:1px solid #ccc}h2{font-size:1.1rem}small{color:#666}.row{display:flex;flex-wrap:wrap;gap:.5rem}figure{width:7rem;margin:0;font-size:.75rem}img{width:100%}.bad{color:#b00}pre{white-space:pre-wrap;overflow-wrap:anywhere}"
 pathlib.Path(page).write_text(f'<!doctype html><html lang="en"><meta charset="utf-8"><title>hangr with Nano</title><style>{style}</style>{"".join(body)}', encoding="utf-8")
 print("wrote", page)

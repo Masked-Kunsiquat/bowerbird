@@ -39,7 +39,6 @@ import kotlinx.serialization.json.addJsonObject
 import org.koin.core.Koin
 import shared.nano.NanoInitResult
 import shared.nano.NanoInitializer
-import shared.nano.OnDeviceAiException
 import shared.nano.lab.LabRequest
 import shared.nano.lab.LabTask
 
@@ -61,7 +60,7 @@ private suspend fun useNano(koin: Koin) {
  * only when Nano was busy.
  */
 private fun JsonObjectBuilder.putFailure(e: Throwable) {
-    if ((e as? OnDeviceAiException)?.reason == OnDeviceAiException.Reason.BUSY) throw e
+    if (e.isBusy()) throw e
     put("failed", "${e::class.simpleName}: ${e.message.orEmpty()}")
 }
 
@@ -138,6 +137,7 @@ internal class OutfitTask(private val koin: Koin, private val heard: Heard) : La
             val vibe = StyleVibe.entries.first { it.name == case.text("vibe") }
             koin.get<AiPreferencesRepository>().setStyleVibe(vibe)
             val state = withContext(Dispatchers.Main) { suggest(case) }
+            val said = heard.takeUnlessBusy()
             buildJsonObject {
                 when (state) {
                     is RecommendationUiState.Results -> {
@@ -147,7 +147,7 @@ internal class OutfitTask(private val koin: Koin, private val heard: Heard) : La
                     is RecommendationUiState.Error -> put("failed", state.message)
                     else -> put("failed", "no outfits")
                 }
-                put("heard", heard.take())
+                put("heard", said)
             }
         },
     )

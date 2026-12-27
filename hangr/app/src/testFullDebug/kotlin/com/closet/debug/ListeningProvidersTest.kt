@@ -18,6 +18,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import shared.nano.OnDeviceAiException
 
 class ListeningProvidersTest {
     private val heard = Heard()
@@ -45,5 +46,13 @@ class ListeningProvidersTest {
         }
         assertTrue(ListeningOutfitProvider(real, heard).selectOutfits(emptyList(), "Casual").isFailure)
         assertEquals(listOf("asked", "failure"), heard.kinds())
+    }
+
+    @Test fun `a busy Nano the app hides is thrown for the round to ask again`() = runBlocking {
+        val busy = OnDeviceAiException(OnDeviceAiException.Reason.BUSY)
+        val real = mockk<OnDeviceRecommendationProvider> { coEvery { selectOutfits(any(), any()) } returns Result.failure(busy) }
+        ListeningOutfitProvider(real, heard).selectOutfits(emptyList(), "Casual")
+        assertSame(busy, runCatching { heard.takeUnlessBusy() }.exceptionOrNull())
+        assertTrue("the next try starts clean", heard.takeUnlessBusy().isEmpty())
     }
 }
