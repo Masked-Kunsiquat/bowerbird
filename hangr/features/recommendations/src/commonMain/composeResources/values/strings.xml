@@ -64,6 +64,8 @@
     <string name="recs_note_footwear_other">None of your shoes suit today. These outfits skip shoes.</string>
     <string name="recs_note_warmth_wash">Nothing warm enough is clean. These outfits may be cold.</string>
     <string name="recs_note_warmth_other">Your warm pieces don't combine for today. These outfits may be cold.</string>
+    <string name="recs_note_coat_wash">Your coats are in the wash. These outfits go without one.</string>
+    <string name="recs_note_coat_other">Your coats don't fit today's other needs. These outfits go without one.</string>
     <string name="recs_note_rain_wash">Your rain-ready items are in the wash. These outfits skip rain gear.</string>
     <string name="recs_note_rain_other">Your rain gear doesn't fit today's other needs. These outfits skip rain gear.</string>
     <string name="recs_note_not_too_warm">These outfits may run warm for today.</string>

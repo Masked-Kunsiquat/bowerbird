@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.dp
 import com.closet.features.recommendations.engine.Requirement
 import com.closet.features.recommendations.model.RelaxationNote
 import com.closet.features.recommendations.resources.Res
+import com.closet.features.recommendations.resources.recs_note_coat_other
+import com.closet.features.recommendations.resources.recs_note_coat_wash
 import com.closet.features.recommendations.resources.recs_note_footwear_other
 import com.closet.features.recommendations.resources.recs_note_footwear_wash
 import com.closet.features.recommendations.resources.recs_note_not_too_warm
@@ -58,6 +60,7 @@ internal fun RelaxationNote.messageRes(): StringResource = when (requirement) {
     Requirement.OCCASION -> if (inWash) Res.string.recs_note_occasion_wash else Res.string.recs_note_occasion_other
     Requirement.FOOTWEAR -> if (inWash) Res.string.recs_note_footwear_wash else Res.string.recs_note_footwear_other
     Requirement.WARMTH -> if (inWash) Res.string.recs_note_warmth_wash else Res.string.recs_note_warmth_other
+    Requirement.COAT -> if (inWash) Res.string.recs_note_coat_wash else Res.string.recs_note_coat_other
     Requirement.RAIN -> if (inWash) Res.string.recs_note_rain_wash else Res.string.recs_note_rain_other
     Requirement.NOT_TOO_WARM -> Res.string.recs_note_not_too_warm
 }

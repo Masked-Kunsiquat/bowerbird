@@ -9,7 +9,7 @@ import kotlin.math.roundToInt
  * A requirement the day places on an outfit. Declared in priority order, most important first;
  * that order is the greedy keep order when relaxation drops what it cannot satisfy.
  */
-enum class Requirement { OCCASION, FOOTWEAR, WARMTH, RAIN, NOT_TOO_WARM }
+enum class Requirement { OCCASION, FOOTWEAR, WARMTH, COAT, RAIN, NOT_TOO_WARM }
 
 /**
  * What the day asks of an outfit.
@@ -39,10 +39,16 @@ data class DayPlan(
 
     /**
      * True for an accessory meant only for other occasions (a tie at the gym, a beanie with a suit). It is left out
-     * whatever is kept: an outfit does without an accessory. A scarf goes with anything.
+     * whatever is kept: an outfit does without an accessory. A scarf goes with anything, but not to the gym or the couch. At home the same goes for
+     * outerwear not tagged for lounging, so nobody lounges in a rain jacket (#307).
      */
-    fun isOffOccasion(item: EngineItem): Boolean =
-        occasion != null && item.outfitRole == "Accessory" && item.subcategoryName != "Scarf" && !item.suitsOccasion(occasion.id)
+    fun isOffOccasion(item: EngineItem): Boolean = when {
+        occasion == null -> false
+        item.outfitRole == "Accessory" ->
+            (item.subcategoryName != "Scarf" || occasion.name in INDOOR_OCCASIONS) && !item.suitsOccasion(occasion.id)
+        item.outfitRole == "Outerwear" -> occasion.name == AT_HOME && occasion.id !in item.occasionIds
+        else -> false
+    }
 
     companion object {
         val NONE = DayPlan(emptySet(), null, null, null, null)
@@ -103,8 +109,12 @@ object Warmth {
     /** The least insulation (centi-clo) that meets [need]; sums of decimal clo values are inexact. */
     fun needCentiClo(need: Double): Int = ceil(need * 100 - CLO_EPSILON).toInt()
 
-    /** The most insulation (centi-clo) that is not too warm for [need]: need + [NOT_TOO_WARM_MARGIN_CLO]. */
-    fun maxCentiClo(need: Double): Int = floor((need + NOT_TOO_WARM_MARGIN_CLO) * 100 + CLO_EPSILON).toInt()
+    /**
+     * The most insulation (centi-clo) that is not too warm for [need]: need + [NOT_TOO_WARM_MARGIN_CLO], and
+     * [COAT_MARGIN_CLO] more [withCoat].
+     */
+    fun maxCentiClo(need: Double, withCoat: Boolean = false): Int =
+        floor((need + NOT_TOO_WARM_MARGIN_CLO + if (withCoat) COAT_MARGIN_CLO else 0.0) * 100 + CLO_EPSILON).toInt()
 
     /** True when [centiClo] of insulation meets [need] (clo), compared in centi-clo ([needCentiClo]). */
     fun reachesNeed(centiClo: Int, need: Double): Boolean = centiClo >= needCentiClo(need)
@@ -114,6 +124,16 @@ object Warmth {
 
     /** Spare insulation (clo) over the need before an outfit counts as too warm. */
     const val NOT_TOO_WARM_MARGIN_CLO = 0.45
+
+    /** More spare insulation (clo) while a coat is asked for: it comes off indoors, so a sweater under it is not too warm. */
+    const val COAT_MARGIN_CLO = 0.35
+
+    /**
+     * A coat is asked for when the low is below [COAT_BELOW_LOW_C] and the high below [COAT_BELOW_HIGH_C] (C): the
+     * warmth need only adds up the outfit, so a thick sweater alone would do at freezing (#307). Tunable.
+     */
+    const val COAT_BELOW_LOW_C = 5.0
+    const val COAT_BELOW_HIGH_C = 10.0
 
     /**
      * WARMTH is a requirement only when the day's high is below this (C). Owner decision: a cool
@@ -163,6 +183,10 @@ object Slots {
 
     fun isShorts(item: EngineItem): Boolean = item.outfitRole == "Bottom" && item.subcategoryName == "Shorts"
 
+    /** Outerwear for a cold day: at least MEDIUM warmth, and not a blazer or a vest. */
+    fun isCoat(item: EngineItem): Boolean =
+        item.outfitRole == "Outerwear" && item.warmthLevel >= WarmthLevel.MEDIUM && item.subcategoryName !in setOf("Blazer", "Vest")
+
     /** A tie or cufflinks: worn only with a shirt. */
     fun needsShirt(item: EngineItem): Boolean =
         item.outfitRole == "Accessory" && item.subcategoryName in setOf("Tie", "Cufflinks")
@@ -186,8 +210,10 @@ fun planDay(input: EngineInput): DayPlan {
     val owned = input.candidates
     val active = mutableSetOf<Requirement>()
 
+    val atHome = input.occasion?.name == AT_HOME
+
     if (input.occasion != null) active += Requirement.OCCASION
-    if (owned.any { it.outfitRole == "Footwear" } && input.occasion?.name != "Loungewear") {
+    if (owned.any { it.outfitRole == "Footwear" } && !atHome) {
         active += Requirement.FOOTWEAR
     }
 
@@ -204,10 +230,15 @@ fun planDay(input: EngineInput): DayPlan {
     if (weather != null && lowC != null) {
         active += Requirement.NOT_TOO_WARM
         val coolAfternoon = highC == null || highC < Warmth.WARMTH_REQUIRED_BELOW_HIGH_C
-        if (need != null && need > 0.0 && coolAfternoon && Warmth.reachesNeed(ownedWarmthBound(wearable), need)) {
+        if (!atHome && need != null && need > 0.0 && coolAfternoon && Warmth.reachesNeed(ownedWarmthBound(wearable), need)) {
             active += Requirement.WARMTH
         }
-        if (rainMatters &&
+        if (!indoors && highC != null && Warmth.effectiveLowC(lowC, weather.isWindy) < Warmth.COAT_BELOW_LOW_C &&
+            highC < Warmth.COAT_BELOW_HIGH_C && owned.any(Slots::isCoat)
+        ) {
+            active += Requirement.COAT
+        }
+        if (rainMatters && !atHome &&
             owned.any { it.rainReady && (it.outfitRole == "Outerwear" || it.outfitRole == "Footwear") }
         ) {
             active += Requirement.RAIN
@@ -217,7 +248,10 @@ fun planDay(input: EngineInput): DayPlan {
 }
 
 /** The gym and home: the weather outside doesn't rule out shorts or, in the rain, slippers. */
-private val INDOOR_OCCASIONS = setOf("Athletic", "Loungewear")
+private val INDOOR_OCCASIONS = setOf("Athletic", AT_HOME)
+
+/** At home the weather outside asks for nothing: no shoes, warmth, coat or rain gear. */
+private const val AT_HOME = "Loungewear"
 
 /** The day's low, falling back to the high; null when neither is known. */
 private fun EngineWeather.dayLowC(): Double? = tempLowC ?: tempHighC
