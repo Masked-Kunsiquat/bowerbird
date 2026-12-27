@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <!--
+          ML Kit reports usage and diagnostics to firebaselogging.googleapis.com, and offers no switch
+          for it (#265). This entry is how its transport library finds the sender. Without it, an event
+          is dropped where it is made: nothing is stored, scheduled or sent. ML Kit itself doesn't need
+          it. CI checks that it stays out of the APK.
+        -->
+        <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery">
+            <meta-data
+                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+                tools:node="remove" />
+        </service>
+    </application>
+</manifest>
