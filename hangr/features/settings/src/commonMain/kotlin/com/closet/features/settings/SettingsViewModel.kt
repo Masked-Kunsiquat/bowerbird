@@ -11,7 +11,6 @@ import com.closet.core.data.repository.ImageStorageStats
 import com.closet.core.data.util.EmbeddingIndex
 import com.closet.core.data.worker.EmbeddingScheduler
 import com.closet.core.data.worker.ImageCompressionScheduler
-import com.closet.core.data.model.StyleVibe
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherService
 import com.closet.core.data.repository.AiPreferencesRepository
@@ -54,7 +53,6 @@ private data class AppPrefs(
 
 private data class AiCorePrefs(
     val aiEnabled: Boolean,
-    val styleVibe: StyleVibe,
     val selectedAiProvider: AiProvider,
     val nanoStatus: NanoStatus,
 )
@@ -157,10 +155,9 @@ class SettingsViewModel(
 
     private val aiCorePrefsFlow = combine(
         aiPreferencesRepository.getAiEnabled(),
-        aiPreferencesRepository.getStyleVibe(),
         aiPreferencesRepository.getSelectedProvider(),
         _nanoStatus,
-    ) { enabled, vibe, provider, nano -> AiCorePrefs(enabled, vibe, provider, nano) }
+    ) { enabled, provider, nano -> AiCorePrefs(enabled, provider, nano) }
 
     private val openAiPrefsFlow = combine(
         aiPreferencesRepository.getOpenAiApiKey(),
@@ -238,7 +235,6 @@ class SettingsViewModel(
             googleApiKey = app.googleApiKey,
             temperatureUnit = app.temperatureUnit,
             aiEnabled = ai.aiEnabled,
-            styleVibe = ai.styleVibe,
             selectedAiProvider = ai.selectedAiProvider,
             nanoStatus = ai.nanoStatus,
             openAiKey = openAi.key,
@@ -440,10 +436,6 @@ class SettingsViewModel(
 
     fun onAiToggled(enabled: Boolean) {
         viewModelScope.launch { aiPreferencesRepository.setAiEnabled(enabled) }
-    }
-
-    fun onStyleVibeSelected(vibe: StyleVibe) {
-        viewModelScope.launch { aiPreferencesRepository.setStyleVibe(vibe) }
     }
 
     fun onAiProviderSelected(provider: AiProvider) {

@@ -15,8 +15,7 @@ class HangrNanoLabActivity : NanoLabActivity() {
 
     override val tasks: List<LabTask> by lazy {
         val koin = getKoin()
-        val decide = DecideTask()
-        listOf(decide, AssistantTask(koin, heard), OutfitTask(koin, heard, decide), CaptionTask(koin))
+        listOf(DecideTask(), AssistantTask(koin, heard), OutfitTask(koin, heard), CaptionTask(koin))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

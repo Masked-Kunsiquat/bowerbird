@@ -3,7 +3,7 @@ package com.closet.debug
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.ai.ConversationTurn
 import com.closet.core.data.ai.OutfitComboPayload
-import com.closet.core.data.ai.OutfitSelection
+import com.closet.core.data.ai.OutfitReason
 import com.closet.core.data.ai.tools.ToolCallingChatProvider
 import com.closet.core.data.ai.tools.ToolSpec
 import com.closet.core.data.ai.tools.ToolStep
@@ -25,9 +25,6 @@ import shared.nano.OnDeviceAiException
 internal class Heard {
     private val rows = mutableListOf<JsonObject>()
     private var busy: Throwable? = null
-
-    /** The outfits hangr last gave Nano to pick from, best first in hangr's own ranking, and the style asked for. */
-    @Volatile var choice: Pair<List<OutfitComboPayload>, String>? = null
 
     @Synchronized fun add(what: String, more: JsonObjectBuilder.() -> Unit) {
         rows += buildJsonObject {
@@ -103,18 +100,16 @@ internal class ListeningChatProvider(
 internal class ListeningOutfitProvider(private val real: OnDeviceRecommendationProvider, private val heard: Heard) :
     OnDeviceRecommendationProvider by real {
 
-    override suspend fun selectOutfits(combos: List<OutfitComboPayload>, styleVibe: String): Result<List<OutfitSelection>> {
-        heard.choice = combos to styleVibe
-        // With their pieces: the picks name only the number, and the app may replace a pick.
+    override suspend fun explainOutfits(outfits: List<OutfitComboPayload>): Result<List<OutfitReason>> {
         heard.add("asked") {
-            put("outfits", buildJsonObject { for (combo in combos) put("${combo.comboId}", combo.items.joinToString { "${it.id}" }) })
+            put("outfits", buildJsonObject { for (outfit in outfits) put("${outfit.comboId}", outfit.items.joinToString { "${it.id}" }) })
         }
-        return real.selectOutfits(combos, styleVibe)
-            .onSuccess { picks ->
-                picks.forEach { pick ->
-                    heard.add("pick") {
-                        put("outfit", pick.comboId)
-                        put("reason", pick.reason)
+        return real.explainOutfits(outfits)
+            .onSuccess { reasons ->
+                reasons.forEach { outfit ->
+                    heard.add("reason") {
+                        put("outfit", outfit.comboId)
+                        put("reason", outfit.reason)
                     }
                 }
             }

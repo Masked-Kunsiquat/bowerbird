@@ -3,7 +3,6 @@ package com.closet.features.settings
 import com.closet.core.data.ai.BatchCaptionProgress
 import com.closet.core.data.ai.BatchCaptionResult
 import com.closet.core.data.model.AiProvider
-import com.closet.core.data.model.StyleVibe
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherService
 import com.closet.core.data.worker.WorkStatus
@@ -27,7 +26,6 @@ data class SettingsUiState(
 
     // ── AI ───────────────────────────────────────────────────────────────────
     val aiEnabled: Boolean = false,
-    val styleVibe: StyleVibe = StyleVibe.SmartCasual,
     val selectedAiProvider: AiProvider = AiProvider.Gemini,
     val nanoStatus: NanoStatus = NanoStatus.Idle,
 

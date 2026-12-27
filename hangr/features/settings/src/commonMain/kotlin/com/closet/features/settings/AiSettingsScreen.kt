@@ -43,7 +43,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.closet.core.data.ai.BatchCaptionProgress
 import com.closet.core.data.ai.BatchCaptionResult
 import com.closet.core.data.model.AiProvider
-import com.closet.core.data.model.StyleVibe
 import com.closet.core.data.worker.WorkState
 import com.closet.core.data.worker.WorkStatus
 import com.closet.core.ui.resources.Res as CoreRes
@@ -83,7 +82,6 @@ import com.closet.features.settings.resources.settings_ai_provider_anthropic
 import com.closet.features.settings.resources.settings_ai_provider_gemini
 import com.closet.features.settings.resources.settings_ai_provider_nano
 import com.closet.features.settings.resources.settings_ai_provider_openai
-import com.closet.features.settings.resources.settings_ai_style_vibe
 import com.closet.features.settings.resources.settings_ai_title
 import com.closet.features.settings.resources.settings_image_compress
 import com.closet.features.settings.resources.settings_image_compress_progress
@@ -96,18 +94,6 @@ import com.closet.features.settings.resources.settings_image_storage
 import com.closet.features.settings.resources.settings_image_storage_used
 import com.closet.features.settings.resources.settings_image_storage_used_computing
 import com.closet.features.settings.resources.settings_image_storage_used_summary
-import com.closet.features.settings.resources.settings_style_vibe_business
-import com.closet.features.settings.resources.settings_style_vibe_business_desc
-import com.closet.features.settings.resources.settings_style_vibe_casual
-import com.closet.features.settings.resources.settings_style_vibe_casual_desc
-import com.closet.features.settings.resources.settings_style_vibe_formal
-import com.closet.features.settings.resources.settings_style_vibe_formal_desc
-import com.closet.features.settings.resources.settings_style_vibe_minimalist
-import com.closet.features.settings.resources.settings_style_vibe_minimalist_desc
-import com.closet.features.settings.resources.settings_style_vibe_smart_casual
-import com.closet.features.settings.resources.settings_style_vibe_smart_casual_desc
-import com.closet.features.settings.resources.settings_style_vibe_streetwear
-import com.closet.features.settings.resources.settings_style_vibe_streetwear_desc
 import com.closet.features.settings.resources.settings_wardrobe_all_backgrounds_removed
 import com.closet.features.settings.resources.settings_wardrobe_batch_confirm_cancel
 import com.closet.features.settings.resources.settings_wardrobe_batch_confirm_message
@@ -157,26 +143,6 @@ private val AiProvider.labelRes: StringResource
         AiProvider.OpenAi -> Res.string.settings_ai_provider_openai
         AiProvider.Anthropic -> Res.string.settings_ai_provider_anthropic
         AiProvider.Gemini -> Res.string.settings_ai_provider_gemini
-    }
-
-private val StyleVibe.labelRes: StringResource
-    get() = when (this) {
-        StyleVibe.SmartCasual -> Res.string.settings_style_vibe_smart_casual
-        StyleVibe.Minimalist -> Res.string.settings_style_vibe_minimalist
-        StyleVibe.Streetwear -> Res.string.settings_style_vibe_streetwear
-        StyleVibe.Business -> Res.string.settings_style_vibe_business
-        StyleVibe.Casual -> Res.string.settings_style_vibe_casual
-        StyleVibe.Formal -> Res.string.settings_style_vibe_formal
-    }
-
-private val StyleVibe.descriptionRes: StringResource
-    get() = when (this) {
-        StyleVibe.SmartCasual -> Res.string.settings_style_vibe_smart_casual_desc
-        StyleVibe.Minimalist -> Res.string.settings_style_vibe_minimalist_desc
-        StyleVibe.Streetwear -> Res.string.settings_style_vibe_streetwear_desc
-        StyleVibe.Business -> Res.string.settings_style_vibe_business_desc
-        StyleVibe.Casual -> Res.string.settings_style_vibe_casual_desc
-        StyleVibe.Formal -> Res.string.settings_style_vibe_formal_desc
     }
 
 /**
@@ -324,8 +290,6 @@ fun AiSettingsScreen(
     AiSettingsContent(
         aiEnabled = uiState.aiEnabled,
         onAiToggled = viewModel::onAiToggled,
-        styleVibe = uiState.styleVibe,
-        onStyleVibeSelected = viewModel::onStyleVibeSelected,
         selectedAiProvider = uiState.selectedAiProvider,
         onAiProviderSelected = viewModel::onAiProviderSelected,
         nanoStatus = uiState.nanoStatus,
@@ -378,8 +342,6 @@ fun AiSettingsScreen(
 internal fun AiSettingsContent(
     aiEnabled: Boolean,
     onAiToggled: (Boolean) -> Unit,
-    styleVibe: StyleVibe,
-    onStyleVibeSelected: (StyleVibe) -> Unit,
     selectedAiProvider: AiProvider,
     onAiProviderSelected: (AiProvider) -> Unit,
     nanoStatus: NanoStatus,
@@ -453,13 +415,6 @@ internal fun AiSettingsContent(
             )
 
             if (aiEnabled) {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-
-                StyleVibeSection(
-                    selectedVibe = styleVibe,
-                    onVibeSelected = onStyleVibeSelected,
-                )
-
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
                 AiProviderSection(
@@ -549,38 +504,6 @@ internal fun AiSettingsContent(
             CompressImagesItem(
                 workStatus = compressionWorkStatus,
                 onStart = onCompressImages,
-            )
-        }
-    }
-}
-
-// ── Style vibe ──────────────────────────────────────────────────────────────
-
-@Composable
-private fun StyleVibeSection(
-    selectedVibe: StyleVibe,
-    onVibeSelected: (StyleVibe) -> Unit,
-) {
-    Column {
-        Text(
-            text = stringResource(Res.string.settings_ai_style_vibe),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-
-        StyleVibe.entries.forEach { vibe ->
-            ListItem(
-                headlineContent = { Text(stringResource(vibe.labelRes)) },
-                supportingContent = { Text(stringResource(vibe.descriptionRes)) },
-                trailingContent = {
-                    val isSelected = vibe == selectedVibe
-                    androidx.compose.material3.RadioButton(
-                        selected = isSelected,
-                        onClick = { onVibeSelected(vibe) },
-                    )
-                },
-                modifier = Modifier.clickable { onVibeSelected(vibe) },
             )
         }
     }

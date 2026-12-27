@@ -3,7 +3,7 @@ package com.closet.features.recommendations.di
 import com.closet.features.recommendations.RecommendationViewModel
 import com.closet.features.recommendations.ai.AnthropicProvider
 import com.closet.features.recommendations.ai.OpenAiProvider
-import com.closet.features.recommendations.ai.OutfitCoherenceScorer
+import com.closet.features.recommendations.ai.OutfitExplainer
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
@@ -18,12 +18,12 @@ val recommendationsModule = module {
     singleOf(::OutfitRecommendationEngine)
     singleOf(::AnthropicProvider)
     singleOf(::OpenAiProvider)
-    singleOf(::OutfitCoherenceScorer)
+    singleOf(::OutfitExplainer)
     viewModel {
         RecommendationViewModel(
             recommendationRepository = get(),
             engine = get(),
-            scorer = get(),
+            explainer = get(),
             weatherRepository = get(),
             outfitRepository = get(),
             lookupRepository = get(),

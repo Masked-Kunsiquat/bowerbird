@@ -83,8 +83,7 @@ private val previewNotes = listOf(
 private val previewAiCombo = OutfitCombo(
     items = previewItems,
     score = 0.91,
-    isAiSelected = true,
-    reason = "Neutral tones and a single earth accent create a clean, cohesive look suited to today's mild conditions.",
+    reason = "Neutral tones and a single earth accent create a clean, cohesive look.",
 )
 
 private val previewOccasions = listOf(
@@ -111,14 +110,12 @@ private fun ResultsContentPreview() {
             ResultsContent(
                 combos = previewCombos,
                 notes = previewNotes,
+                explaining = false,
                 resolveImage = { null },
                 logItEnabled = false,
                 onLogIt = {},
                 onSaveForLater = {},
                 onRegenerate = {},
-                aiEnabled = false,
-                styleVibeLabel = "Smart Casual",
-                onNavigateToSettings = null,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -132,9 +129,6 @@ private fun IdleContentPreview() {
         Surface(color = MaterialTheme.colorScheme.background) {
             IdleContent(
                 onGetSuggestions = {},
-                aiEnabled = false,
-                styleVibeLabel = "Smart Casual",
-                onNavigateToSettings = null,
                 modifier = Modifier.fillMaxSize(),
             )
         }

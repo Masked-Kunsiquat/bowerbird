@@ -3,11 +3,10 @@ package com.closet.core.data.ai
 /**
  * Lightweight payload representation of a clothing item sent to an AI provider.
  *
- * Contains only the fields the model needs to make a coherence judgement; raw DB
+ * Contains only the fields the model needs to describe an outfit; raw DB
  * entities are never serialized directly to avoid leaking unrelated data.
  *
- * @property id              Clothing item primary key — must be validated against the
- *                           candidate list before any DB interaction on the response side.
+ * @property id              Clothing item primary key. Never sent to a model.
  * @property name            Display name.
  * @property clothingType    Subcategory name (e.g. "Button-down"), or null if uncategorised.
  * @property material        Primary material name (e.g. "Cotton"), or null if untagged.
@@ -19,9 +18,6 @@ package com.closet.core.data.ai
  * @property colorFamilies   Set of color family strings for the item's tagged colors
  *                           (Neutral / Earth / Cool / Warm / Bright). Empty = treated as Neutral.
  * @property isPatternSolid  True when the item carries no pattern or only "Solid" patterns.
- * @property suitabilityScore Per-item suitability score from the programmatic pipeline
- *                            (0.0–1.0+). Included as a context hint so the model has
- *                            statistical signal beyond raw item attributes.
  */
 data class ClothingItemDto(
     val id: Long,
@@ -32,5 +28,4 @@ data class ClothingItemDto(
     val layer: String?,             // "Base", "Mid", "Outer", "None" — from warmthLayer
     val colorFamilies: Set<String>,
     val isPatternSolid: Boolean,
-    val suitabilityScore: Double,   // engine per-item score, used as guardrail hint
 )

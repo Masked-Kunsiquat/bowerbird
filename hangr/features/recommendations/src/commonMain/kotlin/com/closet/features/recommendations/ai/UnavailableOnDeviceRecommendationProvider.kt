@@ -4,7 +4,7 @@ import shared.nano.NanoInitResult
 import shared.nano.NanoInitializer
 import com.closet.core.data.ai.OutfitAiProvider
 import com.closet.core.data.ai.OutfitComboPayload
-import com.closet.core.data.ai.OutfitSelection
+import com.closet.core.data.ai.OutfitReason
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
@@ -19,24 +19,14 @@ import kotlinx.coroutines.flow.flowOf
  *   [com.closet.features.settings.SettingsViewModel] to disable the AI toggle
  *   and show "Not supported on this device" — the same path a real unsupported
  *   device takes.
- * - [selectOutfits] returns failure, causing [OutfitCoherenceScorer] to fall
- *   back to the programmatic top-3 result unchanged.
- * - [countTokens] returns [Int.MAX_VALUE] — the sentinel that keeps the token-trim
- *   gate in [OutfitCoherenceScorer] inactive, the same sentinel the full flavor returns
- *   when its token count fails.
+ * - [explainOutfits] returns failure, so outfits are shown without a reason.
  */
 class UnavailableOnDeviceRecommendationProvider : OnDeviceRecommendationProvider {
 
     override fun initNanoFlow(): Flow<NanoInitResult> =
         flowOf(NanoInitResult.NotSupported)
 
-    override suspend fun selectOutfits(
-        combos: List<OutfitComboPayload>,
-        styleVibe: String,
-    ): Result<List<OutfitSelection>> = Result.failure(
+    override suspend fun explainOutfits(outfits: List<OutfitComboPayload>): Result<List<OutfitReason>> = Result.failure(
         UnsupportedOperationException("On-device AI is not available in the FOSS build")
     )
-
-    /** Returns [Int.MAX_VALUE] so the token-trim gate in [OutfitCoherenceScorer] never fires. */
-    override suspend fun countTokens(prompt: String): Int = Int.MAX_VALUE
 }

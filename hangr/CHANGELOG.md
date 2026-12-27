@@ -14,6 +14,8 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 ### Changed
 - **Chat understands many more ways to ask for an instant answer** (#294, #254), such as "wardrobe size?" or "What haven't I worn lately?". A small model on your phone tells what kind of question it is; nothing is sent anywhere for it. Full version only, for now.
 - **Instant answers come first for everyone** (#303). With Gemini Nano or a cloud assistant set up, every question went there, even "What did I wear last?", which hangr can answer exactly and at once. The answers about a day and about your last outfit now show the clothes too.
+- **hangr always chooses your outfits itself, and shows them right away** (#303). With AI on, you waited while it picked three from hangr's list. A test showed that Gemini Nano simply took the first ones, whatever they were. AI now only says why each outfit works, and that sentence appears when it's ready.
+- **The Style setting is hidden for now** (#313). Only the AI read it. It comes back when hangr's own choice can use it; what you had chosen is kept.
 
 ### Fixed
 - **Suggestions mind the shoes and the cold better** (#277): flip-flops with formal wear, or shorts in the frost, could come up. Shoes meant for other occasions now count clearly against an outfit when you have better ones. Open shoes are left out in cool rain, and shorts when the day stays below 15 °C (59 °F), unless you have nothing else, or it's for sports or lounging at home. Accessories for other occasions stay home (no tie at the gym, no beanie with a suit; a scarf goes with anything), and a tie or cufflinks come only with a shirt.

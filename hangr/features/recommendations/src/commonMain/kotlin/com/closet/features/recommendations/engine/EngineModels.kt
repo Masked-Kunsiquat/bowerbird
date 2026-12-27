@@ -184,8 +184,7 @@ data class EngineWeather(
 // ---------------------------------------------------------------------------
 
 /**
- * A single recommended outfit combination produced by [OutfitRecommendationEngine]
- * or the AI coherence scorer.
+ * A single recommended outfit combination produced by [OutfitRecommendationEngine].
  *
  * @property items        The items that form this outfit. Guaranteed to satisfy category
  *                        completeness: (Top + Bottom) OR (OnePiece), with optional
@@ -195,17 +194,12 @@ data class EngineWeather(
  *                        general accessory.
  * @property score        Final outfit score: mean of item suitability scores × outfit-level
  *                        multipliers. Higher is better. Always > 0.
- * @property isAiSelected True when this combo was selected by the AI coherence scorer
- *                        (surfaced as an "AI pick" badge in the UI). False for programmatic
- *                        results.
- * @property reason       Optional explanation from the AI model for why this combination
- *                        was chosen. Non-null only when [isAiSelected] is true and the
- *                        model produced a reason. Surfaced behind a "why?" tap in the UI.
+ * @property reason       One sentence from the AI on why the pieces go together, added after the
+ *                        engine chose the outfit. Null without AI or a usable answer.
  */
 data class OutfitCombo(
     val items: List<EngineItem>,
     val score: Double,
-    val isAiSelected: Boolean = false,
     val reason: String? = null,
 )
 

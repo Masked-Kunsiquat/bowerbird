@@ -1,13 +1,10 @@
 package com.closet.features.recommendations.ai
 
-import shared.nano.NanoInitializer
 import com.closet.core.data.ai.OutfitAiProvider
+import shared.nano.NanoInitializer
 
 /**
- * On-device (Gemini Nano) outfit provider. The full flavor backs it with ML Kit GenAI;
+ * On-device (Gemini Nano) reasons for outfits. The full flavor backs it with ML Kit GenAI;
  * builds without Play Services bind [UnavailableOnDeviceRecommendationProvider].
  */
-interface OnDeviceRecommendationProvider : OutfitAiProvider, NanoInitializer {
-    /** Token count for [prompt]; [Int.MAX_VALUE] keeps the scorer's token-trim gate inactive. */
-    suspend fun countTokens(prompt: String): Int
-}
+interface OnDeviceRecommendationProvider : OutfitAiProvider, NanoInitializer

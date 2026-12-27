@@ -25,7 +25,7 @@ class RecommendationViewModelImageTest {
         RecommendationViewModel(
             recommendationRepository = mockk(relaxed = true),
             engine = mockk(relaxed = true),
-            scorer = mockk(relaxed = true),
+            explainer = mockk(relaxed = true),
             weatherRepository = mockk(relaxed = true),
             outfitRepository = mockk(relaxed = true),
             lookupRepository = mockk(relaxed = true),

@@ -48,8 +48,9 @@ import com.closet.features.recommendations.resources.Res
 import com.closet.features.recommendations.resources.recs_action_log_it
 import com.closet.features.recommendations.resources.recs_action_regenerate
 import com.closet.features.recommendations.resources.recs_action_save_for_later
-import com.closet.features.recommendations.resources.recs_ai_pick_badge
-import com.closet.features.recommendations.resources.recs_ai_pick_collapse
+import com.closet.features.recommendations.resources.recs_reason_hide
+import com.closet.features.recommendations.resources.recs_reason_loading
+import com.closet.features.recommendations.resources.recs_reason_show
 import com.closet.features.recommendations.resources.recs_combo_item_image_description
 import com.closet.features.recommendations.resources.recs_needs_wash_label
 import com.closet.core.ui.resources.Res as CoreRes
@@ -63,14 +64,14 @@ import org.jetbrains.compose.resources.painterResource
  * is available), a list of item names below the grid, and three action buttons
  * at the bottom.
  *
- * When [combo.isAiSelected] is true and [combo.reason] is non-null, a small
- * "AI pick — why?" text button is shown below the item name list. Tapping it
- * expands an inline text block with the AI's reason. Tapping again collapses it.
- * The expanded/collapsed state is local to this composable — no ViewModel state needed.
+ * With [combo.reason], a "Why it works" button below the item names shows and hides the AI's sentence.
+ * While [explaining] the button is already there but disabled, so that the action buttons don't move
+ * under the user's finger when the sentence arrives.
  *
  * This composable is stateless for all actions — they are delegated to the caller.
  *
  * @param combo           The outfit combination to display.
+ * @param explaining      Whether the AI's sentence may still come.
  * @param resolveImage    Maps a relative [EngineItem.imagePath] to an absolute path for Coil,
  *                        or returns null when the item has no image path.
  * @param logItEnabled    When false, the "Log it" button is disabled. Set to false until
@@ -83,6 +84,7 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 fun OutfitComboCard(
     combo: OutfitCombo,
+    explaining: Boolean = false,
     resolveImage: (String?) -> String?,
     logItEnabled: Boolean = false,
     onLogIt: () -> Unit,
@@ -141,31 +143,31 @@ fun OutfitComboCard(
                 }
             }
 
-            // ── AI pick — "why?" affordance ───────────────────────────────────
-            // Shown only when the combo was selected by the AI scorer AND a reason
-            // was returned. Hidden by default; tapping toggles the inline reason text.
-            if (combo.isAiSelected && combo.reason != null) {
+            // ── Why it works ──────────────────────────────────────────────────
+            if (explaining || combo.reason != null) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(
                         onClick = { reasonExpanded = !reasonExpanded },
+                        enabled = combo.reason != null,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(
                             horizontal = 0.dp,
                             vertical = 0.dp,
                         ),
                     ) {
                         Text(
-                            text = if (reasonExpanded) {
-                                stringResource(Res.string.recs_ai_pick_collapse)
-                            } else {
-                                stringResource(Res.string.recs_ai_pick_badge)
-                            },
+                            text = stringResource(
+                                when {
+                                    combo.reason == null -> Res.string.recs_reason_loading
+                                    reasonExpanded -> Res.string.recs_reason_hide
+                                    else -> Res.string.recs_reason_show
+                                },
+                            ),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
                         )
                     }
                     AnimatedVisibility(visible = reasonExpanded) {
                         Text(
-                            text = combo.reason,
+                            text = combo.reason.orEmpty(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.fillMaxWidth(),

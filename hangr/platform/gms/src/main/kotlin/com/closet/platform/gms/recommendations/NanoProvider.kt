@@ -1,10 +1,9 @@
 package com.closet.platform.gms.recommendations
 
-import com.closet.core.data.ai.ClothingItemDto
 import com.closet.core.data.ai.OutfitAiProvider
 import com.closet.core.data.ai.OutfitComboPayload
-import com.closet.core.data.ai.OutfitPromptPrefix
-import com.closet.core.data.ai.OutfitSelection
+import com.closet.core.data.ai.OutfitPrompt
+import com.closet.core.data.ai.OutfitReason
 import com.closet.features.recommendations.ai.OnDeviceRecommendationProvider
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Feature
@@ -15,10 +14,6 @@ import com.google.mlkit.genai.prompt.TextPart
 import com.google.mlkit.genai.prompt.generateContentRequest
 import com.google.mlkit.genai.prompt.generateTypedContentRequest
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.int
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import shared.nano.NanoInitializer
 import shared.nano.OnDeviceAiException
 import shared.nano.mlkit.MlKitNanoInitializer
@@ -40,20 +35,13 @@ internal interface NanoInferenceEngine {
     suspend fun checkStatus(): Int
 
     /**
-     * Counts tokens in [prompt] with the same generation config as [generate]. Returns
-     * [Int.MAX_VALUE] if counting fails, so the gate in
-     * [com.closet.features.recommendations.ai.OutfitCoherenceScorer] doesn't trim the payload.
-     */
-    suspend fun countTokens(prompt: String): Int
-
-    /**
      * Runs inference and returns the raw model output text.
      * Throws on model error or [com.google.mlkit.common.MlKitException].
      */
     suspend fun generate(prompt: String): String
 }
 
-/** The Gemini Nano client for setup and outfit picks, created on first use. */
+/** The Gemini Nano client for setup and the reasons for outfits, created on first use. */
 internal object NanoModel {
     val client: GenerativeModel by lazy { Generation.getClient() }
 }
@@ -73,19 +61,11 @@ internal class MlKitNanoInferenceEngine : NanoInferenceEngine {
         maxOutputTokens = 512
     }
 
-    override suspend fun countTokens(prompt: String): Int = try {
-        model.countTokens(request(prompt)).totalTokens
-    } catch (e: Exception) {
-        if (e is kotlinx.coroutines.CancellationException) throw e
-        Timber.tag(TAG).w(e, "countTokens failed — trim gate disabled")
-        Int.MAX_VALUE
-    }
-
     /**
-     * Uses structured output ([NanoComboPicks]) when the model supports it, serialized back to
+     * Uses structured output ([NanoOutfitReasons]) when the model supports it, serialized back to
      * the same JSON array text as the plain path. Falls back to plain text when structured
      * output is unavailable, fails in a way [shouldFallBackToPlainText] accepts, or returns no
-     * picks.
+     * reasons.
      */
     override suspend fun generate(prompt: String): String = try {
         val request = request(prompt)
@@ -105,19 +85,19 @@ internal class MlKitNanoInferenceEngine : NanoInferenceEngine {
             false
         }
         if (!available) return null
-        val picks = try {
-            val response = model.generateContent(generateTypedContentRequest(request, NanoComboPicks::class))
-            typedResponseOrNull(response.candidates.map { it.response }) { it.picks.isEmpty() }
+        val reasons = try {
+            val response = model.generateContent(generateTypedContentRequest(request, NanoOutfitReasons::class))
+            typedResponseOrNull(response.candidates.map { it.response }) { it.reasons.isEmpty() }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             if (!shouldFallBackToPlainText(e)) throw e
             Timber.tag(TAG).d(e, "Structured output failed — falling back to plain text")
             return null
         } ?: run {
-            Timber.tag(TAG).d("Structured output returned no picks — falling back to plain text")
+            Timber.tag(TAG).d("Structured output returned no reasons — falling back to plain text")
             return null
         }
-        return picks.toResponseJson()
+        return reasons.toResponseJson()
     }
 
     private suspend fun generatePlain(request: GenerateContentRequest): String =
@@ -142,20 +122,11 @@ internal class MlKitNanoInferenceEngine : NanoInferenceEngine {
  * before invoking — this provider returns [Result.failure] immediately if Nano
  * is not [FeatureStatus.AVAILABLE].
  *
- * Token management (countTokens / trim payload) is performed by the coherence scorer
- * layer, not here. Setup is [MlKitNanoInitializer], shared with Lattice; the settings screen persists
- * the token limit it reports. A stored limit of 0 (Nano never set up, or the phone couldn't say)
- * disables trimming in
- * [com.closet.features.recommendations.ai.OutfitCoherenceScorer].
+ * Setup is [MlKitNanoInitializer], shared with Lattice; the settings screen persists the token limit it
+ * reports.
  *
- * Prompt design — constrained selection only:
- * The model selects combo_ids from the provided combo list; it cannot hallucinate clothing
- * data. Response format (JSON array, no preamble):
- * ```json
- * [{"combo_id": 0, "reason": "..."}, {"combo_id": 3, "reason": "..."}, {"combo_id": 7, "reason": "..."}]
- * ```
- * Any response that fails JSON parsing, returns fewer than 3 valid entries, or contains
- * combo_ids not in the input is discarded by the caller, which falls back to programmatic top-3.
+ * It answers with a JSON array ([OutfitPrompt]). hangr chooses the outfits before Nano is asked; an answer
+ * that can't be read only leaves them without a reason.
  *
  * Bound to [OutfitAiProvider] and [NanoInitializer] via
  * [com.closet.platform.gms.di.gmsModule].
@@ -168,33 +139,20 @@ class NanoProvider(
 
     companion object {
         private const val TAG = "NanoProvider"
-        private val SYSTEM_PROMPT get() = OutfitPromptPrefix.SYSTEM_PROMPT
     }
-
-    // ── Token count gate (used by OutfitCoherenceScorer) ─────────────────────
-
-    /**
-     * Counts the number of tokens in [prompt] using the on-device Nano engine.
-     * Returns [Int.MAX_VALUE] if counting fails, keeping the trim gate in
-     * [com.closet.features.recommendations.ai.OutfitCoherenceScorer] inactive.
-     */
-    override suspend fun countTokens(prompt: String): Int = engine.countTokens(prompt)
 
     // ── OutfitAiProvider ──────────────────────────────────────────────────────
 
-    override suspend fun selectOutfits(
-        combos: List<OutfitComboPayload>,
-        styleVibe: String,
-    ): Result<List<OutfitSelection>> {
-        if (combos.isEmpty()) {
-            return Result.failure(IllegalArgumentException("Combo list is empty"))
+    override suspend fun explainOutfits(outfits: List<OutfitComboPayload>): Result<List<OutfitReason>> {
+        if (outfits.isEmpty()) {
+            return Result.failure(IllegalArgumentException("No outfits to explain"))
         }
 
         val status = try {
             engine.checkStatus()
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            Timber.tag(TAG).w(e, "selectOutfits: checkStatus threw — Nano unavailable")
+            Timber.tag(TAG).w(e, "explainOutfits: checkStatus threw — Nano unavailable")
             return Result.failure(e.toOnDeviceAiException())
         }
         if (status != FeatureStatus.AVAILABLE) {
@@ -202,77 +160,12 @@ class NanoProvider(
         }
 
         return try {
-            val comboJson = buildComboJson(combos)
-            val prompt = "$SYSTEM_PROMPT\n\nStyle vibe: $styleVibe\n\nCombos:\n$comboJson"
-            val responseText = engine.generate(prompt)
-            Result.success(parseResponse(responseText, combos))
+            val answer = engine.generate("${OutfitPrompt.SYSTEM}\n\n${OutfitPrompt.message(outfits)}")
+            Result.success(OutfitPrompt.reasons(json, answer, outfits))
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             Timber.tag(TAG).w(e, "NanoProvider inference failed")
             Result.failure(e)
         }
-    }
-
-    // ── Private helpers ───────────────────────────────────────────────────────
-
-    private fun buildComboJson(combos: List<OutfitComboPayload>): String =
-        buildString {
-            append("[")
-            combos.forEachIndexed { i, combo ->
-                if (i > 0) append(",")
-                append("{")
-                append("\"combo_id\":${combo.comboId},")
-                append("\"items\":[")
-                combo.items.forEachIndexed { j, item ->
-                    if (j > 0) append(",")
-                    append(item.toJsonObject())
-                }
-                append("]}")
-            }
-            append("]")
-        }
-
-    private fun ClothingItemDto.toJsonObject(): String = buildString {
-        append("{")
-        append("\"id\":$id,")
-        append("\"name\":${name.asJsonString()},")
-        append("\"clothing_type\":${clothingType?.asJsonString() ?: "null"},")
-        append("\"material\":${material?.asJsonString() ?: "null"},")
-        append("\"outfit_role\":${outfitRole?.asJsonString() ?: "null"},")
-        append("\"layer\":${layer?.asJsonString() ?: "null"},")
-        append("\"color_families\":[${colorFamilies.joinToString(",") { it.asJsonString() }}],")
-        append("\"is_pattern_solid\":$isPatternSolid,")
-        append("\"suitability_score\":$suitabilityScore")
-        append("}")
-    }
-
-    private fun String.asJsonString(): String =
-        "\"${replace("\\", "\\\\")
-            .replace("\n", "\\n")
-            .replace("\r", "\\r")
-            .replace("\t", "\\t")
-            .replace("\b", "\\b")
-            .replace("\u000C", "\\f")
-            .replace("\"", "\\\"")}\""
-
-    private fun parseResponse(responseText: String, combos: List<OutfitComboPayload>): List<OutfitSelection> {
-        val validComboIds = combos.map { it.comboId }.toSet()
-        val array = json.parseToJsonElement(responseText.trim()).jsonArray
-        val selections = array.mapNotNull { element ->
-            val obj = element.jsonObject
-            val comboId = obj["combo_id"]?.jsonPrimitive?.int ?: return@mapNotNull null
-            val reason = obj["reason"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }
-                ?: return@mapNotNull null
-            if (comboId !in validComboIds) {
-                Timber.tag(TAG).w("Nano returned combo_id=%d not in input — discarding", comboId)
-                return@mapNotNull null
-            }
-            OutfitSelection(comboId = comboId, reason = reason)
-        }
-        val distinct = selections.distinctBy { it.comboId }
-        check(distinct.size >= 3) {
-            "Nano returned only ${distinct.size} distinct valid selections — need at least 3"
-        }
-        return distinct.take(3)
     }
 }

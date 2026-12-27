@@ -1,10 +1,9 @@
 package com.closet.features.recommendations.ai
 
-import com.closet.core.data.ai.ClothingItemDto
 import com.closet.core.data.ai.OutfitAiProvider
 import com.closet.core.data.ai.OutfitComboPayload
-import com.closet.core.data.ai.OutfitPromptPrefix
-import com.closet.core.data.ai.OutfitSelection
+import com.closet.core.data.ai.OutfitPrompt
+import com.closet.core.data.ai.OutfitReason
 import com.closet.core.data.repository.AiPreferencesRepository
 import com.closet.core.data.di.AiHttpClient
 import io.ktor.client.HttpClient
@@ -19,7 +18,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.int
 import co.touchlab.kermit.Logger
 
 private val logger = Logger.withTag("AnthropicProvider")
@@ -42,13 +40,12 @@ private val logger = Logger.withTag("AnthropicProvider")
  * - **Model** — defaults to `claude-haiku-4-5-20251001`. Haiku is intentionally chosen for
  *   low latency and cost on a mobile-triggered request.
  *
- * Returns [Result.failure] on: missing API key, HTTP error, network error, JSON parse failure,
- * or fewer than 3 distinct valid selections in the response. Callers treat every failure as a
- * silent fallback to the programmatic top-3 result — this class never throws.
+ * Returns [Result.failure] on: missing API key, HTTP error, network error, JSON parse failure.
+ * The outfits are then shown without a reason — this class never throws.
  *
  * Not bound to [OutfitAiProvider] in Koin — it is a plain `single` injected
- * directly into [OutfitCoherenceScorer] alongside [OnDeviceRecommendationProvider] and [OpenAiProvider], and the
- * scorer's provider-selection switch picks the active implementation at runtime.
+ * directly into [OutfitExplainer] alongside [OnDeviceRecommendationProvider] and [OpenAiProvider], and the
+ * explainer's provider-selection switch picks the active implementation at runtime.
  *
  * @param aiHttpClient the AI inference client (120 s timeouts); see [AiHttpClient].
  */
@@ -68,17 +65,11 @@ class AnthropicProvider(
         /** Fallback model used when no model is configured in prefs. */
         internal const val DEFAULT_MODEL = "claude-haiku-4-5-20251001"
         private const val MAX_OUTPUT_TOKENS = 512
-
-        /** Shared system prompt from [OutfitPromptPrefix] — identical contract for all providers. */
-        private val SYSTEM_PROMPT get() = OutfitPromptPrefix.SYSTEM_PROMPT
     }
 
-    override suspend fun selectOutfits(
-        combos: List<OutfitComboPayload>,
-        styleVibe: String,
-    ): Result<List<OutfitSelection>> {
-        if (combos.isEmpty()) {
-            return Result.failure(IllegalArgumentException("Combo list is empty"))
+    override suspend fun explainOutfits(outfits: List<OutfitComboPayload>): Result<List<OutfitReason>> {
+        if (outfits.isEmpty()) {
+            return Result.failure(IllegalArgumentException("No outfits to explain"))
         }
 
         val apiKey = aiPreferencesRepository.getAnthropicApiKey().first()
@@ -92,8 +83,7 @@ class AnthropicProvider(
             .takeIf { it.isNotBlank() } ?: DEFAULT_MODEL
 
         return try {
-            val comboJson = buildComboJson(combos)
-            val requestBody = buildRequestBody(model, styleVibe, comboJson)
+            val requestBody = buildRequestBody(model, OutfitPrompt.message(outfits))
 
             val responseText: String = client.post(MESSAGES_ENDPOINT) {
                 contentType(ContentType.Application.Json)
@@ -102,7 +92,7 @@ class AnthropicProvider(
                 setBody(requestBody)
             }.body<String>()
 
-            Result.success(parseResponse(responseText, combos))
+            Result.success(parseResponse(responseText, outfits))
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             logger.w("AnthropicProvider inference failed", e)
@@ -117,66 +107,31 @@ class AnthropicProvider(
      *
      * The Anthropic API takes the system prompt as a top-level `"system"` field rather than
      * as a `messages` entry, and requires a `"max_tokens"` cap. The user message carries the
-     * style vibe + serialized combo list.
+     * outfits.
      *
      * Shape:
      * ```json
      * {
      *   "model": "claude-haiku-4-5-20251001",
      *   "max_tokens": 512,
-     *   "system": "<SYSTEM_PROMPT>",
+     *   "system": "<OutfitPrompt.SYSTEM>",
      *   "messages": [
-     *     { "role": "user", "content": "Style vibe: <styleVibe>\n\nCombos:\n<comboJson>" }
+     *     { "role": "user", "content": "<OutfitPrompt.message>" }
      *   ]
      * }
      * ```
      */
-    private fun buildRequestBody(model: String, styleVibe: String, comboJson: String): String =
+    private fun buildRequestBody(model: String, message: String): String =
         buildString {
             append("{")
             append("\"model\":${model.asJsonString()},")
             append("\"max_tokens\":$MAX_OUTPUT_TOKENS,")
-            append("\"system\":${SYSTEM_PROMPT.asJsonString()},")
+            append("\"system\":${OutfitPrompt.SYSTEM.asJsonString()},")
             append("\"messages\":[")
-            append("{\"role\":\"user\",\"content\":${("Style vibe: $styleVibe\n\nCombos:\n$comboJson").asJsonString()}}")
+            append("{\"role\":\"user\",\"content\":${message.asJsonString()}}")
             append("]")
             append("}")
         }
-
-    /**
-     * Serializes the combo list to compact JSON for the user message payload.
-     * Identical shape to [OpenAiProvider.buildComboJson].
-     */
-    private fun buildComboJson(combos: List<OutfitComboPayload>): String =
-        buildString {
-            append("[")
-            combos.forEachIndexed { i, combo ->
-                if (i > 0) append(",")
-                append("{")
-                append("\"combo_id\":${combo.comboId},")
-                append("\"items\":[")
-                combo.items.forEachIndexed { j, item ->
-                    if (j > 0) append(",")
-                    append(item.toJsonObject())
-                }
-                append("]}")
-            }
-            append("]")
-        }
-
-    private fun ClothingItemDto.toJsonObject(): String = buildString {
-        append("{")
-        append("\"id\":$id,")
-        append("\"name\":${name.asJsonString()},")
-        append("\"clothing_type\":${clothingType?.asJsonString() ?: "null"},")
-        append("\"material\":${material?.asJsonString() ?: "null"},")
-        append("\"outfit_role\":${outfitRole?.asJsonString() ?: "null"},")
-        append("\"layer\":${layer?.asJsonString() ?: "null"},")
-        append("\"color_families\":[${colorFamilies.joinToString(",") { it.asJsonString() }}],")
-        append("\"is_pattern_solid\":$isPatternSolid,")
-        append("\"suitability_score\":$suitabilityScore")
-        append("}")
-    }
 
     /** Wraps a string in JSON double-quotes, escaping backslashes, control characters, and quotes. */
     private fun String.asJsonString(): String =
@@ -197,12 +152,9 @@ class AnthropicProvider(
      * { "content": [ { "type": "text", "text": "[{\"combo_id\":0,\"reason\":\"...\"}]" } ], ... }
      * ```
      *
-     * Throws [IllegalStateException] on any structural mismatch or fewer than 3 distinct
-     * valid selections — callers catch via [runCatching].
+     * Throws [IllegalStateException] on any structural mismatch; the caller catches it.
      */
-    private fun parseResponse(responseText: String, combos: List<OutfitComboPayload>): List<OutfitSelection> {
-        val validComboIds = combos.map { it.comboId }.toSet()
-
+    private fun parseResponse(responseText: String, outfits: List<OutfitComboPayload>): List<OutfitReason> {
         val root = json.parseToJsonElement(responseText.trim()).jsonObject
         val contentArray = root["content"]?.jsonArray
             ?: error("content missing from Anthropic response")
@@ -211,22 +163,6 @@ class AnthropicProvider(
         val text = contentArray[0].jsonObject["text"]?.jsonPrimitive?.content
             ?: error("content[0].text missing from Anthropic response")
 
-        val array = json.parseToJsonElement(text.trim()).jsonArray
-        val selections = array.mapNotNull { element ->
-            val obj = element.jsonObject
-            val comboId = obj["combo_id"]?.jsonPrimitive?.int ?: return@mapNotNull null
-            val reason = obj["reason"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }
-                ?: return@mapNotNull null
-            if (comboId !in validComboIds) {
-                logger.w("Anthropic returned combo_id=$comboId not in input — discarding")
-                return@mapNotNull null
-            }
-            OutfitSelection(comboId = comboId, reason = reason)
-        }
-        val distinct = selections.distinctBy { it.comboId }
-        check(distinct.size >= 3) {
-            "Anthropic returned only ${distinct.size} distinct valid selections — need at least 3"
-        }
-        return distinct.take(3)
+        return OutfitPrompt.reasons(json, text, outfits)
     }
 }

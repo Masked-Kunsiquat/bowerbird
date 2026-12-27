@@ -7,7 +7,6 @@ import shared.nano.NanoInitResult
 import shared.nano.NanoInitializer
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.model.AiProvider
-import com.closet.core.data.model.StyleVibe
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherService
 import com.closet.core.data.repository.AiPreferencesRepository
@@ -67,7 +66,6 @@ class SettingsViewModelTest {
     @BeforeTest fun setUp() {
         Dispatchers.setMain(dispatcher)
         every { aiPrefs.getAiEnabled() } returns flowOf(false)
-        every { aiPrefs.getStyleVibe() } returns flowOf(StyleVibe.SmartCasual)
         every { aiPrefs.getSelectedProvider() } returns flowOf(AiProvider.Gemini)
         every { aiPrefs.getOpenAiApiKey() } returns flowOf("")
         every { aiPrefs.getOpenAiBaseUrl() } returns flowOf("")

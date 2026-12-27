@@ -52,6 +52,8 @@ sealed interface RecommendationUiState {
      *   order (shown above the outfits); empty when nothing was relaxed.
      * @property includeWash Whether items in the wash were allowed this session ("Include items
      *   in the wash" on the weather sheet); Regenerate keeps it.
+     * @property explaining Whether the AI is still working out why each outfit works. The outfits
+     *   don't wait for it.
      */
     data class Results(
         val combos: List<OutfitCombo>,
@@ -59,6 +61,7 @@ sealed interface RecommendationUiState {
         val weather: WeatherConditions?,
         val notes: List<RelaxationNote> = emptyList(),
         val includeWash: Boolean = false,
+        val explaining: Boolean = false,
     ) : RecommendationUiState
 
     /**

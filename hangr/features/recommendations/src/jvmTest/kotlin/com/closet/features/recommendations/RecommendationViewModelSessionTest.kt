@@ -5,14 +5,12 @@ import com.closet.core.data.dao.ItemColorHex
 import com.closet.core.data.dao.ItemCount
 import com.closet.core.data.dao.ItemOccasionName
 import com.closet.core.data.dao.ItemPair
-import com.closet.core.data.model.AiProvider
-import com.closet.core.data.model.StyleVibe
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.RecommendationRepository
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.DataResult
-import com.closet.features.recommendations.ai.OutfitCoherenceScorer
+import com.closet.features.recommendations.ai.OutfitExplainer
 import com.closet.features.recommendations.engine.CoWearStats
 import com.closet.features.recommendations.engine.ColorHex
 import com.closet.features.recommendations.engine.core
@@ -30,6 +28,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -44,6 +43,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
@@ -65,21 +65,21 @@ class RecommendationViewModelSessionTest {
         subcategoryId = id, outfitRole = role, warmthLayer = null, washStatus = "Clean",
     )
 
-    // Always returns null, so the AI path takes the programmatic fallback.
-    private val scorer = mockk<OutfitCoherenceScorer> {
-        coEvery { score(any(), any(), any(), any()) } returns null
+    /** An AI that is set up or not, and answers with [answer]. */
+    private fun explainer(ready: Boolean, answer: suspend (List<OutfitCombo>) -> List<OutfitCombo> = { it }) = mockk<OutfitExplainer> {
+        coEvery { isReady() } returns ready
+        coEvery { explain(any()) } coAnswers { answer(firstArg()) }
     }
 
     // 2 tops x 2 bottoms = exactly 4 valid combos; the engine returns 3 per run.
     private val viewModel by lazy { buildViewModel(aiReady = false) }
 
-    /** AI ready = enabled with an OpenAI key; the scorer always returns null (fallback path). */
     private fun buildViewModel(
         aiReady: Boolean,
         clock: AppClock = FixedAppClock(Instant.parse("2031-07-10T12:00:00Z")),
         repo: RecommendationRepository = mockk<RecommendationRepository>(),
         engine: OutfitRecommendationEngine = OutfitRecommendationEngine(),
-        scorer: OutfitCoherenceScorer = this.scorer,
+        explainer: OutfitExplainer = explainer(aiReady),
     ): RecommendationViewModel {
         coEvery { repo.getCandidates() } returns DataResult.Success(
             listOf(candidate(1, "Top"), candidate(2, "Top"), candidate(3, "Bottom"), candidate(4, "Bottom"))
@@ -114,17 +114,13 @@ class RecommendationViewModelSessionTest {
         return RecommendationViewModel(
             recommendationRepository = repo,
             engine = engine,
-            scorer = scorer,
+            explainer = explainer,
             weatherRepository = mockk(relaxed = true),
             outfitRepository = mockk(relaxed = true),
             lookupRepository = mockk(relaxed = true),
             imagePathResolver = ImagePathResolver { it },
             clock = clock,
             aiPrefsRepo = mockk(relaxed = true) {
-                every { getAiEnabled() } returns flowOf(aiReady)
-                every { getSelectedProvider() } returns flowOf(AiProvider.OpenAi)
-                every { getOpenAiApiKey() } returns flowOf("test-key")
-                every { getStyleVibe() } returns flowOf(StyleVibe.SmartCasual)
                 every { getTasteWeightsRaw() } returns flowOf(null)
                 every { getTasteWeightsWatermark() } returns flowOf(null)
             },
@@ -311,22 +307,6 @@ class RecommendationViewModelSessionTest {
         assertEquals(first, keys(results()))
     }
 
-    @Test fun aiFallbackShowsAndRecordsOnlyThePage() {
-        val vm = buildViewModel(aiReady = true)
-        vm.onWeatherConfirmed(weather)
-        val first = results(vm)
-        // The AI pool holds all 4 combos, but the null-scorer fallback shows only the page.
-        assertEquals(3, first.size)
-        coVerify(atLeast = 1) { scorer.score(any(), any(), any(), any()) }
-
-        vm.onRegenerate()
-        val second = results(vm)
-        // Only the 3 shown keys were recorded, so exactly the 4th combo remains.
-        // (Recording the whole pool would exclude all 4 and restart the cycle with 3.)
-        assertEquals(1, second.size)
-        assertTrue(keys(second).none { it in keys(first) })
-    }
-
     /** A mocked engine that returns [pool] from every recommend and records each call's page size and shownPage. */
     private fun recordingEngine(
         pool: List<OutfitCombo>,
@@ -339,39 +319,50 @@ class RecommendationViewModelSessionTest {
         every { itemScore(any(), any()) } returns 1.0
     }
 
-    @Test fun withoutAiTheEngineIsAskedForTheShownPage() {
-        val calls = mutableListOf<Pair<Int, Boolean>>()
-        buildViewModel(aiReady = false, engine = recordingEngine(emptyList(), calls)).onWeatherConfirmed(weather)
-        assertEquals(listOf(OutfitRecommendationEngine.TOP_N to true), calls)
+    @Test fun `with or without AI the engine is asked for the page it shows`() {
+        for (aiReady in listOf(false, true)) {
+            val calls = mutableListOf<Pair<Int, Boolean>>()
+            buildViewModel(aiReady, engine = recordingEngine(emptyList(), calls)).onWeatherConfirmed(weather)
+            assertEquals(listOf(OutfitRecommendationEngine.TOP_N to true), calls, "aiReady = $aiReady")
+        }
     }
 
-    @Test fun withAiTheEngineIsAskedForAPoolOf25() {
-        val calls = mutableListOf<Pair<Int, Boolean>>()
-        buildViewModel(aiReady = true, engine = recordingEngine(emptyList(), calls)).onWeatherConfirmed(weather)
-        assertEquals(listOf(25 to false), calls)
-    }
+    private fun page(vm: RecommendationViewModel) = assertIs<RecommendationUiState.Results>(vm.uiState.value)
 
-    @Test fun aiFailureFallbackPicksTheShownPageFromThePool() {
-        fun combo(vararg ids: Long) = OutfitCombo(
-            ids.map { id ->
-                val role = when (id) {
-                    1L, 2L, 7L -> "Top"
-                    5L -> "Accessory"
-                    else -> "Bottom"
-                }
-                engineItem(id, role)
-            },
-            score = 1.0,
-        )
-        // take(3) would show 1+3 and 1+3+5, a one-item swap; the shown page skips the second.
-        val pool = listOf(combo(1, 3), combo(1, 3, 5), combo(2, 4), combo(7, 6))
-        val calls = mutableListOf<Pair<Int, Boolean>>()
-        val vm = buildViewModel(aiReady = true, engine = recordingEngine(pool, calls))
+    private fun List<OutfitCombo>.explained() = map { it.copy(reason = "Because.") }
+
+    @Test fun `the outfits are there before the reasons, which change neither them nor their order`() {
+        val thinking = CompletableDeferred<Unit>()
+        val vm = buildViewModel(aiReady = true, explainer = explainer(ready = true) { thinking.await(); it.explained() })
         vm.onWeatherConfirmed(weather)
-        val page = results(vm)
-        assertEquals(listOf(setOf(1L, 3L), setOf(2L, 4L), setOf(6L, 7L)), keys(page))
-        assertEquals(OutfitRecommendationEngine.pickShownPage(pool, OutfitRecommendationEngine.TOP_N), page)
-        assertEquals(listOf(25 to false), calls)
+        val before = page(vm)
+        assertTrue(before.explaining && before.combos.size == 3 && before.combos.all { it.reason == null }, "$before")
+        thinking.complete(Unit)
+        assertEquals(before.copy(combos = before.combos.explained(), explaining = false), page(vm))
+    }
+
+    @Test fun `the reasons for an earlier page don't replace the page on screen`() {
+        val asked = mutableListOf<CompletableDeferred<Unit>>()
+        val vm = buildViewModel(
+            aiReady = true,
+            explainer = explainer(ready = true) { CompletableDeferred<Unit>().also(asked::add).await(); it.explained() },
+        )
+        vm.onWeatherConfirmed(weather)
+        vm.onRegenerate()
+        val second = page(vm)
+        asked[0].complete(Unit)
+        assertEquals(second, page(vm))
+        vm.onDismiss()
+        asked[1].complete(Unit)
+        assertEquals(RecommendationUiState.Idle, vm.uiState.value)
+    }
+
+    @Test fun `without AI nothing is asked and nothing is awaited`() {
+        val explainer = explainer(ready = false)
+        val vm = buildViewModel(aiReady = false, explainer = explainer)
+        vm.onWeatherConfirmed(weather)
+        assertFalse(page(vm).explaining)
+        coVerify(exactly = 0) { explainer.explain(any()) }
     }
 
     // Learned taste is paused (#142): stored weights are ignored and nothing is trained,
@@ -384,27 +375,17 @@ class RecommendationViewModelSessionTest {
         val repo = mockk<RecommendationRepository>()
         val customWeights = com.closet.features.recommendations.engine.learning.TasteWeights(historyLift = 1.8)
         val prefs = mockk<com.closet.core.data.repository.AiPreferencesRepository>(relaxed = true) {
-            every { getAiEnabled() } returns flowOf(true)
-            every { getSelectedProvider() } returns flowOf(AiProvider.OpenAi)
-            every { getOpenAiApiKey() } returns flowOf("test-key")
-            every { getStyleVibe() } returns flowOf(StyleVibe.SmartCasual)
             every { getTasteWeightsWatermark() } returns flowOf(watermark)
             every { getTasteWeightsRaw() } returns flowOf(customWeights.serialize())
         }
-        var capturedInput: EngineInput? = null
-        val customScorer = mockk<OutfitCoherenceScorer> {
-            coEvery { score(any(), any(), any(), any()) } answers {
-                capturedInput = secondArg()
-                null
-            }
-        }
+        val inputs = mutableListOf<EngineInput>()
         val vm = buildViewModel(aiReady = true, repo = repo).let {
             coEvery { repo.getTotalLogCount() } returns DataResult.Success(25)
             coEvery { repo.getMaxLogId() } returns DataResult.Success(42L)
             RecommendationViewModel(
                 recommendationRepository = repo,
-                engine = OutfitRecommendationEngine(),
-                scorer = customScorer,
+                engine = washEngine(EngineResult(onePage, emptySet()), inputs),
+                explainer = explainer(ready = false),
                 weatherRepository = mockk(relaxed = true),
                 outfitRepository = mockk(relaxed = true),
                 lookupRepository = mockk(relaxed = true),
@@ -417,7 +398,7 @@ class RecommendationViewModelSessionTest {
         vm.onWeatherConfirmed(weather)
         assertEquals(
             com.closet.features.recommendations.engine.learning.TasteWeights.DEFAULT,
-            capturedInput?.tasteWeights,
+            inputs.first().tasteWeights,
         )
         coVerify(exactly = 0) { repo.getTrainingWearLogs() }
         coVerify(exactly = 0) { prefs.setTasteWeights(any(), any()) }
@@ -480,17 +461,5 @@ class RecommendationViewModelSessionTest {
         vm.onWeatherConfirmed(weather)
         val state = assertIs<RecommendationUiState.Results>(vm.uiState.value)
         assertEquals(listOf(RelaxationNote(Requirement.RAIN, inWash = true)), state.notes)
-    }
-
-    @Test fun `ai picks keep the run's notes`() {
-        val result = EngineResult(onePage, setOf(Requirement.WARMTH))
-        val aiScorer = mockk<OutfitCoherenceScorer> {
-            coEvery { score(any(), any(), any(), any()) } returns onePage.reversed()
-        }
-        val vm = buildViewModel(aiReady = true, engine = washEngine(result, mutableListOf()), scorer = aiScorer)
-        vm.onWeatherConfirmed(weather)
-        val state = assertIs<RecommendationUiState.Results>(vm.uiState.value)
-        assertEquals(onePage.reversed(), state.combos)
-        assertEquals(listOf(RelaxationNote(Requirement.WARMTH, inWash = false)), state.notes)
     }
 }
