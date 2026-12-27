@@ -29,7 +29,7 @@ class ToolSpecTest {
                     WearHistoryTool(db.clothingDao(), LogRepository(db.logDao(), SystemAppClock)),
                     ItemsNotWornSinceTool(db.clothingDao(), db.lookupDao(), SystemAppClock),
                     MostWornTool(db.statsDao(), db.clothingDao(), db.lookupDao()),
-                    OutfitsWornOnTool(db.logDao(), db.clothingDao()),
+                    OutfitsWornOnTool(db.logDao(), db.clothingDao(), SystemAppClock),
                     LaundryListTool(db.clothingDao()),
                     WardrobeSummaryTool(db.clothingDao(), db.statsDao()),
                 ),

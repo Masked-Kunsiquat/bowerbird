@@ -79,6 +79,8 @@ object ChatPromptPrefix {
         Use the tools for every factual question about the user's wardrobe, wear history or laundry.
         Never answer those from memory.
         If the tools return nothing, say so plainly.
+        If a tool returns an error, correct the arguments and call it again.
+        If a tool returns a note, follow it.
         Refer to items by name, never by id. Ids go ONLY in "item_ids" (and in "action").
         "item_ids" may only contain ids returned by a tool in this conversation turn. Never invent ids.
         The final answer must be in the JSON format below.
