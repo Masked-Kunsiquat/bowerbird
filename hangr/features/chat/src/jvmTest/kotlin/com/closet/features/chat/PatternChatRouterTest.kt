@@ -154,6 +154,23 @@ class PatternChatRouterTest {
         isUnrouted(null, "What goes with my most worn jeans?")
     }
 
+    /** Everything the closet can be filtered by: the seeded categories, colors, materials and patterns. */
+    @Test fun aSeededKindOfClothes_isNeverAnsweredForAllOfThem() = runTest {
+        val garments = "T-Shirt, Tank Top, Blouse, Shirt, Polo, Sweater, Hoodie, Sweatshirt, Cardigan, Bodysuit, Jeans, Trousers, Slacks, Chinos, " +
+            "Shorts, Skirt, Leggings, Joggers, Sweatpants, Jacket, Coat, Blazer, Vest, Raincoat, Trench Coat, Dress, Romper, Jumpsuit, Sneakers, " +
+            "Boots, Sandals, Dress Shoes, Slippers, Belt, Hat, Cap, Scarf, Sunglasses, Watch, Jewelry, Tie, Cufflinks, Backpack, Tote, Crossbody, " +
+            "Duffel, Sports Bra, Athletic Shorts, Track Jacket, Underwear, Bralette, Socks, Tights, One-Piece, Bikini, Rash Guard"
+        val colors = "Black, White, Grey, Beige, Navy, Red, Royal Blue, Sky Blue, Forest Green, Olive, Mint, Burgundy, Pink, Orange, Yellow, " +
+            "Purple, Brown, Tan, Charcoal, Cream, Denim, Teal"
+        val materials = "Cotton, Polyester, Wool, Linen, Silk, Denim, Leather, Faux Leather, Suede, Velvet, Cashmere, Nylon, Spandex, Elastane, " +
+            "Rayon, Viscose, Fleece, Chiffon, Satin, Corduroy, Jersey, Mesh, Modal, Bamboo"
+        val patterns = "Striped, Plaid, Tartan, Checkered, Floral, Geometric, Animal Print, Abstract, Tie-Dye, Camouflage, Paisley, Polka Dot, " +
+            "Houndstooth, Graphic, Color Block"
+        for (kind in listOf(garments, colors, materials, patterns).flatMap { it.split(", ") }) {
+            isUnrouted(ChatIntent.NOT_WORN_SINCE, "Which $kind items haven't I worn in 30 days?")
+        }
+    }
+
     @Test fun lately_isThirtyDays_alsoWithACurlyApostrophe() = runTest {
         coEvery { clothingDao.getItemsNotWornSince(any()) } returns emptyList()
         router(null).route("What haven\u2019t I worn lately?")
