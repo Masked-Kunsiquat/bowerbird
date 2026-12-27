@@ -75,6 +75,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // A separate app with its own data, so a test build never touches the real wardrobe.
+            // src/debug overrides the app name and the shortcuts, whose targetPackage must match.
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -123,6 +128,13 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
+}
+
+tasks.withType<Test>().configureEach {
+    // DebugShortcutsTest compares the two copies, so a change to either runs it again.
+    inputs.files("src/main/res/xml/shortcuts.xml", "src/debug/res/xml/shortcuts.xml")
+        .withPropertyName("shortcuts")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 dependencies {
