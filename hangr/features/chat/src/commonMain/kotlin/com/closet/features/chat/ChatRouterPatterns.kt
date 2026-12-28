@@ -70,8 +70,12 @@ internal object ChatRouterPatterns {
     private val PLAIN_WORN_ON_PATTERN = Regex("""^what (?:did i wear|was i wearing) [^,.;]{3,30}$""")
 
     private val WEAR_PATTERN = Regex("""\b(?:worn|wore|wear|wears|wearing|put on|used)\b""")
+    private const val COUNT_PHRASES = "how many|number of|count"
+
+    // The words before the noun never run over a second count phrase ("count how many items"), and "from my closet" is all of it.
     private val COUNT_OF_PATTERN = Regex(
-        """\b(?:how many|number of|count)\b([^,.;?!]{0,40}?)\b(?:items?|clothes|clothing|garments?|pieces?|articles?|things)\b( (?:from|by|made)\b)?"""
+        """\b(?:$COUNT_PHRASES)\b((?:(?!\b(?:$COUNT_PHRASES)\b)[^,.;?!]){0,40}?)\b(?:items?|clothes|clothing|garments?|pieces?|articles?|things)\b""" +
+            """( (?:from|by|made)\b(?! (?:my|the|our) (?:whole |entire )?(?:closet|wardrobe)\b))?"""
     )
     private val WORDS_FOR_ALL = "of|the|my|all|total|different|individual|separate|single|unique|actual|distinct|articles|pieces|items".split("|").toSet()
     private val NEGATIVE_PATTERN = Regex("""n'?t\b|\b(?:not|no|never|none|nothing|without|zero|yet|unworn|unused|overdue|neglect\w*|ignor\w*|forg\w*|tags?)\b""")

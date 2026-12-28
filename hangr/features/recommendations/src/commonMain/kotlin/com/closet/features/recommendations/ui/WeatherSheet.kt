@@ -227,7 +227,7 @@ internal fun WeatherSheetContent(
         ) {
             OutlinedTextField(
                 value = tempLowText,
-                onValueChange = { v -> if (v.matches(Regex("""^-?\d*(\.\d*)?$"""))) tempLowText = v },
+                onValueChange = { v -> if (isTempSoFar(v)) tempLowText = v },
                 label = { Text(stringResource(Res.string.recs_weather_temp_low)) },
                 suffix = { Text(unit.label) },
                 keyboardOptions = KeyboardOptions(
@@ -240,7 +240,7 @@ internal fun WeatherSheetContent(
 
             OutlinedTextField(
                 value = tempHighText,
-                onValueChange = { v -> if (v.matches(Regex("""^-?\d*(\.\d*)?$"""))) tempHighText = v },
+                onValueChange = { v -> if (isTempSoFar(v)) tempHighText = v },
                 label = { Text(stringResource(Res.string.recs_weather_temp_high)) },
                 suffix = { Text(unit.label) },
                 keyboardOptions = KeyboardOptions(
@@ -368,6 +368,11 @@ internal fun shownTemp(celsius: Double, unit: TemperatureUnit): String = when {
     celsius == floor(celsius) -> celsius.toInt().toString()
     else -> celsius.toString()
 }
+
+/** Whether [text] is a temperature, or the start of one, with a point or a comma. */
+internal fun isTempSoFar(text: String): Boolean = TEMP_SO_FAR.matches(text)
+
+private val TEMP_SO_FAR = Regex("""-?\d*([.,]\d*)?""")
 
 /** What the field holds, in °C; null when it is no number. A [forecast] left as it was shown keeps its exact value. */
 internal fun enteredTemp(text: String, unit: TemperatureUnit, forecast: Double? = null): Double? =

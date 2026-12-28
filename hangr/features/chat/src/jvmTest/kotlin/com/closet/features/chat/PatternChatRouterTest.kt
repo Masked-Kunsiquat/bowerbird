@@ -89,6 +89,7 @@ class PatternChatRouterTest {
     @Test fun theWholeWardrobe_isStillCounted() = runTest {
         coEvery { clothingDao.getItemCount() } returns 3
         val questions = listOf(
+            "Can you count how many items I own?", "How many items from my closet do I own?",
             "how many items do I own", "how many clothes do i have in total", "How many different pieces are in my closet?",
             "how many pieces of clothing do I have", "how many articles of clothing do i own", "how many of my items are in here",
         )
@@ -152,6 +153,7 @@ class PatternChatRouterTest {
             isUnrouted(intent, "How many black items do I have?")
             isUnrouted(intent, "How many Northline items do I have?")
             isUnrouted(intent, "how many pieces from Northline do i own")
+            isUnrouted(intent, "count how many Northline items I have")
         }
         isUnrouted(ChatIntent.NEEDS_WASH, "Are any of my work clothes dirty?")
         isUnrouted(null, "How many clothes do I have for the gym?")
