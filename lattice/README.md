@@ -51,4 +51,4 @@ Run these from the root of the repository:
 ./gradlew -p lattice test             # JVM and Android host tests
 ```
 
-Release builds are signed by `tools/build-release.sh` locally, and by `release.yml` when a `v*` tag is pushed to `main`. See [CHANGELOG.md](CHANGELOG.md) for releases.
+Release builds are signed by `tools/build-release.sh` locally, and by `release.yml` when a `lattice-v*` tag is pushed to `main`. See [CHANGELOG.md](CHANGELOG.md) for releases.

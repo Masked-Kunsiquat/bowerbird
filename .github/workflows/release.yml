@@ -1,13 +1,13 @@
 name: Release
 
 # Builds the signed release APK and publishes a GitHub Release.
-# Fires on version tags (v*), only when the tag points to a commit on main
+# Fires on Lattice's version tags (lattice-v*; plain v* up to 0.5.0), only when the tag points to a commit on main
 # (enforced by the verify job). A manual run (workflow_dispatch) on main builds
 # and uploads the APK as artifacts but never publishes a release.
 on:
   push:
     tags:
-      - 'v*'
+      - 'lattice-v*'
   workflow_dispatch:
 
 # Read-only by default; only the publish job gets contents: write.
@@ -94,7 +94,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: lattice-${{ github.ref_name }}
+          name: lattice
           path: lattice/app/build/outputs/lattice/lattice-*.apk
           retention-days: 7
 
@@ -102,7 +102,7 @@ jobs:
   release:
     needs: build
     # Not a manual run, which may be started on a tag too.
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/lattice-v')
     runs-on: ubuntu-latest
     permissions:
       contents: write

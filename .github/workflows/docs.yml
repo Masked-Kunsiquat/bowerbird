@@ -1,10 +1,11 @@
 name: Docs
 
 # Builds the docs site (docs/site, zensical.toml) and keeps it as an artifact to preview.
-# It is published to GitHub Pages only with a release (a v* tag), so that it describes the app people
+# It is published to GitHub Pages only with a Lattice release (a lattice-v* tag), so that it describes the app people
 # have, or by hand: Actions > Docs > Run workflow. A run on main is only a preview. Publishing also
 # needs the owner's switch:
-# Settings > Pages > Source: GitHub Actions, then the repository variable DOCS_PUBLISH = true.
+# Settings > Pages > Source: GitHub Actions, then the repository variable DOCS_PUBLISH = true. The
+# github-pages environment (Settings > Environments) has its own list of tags that may publish.
 on:
   pull_request:
     paths:
@@ -16,7 +17,7 @@ on:
     branches:
       - main
     tags:
-      - 'v*'
+      - 'lattice-v*'
     # Not looked at for a tag: a release always publishes.
     paths:
       - 'docs/site/**'
@@ -60,7 +61,7 @@ jobs:
 
   publish:
     needs: build
-    if: vars.DOCS_PUBLISH == 'true' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
+    if: vars.DOCS_PUBLISH == 'true' && (startsWith(github.ref, 'refs/tags/lattice-v') || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
