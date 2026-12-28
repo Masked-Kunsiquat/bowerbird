@@ -5,10 +5,8 @@ import com.closet.core.data.model.TemperatureUnit
 import com.closet.features.recommendations.engine.EngineInput
 import com.closet.features.recommendations.engine.EngineItem
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
-import com.closet.features.recommendations.engine.PairScorer
 import com.closet.features.recommendations.engine.Requirement
 import com.closet.features.recommendations.engine.planDay
-import kotlin.math.ln
 import kotlin.math.roundToInt
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -35,7 +33,7 @@ internal fun outfitReasons(
     }
     return listOfNotNull(
         weather,
-        OutfitReason.OftenWornTogether.takeIf { oftenWornTogether(items, input) && historyHelped(items, input) },
+        OutfitReason.OftenWornTogether.takeIf { oftenWornTogether(items, input) && engine.historyRaisesScore(items, input) },
         notWornLately(items, input),
         input.occasion?.takeIf { occasion -> items.all { occasion.id in it.occasionIds } }?.let { OutfitReason.MadeFor(it.name) },
     ).take(MAX_REASONS)
@@ -47,13 +45,6 @@ private fun oftenWornTogether(items: List<EngineItem>, input: EngineInput): Bool
         (i + 1 until ids.size).all { j -> (input.wornPairs[ids[i] to ids[j]] ?: 0) >= OFTEN }
     }
 }
-
-/** Whether the engine's habit term raised this outfit's score: pieces worn all the time meet three times without going together. */
-private fun historyHelped(items: List<EngineItem>, input: EngineInput): Boolean = items.indices.sumOf { i ->
-    (i + 1 until items.size).sumOf { j ->
-        ln(PairScorer.history(items[i], items[j], input.coWear, input.itemNeighbors, input.subcategoryCoWear).lift)
-    }
-} > 0.0
 
 /** From the same day on as the engine's own bonus for it. A piece that was never worn has no date to count from. */
 private fun notWornLately(items: List<EngineItem>, input: EngineInput): OutfitReason? {

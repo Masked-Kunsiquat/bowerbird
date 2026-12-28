@@ -78,6 +78,10 @@ class OutfitReasonsTest {
         val often = mapOf((1L to 2L) to 3)
         assertEquals(listOf<OutfitReason>(OutfitReason.OftenWornTogether), reasons(sweater, jeans, worn = often))
         assertEquals(emptyList(), reasons(sweater, jeans, worn = often, timesWorn = mapOf(1L to 50.0, 2L to 50.0)))
+        // A little more than chance, but less than the one pattern in it is worth: without the history it scores higher.
+        val worn17 = mapOf(1L to 17.0, 2L to 17.0)
+        assertEquals(listOf<OutfitReason>(OutfitReason.OftenWornTogether), reasons(sweater, jeans, worn = often, timesWorn = worn17))
+        assertEquals(emptyList(), reasons(sweater.copy(isPatternSolid = false), jeans, worn = often, timesWorn = worn17))
     }
 
     @Test

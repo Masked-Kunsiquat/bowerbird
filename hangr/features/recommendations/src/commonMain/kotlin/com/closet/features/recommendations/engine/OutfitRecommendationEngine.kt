@@ -882,6 +882,18 @@ class OutfitRecommendationEngine private constructor(
     // -------------------------------------------------------------------------
 
     /**
+     * Whether what was worn together before raised [items]' score: [scoreCombo] blends the habit `H` with the rules
+     * `R`, so it has to beat `R`, and chance.
+     */
+    internal fun historyRaisesScore(items: List<EngineItem>, input: EngineInput): Boolean {
+        val pairs = items.indices.flatMap { i -> (i + 1 until items.size).map { j -> items[i] to items[j] } }
+        if (pairs.isEmpty()) return false
+        val habit = exp(pairs.map { (a, b) -> ln(PairScorer.history(a, b, input.coWear, input.itemNeighbors, input.subcategoryCoWear).lift) }.average())
+        val formality = exp(pairs.map { (a, b) -> ln(PairScorer.formalityTerm(a, b)) }.average())
+        return habit > maxOf(1.0, colorHarmonyMultiplier(items) * patternMixingMultiplier(items) * formality)
+    }
+
+    /**
      * `meanItem × [W·H + (1 − W)·R] × warmthFit × relaxedTerms × dirtyTerm`, over all item pairs of the combo:
      * `R` = color harmony × pattern mixing × the geometric mean of [PairScorer.formalityTerm],
      * `H` = the geometric mean of the pairs' history lifts, `W` = the mean of their weights.
