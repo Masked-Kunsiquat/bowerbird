@@ -52,6 +52,11 @@ enum class TemperatureUnit(val label: String) {
     Celsius("°C"),
     Fahrenheit("°F");
 
+    /** [celsius], as every temperature is stored, in this unit. */
+    fun fromCelsius(celsius: Double): Double = if (this == Fahrenheit) celsius * 9 / 5 + 32 else celsius
+
+    fun toCelsius(degrees: Double): Double = if (this == Fahrenheit) (degrees - 32) * 5 / 9 else degrees
+
     companion object {
         fun fromString(value: String): TemperatureUnit {
             return entries.find { it.name == value } ?: Celsius

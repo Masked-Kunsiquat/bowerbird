@@ -1,5 +1,6 @@
 package com.closet.features.recommendations
 
+import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.dao.CandidateItem
 import com.closet.core.data.dao.ItemColorHex
 import com.closet.core.data.dao.ItemCount
@@ -32,6 +33,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -69,6 +72,7 @@ class RecommendationViewModelSessionTest {
         clock: AppClock = FixedAppClock(Instant.parse("2031-07-10T12:00:00Z")),
         repo: RecommendationRepository = mockk<RecommendationRepository>(),
         engine: OutfitRecommendationEngine = OutfitRecommendationEngine(),
+        temperatureUnit: Flow<TemperatureUnit> = flowOf(TemperatureUnit.Fahrenheit),
     ): RecommendationViewModel {
         coEvery { repo.getCandidates() } returns DataResult.Success(
             listOf(candidate(1, "Top"), candidate(2, "Top"), candidate(3, "Bottom"), candidate(4, "Bottom"))
@@ -104,6 +108,7 @@ class RecommendationViewModelSessionTest {
             recommendationRepository = repo,
             engine = engine,
             weatherRepository = mockk(relaxed = true),
+            weatherPrefsRepo = mockk { every { getTemperatureUnit() } returns temperatureUnit },
             outfitRepository = mockk(relaxed = true),
             lookupRepository = mockk(relaxed = true),
             imagePathResolver = ImagePathResolver { it },
@@ -312,6 +317,27 @@ class RecommendationViewModelSessionTest {
         assertEquals(listOf(OutfitRecommendationEngine.TOP_N to true), calls)
     }
 
+    @Test fun `the weather sheet waits for the unit and stays away once dismissed`() {
+        val unit = MutableSharedFlow<TemperatureUnit>()
+        val vm = buildViewModel(temperatureUnit = unit)
+        vm.onGetSuggestionsClicked()
+        vm.onOccasionSkipped()
+        assertIs<RecommendationUiState.OccasionSheet>(vm.uiState.value)
+        vm.onDismiss()
+        vm.onGetSuggestionsClicked()
+        collectorScope.launch { unit.emit(TemperatureUnit.Fahrenheit) }
+        assertIs<RecommendationUiState.OccasionSheet>(vm.uiState.value)
+
+        vm.onOccasionSkipped()
+        collectorScope.launch { unit.emit(TemperatureUnit.Fahrenheit) }
+        assertEquals(TemperatureUnit.Fahrenheit, assertIs<RecommendationUiState.WeatherSheet>(vm.uiState.value).unit)
+    }
+
+    @Test fun `the weather sheet opens in the unit from Settings`() {
+        viewModel.onOccasionSkipped()
+        assertEquals(TemperatureUnit.Fahrenheit, assertIs<RecommendationUiState.WeatherSheet>(viewModel.uiState.value).unit)
+    }
+
     // Learned taste is paused (#142): stored weights are ignored and nothing is trained,
     // whether the stored watermark matches or is stale.
     @Test fun pausedLearnedTasteIgnoresCachedWeights() = assertPausedTaste(watermark = "v5:25:42")
@@ -333,6 +359,7 @@ class RecommendationViewModelSessionTest {
                 recommendationRepository = repo,
                 engine = washEngine(EngineResult(onePage, emptySet()), inputs),
                 weatherRepository = mockk(relaxed = true),
+                weatherPrefsRepo = mockk { every { getTemperatureUnit() } returns flowOf(TemperatureUnit.Fahrenheit) },
                 outfitRepository = mockk(relaxed = true),
                 lookupRepository = mockk(relaxed = true),
                 imagePathResolver = ImagePathResolver { it },

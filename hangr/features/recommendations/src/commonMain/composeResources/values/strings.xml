@@ -14,7 +14,6 @@
     <string name="recs_weather_section_temperature">Temperature range</string>
     <string name="recs_weather_temp_low">Low</string>
     <string name="recs_weather_temp_high">High</string>
-    <string name="recs_weather_temp_unit">°C</string>
     <string name="recs_weather_section_condition">Condition</string>
     <string name="recs_weather_condition_sunny">Sunny</string>
     <string name="recs_weather_condition_cloudy">Cloudy</string>

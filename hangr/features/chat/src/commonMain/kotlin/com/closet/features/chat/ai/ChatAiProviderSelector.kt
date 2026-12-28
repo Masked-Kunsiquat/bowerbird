@@ -6,8 +6,8 @@ import com.closet.core.data.ai.ProviderNotConfiguredException
 import com.closet.core.data.model.AiProvider
 import com.closet.core.data.repository.AiPreferencesRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 
 /**
  * Selects the active [ChatAiProvider] based on the user's configured provider and
@@ -27,10 +27,11 @@ class ChatAiProviderSelector(
     /**
      * Returns the active [ChatAiProvider] based on the user's selected provider and
      * the current readiness state. Returns [Result.failure] if the active provider is
-     * not configured (key missing or Nano not ready).
+     * not configured (key missing or Nano not ready), or if AI is switched off in Settings.
      */
     suspend fun current(): Result<ChatAiProvider> {
         return try {
+            if (!aiPreferencesRepository.getAiEnabled().first()) return Result.failure(AiSwitchedOffException())
             when (val provider = aiPreferencesRepository.getSelectedProvider().first()) {
                 AiProvider.Nano -> {
                     val message = nanoUnavailableMessage(aiPreferencesRepository.getNanoAvailability().first())
@@ -73,14 +74,18 @@ class ChatAiProviderSelector(
 
     /**
      * The header label for the currently selected provider: its [AiProvider.label], or for Nano
-     * "On-device (<model>)" when the on-device provider reports a model label.
+     * "On-device (<model>)" when the on-device provider reports a model label. Null with AI switched off.
      */
-    fun providerLabel(): Flow<String> = aiPreferencesRepository.getSelectedProvider()
-        .map { provider ->
+    fun providerLabel(): Flow<String?> =
+        combine(aiPreferencesRepository.getAiEnabled(), aiPreferencesRepository.getSelectedProvider()) { enabled, provider ->
+            if (!enabled) return@combine null
             val modelLabel = if (provider == AiProvider.Nano) nanoProvider.modelLabel() else null
             chatProviderLabel(provider, modelLabel)
         }
 }
+
+/** "AI features" is off in Settings, so nothing may go to a provider. */
+class AiSwitchedOffException : Exception("AI is switched off")
 
 /** Why the on-device provider can't be used for [availability], or null when it is ready. */
 internal fun nanoUnavailableMessage(availability: NanoAvailability): String? = when (availability) {

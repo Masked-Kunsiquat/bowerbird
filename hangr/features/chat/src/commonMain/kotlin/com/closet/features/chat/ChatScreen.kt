@@ -86,6 +86,7 @@ import com.closet.features.chat.resources.chat_clear_dialog_title
 import com.closet.features.chat.resources.chat_index_building_notice
 import com.closet.features.chat.resources.chat_input_placeholder
 import com.closet.features.chat.resources.chat_new_chat
+import com.closet.features.chat.resources.chat_ai_off
 import com.closet.features.chat.resources.chat_powered_by
 import com.closet.features.chat.resources.chat_send_button_description
 import com.closet.features.chat.resources.chat_title
@@ -185,7 +186,8 @@ internal fun ChatContent(
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                             Text(
-                                text = stringResource(Res.string.chat_powered_by, uiState.providerLabel),
+                                text = uiState.providerLabel?.let { stringResource(Res.string.chat_powered_by, it) }
+                                    ?: stringResource(Res.string.chat_ai_off),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary,
                             )

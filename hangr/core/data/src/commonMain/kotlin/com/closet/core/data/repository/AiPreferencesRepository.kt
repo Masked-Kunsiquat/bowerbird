@@ -49,7 +49,7 @@ class AiPreferencesRepository(
     // ── Master AI toggle ─────────────────────────────────────────────────────
 
     /**
-     * Whether Settings shows the AI provider and the tools that need it.
+     * Whether anything may be asked of an AI provider at all, and whether Settings shows the provider and its tools.
      * Defaults to false (off by default).
      */
     fun getAiEnabled(): Flow<Boolean> = aiDataStore.data.map { prefs ->

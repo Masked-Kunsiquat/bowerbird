@@ -55,8 +55,7 @@ class OutfitAnswerer(
     private fun introduction(asked: String, weather: OutfitWeather?, unit: TemperatureUnit): String {
         if (weather == null) return "Here's an outfit $asked. I have no forecast, so it doesn't take the weather into account."
         val (from, to) = listOf(weather.lowC, weather.highC)
-            .map { if (unit == TemperatureUnit.Fahrenheit) it * 9 / 5 + 32 else it }
-            .map { it.roundToInt() }
+            .map { unit.fromCelsius(it).roundToInt() }
         val degrees = if (from == to) "$from ${unit.label}" else "$from to $to ${unit.label}"
         val sky = listOfNotNull("rain".takeIf { weather.isRaining }, "wind".takeIf { weather.isWindy }).joinToString(" and ")
         val guess = if (weather.guessed) " I have no forecast, so the temperatures are a guess." else ""

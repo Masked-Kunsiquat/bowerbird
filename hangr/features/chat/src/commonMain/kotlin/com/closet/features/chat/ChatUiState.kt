@@ -6,7 +6,8 @@ data class ChatUiState(
     val messages: List<ChatMessage> = emptyList(),
     val inputText: String = "",
     val isLoading: Boolean = false,
-    val providerLabel: String = "AI",
+    /** Null while AI is switched off. */
+    val providerLabel: String? = "AI",
     /**
      * `false` when the embedding index has no vectors yet — either because
      * [EmbeddingWorker] hasn't run yet or because the wardrobe has no items.

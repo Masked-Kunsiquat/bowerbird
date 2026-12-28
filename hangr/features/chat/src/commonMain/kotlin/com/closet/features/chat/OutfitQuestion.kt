@@ -90,8 +90,8 @@ internal object OutfitQuestion {
         val degrees = rest.take(DEGREES)?.let { found ->
             val said = found.groupValues[1].toDouble()
             val scale = found.groupValues[2]
-            val fahrenheit = if (scale.isEmpty()) unit == TemperatureUnit.Fahrenheit else scale.startsWith("f")
-            if (fahrenheit) (said - 32) * 5 / 9 else said
+            val saidIn = if (scale.isEmpty()) unit else if (scale.startsWith("f")) TemperatureUnit.Fahrenheit else TemperatureUnit.Celsius
+            saidIn.toCelsius(said)
         }
         val snow = rest.take(SNOW) != null
         val cold = rest.take(COLD) != null

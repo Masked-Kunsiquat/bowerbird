@@ -10,6 +10,7 @@ import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.repository.OutfitRepository
 import com.closet.core.data.repository.RecommendationRepository
 import com.closet.core.data.repository.ImagePathResolver
+import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.repository.WeatherRepository
 import com.closet.core.data.util.DataResult
 import com.closet.features.recommendations.engine.EngineInput
@@ -81,6 +82,7 @@ class RecommendationViewModel(
     private val recommendationRepository: RecommendationRepository,
     private val engine: OutfitRecommendationEngine,
     private val weatherRepository: WeatherRepository,
+    private val weatherPrefsRepo: WeatherPreferencesRepository,
     private val outfitRepository: OutfitRepository,
     private val lookupRepository: LookupRepository,
     private val imagePathResolver: ImagePathResolver,
@@ -242,6 +244,7 @@ class RecommendationViewModel(
 
     /** User dismisses any sheet or the suggestions screen — return to Idle. */
     fun onDismiss() {
+        weatherSheetJob?.cancel()
         _uiState.value = RecommendationUiState.Idle
     }
 
@@ -249,18 +252,20 @@ class RecommendationViewModel(
     // Internal helpers
     // -------------------------------------------------------------------------
 
+    /** Reads what the weather sheet needs; canceled when the person dismisses the sheets. */
+    private var weatherSheetJob: Job? = null
+
     /**
      * Opens the weather sheet, then attempts to pre-populate it from the WeatherRepository
      * cache. If a cached forecast is available, [RecommendationUiState.WeatherSheet.prefill]
      * is set so the UI can show the "Pulled from location data" chip.
      */
     private fun openWeatherSheet(occasionId: Long?) {
-        // Open immediately with no prefill — the cache check happens asynchronously below.
-        _uiState.value = RecommendationUiState.WeatherSheet(
-            occasionId = occasionId,
-            prefill = null
-        )
-        viewModelScope.launch {
+        weatherSheetJob?.cancel()
+        weatherSheetJob = viewModelScope.launch {
+            val unit = weatherPrefsRepo.getTemperatureUnit().first()
+            // Open with no prefill: the forecast can take a while.
+            _uiState.value = RecommendationUiState.WeatherSheet(occasionId = occasionId, prefill = null, unit = unit)
             val result = weatherRepository.getForecast()
             if (result is DataResult.Success) {
                 val today = result.data.firstOrNull()

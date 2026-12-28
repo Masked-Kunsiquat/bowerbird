@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.OccasionEntity
 import com.closet.core.ui.theme.ClosetTheme
 import com.closet.features.recommendations.engine.EngineItem
@@ -232,6 +233,7 @@ private fun WeatherSheetEmptyPreview() {
         Surface(color = MaterialTheme.colorScheme.surface) {
             WeatherSheetContent(
                 prefill = null,
+                unit = TemperatureUnit.Celsius,
                 onConfirm = { _, _ -> },
                 onSkip = {},
             )
@@ -251,6 +253,7 @@ private fun WeatherSheetAutofilledPreview() {
                     isRaining = false,
                     isWindy = true,
                 ),
+                unit = TemperatureUnit.Fahrenheit,
                 onConfirm = { _, _ -> },
                 onSkip = {},
             )
