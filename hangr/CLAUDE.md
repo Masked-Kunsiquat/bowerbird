@@ -8,6 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Hangr has shared a repository with Lattice since 2026-12-26, and one Gradle build since 2026-12-28. Run all Gradle commands from the root of the repository, one folder up; paths here are relative to `hangr/`. Lattice's `CLAUDE.md`, one folder up, doesn't apply here, except for how a PR and its CI work.
 
+**User guide** (#332): `hangr/docs/site`, built by Zensical like Lattice's (`hangr/zensical.toml`; preview with `zensical serve -f hangr/zensical.toml`). It describes the latest release: a change to what the app does or says updates its page in the same PR. Screenshots show only an invented closet with drawn clothes, never dataset photos or a real wardrobe, and no status bar.
+
 **Older issue numbers:** `#N` in this folder's code, changelog, plans and specs means an issue or PR of the old repository, [closet](https://github.com/Masked-Kunsiquat/closet); in commit messages from before the move it reads `hangr-N`. New issues are in this repository.
 
 **Releases:** push a tag `hangr-v<version>` (`.github/workflows/hangr-release.yml`). `lattice-v*` tags are Lattice's.
