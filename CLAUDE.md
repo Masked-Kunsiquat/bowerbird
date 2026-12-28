@@ -21,17 +21,17 @@ core/ui/      KMP/CMP: LatticeTheme, the shared components, icons, text and date
 features/journal/  KMP/CMP: the timeline and its composer, search, the entry form and read view (journal.md)
 features/insights/ KMP/CMP: InsightsDestination (tab): span and metric pickers, the "tends to go with" rows (RowCard, a tracker row opens search on its "with" side), MoodCalendar, TrendChart; InsightsViewModel, insightsModule
 features/people/   KMP/CMP: the people list and picker, the person page, labels and categories, Today (people.md)
-nano/core/    KMP, also in hangr's build: whether the phone has Gemini Nano, setting it up, and why it failed (codes only; package `shared.nano`)
-nano/mlkit/   Android only, also in hangr's build: the same with Google's library (`MlKitNanoInitializer`, `GenAiErrors`)
-nano/lab/     Android only, also in hangr's build, debug builds only: runs a round of invented examples against Nano, started by adb (tools/nano/README.md)
+nano/core/    KMP, also in Hangr's build: whether the phone has Gemini Nano, setting it up, and why it failed (codes only; package `shared.nano`)
+nano/mlkit/   Android only, also in Hangr's build: the same with Google's library (`MlKitNanoInitializer`, `GenAiErrors`)
+nano/lab/     Android only, also in Hangr's build, debug builds only: runs a round of invented examples against Nano, started by adb (tools/nano/README.md)
 features/settings/ KMP/CMP: Settings and its pages: mood faces, tracker board, reminders, suggestions, Backup & restore, Daylio import, licenses (settings.md)
 ```
 
 Every module but `app`, `architecture`, `nano/mlkit` and `nano/lab` (Android only) targets `android`, `jvm`, `iosArm64` and `iosSimulatorArm64`. Each has a `test` lifecycle task that runs `testAndroidHostTest` and `jvmTest`, so the root `./gradlew test` covers them. The "Check in" launcher shortcut (`res/xml/shortcuts.xml`, action `com.lattice.shortcut.CHECK_IN`) is routed by `MainActivity` into `App(pendingShortcut)`.
 
-## hangr
+## Hangr
 
-hangr, the wardrobe app, lives in `hangr/` since 2026-12-26 (#234), with its own Gradle build, application id, data, version and `CLAUDE.md`. The rest of this file doesn't apply there (it uses the internet), and Lattice's formatter and house rules leave it out. `nano/` is one folder in both builds (#289): it knows neither app, what it names from `libs` has to be in both version catalogs, and a change there runs both apps' checks. Its checks are `hangr.yml`; its releases are `hangr-v*` tags (`hangr-release.yml`), never marked as the latest release, because the README, the guide and the download button link to that one for Lattice.
+Hangr, the wardrobe app, lives in `hangr/` since 2026-12-26 (#234), with its own Gradle build, application id, data, version and `CLAUDE.md`. The rest of this file doesn't apply there (it uses the internet), and Lattice's formatter and house rules leave it out. `nano/` is one folder in both builds (#289): it knows neither app, what it names from `libs` has to be in both version catalogs, and a change there runs both apps' checks. Its checks are `hangr.yml`; its releases are `hangr-v*` tags (`hangr-release.yml`), never marked as the latest release, because the README, the guide and the download button link to that one for Lattice.
 
 ## Where the details are
 
@@ -58,7 +58,7 @@ The user guide (#80) is Markdown in `docs/site`, built by Zensical (`zensical.to
 
 ## Release builds
 
-Releases are signed with the same key as hangr (alias `hangr`): the planned cross-app sharing uses a signature-level permission, so every app must share one key, and an update signed with another key cannot replace an install without deleting the journal. Never change the key. Locally, `bash tools/build-release.sh` reads the keystore from 1Password into a temp folder for one build (deleted on exit) and takes the passwords and alias from the gitignored `.env.build` (`op://` references) through `op run`; the key password is the keystore password. On Windows `op run` starts commands through cmd, so the script runs `bash ./gradlew`. CI (`release.yml`) uses the repo secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Before installing a release, check that its certificate SHA-256 (the script prints it) matches a published hangr release.
+Releases are signed with the same key as Hangr (alias `hangr`): the planned cross-app sharing uses a signature-level permission, so every app must share one key, and an update signed with another key cannot replace an install without deleting the journal. Never change the key. Locally, `bash tools/build-release.sh` reads the keystore from 1Password into a temp folder for one build (deleted on exit) and takes the passwords and alias from the gitignored `.env.build` (`op://` references) through `op run`; the key password is the keystore password. On Windows `op run` starts commands through cmd, so the script runs `bash ./gradlew`. CI (`release.yml`) uses the repo secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Before installing a release, check that its certificate SHA-256 (the script prints it) matches a published Hangr release.
 
 ## Verification
 
@@ -90,7 +90,7 @@ Test rules and anything that could lose or expose data thoroughly. For a screen,
 
 Coverage (#75) is a report, never a gate: Kover (applied to every KMP module from the root `build.gradle.kts`, with generated code and the test fixtures excluded) merges the JVM tests into `./gradlew :koverHtmlReport :koverXmlReport` (`build/reports/kover/`), and `python -I tools/coverage_summary.py build/reports/kover/report.xml` prints the per-module table. CI's `test` job writes that table to the run summary and uploads the report as the `coverage` artifact. Add no verify rules or thresholds.
 
-CI runs only the checks of the app a PR changes: `tools/changed_apps.sh` decides (`hangr/` is hangr's, `nano/` both, everything else Lattice's), and a push to `main` checks both. The required checks `android`, `ios-compile` and `hangr` always report, so never put a path filter on their workflows.
+CI runs only the checks of the app a PR changes: `tools/changed_apps.sh` decides (`hangr/` is Hangr's, `nano/` both, everything else Lattice's), and a push to `main` checks both. The required checks `android`, `ios-compile` and `hangr` always report, so never put a path filter on their workflows.
 
 CI (`ci.yml`) also runs Kover's report; `ios-compile.yml` runs `iosCompileCheck` (add `-Pkotlin.native.enableKlibsCrossCompilation=true` locally). A new module is added to the list above.
 
