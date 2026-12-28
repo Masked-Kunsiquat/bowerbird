@@ -1,6 +1,6 @@
 package com.lattice.core.ai
 
-/** First words of a name that name nobody by themselves ("The neighbors", "Dr. Lee"). */
+/** Words of a name that name nobody by themselves ("The neighbors", "Dr. Lee"). */
 private val NO_NAME = setOf("the", "my", "our", "a", "an", "mr", "mrs", "ms", "dr", "aunt", "uncle")
 
 /**
@@ -35,31 +35,34 @@ fun sentencesAbout(text: String, people: List<String>, shown: (String) -> String
     return out
 }
 
-private val WRITER = setOf("i", "we", "my")
+private val WRITER = setOf("i", "we")
 private val SOMEONE = setOf("she", "he", "they")
 
-/** For a sentence that names nobody: it starts with the writer, and has no "she" or "he" ("I heard she's moving" is about her). */
+/**
+ * For a sentence that names nobody: it says "I" or "we", or starts with "my", and has no "she" or "he" ("I heard she's
+ * moving" is about her).
+ */
 private fun isAboutTheWriter(sentence: String): Boolean {
     val words = sentence.lowercase().split(NOT_A_LETTER).filter { it.isNotEmpty() }
-    return words.firstOrNull() in WRITER && words.none { it in SOMEONE }
+    return (words.firstOrNull() == "my" || words.any { it in WRITER }) && words.none { it in SOMEONE }
 }
 
 private val NOT_A_LETTER = Regex("[^\\p{L}]+")
 
 /**
- * Whom [sentence] names, by their name or its first word, spelled like the name: "will" is not Will. "Sam Lee" is only
- * Sam Lee, also when Sam Ray is in the entry.
+ * Whom [sentence] names, by their name or its first telling word, spelled like the name: "will" is not Will. "Sam Lee"
+ * is only Sam Lee, also when Sam Ray is in the entry. "Lee" is enough for "Dr. Lee", whose own period ends a sentence.
  */
 private fun named(sentence: String, people: List<String>): List<Int> {
     val full = people.indices.filter { hasWord(sentence, people[it].trim()) }
-    val taken = full.map { firstWord(people[it]) }
+    val taken = full.map { callName(people[it]) }
     return people.indices.filter { i ->
-        val first = firstWord(people[i])
-        i in full || (first !in taken && first.length > 1 && first.lowercase() !in NO_NAME && hasWord(sentence, first))
+        val name = callName(people[i])
+        i in full || (name !in taken && name.length > 1 && hasWord(sentence, name))
     }
 }
 
-private fun firstWord(name: String) = name.trim().substringBefore(' ').trimEnd('.', ',')
+private fun callName(name: String) = name.split(' ').map { it.trimEnd('.', ',') }.firstOrNull { it.isNotEmpty() && it.lowercase() !in NO_NAME }.orEmpty()
 
 private fun hasWord(sentence: String, word: String): Boolean {
     if (word.isEmpty()) return false

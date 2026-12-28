@@ -25,9 +25,11 @@ class SentencesAboutTest {
     }
 
     @Test fun whatTheWriterSaysOfThemselvesIsNobodys() {
-        val text = "Lunch with Sam. I'm allergic to his cat. We skipped dessert. My knee hurts. I heard she's moving. I love Sam's place."
+        val text = "Lunch with Sam. I'm allergic to his cat. We skipped dessert. My knee hurts. I heard she's moving. I love Sam's place. " +
+            "Yesterday I learned I am allergic to cats."
         assertEquals(listOf(listOf(0, 4, 5)), about(text, "Sam"))
         assertEquals(listOf(listOf(0, 4, 5), emptyList()), about(text, "Sam", "Jo"))
+        assertEquals(listOf(listOf(0)), about("Sam loves my cooking.", "Sam"))
     }
 
     @Test fun aNameIsAWholeWordSpelledAsItIs() {
@@ -47,6 +49,12 @@ class SentencesAboutTest {
     @Test fun aNameWithAPeriodDoesNotMoveTheNumbers() {
         val shown = { sentence: String -> sentence.replace("@lee", "Dr. Lee") }
         assertEquals(listOf(setOf(0), setOf(1)), sentencesAbout("Saw @lee. Jo left.", listOf("Dr. Lee", "Jo"), shown))
+    }
+
+    @Test fun aNameWrittenOutWithAPeriodStillNamesThem() {
+        val text = "Dr. Lee loves tea. Jo loves coffee."
+        assertEquals(listOf("Dr.", "Lee loves tea.", "Jo loves coffee."), splitSentences(text))
+        assertEquals(listOf(listOf(1), listOf(2)), about(text, "Dr. Lee", "Jo"))
     }
 
     @Test fun theNumbersAreThoseOfSplitSentences() {

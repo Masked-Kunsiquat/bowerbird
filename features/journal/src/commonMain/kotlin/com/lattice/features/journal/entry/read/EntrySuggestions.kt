@@ -67,9 +67,12 @@ enum class NanoReadiness { UNKNOWN, CHECKING, READY, UNAVAILABLE }
 
 /** A line of tags, trackers or handles with no words of its own says nothing about anyone. */
 private fun isOnlyTokens(sentence: String): Boolean {
-    var words = sentence
-    for (span in TokenParser.scan(sentence).asReversed()) words = words.removeRange(span.start, span.endExclusive)
-    return words.none { it.isLetterOrDigit() }
+    var at = 0
+    for (span in TokenParser.scan(sentence)) {
+        if ((at until span.start).any { sentence[it].isLetterOrDigit() }) return false
+        at = span.endExclusive
+    }
+    return (at until sentence.length).none { sentence[it].isLetterOrDigit() }
 }
 
 /**

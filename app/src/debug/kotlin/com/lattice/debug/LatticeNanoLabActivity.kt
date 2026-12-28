@@ -47,13 +47,15 @@ private class DetailsTask : LabTask {
     override fun requests(round: JsonObject, case: JsonObject): List<LabRequest> {
         val text = case.getValue("text").jsonPrimitive.content
         val person = case.getValue("person").jsonPrimitive.content
+        // Everyone the entry is linked to, as the app knows them; only the person asked about when the case names nobody else.
+        val people = case["people"]?.jsonArray?.map { it.jsonPrimitive.content } ?: listOf(person)
         val categories = round.getValue("categories").jsonArray.map { it.jsonPrimitive.content }
         val sentences = splitSentences(text).take(MAX_SENTENCES)
         val request = SuggestionRequest(
             sentences = sentences,
             personName = person,
             categories = categories + GIFT_IDEA,
-            about = sentencesAbout(text, listOf(person)).single().filterTo(HashSet()) { it < sentences.size },
+            about = sentencesAbout(text, people)[people.indexOf(person)].filterTo(HashSet()) { it < sentences.size },
             builtin = categories.associateBy { it.lowercase() }.filterKeys { it in setOf(BuiltinHeading.NOTES, BuiltinHeading.LIKES, BuiltinHeading.DISLIKES) },
         )
         return listOf(
