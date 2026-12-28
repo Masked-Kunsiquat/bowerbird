@@ -91,8 +91,9 @@ import kotlin.random.Random
  *    - Mild preferences, outside the blend ([StageTwoContext]): the warmth fit
  *      `exp(−2.0·shortfall − 0.2·overshoot)` of the outfit's clo against the day's need (1.0 with
  *      no temperature); × [RELAXED_PREFERENCE] per relaxed footwear or rain requirement the
- *      outfit does not meet; × [WRONG_OCCASION_SHOES] for shoes tagged only for other occasions
- *      while others would suit; × [DIRTY_OUTFIT] when any item is not clean.
+ *      outfit does not meet; × [WRONG_OCCASION] for shoes, and again for outerwear, tagged only for other occasions
+ *      while others would suit; × [WRONG_WEATHER] for a raincoat on a dry day, a skirt or dress in
+ *      the cold, or a warm top in the heat ([DayPlan.isOutOfPlace]); × [DIRTY_OUTFIT] when any item is not clean.
  * 8. Final pick — [selectTopK] orders all complete outfits; then diversity: take outfits
  *    greedily, skipping any whose core (Top + Bottom, a mid-layer over a base top not counting,
  *    or OnePiece) is already picked or was in an excluded combo, and fill the remaining slots
@@ -133,8 +134,10 @@ class OutfitRecommendationEngine private constructor(
         internal const val OVERSHOOT_PER_CLO = 0.2
         /** Applied once per relaxed requirement the outfit could still have met but does not. */
         internal const val RELAXED_PREFERENCE = 0.85
-        /** Applied when the shoes are tagged only for other occasions and better ones are there (#277). */
-        internal const val WRONG_OCCASION_SHOES = 0.85
+        /** Applied for shoes, and for outerwear, tagged only for other occasions when better ones are there (#277, #307). */
+        internal const val WRONG_OCCASION = 0.85
+        /** Applied to an outfit with a piece that is out of place in the day's weather ([DayPlan.isOutOfPlace], #307). */
+        internal const val WRONG_WEATHER = 0.85
         /** Applied to an outfit with any item that is not clean (only reachable with the wash included). */
         internal const val DIRTY_OUTFIT = 0.80
         /** The completion of no slots: adds nothing ([Completions]). */
@@ -338,6 +341,10 @@ class OutfitRecommendationEngine private constructor(
             shoesForOccasion = input.occasion?.id?.takeIf { id ->
                 anyWearable { it.outfitRole == ROLE_FOOTWEAR && it.suitsOccasion(id) }
             },
+            outerwearForOccasion = input.occasion?.id?.takeIf { id ->
+                anyWearable { it.outfitRole == ROLE_OUTERWEAR && it.suitsOccasion(id) }
+            },
+            outOfPlace = plan::isOutOfPlace,
         )
         fun assembleAtBeams() =
             assemble(input, topN, exclude, jitter, coreBeam, beamPerCore, plan, kept, context, shownPage)
@@ -434,6 +441,8 @@ class OutfitRecommendationEngine private constructor(
             relaxedRainPreferred = context.relaxedRainPreferred &&
                 remaining.none { it.kind == SlotKind.OUTERWEAR || it.kind == SlotKind.FOOTWEAR },
             shoesForOccasion = context.shoesForOccasion,
+            outerwearForOccasion = context.outerwearForOccasion,
+            outOfPlace = context.outOfPlace,
         )
         val score = { items: List<EngineItem>, remaining: List<Slot> ->
             scoreCombo(
@@ -932,7 +941,9 @@ class OutfitRecommendationEngine private constructor(
         // Mild preferences, outside the blend.
         multiplier *= warmthFit(items, context.warmthNeedClo)
         multiplier *= relaxedTerms(items, context)
-        multiplier *= occasionShoesTerm(items, context.shoesForOccasion)
+        multiplier *= occasionTerm(items, ROLE_FOOTWEAR, context.shoesForOccasion)
+        multiplier *= occasionTerm(items, ROLE_OUTERWEAR, context.outerwearForOccasion)
+        if (items.any(context.outOfPlace)) multiplier *= WRONG_WEATHER
         multiplier *= dirtyTerm(items)
 
         val defaultScore = meanScore * multiplier
@@ -1052,12 +1063,16 @@ internal fun OutfitCombo.differsFrom(other: OutfitCombo): Boolean {
  * @property relaxedFootwearPreferred FOOTWEAR is active but relaxed, and some usable footwear exists.
  * @property relaxedRainPreferred     RAIN is active but relaxed, and some usable rain gear exists.
  * @property shoesForOccasion         The day's occasion, when some usable shoes suit it; else null.
+ * @property outerwearForOccasion     The same for outerwear.
+ * @property outOfPlace               Whether an item is out of place in the day's weather.
  */
 internal data class StageTwoContext(
     val warmthNeedClo: Double?,
     val relaxedFootwearPreferred: Boolean,
     val relaxedRainPreferred: Boolean,
     val shoesForOccasion: Long? = null,
+    val outerwearForOccasion: Long? = null,
+    val outOfPlace: (EngineItem) -> Boolean = { false },
 ) {
     companion object {
         val NEUTRAL = StageTwoContext(null, false, false)
@@ -1097,11 +1112,11 @@ internal fun relaxedTerms(items: List<EngineItem>, context: StageTwoContext): Do
     return multiplier
 }
 
-/** × [OutfitRecommendationEngine.WRONG_OCCASION_SHOES] for shoes that don't suit [occasionId] (null: no such preference). */
-internal fun occasionShoesTerm(items: List<EngineItem>, occasionId: Long?): Double {
+/** × [OutfitRecommendationEngine.WRONG_OCCASION] for a [role] item that doesn't suit [occasionId] (null: no such preference). */
+internal fun occasionTerm(items: List<EngineItem>, role: String, occasionId: Long?): Double {
     if (occasionId == null) return 1.0
-    val wrong = items.any { it.outfitRole == OutfitRecommendationEngine.ROLE_FOOTWEAR && !it.suitsOccasion(occasionId) }
-    return if (wrong) OutfitRecommendationEngine.WRONG_OCCASION_SHOES else 1.0
+    val wrong = items.any { it.outfitRole == role && !it.suitsOccasion(occasionId) }
+    return if (wrong) OutfitRecommendationEngine.WRONG_OCCASION else 1.0
 }
 
 /** Tagged for the occasion, or not tagged for any. */

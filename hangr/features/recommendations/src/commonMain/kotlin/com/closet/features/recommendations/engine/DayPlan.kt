@@ -20,6 +20,8 @@ enum class Requirement { OCCASION, FOOTWEAR, WARMTH, COAT, RAIN, NOT_TOO_WARM }
  * @property lowC          The day's low (falls back to the high), or null when unknown.
  * @property highC         The day's high (falls back to the low), or null when unknown.
  * @property coolRain      It rains and it isn't warm: no open shoes, however mild the low is.
+ * @property dry           The weather is known and it doesn't rain.
+ * @property coldLegs      Too cold outside for bare legs under a skirt or dress.
  * @property noShorts      Too cold for shorts, and there is something else to put on (clean, or the wash is included).
  */
 data class DayPlan(
@@ -30,11 +32,24 @@ data class DayPlan(
     val highC: Double?,
     val coolRain: Boolean = false,
     val noShorts: Boolean = false,
+    val dry: Boolean = false,
+    val coldLegs: Boolean = false,
 ) {
     /** True when the weather rules [item] out, whatever is kept: open shoes in the cold or wet, shorts in the cold. */
     fun isTooBare(item: EngineItem): Boolean {
         if (Slots.isOpenFootwear(item)) return coolRain || (lowC != null && lowC < Warmth.OPEN_FOOTWEAR_EXCLUDED_BELOW_LOW_C)
         return noShorts && Slots.isShorts(item)
+    }
+
+    /**
+     * True for an item that is allowed but looks odd in the day's weather: a raincoat when it's dry, a skirt or
+     * dress in the cold that isn't tagged for winter, a warm top in the heat. Anything else is suggested first (#307).
+     */
+    fun isOutOfPlace(item: EngineItem): Boolean = when {
+        item.subcategoryName == "Raincoat" -> dry
+        Slots.isSkirtOrDress(item) -> coldLegs && item.seasonNames.isNotEmpty() && item.seasonNames.none { it in COLD_SEASON_TAGS }
+        item.outfitRole == "Top" -> highC != null && highC >= Warmth.HOT_FROM_HIGH_C && item.warmthLevel >= WarmthLevel.LIGHT
+        else -> false
     }
 
     /**
@@ -158,6 +173,12 @@ object Warmth {
      */
     const val SHORTS_EXCLUDED_BELOW_HIGH_C = 15.0
 
+    /** Below this high (C) a skirt or dress counts as too bare for outdoors, when there is something else. Tunable. */
+    const val COLD_LEGS_BELOW_HIGH_C = 10.0
+
+    /** From this high (C) on, a hoodie or sweater looks odd, however light the outfit is in total. Tunable. */
+    const val HOT_FROM_HIGH_C = 26.0
+
     /** Rain matters only when the effective low is below this (C). */
     const val RAIN_BELOW_LOW_C = 20.0
 
@@ -182,6 +203,8 @@ object Slots {
         item.outfitRole == "Footwear" && item.subcategoryName in OPEN_FOOTWEAR_SUBCATEGORIES
 
     fun isShorts(item: EngineItem): Boolean = item.outfitRole == "Bottom" && item.subcategoryName == "Shorts"
+
+    fun isSkirtOrDress(item: EngineItem): Boolean = item.subcategoryName in setOf("Skirt", "Dress")
 
     /** Outerwear for a cold day: at least MEDIUM warmth, and not a blazer or a vest. */
     fun isCoat(item: EngineItem): Boolean =
@@ -225,7 +248,8 @@ fun planDay(input: EngineInput): DayPlan {
         owned.any { it.outfitRole == "Bottom" && !Slots.isShorts(it) && (it.isClean || input.includeWash) }
 
     val need = Warmth.need(weather)
-    val plan = DayPlan(active, input.occasion, need, lowC, highC, coolRain = rainMatters && !indoors, noShorts = noShorts)
+    val plan = DayPlan(active, input.occasion, need, lowC, highC, coolRain = rainMatters && !indoors, noShorts = noShorts,
+        dry = weather != null && !weather.isRaining, coldLegs = !indoors && highC != null && highC < Warmth.COLD_LEGS_BELOW_HIGH_C)
     val wearable = owned.filterNot { plan.isOffOccasion(it) || plan.isTooBare(it) }
     if (weather != null && lowC != null) {
         active += Requirement.NOT_TOO_WARM
@@ -246,6 +270,9 @@ fun planDay(input: EngineInput): DayPlan {
     }
     return plan
 }
+
+/** The season tags that cover a cold day. */
+private val COLD_SEASON_TAGS = setOf("Winter", "All Season")
 
 /** The gym and home: the weather outside doesn't rule out shorts or, in the rain, slippers. */
 private val INDOOR_OCCASIONS = setOf("Athletic", AT_HOME)

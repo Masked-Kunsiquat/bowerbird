@@ -505,6 +505,60 @@ class EngineRequirementsTest {
         assertEquals(5, shoes(casual))
     }
 
+    /** The one outfit suggested first from [items] at [low] to [high] °C. */
+    private fun first(low: Double, high: Double, rain: Boolean, occasion: EngineOccasion?, vararg items: EngineItem): Set<Long> =
+        engine.recommend(
+            engineInput(candidates = items.toList(), weather = weather(tempLow = low, tempHigh = high, isRaining = rain), occasion = occasion),
+            topN = 1,
+        ).single().items.map { it.id }.toSet()
+
+    @Test
+    fun `outerwear for the occasion comes before outerwear for others`() {
+        val formal = setOf(3L)
+        val dress = item(1, "OnePiece", subcategoryName = "Dress", occasionIds = formal)
+        val sporty = item(2, "Outerwear", subcategoryName = "Raincoat", warmthLevel = WarmthLevel.LIGHT, rainReady = true, occasionIds = setOf(1L))
+        val trench = item(3, "Outerwear", subcategoryName = "Trench Coat", warmthLevel = WarmthLevel.LIGHT, rainReady = true, occasionIds = formal)
+        val occasion = EngineOccasion(3, "Formal")
+        assertEquals(setOf(1L, 3L), first(12.0, 16.0, rain = true, occasion, dress, sporty, trench))
+        assertEquals(setOf(1L, 2L), first(12.0, 16.0, rain = true, occasion, dress, sporty))
+    }
+
+    @Test
+    fun `a raincoat waits for rain`() {
+        val raincoat = item(4, "Outerwear", subcategoryName = "Raincoat", warmthLevel = WarmthLevel.LIGHT, rainReady = true)
+        val jacket = item(5, "Outerwear", subcategoryName = "Jacket", warmthLevel = WarmthLevel.LIGHT)
+        val outfit = arrayOf(top(1, "Shirt"), item(3, "Bottom", subcategoryName = "Jeans"), raincoat, jacket)
+        assertEquals(setOf(1L, 3L, 5L), first(12.0, 16.0, rain = false, null, *outfit))
+        assertEquals(setOf(1L, 3L, 4L), first(12.0, 16.0, rain = true, null, *outfit))
+    }
+
+    @Test
+    fun `trousers come before a summer skirt in the cold only`() {
+        val skirt = item(2, "Bottom", subcategoryName = "Skirt", seasonNames = setOf("Spring", "Summer"))
+        fun outOfPlace(high: Double, occasion: String? = null, item: EngineItem = skirt) = planDay(
+            engineInput(emptyList(), weather = weather(tempLow = 0.0, tempHigh = high), occasion = occasion?.let { EngineOccasion(1, it) }),
+        ).isOutOfPlace(item)
+        assertTrue(outOfPlace(6.0))
+        assertFalse(outOfPlace(12.0))
+        assertFalse(outOfPlace(6.0, "Athletic"))
+        assertFalse(outOfPlace(6.0, item = skirt.copy(seasonNames = setOf("All Season"))))
+        assertFalse(outOfPlace(6.0, item = skirt.copy(seasonNames = emptySet())))
+        val sweater = item(1, "Top", subcategoryName = "Sweater", warmthLevel = WarmthLevel.WARM)
+        assertEquals(setOf(1L, 3L), first(0.0, 6.0, rain = false, null, sweater, skirt, item(3, "Bottom", subcategoryName = "Trousers/Slacks")))
+        assertEquals(setOf(1L, 2L), first(0.0, 6.0, rain = false, null, sweater, skirt))
+    }
+
+    @Test
+    fun `in the heat a tee comes before a sweatshirt`() {
+        val sweatshirt = item(1, "Top", subcategoryName = "Sweatshirt", warmthLevel = WarmthLevel.LIGHT)
+        val pants = item(3, "Bottom", subcategoryName = "Joggers/Sweatpants")
+        fun outOfPlace(high: Double, item: EngineItem) =
+            planDay(engineInput(emptyList(), weather = weather(tempLow = 18.0, tempHigh = high))).isOutOfPlace(item)
+        assertEquals(listOf(true, false, false), listOf(outOfPlace(30.0, sweatshirt), outOfPlace(22.0, sweatshirt), outOfPlace(30.0, top(2, "T-Shirt"))))
+        assertEquals(setOf(2L, 3L), first(21.0, 30.0, rain = false, null, sweatshirt, top(2, "T-Shirt"), pants))
+        assertEquals(setOf(1L, 3L), first(21.0, 30.0, rain = false, null, sweatshirt, pants))
+    }
+
     @Test
     fun `the right shoes are not dropped as a twin of the wrong ones`() {
         val gym = setOf(4L)
