@@ -39,13 +39,13 @@ data class DayPlan(
 
     /**
      * True for an accessory meant only for other occasions (a tie at the gym, a beanie with a suit). It is left out
-     * whatever is kept: an outfit does without an accessory. A scarf goes with anything, but not to the gym or the couch. At home the same goes for
-     * outerwear not tagged for lounging, so nobody lounges in a rain jacket (#307).
+     * whatever is kept: an outfit does without an accessory. A scarf goes with anything, but to the
+     * gym or the couch only if it is tagged for that. At home the same goes for outerwear not tagged for lounging, so nobody lounges in a rain jacket (#307).
      */
     fun isOffOccasion(item: EngineItem): Boolean = when {
         occasion == null -> false
-        item.outfitRole == "Accessory" ->
-            (item.subcategoryName != "Scarf" || occasion.name in INDOOR_OCCASIONS) && !item.suitsOccasion(occasion.id)
+        item.subcategoryName == "Scarf" -> occasion.name in INDOOR_OCCASIONS && occasion.id !in item.occasionIds
+        item.outfitRole == "Accessory" -> !item.suitsOccasion(occasion.id)
         item.outfitRole == "Outerwear" -> occasion.name == AT_HOME && occasion.id !in item.occasionIds
         else -> false
     }

@@ -740,10 +740,16 @@ class EngineRequirementsTest {
     }
 
     @Test
-    fun `a scarf for other occasions stays off at the gym and at home`() {
-        val scarf = item(10, "Accessory", subcategoryName = "Scarf", occasionIds = setOf(2L))
-        fun left(occasion: String) = planDay(engineInput(coldCloset() + scarf, occasion = EngineOccasion(1, occasion))).isOffOccasion(scarf)
-        assertEquals(listOf(true, true, false), listOf("Athletic", "Loungewear", "Formal").map(::left))
+    fun `a scarf stays off at the gym and at home unless it is tagged for that`() {
+        fun left(vararg tags: Long): List<Boolean> {
+            val scarf = item(10, "Accessory", subcategoryName = "Scarf", occasionIds = tags.toSet())
+            return listOf("Athletic", "Loungewear", "Formal").map { occasion ->
+                planDay(engineInput(coldCloset() + scarf, occasion = EngineOccasion(1, occasion))).isOffOccasion(scarf)
+            }
+        }
+        assertEquals(listOf(true, true, false), left(2))
+        assertEquals(listOf(true, true, false), left())
+        assertEquals(listOf(false, false, false), left(1))
     }
 
     @Test
