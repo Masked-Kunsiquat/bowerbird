@@ -10,6 +10,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ### Fixed
 - **Suggestions start even when the phone can't say how much text on-device AI takes** (#289). Setting them up used to fail then.
+- **Tapping Back several times quickly no longer leaves an empty screen** (#333). The later taps closed the journal behind it.
 
 ---
 

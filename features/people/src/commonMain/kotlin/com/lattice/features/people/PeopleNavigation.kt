@@ -1,11 +1,11 @@
 package com.lattice.features.people
 
 import androidx.navigation.NavController
-import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.lattice.core.data.search.SearchFilter
+import com.lattice.core.ui.navigation.leave
 import com.lattice.features.people.photo.PersonPhotoDestination
 import com.lattice.features.people.photo.PersonPhotoScreen
 import com.lattice.features.people.today.TodayScreen
@@ -50,11 +50,6 @@ fun NavController.openPeoplePicker(selected: Collection<Long>) {
     navigate(PeoplePickerDestination(selected)) { launchSingleTop = true }
 }
 
-/** Leaves the picker without its choice, only while it is on top (a second tap changes nothing). */
-private fun NavController.leavePeoplePicker() {
-    if (currentBackStackEntry?.destination?.hasRoute<PeoplePickerDestination>() == true) popBackStack()
-}
-
 /**
  * [onOpenEntry] opens the entry read view, [onSearch] opens search on a filter (from the person
  * page), [onCheckIn] opens a check-in with that person marked "with" (from Today) and [onPicked]
@@ -77,7 +72,7 @@ fun NavGraphBuilder.peopleGraph(
         PeoplePickerScreen(
             initial = entry.toRoute<PeoplePickerDestination>().ids,
             onDone = onPicked,
-            onBack = { navController.leavePeoplePicker() },
+            onBack = { navController.leave<PeoplePickerDestination>() },
         )
     }
     composable<PersonDestination> { entry ->
@@ -85,7 +80,7 @@ fun NavGraphBuilder.peopleGraph(
             id = entry.toRoute<PersonDestination>().id,
             onOpenEntry = onOpenEntry,
             onOpenPerson = { navController.navigate(PersonDestination(it)) },
-            onBack = { navController.popBackStack() },
+            onBack = { navController.leave<PersonDestination>() },
             onManageLabels = { navController.navigate(LabelsAndCategoriesDestination(PeopleOrganizeTab.LABELS)) },
             onManageCategories = { navController.navigate(LabelsAndCategoriesDestination(PeopleOrganizeTab.CATEGORIES)) },
             onSearch = onSearch,
@@ -93,16 +88,18 @@ fun NavGraphBuilder.peopleGraph(
         )
     }
     composable<PersonPhotoDestination> { entry ->
-        PersonPhotoScreen(personId = entry.toRoute<PersonPhotoDestination>().personId, onBack = { navController.popBackStack() })
+        PersonPhotoScreen(personId = entry.toRoute<PersonPhotoDestination>().personId, onBack = { navController.leave<PersonPhotoDestination>() })
     }
     composable<TodayDestination> {
         TodayScreen(
             onOpenPerson = { navController.navigate(PersonDestination(it)) },
             onCheckIn = onCheckIn,
-            onBack = { navController.popBackStack() },
+            onBack = { navController.leave<TodayDestination>() },
         )
     }
     composable<LabelsAndCategoriesDestination> { entry ->
-        LabelsAndCategoriesScreen(initialTab = entry.toRoute<LabelsAndCategoriesDestination>().tab, onBack = { navController.popBackStack() })
+        LabelsAndCategoriesScreen(initialTab = entry.toRoute<LabelsAndCategoriesDestination>().tab, onBack = {
+            navController.leave<LabelsAndCategoriesDestination>()
+        })
     }
 }
