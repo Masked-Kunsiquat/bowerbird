@@ -7,5 +7,5 @@ They were changed for Compose Multiplatform: every `android:fillColor` is set to
 To add or refresh icons:
 
 ```bash
-python -I tools/fetch_icons.py core/ui/src/commonMain/composeResources/drawable <name>[:fill] ...
+python -I tools/fetch_icons.py lattice/core/ui/src/commonMain/composeResources/drawable <name>[:fill] ...
 ```

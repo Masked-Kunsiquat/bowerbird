@@ -27,7 +27,7 @@ kotlin {
 
     sourceSets {
         androidMain.dependencies {
-            api(project(":nano:core"))
+            api(project(":shared:nano:core"))
             api(libs.mlkit.genai.prompt)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kermit)

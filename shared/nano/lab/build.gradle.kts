@@ -28,7 +28,7 @@ kotlin {
 
     sourceSets {
         androidMain.dependencies {
-            implementation(project(":nano:mlkit"))
+            implementation(project(":shared:nano:mlkit"))
             implementation(libs.mlkit.genai.decision)
             implementation(libs.androidx.activity.compose)
             implementation(libs.kotlinx.coroutines.core)

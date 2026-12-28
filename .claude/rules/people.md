@@ -1,6 +1,6 @@
 ---
 paths:
-  - "features/people/**"
+  - "lattice/features/people/**"
 ---
 
 # features/people: people, their pages and Today

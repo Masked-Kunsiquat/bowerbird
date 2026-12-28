@@ -44,13 +44,13 @@ jobs:
             tasks: -p hangr test scoreboard
             reports: |
               hangr/**/build/reports/tests/
-              nano/**/build/reports/tests/
+              shared/**/build/reports/tests/
               hangr/**/build/reports/scoreboard/
           - name: lint
             tasks: -p hangr lint
             reports: |
               hangr/**/build/reports/lint-results-*.html
-              nano/**/build/reports/lint-results-*.html
+              shared/**/build/reports/lint-results-*.html
           - name: build
             tasks: :hangr:app:assembleFullDebug :hangr:app:assembleFossDebug
             reports: build/reports/problems/

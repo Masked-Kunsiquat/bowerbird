@@ -89,7 +89,7 @@ compose.resources {
 
 // LatticeIconsTest.noControlIsAGlyph reads every module's screen code and strings (#123): make them inputs,
 // so an edit in a feature module re-runs it instead of reusing core/ui's last result.
-val screenSources = rootProject.layout.projectDirectory.asFileTree.matching {
+val screenSources = rootProject.layout.projectDirectory.dir("lattice").asFileTree.matching {
     include("features/*/src/*/kotlin/**/*.kt", "core/*/src/*/kotlin/**/*.kt", "shared/src/*/kotlin/**/*.kt", "app/src/*/kotlin/**/*.kt")
     include("**/src/*/composeResources/values/strings.xml", "app/src/*/res/values/strings.xml")
     exclude("**/build/**", "**/*Test/**")

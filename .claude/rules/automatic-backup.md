@@ -1,8 +1,8 @@
 ---
 paths:
-  - "app/**/backup/**"
-  - "features/settings/**/*Backup*"
-  - "features/settings/**/Data*.kt"
+  - "lattice/app/**/backup/**"
+  - "lattice/features/settings/**/*Backup*"
+  - "lattice/features/settings/**/Data*.kt"
 ---
 
 # Automatic backup

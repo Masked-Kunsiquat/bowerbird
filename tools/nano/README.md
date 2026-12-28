@@ -34,4 +34,4 @@ Restore a demo wardrobe in the debug app first (`hangr/tools/demo-backup`): the 
 
 `hangr-outfits` can't be run any more: suggestions stopped using Nano because of these results (#303). In `questions` Nano chose from up to 25 outfits, in `choice` the Decisions API chose from the same list, and in `again` Nano was asked again with the list in reverse: both followed the order of the list instead of the outfits. In `questions-2` hangr chose and Nano only said why each outfit works, in sentences that said little and were sometimes wrong. The "vibe" in a case is the style Nano was asked for.
 
-The lab itself is `nano/lab`. It is in debug builds only, and only adb can start it.
+The lab itself is `shared/nano/lab`. It is in debug builds only, and only adb can start it.

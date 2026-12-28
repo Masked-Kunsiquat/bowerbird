@@ -1,13 +1,13 @@
 ---
 paths:
   - "**/photos/**"
-  - "core/data/**/repository/*Photo*"
-  - "features/people/**/photo/**"
-  - "app/**/data/**"
-  - "features/journal/**/entry/**"
-  - "features/journal/**/form/**"
-  - "features/journal/**/timeline/composer/**"
-  - "features/journal/**/saving/**"
+  - "lattice/core/data/**/repository/*Photo*"
+  - "lattice/features/people/**/photo/**"
+  - "lattice/app/**/data/**"
+  - "lattice/features/journal/**/entry/**"
+  - "lattice/features/journal/**/form/**"
+  - "lattice/features/journal/**/timeline/composer/**"
+  - "lattice/features/journal/**/saving/**"
 ---
 
 # Photos

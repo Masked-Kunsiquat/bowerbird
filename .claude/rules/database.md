@@ -1,9 +1,9 @@
 ---
 paths:
-  - "core/data/**/db/**"
-  - "core/data/schemas/**"
-  - "app/**/recovery/**"
-  - "app/src/main/res/xml/*_rules.xml"
+  - "lattice/core/data/**/db/**"
+  - "lattice/core/data/schemas/**"
+  - "lattice/app/**/recovery/**"
+  - "lattice/app/src/main/res/xml/*_rules.xml"
 ---
 
 # Room
