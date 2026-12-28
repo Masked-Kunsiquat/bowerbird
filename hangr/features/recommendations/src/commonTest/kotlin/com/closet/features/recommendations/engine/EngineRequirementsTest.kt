@@ -576,6 +576,15 @@ class EngineRequirementsTest {
         assertEquals(6, shoes.id)
     }
 
+    @Test
+    fun `a skirt for the cold is not dropped as a twin of a summer one`() {
+        val sweater = item(1, "Top", subcategoryName = "Sweater", warmthLevel = WarmthLevel.WARM)
+        fun skirt(id: Long, season: String) = item(
+            id, "Bottom", subcategoryName = "Skirt", subcategoryId = 60, colorFamilies = setOf("Neutral"), seasonNames = setOf(season),
+        )
+        assertEquals(setOf(1L, 6L), first(0.0, 6.0, rain = false, null, sweater, skirt(5, "Summer"), skirt(6, "All Season")))
+    }
+
     private fun accessories(topSub: String, occasion: EngineOccasion?, accessory: EngineItem) = engine.recommend(
         engineInput(
             candidates = listOf(top(1, topSub), item(3, "Bottom", subcategoryName = "Jeans"), item(5, "Footwear", subcategoryName = "Boots"), accessory),
