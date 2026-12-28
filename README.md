@@ -1,11 +1,11 @@
 # Lattice
 
-[![CI](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/ci.yml)
-[![Lattice release](https://img.shields.io/github/v/release/Masked-Kunsiquat/lattice?filter=!hangr-*&label=Lattice)](https://github.com/Masked-Kunsiquat/lattice/releases/latest)
-[![Hangr release](https://img.shields.io/github/v/release/Masked-Kunsiquat/lattice?filter=hangr-v*&label=Hangr)](https://github.com/Masked-Kunsiquat/lattice/releases?q=hangr-v&expanded=true)
-[![Docs](https://img.shields.io/badge/docs-user%20guide-blue)](https://masked-kunsiquat.github.io/lattice/)
-[![CodeQL](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/github-code-scanning/codeql)
-[![AI security scan](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/github-code-scanning/ai-scan/badge.svg?branch=main)](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/github-code-scanning/ai-scan)
+| App | Release | Checks | Docs |
+|---|---|---|---|
+| **Lattice**, a journal | [![Lattice release](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2FMasked-Kunsiquat%2Flattice%2Fmain%2FCHANGELOG.md&search=%23%23%20%5C%5B%28%5B0-9.%5D%2B%29%5C%5D&replace=v%241&label=Lattice&color=blue)](https://github.com/Masked-Kunsiquat/lattice/releases/latest) | [![Lattice checks](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/ci.yml) | [![Docs](https://img.shields.io/badge/docs-user%20guide-blue)](https://masked-kunsiquat.github.io/lattice/) |
+| **[Hangr](hangr/README.md)**, a wardrobe | [![Hangr release](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2FMasked-Kunsiquat%2Flattice%2Fmain%2Fhangr%2FCHANGELOG.md&search=%23%23%20%5C%5B%28%5B0-9.%5D%2B%29%5C%5D&replace=v%241&label=Hangr&color=blue)](https://github.com/Masked-Kunsiquat/lattice/releases?q=hangr-v&expanded=true) | [![Hangr checks](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/hangr.yml/badge.svg?branch=main)](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/hangr.yml) | [![README](https://img.shields.io/badge/docs-README-blue)](hangr/README.md) |
+
+Security, both apps: [![CodeQL](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/github-code-scanning/codeql) [![AI security scan](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/github-code-scanning/ai-scan/badge.svg?branch=main)](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/github-code-scanning/ai-scan)
 
 A local-first Android journal: moods, words, people and trackers. No account, no cloud, no network permission. Everything stays on the phone, encrypted.
 
