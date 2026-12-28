@@ -18,7 +18,7 @@ data class SaidWeather(
 )
 
 /** What a suggested outfit doesn't live up to, because nothing clean does. */
-enum class OutfitMiss { OCCASION, SHOES, WARMTH, RAIN, TOO_WARM }
+enum class OutfitMiss { OCCASION, SHOES, WARMTH, COAT, RAIN, TOO_WARM }
 
 /** The weather an outfit was chosen for. [guessed]: rain or wind was asked for, but there was no forecast for the temperatures. */
 data class OutfitWeather(

@@ -134,7 +134,9 @@ class FeasiblePageSizeTest {
             val plan = planDay(input)
             val need = plan.warmthNeedClo ?: 0.0
             val cool = plan.highC!! < Warmth.WARMTH_REQUIRED_BELOW_HIGH_C
-            val reachable = need > 0.0 && cool && engine.feasiblePageSize(input, plan, setOf(Requirement.WARMTH)) > 0
+            // At home the weather asks for no warmth.
+            val atHome = input.occasion?.name == "Loungewear"
+            val reachable = !atHome && need > 0.0 && cool && engine.feasiblePageSize(input, plan, setOf(Requirement.WARMTH)) > 0
             assertEquals(reachable, Requirement.WARMTH in plan.active, "seed $seed")
             reachable
         }

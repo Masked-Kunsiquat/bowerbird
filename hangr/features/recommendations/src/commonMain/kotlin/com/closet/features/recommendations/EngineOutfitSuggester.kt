@@ -49,9 +49,11 @@ class EngineOutfitSuggester(
         val input = pipeline.engineInput(run) ?: return SuggestedOutfit(emptyList(), weather)
         val result = withContext(computationDispatcher) { pipeline.recommend(input, run) }
         // A relaxed requirement is one the whole page can't meet; one of its outfits still may.
+        // Each is checked with the kept ones, because a kept coat raises what counts as too warm.
         val plan = planDay(input)
+        val kept = plan.active - result.relaxed
         val (outfit, misses) = result.combos
-            .map { combo -> combo to result.relaxed.sorted().filterNot { engine.meetsAll(combo.items, plan, setOf(it)) } }
+            .map { combo -> combo to result.relaxed.sorted().filterNot { engine.meetsAll(combo.items, plan, kept + it) } }
             .minByOrNull { (_, misses) -> misses.size }
             ?: return SuggestedOutfit(emptyList(), weather)
         return SuggestedOutfit(outfit.items.map { it.id }, weather, misses.map { it.miss() })
@@ -80,6 +82,7 @@ class EngineOutfitSuggester(
         Requirement.OCCASION -> OutfitMiss.OCCASION
         Requirement.FOOTWEAR -> OutfitMiss.SHOES
         Requirement.WARMTH -> OutfitMiss.WARMTH
+        Requirement.COAT -> OutfitMiss.COAT
         Requirement.RAIN -> OutfitMiss.RAIN
         Requirement.NOT_TOO_WARM -> OutfitMiss.TOO_WARM
     }
