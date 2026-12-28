@@ -8,6 +8,14 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ## [Unreleased]
 
+---
+
+## [0.11.0] — 2026-12-28
+
+Suggested outfits now come **straight from hangr, without AI**: they appear right away, say why they were chosen, and one tap on "Wear today" puts one in your journal. Ask the assistant what to wear and it uses the same suggestions, on every phone. Shoes, coats and jackets follow the occasion and the cold much better, and the on-device AI library's usage reports to Google are gone.
+
+> **Export a backup before you update**, as before any update. This one installs over 0.10.0 and keeps your wardrobe.
+
 ### Added
 - **Two demo closets of one person each** (`tools/demo-backup --closet mens` or `womens`), for judging outfit suggestions: hand-picked pieces for every occasion, outfits that go together, and a year of wears.
 
