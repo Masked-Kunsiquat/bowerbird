@@ -45,7 +45,7 @@ def answer(row):
     if row.get("notes"):
         yield f'<p><i>hangr noted: {text(row["notes"])}</i></p>'
     for outfit in row.get("outfits", []):
-        by = outfit.get("by") or ("Nano" if outfit["by_nano"] else "hangr's own ranking")
+        by = outfit.get("by") or {True: "Nano", False: "hangr's own ranking"}.get(outfit.get("by_nano"), "hangr")
         yield f'<p><b>{by}</b> {text(outfit["reason"] or "")}</p>' + pieces(outfit["items"])
     if row.get("heard"):
         heard = "\n".join(json.dumps(line, ensure_ascii=False)[:1500] for line in row["heard"])

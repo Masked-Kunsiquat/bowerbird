@@ -81,13 +81,6 @@ private val previewNotes = listOf(
     RelaxationNote(Requirement.RAIN, inWash = true),
 )
 
-private val previewAiCombo = OutfitCombo(
-    items = previewItems,
-    score = 0.91,
-    isAiSelected = true,
-    reason = "Neutral tones and a single earth accent create a clean, cohesive look suited to today's mild conditions.",
-)
-
 private val previewOccasions = listOf(
     OccasionEntity(1L, "Casual"),
     OccasionEntity(2L, "Work"),
@@ -117,9 +110,6 @@ private fun ResultsContentPreview() {
                 onLogIt = {},
                 onSaveForLater = {},
                 onRegenerate = {},
-                aiEnabled = false,
-                styleVibeLabel = "Smart Casual",
-                onNavigateToSettings = null,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -133,9 +123,6 @@ private fun IdleContentPreview() {
         Surface(color = MaterialTheme.colorScheme.background) {
             IdleContent(
                 onGetSuggestions = {},
-                aiEnabled = false,
-                styleVibeLabel = "Smart Casual",
-                onNavigateToSettings = null,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -187,28 +174,6 @@ private fun OutfitComboCardNeedsWashPreview() {
         Surface(color = MaterialTheme.colorScheme.background) {
             OutfitComboCard(
                 combo = previewDirtyCombo,
-                resolveImage = { null },
-                onLogIt = {},
-                onSaveForLater = {},
-                onRegenerate = {},
-                modifier = Modifier.padding(16.dp),
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true, name = "OutfitComboCard - AI pick (Light)")
-@Preview(
-    showBackground = true,
-    uiMode = Configuration.UI_MODE_NIGHT_YES,
-    name = "OutfitComboCard - AI pick (Dark)",
-)
-@Composable
-private fun OutfitComboCardAiPreview() {
-    ClosetTheme {
-        Surface(color = MaterialTheme.colorScheme.background) {
-            OutfitComboCard(
-                combo = previewAiCombo,
                 resolveImage = { null },
                 onLogIt = {},
                 onSaveForLater = {},

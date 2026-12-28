@@ -21,15 +21,15 @@ The phone needs the debug app (`:app:installDebug`, or `installFullDebug` in `ha
 
 ## hangr's own features
 
-`hangr-assistant`, `hangr-outfits` and `hangr-captions` run hangr's real assistant, suggestions and photo captions on the wardrobe in the debug app, and also keep what the app asked Nano and what it said. Nano is slow at writing, so allow some minutes for each. After many requests in a row it answers "busy" for up to a minute; the lab waits and asks again, and that wait is not in an answer's time.
+`hangr-assistant` and `hangr-captions` run hangr's real assistant and photo captions on the wardrobe in the debug app, and also keep what the app asked Nano and what it said. Nano is slow at writing, so allow some minutes for each. After many requests in a row it answers "busy" for up to a minute; the lab waits and asks again, and that wait is not in an answer's time.
 
 ```bash
-for set in hangr-assistant hangr-outfits hangr-captions; do bash tools/nano/run_round.sh <adb serial> hangr tools/nano/$set; done
-python -I tools/nano/show_hangr.py <demo.hangr> <page.html> tools/nano/hangr-outfits tools/nano/hangr-outfits/results/<new>.jsonl
+for set in hangr-assistant hangr-captions; do bash tools/nano/run_round.sh <adb serial> hangr tools/nano/$set; done
+python -I tools/nano/show_hangr.py <demo.hangr> <page.html> tools/nano/hangr-assistant tools/nano/hangr-assistant/results/<new>.jsonl
 ```
 
-Restore a demo wardrobe in the debug app first (`hangr/tools/demo-backup`): the caption round names pieces by their id. A round sets that debug app to on-device AI, so no question goes to a cloud provider, and the caption round downloads Google's caption model if the phone doesn't have it. It saves no caption to the wardrobe. An outfit marked "hangr's own ranking" means Nano's answer couldn't be used.
+Restore a demo wardrobe in the debug app first (`hangr/tools/demo-backup`): the caption round names pieces by their id. A round sets that debug app to on-device AI, so no question goes to a cloud provider, and the caption round downloads Google's caption model if the phone doesn't have it. It saves no caption to the wardrobe.
 
-`hangr-outfits` also has a `choice` round: after each suggestion, the Decisions API picks from the same outfits Nano was given, once in hangr's order and once in reverse. Picks that change with the order say nothing about taste. Its `question` can be reworded, and `most` lowered (26 at most) if the list is too long for it, without a new build. The `again` round asks Nano itself three more times: the same list, the list in reverse, and in reverse without hangr's scores for the pieces. A `case` keeps its id in every round of a folder.
+`hangr-outfits` can't be run any more: suggestions stopped using Nano because of these results (#303). In `questions` Nano chose from up to 25 outfits, in `choice` the Decisions API chose from the same list, and in `again` Nano was asked again with the list in reverse: both followed the order of the list instead of the outfits. In `questions-2` hangr chose and Nano only said why each outfit works, in sentences that said little and were sometimes wrong. The "vibe" in a case is the style Nano was asked for.
 
 The lab itself is `nano/lab`. It is in debug builds only, and only adb can start it.

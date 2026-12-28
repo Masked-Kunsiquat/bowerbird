@@ -18,13 +18,11 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,11 +51,6 @@ import com.closet.features.recommendations.resources.recs_no_results_title
 import com.closet.features.recommendations.resources.recs_page_indicator_description
 import com.closet.features.recommendations.resources.recs_retry
 import com.closet.features.recommendations.resources.recs_saved_confirmation
-import com.closet.features.recommendations.resources.recs_style_vibe_change
-import com.closet.features.recommendations.resources.recs_style_vibe_label
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_auto_awesome
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * Root composable for the outfit recommendations flow.
@@ -82,13 +75,10 @@ import org.jetbrains.compose.resources.painterResource
 fun RecommendationScreen(
     onNavigateUp: () -> Unit = {},
     onNavigateToLog: ((List<Long>) -> Unit)? = null,
-    onNavigateToSettings: (() -> Unit)? = null,
     viewModel: RecommendationViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val occasions by viewModel.occasions.collectAsStateWithLifecycle()
-    val aiEnabled by viewModel.aiEnabled.collectAsStateWithLifecycle()
-    val styleVibeLabel by viewModel.styleVibeLabel.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     // ── One-shot: "Log it" — navigate to log screen ──────────────────────────
@@ -129,9 +119,6 @@ fun RecommendationScreen(
             when (contentState) {
                 RecommendationUiState.Idle -> IdleContent(
                     onGetSuggestions = viewModel::onGetSuggestionsClicked,
-                    aiEnabled = aiEnabled,
-                    styleVibeLabel = styleVibeLabel,
-                    onNavigateToSettings = onNavigateToSettings,
                     modifier = Modifier.fillMaxSize(),
                 )
 
@@ -147,9 +134,6 @@ fun RecommendationScreen(
                     onLogIt = viewModel::onLogIt,
                     onSaveForLater = viewModel::onSaveForLater,
                     onRegenerate = viewModel::onRegenerate,
-                    aiEnabled = aiEnabled,
-                    styleVibeLabel = styleVibeLabel,
-                    onNavigateToSettings = onNavigateToSettings,
                     modifier = Modifier.fillMaxSize(),
                 )
 
@@ -200,15 +184,11 @@ fun RecommendationScreen(
 // ─── State content composables ─────────────────────────────────────────────────
 
 /**
- * Shown in [RecommendationUiState.Idle]. Centered "Get Suggestions" button,
- * plus a style-vibe shortcut row when AI is enabled.
+ * Shown in [RecommendationUiState.Idle]. Centered "Get Suggestions" button.
  */
 @Composable
 internal fun IdleContent(
     onGetSuggestions: () -> Unit,
-    aiEnabled: Boolean,
-    styleVibeLabel: String,
-    onNavigateToSettings: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -218,13 +198,6 @@ internal fun IdleContent(
     ) {
         Button(onClick = onGetSuggestions) {
             Text(stringResource(Res.string.recs_get_suggestions))
-        }
-        if (aiEnabled && onNavigateToSettings != null) {
-            Spacer(modifier = Modifier.height(12.dp))
-            StyleVibeShortcutRow(
-                styleVibeLabel = styleVibeLabel,
-                onNavigateToSettings = onNavigateToSettings,
-            )
         }
     }
 }
@@ -248,7 +221,7 @@ private fun LoadingContent(
 
 /**
  * Shown in [RecommendationUiState.Results]. Horizontal pager carousel with
- * dot indicators below, plus a style-vibe shortcut row when AI is enabled.
+ * dot indicators below.
  */
 @Composable
 internal fun ResultsContent(
@@ -259,9 +232,6 @@ internal fun ResultsContent(
     onLogIt: (OutfitCombo) -> Unit,
     onSaveForLater: (OutfitCombo) -> Unit,
     onRegenerate: () -> Unit,
-    aiEnabled: Boolean,
-    styleVibeLabel: String,
-    onNavigateToSettings: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val pagerState = rememberPagerState(pageCount = { combos.size })
@@ -304,15 +274,6 @@ internal fun ResultsContent(
                 .fillMaxWidth()
                 .padding(vertical = 12.dp),
         )
-
-        // ── Style vibe shortcut row ───────────────────────────────────────────
-        if (aiEnabled && onNavigateToSettings != null) {
-            StyleVibeShortcutRow(
-                styleVibeLabel = styleVibeLabel,
-                onNavigateToSettings = onNavigateToSettings,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
-        }
     }
 }
 
@@ -387,47 +348,6 @@ internal fun ErrorContent(
 
         Button(onClick = onRetry) {
             Text(stringResource(Res.string.recs_retry))
-        }
-    }
-}
-
-/**
- * Small shortcut row shown when AI is enabled. Displays the active style vibe and
- * a "Change" text button that navigates to Settings so the user can update it.
- *
- * Appears in both [IdleContent] and [ResultsContent] — visibility is controlled by
- * the caller via [aiEnabled] and a non-null [onNavigateToSettings].
- */
-@Composable
-private fun StyleVibeShortcutRow(
-    styleVibeLabel: String,
-    onNavigateToSettings: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            painter = painterResource(CoreRes.drawable.ic_symbol_auto_awesome),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(16.dp),
-        )
-        Spacer(modifier = Modifier.size(6.dp))
-        Text(
-            text = stringResource(Res.string.recs_style_vibe_label, styleVibeLabel),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        TextButton(onClick = onNavigateToSettings) {
-            Text(
-                text = stringResource(Res.string.recs_style_vibe_change),
-                style = MaterialTheme.typography.labelMedium,
-            )
         }
     }
 }

@@ -8,7 +8,7 @@ A native Android personal digital wardrobe app. Built with Kotlin and Jetpack Co
 - **Outfit Builder**: Create and save outfits from your wardrobe.
 - **OOTD Journal**: Log your daily outfits and track wear history.
 - **Statistics**: Insightful breakdowns of your wardrobe usage, costs, and habits.
-- **AI Recommendations**: Get outfit suggestions powered by local (Gemini Nano) or cloud-based AI providers.
+- **AI Recommendations**: Outfit suggestions worked out on your phone from the weather, the occasion and what you wear. A chat assistant that can use Gemini Nano or a cloud AI.
 - **Privacy First**: No accounts, no cloud sync, no telemetry. All data stays on your device in a Room/SQLite database, unless you turn on the weather or a cloud AI provider. The `full` flavor uses Google's ML Kit on the phone, with its usage reports removed; it downloads its models from Google.
 
 ## Architecture & Tech Stack
@@ -34,7 +34,7 @@ hangr lives in the `hangr/` folder of the Lattice repository, with its own Gradl
 - `:features:wardrobe`: Wardrobe management and item details.
 - `:features:outfits`: Outfit creation and daily logging.
 - `:features:stats`: Wardrobe analytics and statistics.
-- `:features:recommendations`: AI-powered outfit suggestions.
+- `:features:recommendations`: Outfit suggestions.
 - `:features:settings`: App configuration and AI provider management.
 - `:features:chat`: RAG-based wardrobe chat with intent routing.
 

@@ -28,7 +28,6 @@ class RecommendationViewModelImageTest {
         RecommendationViewModel(
             recommendationRepository = mockk(relaxed = true),
             engine = mockk(relaxed = true),
-            scorer = mockk(relaxed = true),
             weatherRepository = mockk(relaxed = true),
             weatherPrefsRepo = mockk { every { getTemperatureUnit() } returns flowOf(TemperatureUnit.Fahrenheit) },
             outfitRepository = mockk(relaxed = true),

@@ -65,11 +65,6 @@ kotlin {
             // Image loading
             implementation(libs.coil.compose)
 
-            // Ktor HTTP client (Anthropic / OpenAI-compatible providers)
-            implementation(libs.ktor.client.core)
-            implementation(libs.ktor.client.content.negotiation)
-            implementation(libs.ktor.serialization.kotlinx.json)
-
             implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)

@@ -107,11 +107,8 @@ enum class ColorFamily(val label: String) {
 }
 
 /**
- * Style aesthetic vibe selected by the user.
- * Stored as the enum [name] string in DataStore; passed to [OutfitCoherenceScorer] as a
- * plain label string so the AI provider can tailor its curation instruction.
- *
- * Defaults to [SmartCasual] when no value has been saved.
+ * The style someone chose for their outfits, stored by [name]. Nothing reads or offers it at the moment:
+ * it waits for hangr's own ranking to use it (#313).
  */
 enum class StyleVibe(val label: String) {
     SmartCasual("Smart Casual"),
@@ -128,7 +125,7 @@ enum class StyleVibe(val label: String) {
 }
 
 /**
- * AI inference provider for outfit coherence scoring (Phase 2) and RAG chat (Phase 4).
+ * AI provider for the chat assistant.
  * Stored as the enum [name] string in DataStore.
  *
  * - [Nano]     — on-device MLKit GenAI Prompt API; no API key, default/F-Droid option.

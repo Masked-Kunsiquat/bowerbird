@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
- * One outfit for a day from the page the suggestions screen shows first without AI: the best of those that
+ * One outfit for a day from the page the suggestions screen shows first: the best of those that
  * miss the fewest of the day's requirements. Clean clothes only, and the same pick for the same question all day.
  */
 class EngineOutfitSuggester(

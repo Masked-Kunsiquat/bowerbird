@@ -249,7 +249,6 @@ private fun AppContent(
                 onNavigateToLog = { itemIds ->
                     navController.navigate(OutfitBuilderDestination(preselectedItemIds = itemIds))
                 },
-                onNavigateToSettings = { navController.navigateToSettings() },
             )
             journalScreen()
 

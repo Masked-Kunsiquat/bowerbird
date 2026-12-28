@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
 import com.closet.core.data.model.AiProvider
-import com.closet.core.data.model.StyleVibe
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherService
 import com.closet.core.ui.theme.ClosetAccent
@@ -97,8 +96,6 @@ private fun AiSettingsOffPreview() {
         AiSettingsContent(
             aiEnabled = false,
             onAiToggled = {},
-            styleVibe = StyleVibe.SmartCasual,
-            onStyleVibeSelected = {},
             selectedAiProvider = AiProvider.Gemini,
             onAiProviderSelected = {},
             nanoStatus = NanoStatus.Idle,

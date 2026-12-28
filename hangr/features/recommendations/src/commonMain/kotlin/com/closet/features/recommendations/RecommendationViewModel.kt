@@ -3,7 +3,6 @@ package com.closet.features.recommendations
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.closet.core.data.dao.CandidateItem
-import com.closet.core.data.model.AiProvider
 import com.closet.core.data.model.OccasionEntity
 import com.closet.core.data.repository.AiPreferencesRepository
 import com.closet.core.data.time.AppClock
@@ -27,7 +26,6 @@ import com.closet.features.recommendations.engine.learning.ConditionalLogitOptim
 import com.closet.features.recommendations.engine.learning.HistoricalWearLog
 import com.closet.features.recommendations.engine.learning.TasteWeightTrainer
 import com.closet.features.recommendations.engine.learning.TasteWeights
-import com.closet.features.recommendations.ai.OutfitCoherenceScorer
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
 import com.closet.features.recommendations.model.RelaxationNote
 import com.closet.features.recommendations.model.WeatherConditions
@@ -54,7 +52,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import com.closet.core.data.model.StyleVibe
 import kotlin.random.Random
 import co.touchlab.kermit.Logger
 
@@ -84,7 +81,6 @@ private val logger = Logger.withTag("RecommendationViewModel")
 class RecommendationViewModel(
     private val recommendationRepository: RecommendationRepository,
     private val engine: OutfitRecommendationEngine,
-    private val scorer: OutfitCoherenceScorer,
     private val weatherRepository: WeatherRepository,
     private val weatherPrefsRepo: WeatherPreferencesRepository,
     private val outfitRepository: OutfitRepository,
@@ -106,29 +102,6 @@ class RecommendationViewModel(
     // -------------------------------------------------------------------------
     // Occasions list — loaded once, used by OccasionSheet
     // -------------------------------------------------------------------------
-
-    /**
-     * Whether AI coherence scoring is currently enabled.
-     * Exposed so the UI can conditionally show the style vibe shortcut row.
-     */
-    val aiEnabled: StateFlow<Boolean> = aiPrefsRepo.getAiEnabled()
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = false
-        )
-
-    /**
-     * The current style vibe label string ("Smart Casual", "Minimalist", etc.) for display.
-     * Used by the shortcut row in [RecommendationScreen] to show the active vibe.
-     */
-    val styleVibeLabel: StateFlow<String> = aiPrefsRepo.getStyleVibe()
-        .map { it.label }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = StyleVibe.SmartCasual.label
-        )
 
     /**
      * Full list of occasions from the lookup table.
@@ -322,8 +295,7 @@ class RecommendationViewModel(
      * 6. Wrap-around: if exclusion leaves nothing, retries excluding only the last page
      *    ([lastPageKeys]), then with no exclusion, and resets the session set — the cycle
      *    restarts instead of showing "no results".
-     * 7. Optional AI curation of the pool; the shown page's keys are recorded in [shownComboKeys].
-     * 8. Transitions to [Results], [NoResults] or [Error].
+     * 7. Records the page's keys in [shownComboKeys] and transitions to [Results], [NoResults] or [Error].
      */
     private fun runEngine(
         occasionId: Long?,
@@ -368,12 +340,11 @@ class RecommendationViewModel(
     /**
      * Data fetch + engine for one run; returns the [OutfitCombo]s to show and the run's
      * relaxation notes. Every engine run in one call (including the wrap-around retries) uses
-     * the same kept requirements, so the last result's notes describe the page, also when the
-     * AI scorer replaces it.
+     * the same kept requirements, so the last result's notes describe the page.
      *
      * [pipeline] builds the [EngineInput] once (candidates, parallel score queries, taste
-     * weights); this function owns the session parts: the exclusion wrap-around, the AI pool
-     * size, the jitter choice and the AI scorer.
+     * weights); this function owns the session parts: the exclusion wrap-around and the
+     * jitter choice.
      *
      * @throws IllegalStateException if any repository call returns [DataResult.Error].
      */
@@ -396,95 +367,38 @@ class RecommendationViewModel(
         )
         val input = pipeline.engineInput(baseRequest) ?: return RunOutcome(emptyList(), emptyList())
 
-        // 6. Run the pure engine — expand the pool when AI is ready so the scorer
-        //    has more combos to curate from. Regenerate excludes combos already shown
+        // 6. Run the pure engine. Regenerate excludes combos already shown
         //    this session. Only the session's first run seeds the engine's selection with the
         //    date (the day's first pick is stable within a day but varies between days);
         //    Regenerate uses an unseeded Random.
-        val aiReady = isAiReady()
-        val topN = if (aiReady) 25 else OutfitRecommendationEngine.TOP_N
         var lastResult: EngineResult? = null
         val runEngineOnce = { exclude: Set<Set<Long>> ->
             // First pick of a session is seeded by the date; Regenerate is unseeded.
             val jitter = if (firstOfSession) Random(today.toEpochDays()) else Random(Random.nextLong())
-            // Without AI the engine's combos are the shown page; with AI they are the scorer's pool.
             pipeline.recommend(
                 input,
-                baseRequest.copy(topN = topN, exclude = exclude, jitter = jitter, shownPage = !aiReady),
+                baseRequest.copy(exclude = exclude, jitter = jitter, shownPage = true),
             ).also { lastResult = it }.combos
         }
         val shownSoFar = shownComboKeys.toSet()
-        var programmaticCombos = runEngineOnce(shownSoFar)
-        if (programmaticCombos.isEmpty() && shownSoFar.isNotEmpty()) {
+        var combos = runEngineOnce(shownSoFar)
+        if (combos.isEmpty() && shownSoFar.isNotEmpty()) {
             // Everything has been shown: restart the cycle, avoiding the page just seen if
             // possible. runEngine then records only the new page's keys.
             shownComboKeys.clear()
             if (lastPageKeys.isNotEmpty() && lastPageKeys != shownSoFar) {
-                programmaticCombos = runEngineOnce(lastPageKeys)
+                combos = runEngineOnce(lastPageKeys)
             }
-            if (programmaticCombos.isEmpty()) programmaticCombos = runEngineOnce(emptySet())
+            if (combos.isEmpty()) combos = runEngineOnce(emptySet())
         }
-        if (programmaticCombos.isEmpty()) return RunOutcome(emptyList(), emptyList())
+        if (combos.isEmpty()) return RunOutcome(emptyList(), emptyList())
         val notes = lastResult?.let { relaxationNotes(it, input.occasion) }.orEmpty()
 
-        // 7. Per-item scores used by the engine — needed for ClothingItemDto suitability hints.
-        //    Uses the engine's own per-item scoring (wear recency × season preference).
-        val itemScoresForScorer: Map<Long, Double> = input.candidates.associate { item ->
-            item.id to engine.itemScore(item, input)
-        }
-
-        // 8. Optional AI coherence scoring — replaces top-3 with AI-curated combos if successful
-        val styleVibeLabel = aiPrefsRepo.getStyleVibe().first().label
-        val aiCombos = try {
-            scorer.score(
-                combos = programmaticCombos,
-                engineInput = input,
-                itemScores = itemScoresForScorer,
-                styleVibe = styleVibeLabel,
-            )
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            logger.w("RecommendationViewModel: scorer threw unexpectedly — ignoring", e)
-            null
-        }
-
-        // AI fallback shows only the default page, so only what is shown gets recorded. Without AI
-        // the engine already picked that page; from the AI path's pool it is picked here.
-        val shown = aiCombos ?: if (aiReady) {
-            OutfitRecommendationEngine.pickShownPage(programmaticCombos, OutfitRecommendationEngine.TOP_N)
-        } else {
-            programmaticCombos
-        }
-        return RunOutcome(shown, notes)
+        return RunOutcome(combos, notes)
     }
 
     /** What one run shows: the page and its relaxation notes. */
     private data class RunOutcome(val combos: List<OutfitCombo>, val notes: List<RelaxationNote>)
-
-    /**
-     * Returns true when AI scoring is both enabled by the user and actually ready to run.
-     *
-     * Readiness rules per provider:
-     * - [AiProvider.Nano]      — [AiPreferencesRepository.getAiReady] must be true (model downloaded).
-     * - [AiProvider.OpenAi]   — an API key must have been stored.
-     * - [AiProvider.Anthropic] — an API key must have been stored.
-     * - [AiProvider.Gemini]   — an API key must have been stored.
-     *
-     * The master [AiPreferencesRepository.getAiEnabled] toggle is checked first; if the
-     * user has AI off, this returns false without reading provider-specific state.
-     *
-     * Kept as a clean helper so the coherence scorer gating uses the same logic.
-     */
-    private suspend fun isAiReady(): Boolean {
-        if (!aiPrefsRepo.getAiEnabled().first()) return false
-        return when (aiPrefsRepo.getSelectedProvider().first()) {
-            AiProvider.Nano -> aiPrefsRepo.getAiReady().first()
-            AiProvider.OpenAi -> aiPrefsRepo.getOpenAiApiKey().first().isNotBlank()
-            AiProvider.Anthropic -> aiPrefsRepo.getAnthropicApiKey().first().isNotBlank()
-            AiProvider.Gemini -> aiPrefsRepo.getGeminiApiKey().first().isNotBlank()
-        }
-    }
 
     /**
      * Resolves the user's personalized [TasteWeights] from [AiPreferencesRepository], retraining
