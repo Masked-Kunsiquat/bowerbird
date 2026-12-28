@@ -209,9 +209,10 @@ class HouseRulesTest {
     @Test fun everythingToReadIsAmerican() {
         val root = File(Konsist.projectRootPath)
         val skipped = setOf("build", ".git", ".gradle", "work", "superpowers")
+        val pages = setOf("README.md", "lattice/README.md", "lattice/CHANGELOG.md")
         val words = root.walkTopDown().onEnter { it.name !in skipped && it != root.resolve("hangr") }.filter { file ->
             val place = file.relativeTo(root).invariantSeparatorsPath
-            file.name == "strings.xml" || place == "README.md" || place == "lattice/CHANGELOG.md" || (place.startsWith("docs/site/") && file.extension == "md")
+            file.name == "strings.xml" || place in pages || (place.startsWith("docs/site/") && file.extension == "md")
         }.toList()
         assertTrue(words.size >= 15, "found only ${words.map { it.name }}")
         val british = Regex(
