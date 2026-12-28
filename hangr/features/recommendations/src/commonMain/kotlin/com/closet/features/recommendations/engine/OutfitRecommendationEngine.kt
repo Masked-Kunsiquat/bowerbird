@@ -547,7 +547,7 @@ class OutfitRecommendationEngine private constructor(
                     .let { sorted ->
                         if (shownItemIds.isEmpty()) sorted else sorted.sortedBy { it.id in shownItemIds }
                     }
-                    .deduplicateByColorAndSubcategory(plan.occasion?.id)
+                    .deduplicateByColorAndSubcategory(plan)
             }
         // Only slots with options take part, so the last selection (where exclusion applies)
         // is the last slot that really decides something. A scarf or hat goes in the warmth
@@ -869,11 +869,14 @@ class OutfitRecommendationEngine private constructor(
      * (both Cool) or a Black and a White tee (both Neutral) must stay distinct. An item with
      * neither hexes nor families has a unique key (its own ID), so it is never deduplicated.
      * Items also stay apart when only one suits the day's occasion: grey running shoes are no
-     * twin of grey suede sneakers on a gym day.
+     * twin of grey suede sneakers on a gym day. The same goes for the weather ([DayPlan.isOutOfPlace]).
      */
-    private fun List<EngineItem>.deduplicateByColorAndSubcategory(occasionId: Long?): List<EngineItem> {
-        val seen = mutableSetOf<Pair<String, Boolean>>()
-        return filter { item -> seen.add(item.colorDedupKey() to (occasionId == null || item.suitsOccasion(occasionId))) }
+    private fun List<EngineItem>.deduplicateByColorAndSubcategory(plan: DayPlan): List<EngineItem> {
+        val seen = mutableSetOf<Triple<String, Boolean, Boolean>>()
+        return filter { item ->
+            val suitsOccasion = plan.occasion == null || item.suitsOccasion(plan.occasion.id)
+            seen.add(Triple(item.colorDedupKey(), suitsOccasion, plan.isOutOfPlace(item)))
+        }
     }
 
     // -------------------------------------------------------------------------
