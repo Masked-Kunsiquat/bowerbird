@@ -4,6 +4,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
+import com.closet.core.ui.navigation.leave
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Navigates to the Outfits gallery, applying [navOptions] for back-stack management. */
@@ -39,7 +40,7 @@ fun NavGraphBuilder.outfitsScreen(
 fun NavGraphBuilder.outfitBuilderScreen(navController: NavController) {
     composable<OutfitBuilderDestination> {
         OutfitBuilderScreen(
-            onBack = { navController.popBackStack() },
+            onBack = { navController.leave<OutfitBuilderDestination>() },
             onAddItems = { navController.navigateToWardrobePicker() }
         )
     }
@@ -58,10 +59,10 @@ fun NavGraphBuilder.wardrobePickerScreen(navController: NavController) {
             koinViewModel<OutfitBuilderViewModel>(viewModelStoreOwner = it)
         }
         WardrobePickerScreen(
-            onBack = { navController.popBackStack() },
+            onBack = { navController.leave<WardrobePickerDestination>() },
             onConfirm = { selectedIds ->
                 builderViewModel?.addItems(selectedIds)
-                navController.popBackStack()
+                navController.leave<WardrobePickerDestination>()
             }
         )
     }

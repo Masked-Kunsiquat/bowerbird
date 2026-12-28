@@ -7,9 +7,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import com.closet.backup.BackupRoute
 import com.closet.backup.RestartAfterRestore
 import com.closet.backup.backupScreen
 import com.closet.backup.navigateToBackup
+import com.closet.core.ui.navigation.leave
 import com.closet.shared.App
 import com.closet.shared.ShortcutRequest
 import com.closet.shortcuts.toAppShortcut
@@ -48,7 +50,7 @@ class MainActivity : ComponentActivity() {
                 onNavigateToBackup = { it.navigateToBackup() },
                 platformDestinations = { nav ->
                     backupScreen(
-                        onNavigateUp = { nav.popBackStack() },
+                        onNavigateUp = { nav.leave<BackupRoute>() },
                     )
                 },
                 overlay = { RestartAfterRestore() },
