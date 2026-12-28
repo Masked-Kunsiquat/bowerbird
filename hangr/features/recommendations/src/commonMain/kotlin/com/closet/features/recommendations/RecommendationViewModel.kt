@@ -1,5 +1,6 @@
 package com.closet.features.recommendations
 
+import com.closet.features.recommendations.model.outfitReasons
 import com.closet.core.data.repository.SuggestionWears
 import kotlinx.coroutines.flow.update
 import com.closet.core.data.repository.SuggestionWearer
@@ -395,7 +396,11 @@ class RecommendationViewModel(
         if (combos.isEmpty()) return RunOutcome(emptyList(), emptyList())
         val notes = lastResult?.let { relaxationNotes(it, input.occasion) }.orEmpty()
 
-        return RunOutcome(combos, notes)
+        val unit = weatherPrefsRepo.getTemperatureUnit().first()
+        val explained = withContext(computationDispatcher) {
+            combos.map { it.copy(reasons = outfitReasons(it.items, input, engine, unit)) }
+        }
+        return RunOutcome(explained, notes)
     }
 
     /** What one run shows: the page and its relaxation notes. */

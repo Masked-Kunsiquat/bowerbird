@@ -1,5 +1,6 @@
 package com.closet.features.recommendations.engine
 
+import com.closet.core.data.ai.OutfitReason
 import com.closet.core.data.dao.ItemLastWorn
 import com.closet.core.data.dao.ItemRainSuitability
 import com.closet.core.data.dao.ItemTempPercentiles
@@ -130,6 +131,8 @@ data class ColorHex(
  * @property occasion         The occasion the user picked, or null for none.
  * @property calendarSeason   The calendar season name for the day, or null when unknown.
  * @property includeWash      True when dirty items may be used.
+ * @property wornPairs        How often two items were logged together, keys as in [CoWearStats.pairCounts]. Unlike
+ *                            [coWear] it leaves out saved outfits, so a reason can say "worn" ([OutfitReason]).
  */
 data class EngineInput(
     val candidates: List<EngineItem>,
@@ -147,6 +150,7 @@ data class EngineInput(
     val occasion: EngineOccasion? = null,
     val calendarSeason: String? = null,
     val includeWash: Boolean = false,
+    val wornPairs: Map<Pair<Long, Long>, Int> = emptyMap(),
 )
 
 /** An occasion the user can dress for, by id and display name. */
@@ -194,10 +198,12 @@ data class EngineWeather(
  *                        general accessory.
  * @property score        Final outfit score: mean of item suitability scores × outfit-level
  *                        multipliers. Higher is better. Always > 0.
+ * @property reasons      Why it was chosen, for the card. The engine itself leaves it empty.
  */
 data class OutfitCombo(
     val items: List<EngineItem>,
     val score: Double,
+    val reasons: List<OutfitReason> = emptyList(),
 )
 
 /**

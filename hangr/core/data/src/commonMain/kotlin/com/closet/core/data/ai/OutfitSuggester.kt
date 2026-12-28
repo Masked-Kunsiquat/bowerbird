@@ -34,6 +34,7 @@ data class SuggestedOutfit(
     val itemIds: List<Long>,
     val weather: OutfitWeather? = null,
     val misses: List<OutfitMiss> = emptyList(),
+    val reasons: List<OutfitReason> = emptyList(),
 )
 
 /**

@@ -12,7 +12,13 @@ import org.koin.dsl.module
 val recommendationsModule = module {
     singleOf(::OutfitRecommendationEngine)
     single<OutfitSuggester> {
-        EngineOutfitSuggester(recommendationRepository = get(), engine = get(), weatherRepository = get(), lookupRepository = get())
+        EngineOutfitSuggester(
+            recommendationRepository = get(),
+            engine = get(),
+            weatherRepository = get(),
+            lookupRepository = get(),
+            weatherPreferences = get(),
+        )
     }
     viewModel {
         RecommendationViewModel(

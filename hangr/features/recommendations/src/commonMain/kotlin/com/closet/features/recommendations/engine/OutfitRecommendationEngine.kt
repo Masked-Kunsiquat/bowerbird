@@ -178,7 +178,7 @@ class OutfitRecommendationEngine private constructor(
 
         // --- Wear recency ---
         private const val RECENT_WEAR_DAYS = 3
-        private const val STALE_WEAR_DAYS = 30
+        internal const val STALE_WEAR_DAYS = 30
         private const val MULTIPLIER_WORN_RECENTLY = 0.90
         private const val BONUS_NOT_WORN_LATELY = 1.05
 
@@ -880,6 +880,18 @@ class OutfitRecommendationEngine private constructor(
     // -------------------------------------------------------------------------
     // Step 7 — Outfit-level score
     // -------------------------------------------------------------------------
+
+    /**
+     * Whether what was worn together before raised [items]' score: [scoreCombo] blends the habit `H` with the rules
+     * `R`, so it has to beat `R`, and chance.
+     */
+    internal fun historyRaisesScore(items: List<EngineItem>, input: EngineInput): Boolean {
+        val pairs = items.indices.flatMap { i -> (i + 1 until items.size).map { j -> items[i] to items[j] } }
+        if (pairs.isEmpty()) return false
+        val habit = exp(pairs.map { (a, b) -> ln(PairScorer.history(a, b, input.coWear, input.itemNeighbors, input.subcategoryCoWear).lift) }.average())
+        val formality = exp(pairs.map { (a, b) -> ln(PairScorer.formalityTerm(a, b)) }.average())
+        return habit > maxOf(1.0, colorHarmonyMultiplier(items) * patternMixingMultiplier(items) * formality)
+    }
 
     /**
      * `meanItem × [W·H + (1 − W)·R] × warmthFit × relaxedTerms × dirtyTerm`, over all item pairs of the combo:

@@ -1,5 +1,8 @@
 package com.closet.features.recommendations
 
+import com.closet.features.recommendations.model.outfitReasons
+import com.closet.core.data.ai.OutfitReason
+import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.ai.OutfitMiss
 import com.closet.core.data.ai.OutfitRequest
 import com.closet.core.data.ai.OutfitSuggester
@@ -30,6 +33,7 @@ class EngineOutfitSuggester(
     private val engine: OutfitRecommendationEngine,
     private val weatherRepository: WeatherRepository,
     private val lookupRepository: LookupRepository,
+    private val weatherPreferences: WeatherPreferencesRepository,
     private val computationDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : OutfitSuggester {
 
@@ -56,7 +60,10 @@ class EngineOutfitSuggester(
             .map { combo -> combo to result.relaxed.sorted().filterNot { engine.meetsAll(combo.items, plan, kept + it) } }
             .minByOrNull { (_, misses) -> misses.size }
             ?: return SuggestedOutfit(emptyList(), weather)
-        return SuggestedOutfit(outfit.items.map { it.id }, weather, misses.map { it.miss() })
+        // A guessed temperature is no reason.
+        val reasons = outfitReasons(outfit.items, input, engine, weatherPreferences.getTemperatureUnit().first())
+            .filterNot { it is OutfitReason.WarmEnough && weather?.guessed == true }
+        return SuggestedOutfit(outfit.items.map { it.id }, weather, misses.map { it.miss() }, reasons)
     }
 
     /** What was said, over the day's forecast. Said temperatures replace the forecast as a whole: they mean another day or place. */

@@ -99,6 +99,8 @@ sealed interface ChatResponse {
         val action: ChatAction? = null,
         /** The day the outfit is for: on that day it can be worn. Null from an AI, which doesn't say which day it meant. */
         val date: LocalDate? = null,
+        /** Why hangr chose it; an AI writes its own [reason]. */
+        val reasons: List<OutfitReason> = emptyList(),
     ) : ChatResponse
 
     /**

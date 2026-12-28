@@ -1,5 +1,7 @@
 package com.closet.features.chat
 
+import com.closet.core.ui.components.OutfitReasons
+import com.closet.core.data.ai.OutfitReason
 import com.closet.core.data.repository.WearResult
 import kotlinx.datetime.LocalDate
 import androidx.compose.material3.SnackbarResult
@@ -413,6 +415,7 @@ private fun MessageList(
                     text = msg.text,
                     items = msg.items,
                     reason = msg.reason,
+                    reasons = msg.reasons,
                     onItemTapped = onNavigateToItem,
                     wear = msg.items.map { it.id }.toSet().takeIf { msg.date != null && msg.date == today && it.isNotEmpty() }
                         ?.let { ids -> WearButton(isWorn = ids in worn, onClick = { onWearToday(ids, msg.date) }) },
@@ -585,6 +588,7 @@ private fun AssistantBubbleWithOutfit(
     text: String,
     items: List<ChatItemSummary>,
     reason: String,
+    reasons: List<OutfitReason>,
     onItemTapped: (Long) -> Unit,
     wear: WearButton?,
     onSave: (() -> Unit)?,
@@ -600,6 +604,7 @@ private fun AssistantBubbleWithOutfit(
         OutfitMiniCard(
             items = items,
             reason = reason,
+            reasons = reasons,
             onItemTapped = onItemTapped,
             wear = wear,
             onSave = onSave,
@@ -623,6 +628,7 @@ private class WearButton(val isWorn: Boolean, val onClick: () -> Unit)
 private fun OutfitMiniCard(
     items: List<ChatItemSummary>,
     reason: String,
+    reasons: List<OutfitReason>,
     onItemTapped: (Long) -> Unit,
     wear: WearButton?,
     onSave: (() -> Unit)?,
@@ -656,7 +662,9 @@ private fun OutfitMiniCard(
                 }
             }
 
-            // AI reason with AutoAwesome prefix; hangr's own suggestion has none
+            OutfitReasons(reasons)
+
+            // An AI's reason, with the AutoAwesome prefix
             if (reason.isNotEmpty()) Row(
                 verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),

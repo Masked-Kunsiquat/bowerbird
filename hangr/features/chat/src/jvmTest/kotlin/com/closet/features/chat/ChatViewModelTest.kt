@@ -6,6 +6,7 @@ import com.closet.core.data.repository.SuggestionWearer
 import app.cash.turbine.test
 import com.closet.core.data.ai.ChatAction
 import com.closet.core.data.ai.ChatResponse
+import com.closet.core.data.ai.OutfitReason
 import com.closet.core.data.ai.ConversationTurn
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.model.ClothingItemDetail
@@ -388,6 +389,18 @@ class ChatViewModelTest {
 
         val msg = vm.uiState.value.messages.last() as ChatMessage.Assistant.WithOutfit
         assertEquals(action, msg.action)
+    }
+
+    @Test
+    fun `an outfit that can't be shown in full gives no reasons`() = runTest(testDispatcher) {
+        givenSuccess(ChatResponse.WithOutfit("nice look", listOf(1L, 2L), "", reasons = listOf(OutfitReason.OftenWornTogether)))
+        val vm = buildViewModel()
+        advanceUntilIdle()
+
+        vm.send()
+        advanceUntilIdle()
+
+        assertTrue((vm.uiState.value.messages.last() as ChatMessage.Assistant.WithOutfit).reasons.isEmpty())
     }
 
     @Test
