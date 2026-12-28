@@ -107,7 +107,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hangr-${{ matrix.flavor }}
-          path: hangr/app/build/outputs/apk/${{ matrix.flavor }}/release/hangr-${{ matrix.flavor }}-*.apk
+          path: hangr/app/build/outputs/hangr/hangr-${{ matrix.flavor }}-*.apk
           if-no-files-found: error
           retention-days: 7
 
