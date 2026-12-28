@@ -13,6 +13,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.lattice.core.data.mood.Face
 import com.lattice.core.data.search.SearchFilter
+import com.lattice.core.ui.navigation.leave
 import com.lattice.features.journal.form.FormStart
 import com.lattice.features.journal.photos.PhotoViewerDestination
 import kotlin.test.Test
@@ -166,6 +167,12 @@ class NavOptionsTest {
     private fun NavHostController.onTop(): String = currentBackStackEntry!!.destination.route.orEmpty()
 
     /** A fast double tap on an Insights row opens search once, with its filter. */
+    @Test fun quickTapsOnBackCloseOnlyTheirScreen() = withNav { nav ->
+        nav.navigate(SearchDestination())
+        repeat(3) { nav.leave<SearchDestination>() }
+        assertTrue(nav.currentBackStackEntry!!.destination.hasRoute<TimelineDestination>())
+    }
+
     @Test fun openSearchTwiceOpensItOnce() = withNav { nav ->
         val f = SearchFilter(text = "walk")
         nav.openSearch(f, from = TimelineDestination::class)
