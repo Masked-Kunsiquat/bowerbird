@@ -1,5 +1,14 @@
 package com.closet.core.data.time
 
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
@@ -32,3 +41,13 @@ class FixedAppClock(
     override fun now(): Instant = instant
     override fun timeZone(): TimeZone = zone
 }
+
+/** Today, for a screen that stays open: read again at midnight, and every minute in case the clock or the zone changes. */
+fun AppClock.days(): Flow<LocalDate> = flow {
+    while (true) {
+        val today = today()
+        emit(today)
+        val midnight = today.plus(1, DateTimeUnit.DAY).atStartOfDayIn(timeZone())
+        delay((midnight - now()).coerceIn(1.seconds, 1.minutes))
+    }
+}.distinctUntilChanged()

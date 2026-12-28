@@ -40,8 +40,12 @@
     <string name="recs_page_indicator_description">Page %1$d of %2$d</string>
 
     <!-- OutfitComboCard -->
-    <string name="recs_action_log_it">Log it</string>
-    <string name="recs_action_save_for_later">Save for later</string>
+    <string name="recs_action_wear_today">Wear today</string>
+    <string name="recs_action_worn_today">Worn today</string>
+    <string name="recs_worn_confirmation">In today's journal</string>
+    <string name="recs_worn_undo">Undo</string>
+    <string name="recs_worn_failed">Your journal couldn't be changed</string>
+    <string name="recs_action_save">Save</string>
     <string name="recs_action_regenerate">Regenerate</string>
     <string name="recs_combo_item_image_description">%1$s</string>
 

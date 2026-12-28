@@ -1,5 +1,8 @@
 package com.closet.features.chat
 
+import com.closet.core.data.repository.SuggestionWears
+import com.closet.core.data.time.AppClock
+import com.closet.core.data.repository.SuggestionWearer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
@@ -28,6 +31,8 @@ class ChatViewModel(
     private val imagePathResolver: ImagePathResolver,
     private val providerSelector: ChatAiProviderSelector,
     private val embeddingIndex: EmbeddingIndex,
+    suggestionWearer: SuggestionWearer,
+    clock: AppClock,
 ) : ViewModel() {
 
     // Rolling conversation history — max 6 turns (3 exchanges). Never persisted.
@@ -99,6 +104,9 @@ class ChatViewModel(
         }
     }
 
+    /** "Wear today" on the outfits in this chat. */
+    val wears = SuggestionWears(suggestionWearer, clock, viewModelScope)
+
     fun clearChat() {
         history.clear()
         _uiState.update { it.copy(messages = emptyList(), inputText = "") }
@@ -107,7 +115,7 @@ class ChatViewModel(
     private suspend fun ChatResponse.toAssistantMessage(): ChatMessage.Assistant = when (this) {
         is ChatResponse.Text -> ChatMessage.Assistant.Text(text)
         is ChatResponse.WithItems -> ChatMessage.Assistant.WithItems(text, lookupItems(itemIds), action)
-        is ChatResponse.WithOutfit -> ChatMessage.Assistant.WithOutfit(text, lookupItems(itemIds), reason, action)
+        is ChatResponse.WithOutfit -> ChatMessage.Assistant.WithOutfit(text, lookupItems(itemIds), reason, action, date)
         is ChatResponse.WithStat -> ChatMessage.Assistant.WithStat(text, label, value, lookupItems(itemIds))
     }
 

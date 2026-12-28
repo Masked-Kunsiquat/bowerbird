@@ -1,5 +1,8 @@
 package com.closet.features.recommendations
 
+import com.closet.core.data.repository.SuggestionWears
+import kotlinx.coroutines.flow.update
+import com.closet.core.data.repository.SuggestionWearer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.closet.core.data.dao.CandidateItem
@@ -74,9 +77,8 @@ private val logger = Logger.withTag("RecommendationViewModel")
  * class that performs no I/O.
  *
  * ### One-shot events
- * - [logItEvent]: emits the item IDs from the selected combo for the UI to navigate to
- *   outfit logging. Navigation is never performed inside the ViewModel.
- * - [saveResult]: emits a [SaveResult] when "Save for later" completes or fails.
+ * - [wears]: what "Wear today" did, for a message with Undo.
+ * - [saveResult]: emits a [SaveResult] when "Save" completes or fails.
  */
 class RecommendationViewModel(
     private val recommendationRepository: RecommendationRepository,
@@ -84,6 +86,7 @@ class RecommendationViewModel(
     private val weatherRepository: WeatherRepository,
     private val weatherPrefsRepo: WeatherPreferencesRepository,
     private val outfitRepository: OutfitRepository,
+    suggestionWearer: SuggestionWearer,
     private val lookupRepository: LookupRepository,
     private val imagePathResolver: ImagePathResolver,
     private val aiPrefsRepo: AiPreferencesRepository,
@@ -143,15 +146,11 @@ class RecommendationViewModel(
     // One-shot events
     // -------------------------------------------------------------------------
 
-    /**
-     * Emits the item IDs from a combo when the user taps "Log it".
-     * The UI collects this and navigates to the outfit logging flow with the IDs pre-loaded.
-     */
-    private val _logItEvent = MutableSharedFlow<List<Long>>()
-    val logItEvent: SharedFlow<List<Long>> = _logItEvent.asSharedFlow()
+    /** "Wear today" on the combos, by their [key]. */
+    val wears = SuggestionWears(suggestionWearer, clock, viewModelScope)
 
     /**
-     * Emits a [SaveResult] when "Save for later" completes or fails.
+     * Emits a [SaveResult] when "Save" completes or fails.
      * The UI collects this to show a confirmation snackbar or an error message.
      */
     private val _saveResult = MutableSharedFlow<SaveResult>()
@@ -160,6 +159,15 @@ class RecommendationViewModel(
     // -------------------------------------------------------------------------
     // Event handlers
     // -------------------------------------------------------------------------
+
+    private var opened = false
+
+    /** The screen came up: go straight to the occasion, once, so not again after a rotation or a closed sheet. */
+    fun onOpened() {
+        if (opened) return
+        opened = true
+        onGetSuggestionsClicked()
+    }
 
     /** User taps "Get suggestions" — open the occasion picker sheet. */
     fun onGetSuggestionsClicked() {
@@ -207,18 +215,11 @@ class RecommendationViewModel(
         runEngine(occasionId = occasionId, weather = weather, includeWash = includeWash, firstOfSession = false)
     }
 
-    /**
-     * User taps "Log it" on a combo — emits the combo's item IDs via [logItEvent]
-     * for the UI to navigate to outfit logging.
-     */
-    fun onLogIt(combo: OutfitCombo) {
-        viewModelScope.launch {
-            _logItEvent.emit(combo.items.map { it.id })
-        }
-    }
+    /** "Wear today": puts the combo in today's journal, and only there. */
+    fun onWearToday(combo: OutfitCombo) = wears.wear(combo.key())
 
     /**
-     * User taps "Save for later" — creates a named outfit from the combo.
+     * User taps "Save" — creates a named outfit from the combo.
      *
      * Uses [OutfitRepository.createOutfit] (existing outfit-saving infrastructure).
      * Emits a [SaveResult] via [saveResult] when complete.
@@ -604,7 +605,7 @@ class RecommendationViewModel(
 // -------------------------------------------------------------------------
 
 /**
- * One-shot result for "Save for later" — emitted via [RecommendationViewModel.saveResult].
+ * One-shot result for "Save" — emitted via [RecommendationViewModel.saveResult].
  */
 sealed interface SaveResult {
     /** The outfit was saved successfully. [outfitId] is the new outfit's primary key. */

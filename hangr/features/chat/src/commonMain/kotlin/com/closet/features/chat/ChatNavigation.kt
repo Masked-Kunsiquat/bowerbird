@@ -22,7 +22,7 @@ fun NavController.navigateToChat(navOptions: NavOptions? = null) {
  *                                  a [WithItems] or [WithOutfit] message.
  * @param onNavigateToRecommendations Called when the user taps "Alternatives →" on an outfit
  *                                  mini-card — deeplinks to the Recommendations screen.
- * @param onNavigateToLog           Called with item IDs when the user taps "Save outfit" on an outfit
+ * @param onNavigateToLog           Called with item IDs when the user taps "Save" on an outfit
  *                                  mini-card. Pass null (the default) to disable the button.
  */
 fun NavGraphBuilder.chatScreen(

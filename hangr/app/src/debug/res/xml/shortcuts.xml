@@ -15,7 +15,7 @@
             android:targetClass="com.closet.MainActivity" />
     </shortcut>
 
-    <!-- Shortcut 2: Log Fit — opens the Outfit Builder for a new outfit -->
+    <!-- Shortcut 2: Log Fit — opens the journal's outfit picker for today -->
     <shortcut
         android:shortcutId="log_fit"
         android:enabled="true"

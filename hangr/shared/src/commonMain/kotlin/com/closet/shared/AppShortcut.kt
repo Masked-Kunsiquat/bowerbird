@@ -1,6 +1,6 @@
 package com.closet.shared
 
-import com.closet.features.outfits.OutfitBuilderDestination
+import com.closet.features.outfits.JournalRoute
 import com.closet.features.wardrobe.AddClothingDestination
 import com.closet.features.wardrobe.BulkWashDestination
 import com.closet.features.wardrobe.ClosetDestination
@@ -23,7 +23,7 @@ class ShortcutRequest(val shortcut: AppShortcut)
 /** The navigation destination a shortcut opens. */
 internal fun AppShortcut.destination(): Any = when (this) {
     AppShortcut.QuickAdd -> AddClothingDestination(openCamera = true)
-    AppShortcut.LogFit -> OutfitBuilderDestination()
+    AppShortcut.LogFit -> JournalRoute(pickOutfitForToday = true)
     AppShortcut.LaundryDay -> BulkWashDestination
     is AppShortcut.Category -> ClosetDestination(initialCategoryId = categoryId)
 }

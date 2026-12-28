@@ -13,7 +13,8 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ### Changed
 - **Ask the assistant for an outfit** (#303): "What should I wear to a job interview tomorrow?" now gets one from hangr's own suggestions, chosen for the occasion and that day's forecast, with its pictures. It names the weather it went by, and says when something is missing, such as shoes. It needs no AI, so it works on every phone.
-- **"Log it" in the assistant is now "Save outfit"**, because that is what it does: it opens a new outfit with the pieces filled in and doesn't mark it as worn.
+- **"Wear today" on suggested outfits** (#310), in Suggestions and in the assistant: one tap puts the outfit in today's journal, with the day's weather when there is a forecast, and Undo takes it back. "Log it" only opened a new outfit to save. "Save" keeps an outfit for later and marks nothing as worn; an outfit for another day has only that.
+- **The "Log Fit" shortcut opens the journal**, where you pick which of your outfits you're wearing today. It opened a new, empty outfit. Suggestions now start with the occasion right away, without a button first (#310).
 - **Chat understands many more ways to ask for an instant answer** (#294, #254), such as "wardrobe size?" or "What haven't I worn lately?". A small model on your phone tells what kind of question it is; nothing is sent anywhere for it. Full version only, for now.
 - **Instant answers come first for everyone** (#303). With Gemini Nano or a cloud assistant set up, every question went there, even "What did I wear last?", which hangr can answer exactly and at once. The answers about a day and about your last outfit now show the clothes too.
 - **Outfit suggestions no longer use AI** (#303). hangr chooses them itself, and they're there right away. With AI on, you waited while it picked three from hangr's list and wrote a sentence about each. A test showed that Gemini Nano simply took the first ones, whatever they were, and that its sentences said little and were sometimes wrong. No suggestion sends your clothes to a cloud AI any more.
@@ -26,6 +27,10 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **The assistant knows what day it is** (#303). It could look up "November 14" in the wrong year. A date without a year now means the last time it came around, and the answer names the full date.
 - **The assistant finds shoes, handbags and watches** (#303), and clothes for a wedding or an interview, where it could say you had none. It is also told when nothing fully matches what you asked for.
 - **The assistant can suggest a whole outfit** (#303). One with a jacket, shoes and an accessory counted as too big, and you got an error instead. Up to seven pieces fit now, and the card shows a picture of each.
+- **Wardrobe search is ready for phones with 16 KB memory pages** (#297), which could refuse to load one of its libraries. Search results stay the same.
+- **A price typed with a comma is saved** (#283). "12,50" became no price, and nothing said so. A comma and a dot both work now, also for temperatures, and a price hangr can't read shows an error.
+- **New photos are saved as sharp as intended** (#285): 1,600 pixels on the long side, where a large photo ended up at about 1,000. They take more room; photos you already have stay as they are.
+- **"How many Northline items do I have?" no longer gets your whole wardrobe's number** (#287).
 - **With "Show weather forecast" off, nothing asks for one.** Opening the weather sheet in Suggestions still looked up your location and sent it to the weather service. Now only the switch decides, everywhere.
 - **Rain counts with the National Weather Service too.** It gives no amount of rain, so suggestions treated its rainy days as dry.
 - **"AI features" off now means off in the assistant too** (#315). It kept using the provider you had set up, so a question and the matching clothes could still go to a cloud AI. Instant answers and outfits still work, because hangr works those out itself. If you use the assistant with the switch off, turn on Settings → AI & Image Tools → AI features once.

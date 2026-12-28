@@ -1,6 +1,6 @@
 package com.closet.shared
 
-import com.closet.features.outfits.OutfitBuilderDestination
+import com.closet.features.outfits.JournalRoute
 import com.closet.features.wardrobe.AddClothingDestination
 import com.closet.features.wardrobe.BulkWashDestination
 import com.closet.features.wardrobe.ClosetDestination
@@ -21,8 +21,8 @@ class AppShortcutTest {
     }
 
     @Test
-    fun logFitOpensOutfitBuilder() {
-        assertEquals(OutfitBuilderDestination(), AppShortcut.LogFit.destination())
+    fun logFitOpensTheJournalsPickerForToday() {
+        assertEquals(JournalRoute(pickOutfitForToday = true), AppShortcut.LogFit.destination())
     }
 
     @Test
