@@ -107,12 +107,9 @@ interface LogDao {
     @Insert
     suspend fun insertLog(log: OutfitLogEntity): Long
 
-    /**
-     * Updates an existing outfit log entry.
-     * @param log The [OutfitLogEntity] with updated values.
-     */
-    @Update
-    suspend fun updateLog(log: OutfitLogEntity)
+    /** Sets the two fields a person can edit; the day's temperatures, rain and wind stay as they were. */
+    @Query("UPDATE outfit_logs SET notes = :notes, weather_condition = :weatherCondition WHERE id = :logId")
+    suspend fun updateNotesAndCondition(logId: Long, notes: String?, weatherCondition: WeatherCondition?)
 
     /**
      * Deletes a specific outfit log entry.

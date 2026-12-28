@@ -71,7 +71,7 @@ class RestoreRepository(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            throw Exception("Invalid backup: hangr can't open its database", e)
+            throw Exception("Invalid backup: Hangr can't open its database", e)
         }
         if (File(database.path + "-wal").length() > 0) throw Exception("The backup's database could not be prepared")
     }

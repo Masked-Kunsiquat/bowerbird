@@ -21,6 +21,7 @@ import com.closet.core.data.shortcuts.AndroidShortcutUsageReporter
 import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.repository.SecretStore
 import com.closet.core.data.repository.StorageRepository
+import com.closet.core.data.repository.WEATHER_CACHE_NAME
 import com.closet.core.data.repository.WEATHER_PREFS_NAME
 import com.closet.core.data.repository.androidPreferencesPath
 import com.closet.core.data.repository.createPreferencesDataStore
@@ -130,13 +131,16 @@ val androidDataModule = module {
 
     single<HttpClientEngineFactory<*>> { OkHttp }
 
-    // One DataStore instance per file per process: every ai_prefs / weather_prefs access goes
-    // through these two singles. The paths are the ones preferencesDataStore(name) used.
+    // One DataStore instance per file per process: every access goes through these singles.
+    // The paths are the ones preferencesDataStore(name) used.
     single<DataStore<Preferences>>(named(AI_PREFS_NAME)) {
         createPreferencesDataStore(androidPreferencesPath(androidContext().filesDir, AI_PREFS_NAME))
     }
     single<DataStore<Preferences>>(named(WEATHER_PREFS_NAME)) {
         createPreferencesDataStore(androidPreferencesPath(androidContext().filesDir, WEATHER_PREFS_NAME))
+    }
+    single<DataStore<Preferences>>(named(WEATHER_CACHE_NAME)) {
+        createPreferencesDataStore(androidPreferencesPath(androidContext().filesDir, WEATHER_CACHE_NAME))
     }
     single<SecretStore> { EncryptedKeyStore(androidContext()) }
     single<LocationProvider> { AndroidLocationProvider(androidContext()) }

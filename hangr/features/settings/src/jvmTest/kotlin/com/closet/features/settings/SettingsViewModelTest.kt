@@ -169,7 +169,31 @@ class SettingsViewModelTest {
         coVerify(exactly = 2) { imageStats.usedBytes() }
     }
 
+    private fun chooseNano() {
+        every { aiPrefs.getAiEnabled() } returns flowOf(true)
+        every { aiPrefs.getSelectedProvider() } returns flowOf(AiProvider.Nano)
+    }
+
+    @Test fun `nano is only set up while AI is on and it is the provider`() = runTest(dispatcher) {
+        val enabled = MutableStateFlow(false)
+        val provider = MutableStateFlow(AiProvider.Nano)
+        every { aiPrefs.getAiEnabled() } returns enabled
+        every { aiPrefs.getSelectedProvider() } returns provider
+        started(buildViewModel())
+        verify(exactly = 0) { nanoInitializer.initNanoFlow() }
+
+        provider.value = AiProvider.Gemini
+        enabled.value = true
+        advanceUntilIdle()
+        verify(exactly = 0) { nanoInitializer.initNanoFlow() }
+
+        provider.value = AiProvider.Nano
+        advanceUntilIdle()
+        verify(exactly = 1) { nanoInitializer.initNanoFlow() }
+    }
+
     @Test fun `nano success persists readiness and shows Ready`() = runTest(dispatcher) {
+        chooseNano()
         every { nanoInitializer.initNanoFlow() } returns flowOf(NanoInitResult.Success(tokenLimit = 4096))
         val vm = started(buildViewModel())
         coVerify { aiPrefs.setNanoAvailability(NanoAvailability.READY) }
@@ -177,6 +201,7 @@ class SettingsViewModelTest {
     }
 
     @Test fun `nano downloading is stored and shown`() = runTest(dispatcher) {
+        chooseNano()
         every { nanoInitializer.initNanoFlow() } returns flowOf(NanoInitResult.Downloading(progressPct = 40))
         val vm = started(buildViewModel())
         coVerify { aiPrefs.setNanoAvailability(NanoAvailability.DOWNLOADING) }
@@ -184,6 +209,7 @@ class SettingsViewModelTest {
     }
 
     @Test fun `a persist failure does not crash and still shows Ready`() = runTest(dispatcher) {
+        chooseNano()
         every { nanoInitializer.initNanoFlow() } returns flowOf(NanoInitResult.Success(tokenLimit = 4096))
         coEvery { aiPrefs.setNanoAvailability(any()) } throws IllegalStateException("disk")
         val vm = started(buildViewModel())

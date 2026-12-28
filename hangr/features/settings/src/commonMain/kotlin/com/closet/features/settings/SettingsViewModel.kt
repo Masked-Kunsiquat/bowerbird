@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -282,24 +283,20 @@ class SettingsViewModel(
     // ── Initialization ────────────────────────────────────────────────────────
 
     init {
-        // Track Gemini Nano init status.
+        // Set up Gemini Nano, which downloads its model, only while it is the chosen provider and AI is on.
         viewModelScope.launch {
-            _nanoStatus.value = NanoStatus.Checking
-            nanoInitializer.initNanoFlow().collect { result ->
-                // Kept for chat, which uses Nano, or says why it can't, by this.
-                try {
-                    aiPreferencesRepository.setNanoAvailability(nanoAvailabilityFor(result))
-                } catch (e: Exception) {
-                    if (e is CancellationException) throw e
-                    log.w(e) { "failed to persist Nano readiness" }
+            combine(
+                aiPreferencesRepository.getAiEnabled(),
+                aiPreferencesRepository.getSelectedProvider(),
+            ) { enabled, provider -> enabled && provider == AiProvider.Nano }
+                .distinctUntilChanged()
+                .collectLatest { chosen ->
+                    if (chosen) {
+                        setUpNano()
+                    } else if (_nanoStatus.value is NanoStatus.Checking || _nanoStatus.value is NanoStatus.Downloading) {
+                        _nanoStatus.value = NanoStatus.Idle // Nobody follows it any more.
+                    }
                 }
-                _nanoStatus.value = when (result) {
-                    is NanoInitResult.Downloading -> NanoStatus.Downloading(result.progressPct)
-                    is NanoInitResult.Success -> NanoStatus.Ready
-                    is NanoInitResult.Failed -> NanoStatus.Failed(result.problem)
-                    NanoInitResult.NotSupported -> NanoStatus.NotSupported
-                }
-            }
         }
 
         // Fetch OpenAI models when key, base URL, or AI-enabled changes.
@@ -429,6 +426,25 @@ class SettingsViewModel(
     }
 
     // ── AI settings event handlers ────────────────────────────────────────────
+
+    private suspend fun setUpNano() {
+        _nanoStatus.value = NanoStatus.Checking
+        nanoInitializer.initNanoFlow().collect { result ->
+            // Kept for chat, which uses Nano, or says why it can't, by this.
+            try {
+                aiPreferencesRepository.setNanoAvailability(nanoAvailabilityFor(result))
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                log.w(e) { "failed to persist Nano readiness" }
+            }
+            _nanoStatus.value = when (result) {
+                is NanoInitResult.Downloading -> NanoStatus.Downloading(result.progressPct)
+                is NanoInitResult.Success -> NanoStatus.Ready
+                is NanoInitResult.Failed -> NanoStatus.Failed(result.problem)
+                NanoInitResult.NotSupported -> NanoStatus.NotSupported
+            }
+        }
+    }
 
     fun onAiToggled(enabled: Boolean) {
         viewModelScope.launch { aiPreferencesRepository.setAiEnabled(enabled) }

@@ -1,12 +1,31 @@
 # Changelog
 
-All notable changes to hangr (Android) are documented here.
+All notable changes to Hangr (Android) are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ---
 
 ## [Unreleased]
+
+### Changed
+
+- **The app is called Hangr now, everywhere** (#347). On your phone it said "Closet". It is the same app: updates, backups and your wardrobe stay as they are.
+- **A new app icon**: an H with a hanger as its crossbar. It belongs with Lattice's new icon, and it still follows your wallpaper colors when your phone uses themed icons.
+
+---
+
+## [0.11.1] — 2026-12-28
+
+Five fixes, two of them about privacy. **If you ever entered a Google weather API key:** backups made with 0.11.0 or older hold it as readable text. Don't share those files; if you already have, replace the key at Google.
+
+### Fixed
+
+- **Your Google weather API key no longer goes into backups** (#341). It is now stored encrypted, like the assistant's keys, and hangr moves a key you already entered. The last weather location stays out of backups too, and Android's own backup no longer takes the weather settings: on a new phone, choose the weather service and unit again.
+- **Gemini Nano is downloaded only when you use it** (#342): with AI features on and "On-device" chosen. Before, opening Settings started the download on phones that support it.
+- **Editing a journal entry keeps its weather** (#338). Saving a note used to erase the day's temperatures, rain and wind.
+- **Typing in Settings' text fields keeps the letters in order** (#345). API keys, the server address and the model name could be saved with letters swapped when typed by hand. If a key you typed never worked, enter it again.
+- The README now says that Android's own backup can copy your wardrobe to your Google account (#343).
 
 ---
 

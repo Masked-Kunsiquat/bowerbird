@@ -12,6 +12,7 @@ import androidx.navigation.toRoute
 import com.lattice.core.data.daylio.ZipWalker
 import com.lattice.core.data.settings.AppearanceSettings
 import com.lattice.core.data.time.AppClock
+import com.lattice.core.ui.navigation.leave
 import com.lattice.core.ui.platform.NotificationAccess
 import com.lattice.features.settings.daylio.DaylioImportDestination
 import com.lattice.features.settings.daylio.DaylioImportScreen
@@ -105,16 +106,16 @@ fun NavGraphBuilder.settingsGraph(
         )
     }
     composable<RemindersDestination> {
-        RemindersScreen(notifications = notifications, onBack = { navController.popBackStack() })
+        RemindersScreen(notifications = notifications, onBack = { navController.leave<RemindersDestination>() })
     }
     composable<MoodFacesDestination> {
-        MoodFacesScreen(onBack = { navController.popBackStack() })
+        MoodFacesScreen(onBack = { navController.leave<MoodFacesDestination>() })
     }
     composable<SuggestionsDestination> {
-        SuggestionsScreen(onBack = { navController.popBackStack() })
+        SuggestionsScreen(onBack = { navController.leave<SuggestionsDestination>() })
     }
     composable<TrackerBoardDestination> {
-        TrackerBoardEditor(onBack = { navController.popBackStack() })
+        TrackerBoardEditor(onBack = { navController.leave<TrackerBoardDestination>() })
     }
     composable<DataDestination> { entry ->
         val result by entry.savedStateHandle.getStateFlow<String?>(ENCRYPTION_RESULT, null).collectAsStateWithLifecycle()
@@ -123,7 +124,7 @@ fun NavGraphBuilder.settingsGraph(
         DataScreen(
             documents = documents,
             onImportCompleted = onImportCompleted,
-            onBack = { navController.popBackStack() },
+            onBack = { navController.leave<DataDestination>() },
             onDaylioImport = if (daylio) ({ navController.navigate(DaylioImportDestination) }) else null,
             onEncryption = { navController.navigate(EncryptionDestination(it.name)) { launchSingleTop = true } },
             encryptionResult = result?.let(EncryptionResult::valueOf),
@@ -147,22 +148,22 @@ fun NavGraphBuilder.settingsGraph(
             viewModel = koinViewModel { parametersOf(purpose) },
             onDone = {
                 navController.previousBackStackEntry?.savedStateHandle?.set(ENCRYPTION_RESULT, it.name)
-                navController.popBackStack()
+                navController.leave<EncryptionDestination>()
             },
-            onBack = { navController.popBackStack() },
+            onBack = { navController.leave<EncryptionDestination>() },
         )
     }
     composable<LicensesDestination> {
-        LicensesScreen(onOpen = { navController.navigate(LicenseDestination(it)) }, onBack = { navController.popBackStack() })
+        LicensesScreen(onOpen = { navController.navigate(LicenseDestination(it)) }, onBack = { navController.leave<LicensesDestination>() })
     }
     composable<LicenseDestination> { entry ->
-        LicenseScreen(id = entry.toRoute<LicenseDestination>().id, onBack = { navController.popBackStack() })
+        LicenseScreen(id = entry.toRoute<LicenseDestination>().id, onBack = { navController.leave<LicenseDestination>() })
     }
     composable<DaylioImportDestination> {
         DaylioImportScreen(
             documents = documents,
             onImportCompleted = onImportCompleted,
-            onBack = { navController.popBackStack() },
+            onBack = { navController.leave<DaylioImportDestination>() },
         )
     }
 }

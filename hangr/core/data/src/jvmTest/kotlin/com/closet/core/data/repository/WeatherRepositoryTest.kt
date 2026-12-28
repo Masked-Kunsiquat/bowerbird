@@ -1,8 +1,5 @@
 package com.closet.core.data.repository
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.emptyPreferences
 import com.closet.core.data.location.LocationProvider
 import com.closet.core.data.model.WeatherService
 import com.closet.core.data.time.FixedAppClock
@@ -13,8 +10,6 @@ import com.closet.core.data.weather.NwsClient
 import com.closet.core.data.weather.OpenMeteoClient
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
@@ -31,13 +26,6 @@ class WeatherRepositoryTest {
     private val now = Instant.parse("2026-01-15T12:00:00Z")
     private val ttlMs = 3L * 60 * 60 * 1000
 
-    private class MemoryStore : DataStore<Preferences> {
-        private val state = MutableStateFlow(emptyPreferences())
-        override val data: Flow<Preferences> = state
-        override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
-            transform(state.value).also { state.value = it }
-    }
-
     private var locationAsked = false
 
     private inner class FixedLocation : LocationProvider {
@@ -48,7 +36,7 @@ class WeatherRepositoryTest {
     }
 
     private suspend fun forecastWithCacheAge(ageMs: Long, enabled: Boolean = true): DataResult<*> {
-        val prefs = WeatherPreferencesRepository(MemoryStore())
+        val prefs = WeatherPreferencesRepository(MemoryStore(), MemoryStore(), InMemorySecretStore())
         prefs.setWeatherEnabled(enabled)
         prefs.setWeatherService(WeatherService.Google)
         prefs.saveCache("[]", now.toEpochMilliseconds() - ageMs, 1.0, 2.0, WeatherService.Google)

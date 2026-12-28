@@ -24,6 +24,9 @@ The rules for using these (sub-pages, confirmations, colors, icons, text) are in
 - `LocalPersonPhotos` is the one app-wide map of every person's photo, from `ProvidePersonPhotos` in `App()`; empty until read, and if it can't be.
 - `personMatches` is `peopleMatching`'s test, shared with the people list: a prefix of the handle or of a word of the name.
 
+## Leaving a screen
+- `NavController.leave<T>()` (`navigation/`, #333): what a Back arrow calls, with its own route. It does nothing once that screen isn't on top; a plain `popBackStack()` on a second quick tap closed the journal too.
+
 ## Cards, rows and lists
 - `SectionCard`: an outlined card with a heading and an optional "+" with a menu slot, or any `trailing` control. `GroupedCard` (#170: `CardTop(title, hint)`, `Modifier.cardPart(CardEdge)` rows, `CardBottom()`) is lazy items that read as one.
 - `FoldButton` and `FoldedSection` read as "Expanded" or "Collapsed".

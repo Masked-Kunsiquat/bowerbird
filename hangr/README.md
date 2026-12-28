@@ -1,4 +1,6 @@
-# hangr
+# Hangr
+
+[![Hangr release](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2FMasked-Kunsiquat%2Flattice%2Fmain%2Fhangr%2FCHANGELOG.md&search=%23%23%20%5C%5B%28%5B0-9.%5D%2B%29%5C%5D&replace=v%241&label=Hangr&color=blue)](https://github.com/Masked-Kunsiquat/lattice/releases?q=hangr-v&expanded=true) [![Hangr checks](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/hangr.yml/badge.svg?branch=main)](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/hangr.yml)
 
 A native Android personal digital wardrobe app. Built with Kotlin and Jetpack Compose, emphasizing a local-first, privacy-focused experience.
 
@@ -10,11 +12,11 @@ A native Android personal digital wardrobe app. Built with Kotlin and Jetpack Co
 - **Statistics**: Insightful breakdowns of your wardrobe usage, costs, and habits.
 - **Outfit Suggestions**: Worked out on your phone, without AI, from the weather, the occasion and what you wear. Each says why it was chosen, and one tap logs it as today's outfit.
 - **Assistant**: Ask about your wardrobe or what to wear. Counts, dates and outfits are answered on the phone at once; for the rest you can use Gemini Nano or a cloud AI.
-- **Privacy First**: No accounts, no cloud sync, no telemetry. All data stays on your device in a Room/SQLite database, unless you turn on the weather or a cloud AI provider. The `full` flavor uses Google's ML Kit on the phone, with its usage reports removed; it downloads its models from Google.
+- **Privacy First**: No accounts, no sync of its own, no telemetry. Your data stays on your phone in a Room/SQLite database, unless you turn on the weather or a cloud AI provider. If Android's own backup is on for your phone, it can also copy your wardrobe, without API keys, to your Google account. The `full` flavor uses Google's ML Kit on the phone, with its usage reports removed; it downloads its models from Google.
 
 ## Install
 
-Download an APK from [the releases](https://github.com/Masked-Kunsiquat/lattice/releases?q=hangr-v&expanded=true) (tags `hangr-v*`): `full`, or `foss` without anything from Google. It updates an older hangr in place; export a backup first. Versions up to 0.10.0 are in [the old repository](https://github.com/Masked-Kunsiquat/closet/releases).
+Download an APK from [the releases](https://github.com/Masked-Kunsiquat/lattice/releases?q=hangr-v&expanded=true) (tags `hangr-v*`): `full`, or `foss` without anything from Google. It updates an older Hangr in place; export a backup first. Versions up to 0.10.0 are in [the old repository](https://github.com/Masked-Kunsiquat/closet/releases).
 
 ## Architecture & Tech Stack
 
@@ -31,7 +33,7 @@ The project follows **MVVM + Clean Architecture** principles and is modularized 
 
 ### Module Structure
 
-hangr lives in the `hangr/` folder of the Lattice repository, with its own Gradle build.
+Hangr lives in the `hangr/` folder of the Lattice repository, with its own Gradle build.
 
 - `:app`: Application entry point and navigation graph.
 - `:core:data`: Database, repositories, entities, and data models.

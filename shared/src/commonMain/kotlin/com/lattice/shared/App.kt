@@ -28,6 +28,7 @@ import androidx.navigation.navOptions
 import com.lattice.core.data.mood.MoodFaceStyle
 import com.lattice.core.ui.components.ProvidePersonPhotos
 import com.lattice.core.ui.icons.LatticeIcons
+import com.lattice.core.ui.navigation.leave
 import com.lattice.core.ui.photos.LocalPhotoPicker
 import com.lattice.core.ui.photos.PhotoPicker
 import com.lattice.core.ui.platform.NotificationAccess
@@ -189,7 +190,7 @@ fun App(
                         searchScreen(
                             onOpen = { navController.navigate(EntryDestination(it)) },
                             onMoreFilters = { navController.openMoreFilters(it) },
-                            onBack = { navController.popBackStack() },
+                            onBack = { navController.leave<SearchDestination>() },
                         )
                         moreFiltersScreen(
                             onShow = { navController.returnMoreFilters(it) },
@@ -199,12 +200,12 @@ fun App(
                             onEdit = { navController.openEditor(it) },
                             onOpenPerson = { navController.navigate(PersonDestination(it)) },
                             onOpenPhoto = { id, index -> navController.openPhotoViewer(id, index) },
-                            onBack = { navController.popBackStack() },
+                            onBack = { navController.leave<EntryDestination>() },
                         )
                         photoViewerScreen(onBack = { navController.leavePhotoViewer() })
                         entryFormScreen(
                             onSaved = { form, id -> navController.onFormSaved(form, id) },
-                            onDone = { navController.popBackStack() },
+                            onDone = { navController.leave<EntryFormDestination>() },
                             onDeleted = { navController.onFormDeleted(it) },
                             onPickPeople = { navController.openPeoplePicker(it) },
                             notifications = notifications,

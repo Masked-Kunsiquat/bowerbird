@@ -8,12 +8,16 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ## [Unreleased]
 
+### Added
+- **Lattice has its own icon**: an L in a lattice. It also follows your wallpaper colors when your phone uses themed icons.
+
 ### Changed
 - **"Find details" suggests your own sentences** (#154). Each suggestion is now a whole sentence from the entry, never a piece that could say the opposite of what you wrote (#23). On phones with the newest Gemini Nano, it also reads each sentence on its own, so it finds more lasting facts and picks fewer sentences about what just happened (#24).
 
 ### Fixed
 - **Suggestions no longer go missing after you change an entry.** The search could stop without a word.
 - **Suggestions start even when the phone can't say how much text on-device AI takes** (#289). Setting them up used to fail then.
+- **Tapping Back several times quickly no longer leaves an empty screen** (#333). The later taps closed the journal behind it.
 
 ---
 
