@@ -32,7 +32,8 @@ import kotlin.random.Random
  *    for other occasions ([DayPlan.isOffOccasion]), then the item-level part of the kept requirements ([Requirement]): under OCCASION a core
  *    item (Top, Bottom, OnePiece, so also the mid-layer) must be tagged for the occasion or be
  *    untagged; under NOT_TOO_WARM no HEAVY item when the high is at least
- *    [Warmth.HEAVY_EXCLUDED_FROM_C].
+ *    [Warmth.HEAVY_EXCLUDED_FROM_C]. On a cold day an outfit also needs a coat ([Requirement.COAT],
+ *    [Slots.isCoat]), and may then be warmer in total.
  * 2. Per-item scoring — wear recency (only when [EngineInput.today] is set: worn ≤ 3 days ago
  *    × 0.90, ≥ 30 days ago × 1.05) × the season preference (× [OUT_OF_SEASON_ITEM] for an item
  *    tagged only for other seasons than [EngineInput.calendarSeason]; untagged items are neutral).
@@ -590,7 +591,8 @@ class OutfitRecommendationEngine private constructor(
      * [kept]: its items pass the item-level checks ([allowedToday]), and one of the reachable
      * [completions] of its remaining slots (see [Completions]) jointly lands its insulation in the
      * kept window (at least the need under WARMTH, at most need + [Warmth.NOT_TOO_WARM_MARGIN_CLO]
-     * under NOT_TOO_WARM) and adds the rain gear and shoes it still lacks under RAIN and FOOTWEAR.
+     * under NOT_TOO_WARM, more with a coat) and adds the rain gear, shoes and coat it still lacks
+     * under RAIN, FOOTWEAR and COAT.
      * The check is exact, since one completion must satisfy every bound at once.
      */
     private fun feasible(
@@ -610,24 +612,26 @@ class OutfitRecommendationEngine private constructor(
             Int.MIN_VALUE
         }
         val maxClo = if (Requirement.NOT_TOO_WARM in kept && need != null) {
-            Warmth.maxCentiClo(need)
+            Warmth.maxCentiClo(need, withCoat = Requirement.COAT in kept)
         } else {
             Int.MAX_VALUE
         }
         val needsRain = Requirement.RAIN in kept && own and Completions.RAIN_BIT == 0
         val needsShoes = Requirement.FOOTWEAR in kept && own and Completions.SHOES_BIT == 0
+        val needsCoat = Requirement.COAT in kept && own and Completions.COAT_BIT == 0
         val ownClo = Completions.clo(own)
         return completions.any { completion ->
             (ownClo + Completions.clo(completion)) in minClo..maxClo &&
                 (!needsRain || completion and Completions.RAIN_BIT != 0) &&
-                (!needsShoes || completion and Completions.SHOES_BIT != 0)
+                (!needsShoes || completion and Completions.SHOES_BIT != 0) &&
+                (!needsCoat || completion and Completions.COAT_BIT != 0)
         }
     }
 
     /**
      * The reachable completions of every suffix of [slots]: each completion is what filling the
      * slots from some index on can add — its insulation in hundredths of a clo (clo levels are
-     * discrete, so this is exact), whether it adds rain gear, and whether it adds shoes — packed
+     * discrete, so this is exact), whether it adds rain gear, shoes or a coat — packed
      * into an Int ([code]). Each slot contributes "none" (when allowed) or one of its options.
      * They come in variants, since the mid-layer slot is offered only over a base top, and a tie or
      * cufflinks ([Slots.needsShirt]) only with a shirt.
@@ -668,15 +672,18 @@ class OutfitRecommendationEngine private constructor(
         companion object {
             const val SHOES_BIT = 1
             const val RAIN_BIT = 2
+            const val COAT_BIT = 4
+            private const val BITS = 3
 
             fun code(item: EngineItem): Int =
-                (Warmth.centiClo(item.warmthLevel) shl 2) or
+                (Warmth.centiClo(item.warmthLevel) shl BITS) or
+                    (if (Slots.isCoat(item)) COAT_BIT else 0) or
                     (if (item.isRainGear()) RAIN_BIT else 0) or
                     (if (item.outfitRole == ROLE_FOOTWEAR) SHOES_BIT else 0)
 
-            fun combine(a: Int, b: Int): Int = ((clo(a) + clo(b)) shl 2) or ((a or b) and 3)
+            fun combine(a: Int, b: Int): Int = ((clo(a) + clo(b)) shl BITS) or ((a or b) and ((1 shl BITS) - 1))
 
-            fun clo(code: Int): Int = code shr 2
+            fun clo(code: Int): Int = code shr BITS
         }
     }
 
@@ -703,13 +710,14 @@ class OutfitRecommendationEngine private constructor(
 
     /**
      * Whether [item] is the kind of item that meets [requirement], for blaming a relaxed requirement
-     * on the wash ([EngineResult.washWouldKeep]): rain gear for RAIN, closed-enough shoes for FOOTWEAR,
+     * on the wash ([EngineResult.washWouldKeep]): rain gear for RAIN, closed-enough shoes for FOOTWEAR, a coat for COAT,
      * an insulating item for WARMTH, a core item tagged for the occasion (or untagged) for OCCASION.
      * NOT_TOO_WARM is never blamed on the wash. Whether the item can be worn that day at all is
      * [allowedToday]'s to say.
      */
     private fun meets(item: EngineItem, requirement: Requirement, plan: DayPlan): Boolean =
         when (requirement) {
+            Requirement.COAT -> Slots.isCoat(item)
             Requirement.RAIN -> item.isRainGear()
             Requirement.FOOTWEAR -> item.outfitRole == ROLE_FOOTWEAR
             Requirement.WARMTH -> item.warmthLevel != WarmthLevel.NONE

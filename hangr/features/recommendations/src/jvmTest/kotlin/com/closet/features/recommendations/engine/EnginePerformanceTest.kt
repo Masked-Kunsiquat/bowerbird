@@ -29,17 +29,17 @@ class EnginePerformanceTest {
 
     @Test
     fun `500 items and 300 logs recommend in under a second on a cold rainy day`() {
-        // Low 2 C, raining: WARMTH, RAIN, NOT_TOO_WARM and FOOTWEAR are all active, so the greedy
+        // Low 2 C, raining: all but OCCASION are active, so the greedy
         // keep runs its passes and every partial goes through the joint feasibility check.
         val input = wardrobeInput(weather = weather(tempLow = 2.0, tempHigh = 6.0, isRaining = true))
         val plan = planDay(input)
-        assertEquals(setOf(Requirement.FOOTWEAR, Requirement.WARMTH, Requirement.RAIN, Requirement.NOT_TOO_WARM), plan.active)
+        assertEquals(Requirement.entries.toSet() - Requirement.OCCASION, plan.active)
         val result = assertRecommendsQuickly(input)
         assertTrue(result.relaxed.isEmpty(), "relaxed: ${result.relaxed}")
         val need = plan.warmthNeedClo!!
         result.combos.forEach { combo ->
             val clo = Warmth.outfitClo(combo.items)
-            assertTrue(clo >= need - 1e-9 && clo <= need + Warmth.NOT_TOO_WARM_MARGIN_CLO + 1e-9, "${combo.key()} at $clo")
+            assertTrue(clo >= need - 1e-9 && clo <= need + Warmth.NOT_TOO_WARM_MARGIN_CLO + Warmth.COAT_MARGIN_CLO + 1e-9, "${combo.key()} at $clo")
             assertTrue(combo.items.any { it.rainReady }, "no rain gear: ${combo.key()}")
             assertTrue(combo.items.any { it.outfitRole == "Footwear" }, "no shoes: ${combo.key()}")
         }

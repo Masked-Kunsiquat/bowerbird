@@ -49,7 +49,7 @@ class AiPreferencesRepository(
     // ── Master AI toggle ─────────────────────────────────────────────────────
 
     /**
-     * Whether Settings shows the AI provider and the tools that need it. Chat doesn't read it.
+     * Whether Settings shows the AI provider and the tools that need it.
      * Defaults to false (off by default).
      */
     fun getAiEnabled(): Flow<Boolean> = aiDataStore.data.map { prefs ->

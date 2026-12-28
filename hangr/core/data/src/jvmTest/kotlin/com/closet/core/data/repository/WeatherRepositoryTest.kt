@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -37,12 +38,18 @@ class WeatherRepositoryTest {
             transform(state.value).also { state.value = it }
     }
 
-    private class FixedLocation : LocationProvider {
-        override suspend fun getLocation(timeoutMs: Long) = 1.0 to 2.0
+    private var locationAsked = false
+
+    private inner class FixedLocation : LocationProvider {
+        override suspend fun getLocation(timeoutMs: Long): Pair<Double, Double> {
+            locationAsked = true
+            return 1.0 to 2.0
+        }
     }
 
-    private suspend fun forecastWithCacheAge(ageMs: Long): DataResult<*> {
+    private suspend fun forecastWithCacheAge(ageMs: Long, enabled: Boolean = true): DataResult<*> {
         val prefs = WeatherPreferencesRepository(MemoryStore())
+        prefs.setWeatherEnabled(enabled)
         prefs.setWeatherService(WeatherService.Google)
         prefs.saveCache("[]", now.toEpochMilliseconds() - ageMs, 1.0, 2.0, WeatherService.Google)
         val http = HttpClient(OkHttp)
@@ -61,6 +68,11 @@ class WeatherRepositoryTest {
         assertTrue(forecastWithCacheAge(ttlMs - 1) is DataResult.Success)
     }
 
+    @Test fun withTheWeatherOffNothingIsFetchedAndTheLocationIsNotAsked() = runBlocking {
+        for (age in listOf(0L, ttlMs)) assertTrue(forecastWithCacheAge(age, enabled = false) is DataResult.Error)
+        assertFalse(locationAsked)
+    }
+
     /** A stale cache reaches the refresh path, which fails on the missing Google key. */
     private fun assertMissingKeyError(result: DataResult<*>) {
         assertTrue(
@@ -71,6 +83,7 @@ class WeatherRepositoryTest {
 
     @Test fun cacheExactlyAtTheLimitIsStale() = runBlocking {
         assertMissingKeyError(forecastWithCacheAge(ttlMs))
+        assertTrue(locationAsked)
     }
 
     @Test fun cacheOneMillisecondPastTheLimitIsStale() = runBlocking {

@@ -65,8 +65,8 @@ object ChatResponseParser {
                     it.jsonPrimitive.longOrNull
                         ?: throw IllegalArgumentException("Non-long entry in 'item_ids' for type='outfit': $it")
                 }
-                if (ids.size !in 2..4) throw IllegalArgumentException(
-                    "outfit 'item_ids' must have 2–4 items, got ${ids.size}"
+                if (ids.size !in ChatResponse.OUTFIT_SIZES) throw IllegalArgumentException(
+                    "outfit 'item_ids' must have ${ChatResponse.OUTFIT_SIZES} items, got ${ids.size}"
                 )
                 val reason = obj["reason"]?.jsonPrimitive?.content
                 if (reason.isNullOrBlank()) throw IllegalArgumentException(
@@ -82,7 +82,7 @@ object ChatResponseParser {
      * Parses the optional `"action"` object from [obj], returning null on any problem.
      *
      * [parentType] gates which action types are accepted:
-     * - `"log_outfit"` is only valid when [parentType] is `"outfit"` and the item count is 2–4.
+     * - `"log_outfit"` is only valid when [parentType] is `"outfit"` and the item count is in [ChatResponse.OUTFIT_SIZES].
      * - `"open_item"` and `"open_recommendations"` are accepted for any parent type.
      *
      * [parentIds] is the list of item IDs from the parent response. Action IDs are validated
@@ -100,7 +100,7 @@ object ChatResponseParser {
                 val ids = idsArray.map {
                     it.jsonPrimitive.longOrNull?.takeIf { id -> id > 0 } ?: return null
                 }
-                if (ids.size !in 2..4) return null
+                if (ids.size !in ChatResponse.OUTFIT_SIZES) return null
                 if (!parentIds.containsAll(ids)) return null
                 ChatAction.LogOutfit(ids)
             }
