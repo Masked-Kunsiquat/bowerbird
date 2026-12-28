@@ -125,12 +125,9 @@ class LogRepository(
         DataResult.Error(AppError.DatabaseError.QueryError(e))
     }
 
-    /**
-     * Updates an existing log's metadata (e.g., notes, weather, temperature).
-     * @param log The [OutfitLogEntity] with updated values.
-     */
-    suspend fun updateLog(log: OutfitLogEntity) =
-        logDao.updateLog(log)
+    /** Saves an edited log: its notes and weather condition. Everything else about it stays. */
+    suspend fun updateNotesAndCondition(logId: Long, notes: String?, weatherCondition: WeatherCondition?) =
+        logDao.updateNotesAndCondition(logId, notes, weatherCondition)
 
     /**
      * Deletes an outfit log entry by its unique ID.

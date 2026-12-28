@@ -79,6 +79,19 @@ class LogRepositoryTest {
         assertTrue(testDb.db.outfitDao().getAllOutfitsWithItems().first().isEmpty())
     }
 
+    @Test fun editingALogKeepsItsMeasuredWeather() = runBlocking {
+        val repo = repo(TimeZone.UTC)
+        val day = DailyForecast(LocalDate(2026, 1, 15), -2.0, 4.5, WeatherCondition.Snowy, 1.5, 20.0, null, null)
+        repo.wearSuggestion(item("Tee"), item("Jeans"), forecast = listOf(day))
+        val before = repo.getLogsByDate("2026-01-15").first().single()
+
+        repo.updateNotesAndCondition(before.id, "Cold feet", WeatherCondition.Cloudy)
+
+        val after = repo.getLogsByDate("2026-01-15").first().single()
+        assertEquals(before.copy(notes = "Cold feet", weatherCondition = after.weatherCondition), after)
+        assertEquals(WeatherCondition.Cloudy, after.weatherCondition?.let(WeatherCondition::fromString))
+    }
+
     @Test fun aSuggestionTappedBeforeMidnightIsThatDaysEntryWithThatDaysWeather() = runBlocking {
         val repo = repo(TimeZone.UTC) // Its clock says January 15 already.
         val tapped = LocalDate(2026, 1, 14)
