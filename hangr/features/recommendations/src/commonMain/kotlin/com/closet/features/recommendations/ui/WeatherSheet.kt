@@ -371,7 +371,7 @@ internal fun shownTemp(celsius: Double, unit: TemperatureUnit): String = when {
 
 /** What the field holds, in °C; null when it is no number. A [forecast] left as it was shown keeps its exact value. */
 internal fun enteredTemp(text: String, unit: TemperatureUnit, forecast: Double? = null): Double? =
-    if (forecast != null && text == shownTemp(forecast, unit)) forecast else text.toDoubleOrNull()?.let(unit::toCelsius)
+    if (forecast != null && text == shownTemp(forecast, unit)) forecast else text.replace(',', '.').toDoubleOrNull()?.let(unit::toCelsius)
 
 /** A labelled switch whose whole row is one toggle, so TalkBack reads the label with the switch. */
 @Composable

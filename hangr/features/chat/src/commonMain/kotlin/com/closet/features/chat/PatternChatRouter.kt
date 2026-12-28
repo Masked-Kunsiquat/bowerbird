@@ -73,7 +73,7 @@ class PatternChatRouter(
             ChatIntent.LAST_OUTFIT    -> if (period) routeWornOn(lower) else routeLastOutfit()
             ChatIntent.WEAR_COUNT     -> if (period) ChatRouter.RouterResult.Unrouted else routeWearCount(lower)
             ChatIntent.NEVER_WORN     -> if (narrowed) ChatRouter.RouterResult.Unrouted else routeNeverWorn()
-            ChatIntent.ITEM_COUNT     -> if (narrowed) ChatRouter.RouterResult.Unrouted else routeItemCount()
+            ChatIntent.ITEM_COUNT     -> if (narrowed || ChatRouterPatterns.countsOnlySome(lower)) ChatRouter.RouterResult.Unrouted else routeItemCount()
             ChatIntent.NEEDS_WASH     -> if (narrowed) ChatRouter.RouterResult.Unrouted else routeNeedsWash()
             ChatIntent.MOST_WORN      ->
                 if (period || ChatRouterPatterns.asksMostWornOfAKind(lower)) ChatRouter.RouterResult.Unrouted else routeMostWorn()

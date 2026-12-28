@@ -18,6 +18,7 @@ class WeatherSheetTemperatureTest {
     @Test
     fun `what is typed counts in the chosen unit`() {
         assertEquals(40.0, enteredTemp("40", Celsius))
+        assertEquals(12.5, enteredTemp("12,5", Celsius))
         assertEquals(4.4, enteredTemp("40", Fahrenheit) ?: 0.0, 0.1)
         assertEquals(-40.0, enteredTemp("-40", Fahrenheit))
         assertNull(enteredTemp("", Fahrenheit))

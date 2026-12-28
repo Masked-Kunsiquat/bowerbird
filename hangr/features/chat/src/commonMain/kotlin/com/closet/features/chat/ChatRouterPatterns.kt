@@ -70,6 +70,10 @@ internal object ChatRouterPatterns {
     private val PLAIN_WORN_ON_PATTERN = Regex("""^what (?:did i wear|was i wearing) [^,.;]{3,30}$""")
 
     private val WEAR_PATTERN = Regex("""\b(?:worn|wore|wear|wears|wearing|put on|used)\b""")
+    private val COUNT_OF_PATTERN = Regex(
+        """\b(?:how many|number of|count)\b([^,.;?!]{0,40}?)\b(?:items?|clothes|clothing|garments?|pieces?|articles?|things)\b( (?:from|by|made)\b)?"""
+    )
+    private val WORDS_FOR_ALL = "of|the|my|all|total|different|individual|separate|single|unique|actual|distinct|articles|pieces|items".split("|").toSet()
     private val NEGATIVE_PATTERN = Regex("""n'?t\b|\b(?:not|no|never|none|nothing|without|zero|yet|unworn|unused|overdue|neglect\w*|ignor\w*|forg\w*|tags?)\b""")
 
     /** Words that point at something said before, or are no name. */
@@ -150,6 +154,15 @@ internal object ChatRouterPatterns {
 
     /** Whether it is about some of the clothes only ("which shoes haven't I worn"), where an answer about all of them is wrong. */
     fun asksAboutAKind(lower: String): Boolean = KIND_PATTERN.containsMatchIn(lower)
+
+    /**
+     * Whether a count asks for the pieces of one brand, or of a kind no list here knows: "how many Northline items",
+     * "how many pieces from Northline". Only words that mean all of them may stand before the noun.
+     */
+    fun countsOnlySome(lower: String): Boolean = COUNT_OF_PATTERN.findAll(lower).any { match ->
+        val (before, after) = match.destructured
+        after.isNotEmpty() || before.split(' ').any { it.isNotBlank() && it !in WORDS_FOR_ALL }
+    }
 
     fun matchesWoreOnInterrogative(lower: String): Boolean =
         WORE_ON_INTERROGATIVE_PATTERN.containsMatchIn(lower)
