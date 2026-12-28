@@ -1,0 +1,13 @@
+/* The two apps side by side; under each other on a phone. */
+.md-typeset .apps h2 {
+  margin: 0.4rem 0;
+}
+
+.md-typeset .apps .app-icon {
+  display: block;
+  width: 72px;
+}
+
+.md-typeset .apps .md-button {
+  margin: 0.2rem 0.2rem 0.2rem 0;
+}

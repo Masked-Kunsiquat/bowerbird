@@ -1,0 +1,29 @@
+# The front page for all apps (#332). tools/build_site.py builds it, because it fills in the versions and addresses.
+[project]
+site_name = "Bowerbird"
+site_description = "Android apps that keep your things on your phone: Lattice, a private journal, and Hangr, a digital wardrobe."
+site_url = "https://masked-kunsiquat.github.io/lattice/"
+docs_dir = "pages"
+site_dir = "build/home-site"
+nav = [{ "Home" = "index.md" }]
+extra_css = ["stylesheets/home.css"]
+
+[project.theme]
+language = "en"
+# No web fonts: the text needs nothing from another server.
+font = false
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light"
+
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.md_in_html]
