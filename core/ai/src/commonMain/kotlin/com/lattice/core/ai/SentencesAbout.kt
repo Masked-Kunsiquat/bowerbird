@@ -10,7 +10,7 @@ private val NO_NAME = setOf("the", "my", "our", "a", "an", "mr", "mrs", "ms", "d
  *
  * A sentence goes to everyone it names. One that names nobody goes to the person named last before it in its
  * paragraph ("Lunch with Sam. She has a new job"), or to nobody when that sentence named several. With one person
- * in the entry, everything that names nobody is theirs.
+ * in the entry, everything that names nobody is theirs, except what is about the writer ("I hate my new pillow").
  */
 fun sentencesAbout(text: String, people: List<String>, shown: (String) -> String = { it }): List<Set<Int>> {
     val out = people.map { mutableSetOf<Int>() }
@@ -21,10 +21,12 @@ fun sentencesAbout(text: String, people: List<String>, shown: (String) -> String
             paragraph = sentence.paragraph
             last = emptyList()
         }
-        val named = named(shown(sentence.text), people)
+        val sentenceShown = shown(sentence.text)
+        val named = named(sentenceShown, people)
         if (named.isNotEmpty()) last = named
         val about = when {
             named.isNotEmpty() -> named
+            isAboutTheWriter(sentenceShown) -> emptyList()
             people.size == 1 -> listOf(0)
             else -> last.takeIf { it.size == 1 }.orEmpty()
         }
@@ -32,6 +34,17 @@ fun sentencesAbout(text: String, people: List<String>, shown: (String) -> String
     }
     return out
 }
+
+private val WRITER = setOf("i", "we", "my")
+private val SOMEONE = setOf("she", "he", "they")
+
+/** For a sentence that names nobody: it starts with the writer, and has no "she" or "he" ("I heard she's moving" is about her). */
+private fun isAboutTheWriter(sentence: String): Boolean {
+    val words = sentence.lowercase().split(NOT_A_LETTER).filter { it.isNotEmpty() }
+    return words.firstOrNull() in WRITER && words.none { it in SOMEONE }
+}
+
+private val NOT_A_LETTER = Regex("[^\\p{L}]+")
 
 /**
  * Whom [sentence] names, by their name or its first word, spelled like the name: "will" is not Will. "Sam Lee" is only

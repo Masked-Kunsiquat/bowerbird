@@ -9,13 +9,19 @@ import shared.nano.OnDeviceAiException
 import shared.nano.OnDeviceAiException.Reason
 
 class SentenceDetailSuggesterTest {
-    private class FakeChooser(var available: Boolean = true, val answer: (String) -> Map<String, Float>) : HeadingChooser {
+    private class FakeChooser(
+        var available: Boolean = true,
+        val reversed: Map<String, Float>? = null,
+        val answer: (String) -> Map<String, Float>,
+    ) : HeadingChooser {
         val asked = mutableListOf<String>()
         var options = emptyList<String>()
         override suspend fun isAvailable() = available
         override suspend fun choose(text: String, question: String, options: List<HeadingOption>): Map<String, Float> {
+            val labels = options.map { it.label }
+            if (labels.first() == "none") return reversed ?: answer(text)
             asked += text
-            this.options = options.map { it.label }
+            this.options = labels
             return answer(text)
         }
     }
@@ -41,7 +47,7 @@ class SentenceDetailSuggesterTest {
     @Test fun suggestsTheSentencesWithAHeadingTheSurestFirst() = runTest {
         val answers = mapOf(
             "Sam: Lunch with Sam." to mapOf("none" to 0.8f, "Likes" to 0.2f),
-            "Sam: She loves figs." to mapOf("Likes" to 0.6f, "none" to 0.4f),
+            "Sam: She loves figs." to mapOf("Likes" to 0.7f, "none" to 0.3f),
             "Sam: She can't stand rain." to mapOf("Dislikes" to 0.9f, "none" to 0.1f),
         )
         val chooser = FakeChooser { answers.getValue(it) }
@@ -58,8 +64,15 @@ class SentenceDetailSuggesterTest {
     }
 
     @Test fun aGuessIsNotShown() = runTest {
-        val chooser = FakeChooser { mapOf("Likes" to 0.2f, "Work" to 0.19f, "none" to 0.18f) }
+        val chooser = FakeChooser { mapOf("Likes" to 0.55f, "none" to 0.1f) }
         assertEquals(emptyList(), SentenceDetailSuggester(chooser, prompt).suggest(request("Sam came.")))
+    }
+
+    @Test fun anAnswerThatFollowsTheOrderOfTheOptionsIsNotShown() = runTest {
+        val sure = mapOf("Work" to 0.8f, "none" to 0.1f)
+        val request = request("Sam came.")
+        assertEquals(emptyList(), SentenceDetailSuggester(FakeChooser(reversed = mapOf("Likes" to 0.7f, "Work" to 0.2f)) { sure }, prompt).suggest(request))
+        assertEquals(1, SentenceDetailSuggester(FakeChooser(reversed = mapOf("Work" to 0.5f, "none" to 0.4f)) { sure }, prompt).suggest(request).size)
     }
 
     @Test fun anAnswerLandsUnderTheHeadingOfThatNameOrElseNotes() = runTest {

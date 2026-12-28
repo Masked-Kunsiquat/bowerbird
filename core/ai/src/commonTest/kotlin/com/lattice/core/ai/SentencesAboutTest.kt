@@ -24,6 +24,12 @@ class SentencesAboutTest {
         assertEquals(listOf(listOf(0, 1), emptyList()), about("Lunch with Sam.\nShe has a new job.\n\nShe called.", "Sam", "Jo"))
     }
 
+    @Test fun whatTheWriterSaysOfThemselvesIsNobodys() {
+        val text = "Lunch with Sam. I'm allergic to his cat. We skipped dessert. My knee hurts. I heard she's moving. I love Sam's place."
+        assertEquals(listOf(listOf(0, 4, 5)), about(text, "Sam"))
+        assertEquals(listOf(listOf(0, 4, 5), emptyList()), about(text, "Sam", "Jo"))
+    }
+
     @Test fun aNameIsAWholeWordSpelledAsItIs() {
         assertEquals(listOf(emptyList(), listOf(0)), about("Joanna will sing.", "Will", "Joanna"))
         assertEquals(listOf(emptyList(), listOf(0)), about("Samuel met Jo.", "Sam", "Jo"))

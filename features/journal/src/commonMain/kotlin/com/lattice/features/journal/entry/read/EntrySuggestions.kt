@@ -119,6 +119,9 @@ internal class EntrySuggestions(
     /** What the current card (or search) was built from; null when there is none. */
     private var runKey: EntryKey? = null
 
+    /** The entry as last observed. */
+    private var lastSeen: EntryKey? = null
+
     /**
      * Bumped whenever the card is replaced or closed (a new search, a dismiss, an entry change).
      * A failed save puts its row back only into the card it came from.
@@ -169,10 +172,16 @@ internal class EntrySuggestions(
      * The card (or the search in progress, or a save from it) belongs to the text and people it
      * read. If the entry now differs, it is cancelled and hidden, not re-run: an edit save asks again on its own,
      * and any other change is not a request for suggestions.
+     *
+     * After an edit save the people list can arrive before the edited entry does, with the entry as it was. The search
+     * has read the edited text by then, so the same entry as last time says nothing about it.
      */
     private fun dropCardIfEntryChanged(item: TimelineItem) {
+        val seen = item.key()
+        if (seen == lastSeen) return
+        lastSeen = seen
         val key = runKey ?: return
-        if (item.key() == key) return
+        if (seen == key) return
         // Even when the card is hidden (its last row is being saved): this bumps the generation,
         // so a failed save cannot put a row for the old text back beside the changed entry.
         findJob?.cancel()

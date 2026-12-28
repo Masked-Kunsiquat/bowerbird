@@ -603,6 +603,19 @@ class SuggestionsTest {
         assertEquals(listOf("@sam plays chess.", "@sam wins."), suggester.requests.single().sentences)
     }
 
+    /** The people list can arrive before the edited entry: 1 search in 4 was lost to that, so 25 in a row show it. */
+    @Test fun aSearchAfterAnEditSurvivesThePeopleArrivingFirst() {
+        create("Sam", "sam")
+        repeat(25) {
+            val id = entry("@sam loves figs.")
+            val vm = newVm()
+            vm.openReady(id)
+            edit(id, "@sam plays chess. @sam wins.")
+            vm.requestSuggest()
+            assertEquals("No details found.", vm.until { it.message != null }.message.english())
+        }
+    }
+
     @Test fun resultForAnEntryThatChangedMeanwhileIsDropped() {
         val sam = create("Sam", "sam")
         val id = entry("@sam loves figs.")
