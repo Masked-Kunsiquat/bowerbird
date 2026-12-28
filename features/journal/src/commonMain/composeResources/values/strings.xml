@@ -116,6 +116,8 @@
     <string name="suggestions_for">Details for %1$s?</string>
     <string name="save">Save</string>
     <string name="suggestion_dismiss">Dismiss</string>
+    <!-- On a suggestion's category chip when none of the journal's categories fits. -->
+    <string name="suggestion_pick_category">Pick a category</string>
     <string name="photo">Photo</string>
     <string name="photos">Photos</string>
     <!-- The count is the total (%2$d). -->

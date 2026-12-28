@@ -1,0 +1,51 @@
+{
+ "one_of": {
+  "else": [
+   "full:none"
+  ]
+ },
+ "routes": {
+  "Likes": {
+   "mean": [
+    "full:Likes"
+   ],
+   "at": 0.3
+  },
+  "Dislikes": {
+   "mean": [
+    "full:Dislikes"
+   ],
+   "at": 0.3
+  },
+  "Family": {
+   "mean": [
+    "full:Family"
+   ],
+   "at": 0.3
+  },
+  "Work": {
+   "mean": [
+    "full:Work"
+   ],
+   "at": 0.3
+  },
+  "Health": {
+   "mean": [
+    "full:Health"
+   ],
+   "at": 0.3
+  },
+  "Plans": {
+   "mean": [
+    "full:Plans"
+   ],
+   "at": 0.3
+  },
+  "Gift idea": {
+   "mean": [
+    "full:Gift idea"
+   ],
+   "at": 0.3
+  }
+ }
+}

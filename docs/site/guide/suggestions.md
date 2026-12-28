@@ -15,7 +15,9 @@ The page says whether your phone can do this. If it says "Not available on this 
 Open an entry and tap **Find details**. Lattice also looks by itself when you save something you started with words, or change an entry. For each suggestion, choose a category and tap **Save**, or dismiss it.
 
 - It looks for details about people you were with or mentioned, up to three of them.
-- Every suggestion is checked against the words in your entry. It can still get things wrong, so read before you save.
+- Every suggestion is a whole sentence from your entry, in your words. **Edit** shortens it before you save.
+- It suggests a category too. It can get that wrong, or pick a sentence that isn't worth keeping, so read before you save.
+- "She" or "he" is taken to be the person you named just before, in the same paragraph. Sentences about yourself ("I hate my new pillow") are left out.
 - It only works while Lattice is open on the screen.
 
 A saved detail remembers its entry: on the person's page, "from your entry" takes you back to it.

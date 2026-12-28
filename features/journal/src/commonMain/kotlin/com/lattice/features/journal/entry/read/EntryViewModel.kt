@@ -103,6 +103,10 @@ data class EntryUiState(
     /** The category names the model may pick from: the visible categories, then "Gift idea". */
     val suggestionCategories: List<String> get() = categories.map { it.name } + GIFT_IDEA
 
+    /** What the visible built-in categories are called, by key. */
+    val builtinCategories: Map<String, String>
+        get() = categories.mapNotNull { category -> category.builtinKey?.let { it to category.name } }.toMap()
+
     /** The card's save choices: the visible categories, then the gift-idea target. */
     val saveTargets: List<SaveTarget>
         get() = categories.map { SaveTarget.Category(it.id, it.name) } + SaveTarget.GiftIdea

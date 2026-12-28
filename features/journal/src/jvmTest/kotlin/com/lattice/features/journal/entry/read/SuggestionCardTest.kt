@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -103,6 +104,19 @@ class SuggestionCardTest {
         onNodeWithTag("suggestion-card-dismiss").performClick()
         waitForIdle()
         assertEquals(1, r.cardDismissed)
+    }
+
+    @Test fun aRowWithoutACategoryIsSavedOnlyOnceOneIsPicked() = runComposeUiTest {
+        val cat = GroundedSuggestion(0, "Sam has a cat.", "")
+        val r = show(SuggestionCardState.Ready(listOf(PersonSuggestions(PersonRef(7, "Sam"), listOf(cat)))))
+        onNodeWithTag("${tag(7, cat)}-save").assertIsNotEnabled()
+        onNodeWithText("Pick a category").performClick()
+        waitForIdle()
+        onNodeWithText("Notes").performClick()
+        waitForIdle()
+        onNodeWithTag("${tag(7, cat)}-save").performClick()
+        waitForIdle()
+        assertEquals(listOf<Any>(7L, cat, "Sam has a cat.", notes), r.saves.single())
     }
 
     @Test fun failedCardShowsTryAgain() = runComposeUiTest {

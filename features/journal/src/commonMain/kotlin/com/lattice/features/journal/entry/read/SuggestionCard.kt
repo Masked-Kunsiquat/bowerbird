@@ -39,6 +39,7 @@ import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.edit
 import com.lattice.features.journal.resources.save
 import com.lattice.features.journal.resources.suggestion_dismiss
+import com.lattice.features.journal.resources.suggestion_pick_category
 import com.lattice.features.journal.resources.suggestions_dismiss
 import com.lattice.features.journal.resources.suggestions_for
 import com.lattice.features.journal.resources.suggestions_loading
@@ -126,9 +127,10 @@ private fun SuggestionRow(
         if (editing) {
             OutlinedTextField(
                 value = text,
-                onValueChange = { text = it },
+                onValueChange = { text = it.replace('\n', ' ') },
                 modifier = Modifier.fillMaxWidth().testTag("$tag-field"),
-                singleLine = true,
+                // A whole sentence: a long one wraps. A detail is one line, so a typed line break becomes a space.
+                maxLines = 5,
             )
         } else {
             Text(text, style = MaterialTheme.typography.bodyMedium)
@@ -140,7 +142,7 @@ private fun SuggestionRow(
             Box {
                 AssistChip(
                     onClick = { choosing = true },
-                    label = { Text(target?.label ?: item.category) },
+                    label = { Text(target?.label ?: item.category.ifEmpty { stringResource(Res.string.suggestion_pick_category) }) },
                     modifier = Modifier.testTag("$tag-category"),
                 )
                 DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
