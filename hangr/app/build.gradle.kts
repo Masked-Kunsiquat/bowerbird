@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
@@ -109,18 +108,22 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+}
 
-    // Rename release APKs to hangr-<flavor>-<versionName>.apk
-    // e.g. hangr-full-0.3.0.apk, hangr-foss-0.3.0.apk
-    applicationVariants.configureEach {
-        if (buildType.name == "release") {
-            val flavor = flavorName
-            val version = versionName
-            outputs.configureEach {
-                val apkOutput = this as? com.android.build.gradle.internal.api.BaseVariantOutputImpl
-                apkOutput?.outputFileName = "hangr-$flavor-$version.apk"
-            }
+// Release APKs are also copied to build/outputs/hangr/hangr-<flavor>-<versionName>.apk, where
+// hangr-release.yml picks them up. AGP 9's variant API cannot rename an output in place.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val apkDir = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK)
+        val versionName = variant.outputs.single().versionName
+        val flavor = variant.flavorName
+        val taskSuffix = variant.name.replaceFirstChar { it.uppercase() }
+        val copyApk = tasks.register<Copy>("copy${taskSuffix}HangrApk") {
+            from(apkDir) { include("*.apk") }
+            into(layout.buildDirectory.dir("outputs/hangr"))
+            rename { "hangr-$flavor-${versionName.get()}.apk" }
         }
+        tasks.matching { it.name == "assemble$taskSuffix" }.configureEach { finalizedBy(copyApk) }
     }
 }
 
