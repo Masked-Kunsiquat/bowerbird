@@ -8,6 +8,6 @@ import androidx.navigation.toRoute
 fun NavGraphBuilder.journalScreen() {
     composable<JournalRoute> { backStackEntry ->
         val route = backStackEntry.toRoute<JournalRoute>()
-        JournalScreen(initialDate = route.initialDate, pickRequest = backStackEntry.takeIf { route.pickOutfitForToday })
+        JournalScreen(initialDate = route.initialDate, pickRequest = backStackEntry.id.takeIf { route.pickOutfitForToday })
     }
 }

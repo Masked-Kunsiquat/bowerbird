@@ -1,6 +1,5 @@
 package com.closet.features.recommendations
 
-import com.closet.core.data.util.AppError
 import com.closet.core.data.repository.SuggestionWearer
 import com.closet.core.data.dao.NewOrExistingLog
 import com.closet.core.data.model.TemperatureUnit
@@ -450,28 +449,12 @@ class RecommendationViewModelSessionTest {
         assertEquals(RecommendationUiState.Idle, viewModel.uiState.value)
     }
 
-    @Test fun `wear today logs an outfit once, and undo takes it back`() {
+    @Test fun `wear today logs the combo's pieces`() {
         coEvery { wearer.wear(any()) } returns DataResult.Success(NewOrExistingLog(5, isNew = true))
-        val said = mutableListOf<WearResult>()
-        collectorScope.launch { viewModel.wearResult.collect { said += it } }
         viewModel.onWeatherSkipped()
         val combo = results().first()
         viewModel.onWearToday(combo)
-        viewModel.onWearToday(combo)
-        coVerify(exactly = 1) { wearer.wear(any()) }
-        assertEquals(setOf(combo.key()), viewModel.worn.value)
-        viewModel.onUndoWear(said.single() as WearResult.Worn)
-        coVerify { wearer.undo(5) }
-        assertTrue(viewModel.worn.value.isEmpty())
-    }
-
-    @Test fun `an outfit that could not be logged can be tried again`() {
-        coEvery { wearer.wear(any()) } returns DataResult.Error(AppError.Unexpected(IllegalStateException()))
-        val said = mutableListOf<WearResult>()
-        collectorScope.launch { viewModel.wearResult.collect { said += it } }
-        viewModel.onWeatherSkipped()
-        viewModel.onWearToday(results().first())
-        assertEquals(listOf<WearResult>(WearResult.Failed), said)
-        assertTrue(viewModel.worn.value.isEmpty())
+        coVerify(exactly = 1) { wearer.wear(match { it.toSet() == combo.key() }) }
+        assertEquals(setOf(combo.key()), viewModel.wears.worn.value.keys)
     }
 }

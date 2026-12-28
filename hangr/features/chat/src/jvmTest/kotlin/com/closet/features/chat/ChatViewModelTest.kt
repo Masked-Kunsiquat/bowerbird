@@ -1,8 +1,8 @@
 package com.closet.features.chat
 
-import com.closet.core.data.util.DataResult
+import com.closet.core.data.time.FixedAppClock
+import kotlin.time.Instant
 import com.closet.core.data.repository.SuggestionWearer
-import com.closet.core.data.dao.NewOrExistingLog
 import app.cash.turbine.test
 import com.closet.core.data.ai.ChatAction
 import com.closet.core.data.ai.ChatResponse
@@ -75,7 +75,7 @@ class ChatViewModelTest {
      */
     private fun TestScope.buildViewModel(): ChatViewModel {
         val vm = ChatViewModel(
-            chatRepository, clothingDao, imagePathResolver, providerSelector, embeddingIndex, wearer
+            chatRepository, clothingDao, imagePathResolver, providerSelector, embeddingIndex, wearer, FixedAppClock(Instant.parse("2031-06-15T12:00:00Z")),
         )
         backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
         return vm
@@ -401,31 +401,5 @@ class ChatViewModelTest {
 
         val msg = vm.uiState.value.messages.last()
         assertTrue(msg is ChatMessage.Assistant.WithStat)
-    }
-
-    @Test
-    fun `wear today logs an outfit once, and undo takes it back`() = runTest {
-        coEvery { wearer.wear(any()) } returns DataResult.Success(NewOrExistingLog(5, isNew = true))
-        val vm = buildViewModel()
-        val said = mutableListOf<WearResult>()
-        backgroundScope.launch(testDispatcher) { vm.wearResult.collect { said += it } }
-        vm.wearToday(setOf(1, 2))
-        vm.wearToday(setOf(2, 1))
-        coVerify(exactly = 1) { wearer.wear(any()) }
-        assertEquals(setOf(setOf(1L, 2L)), vm.uiState.value.worn)
-        vm.undoWear(said.single() as WearResult.Worn)
-        coVerify { wearer.undo(5) }
-        assertTrue(vm.uiState.value.worn.isEmpty())
-    }
-
-    @Test
-    fun `an outfit that was in the journal already has nothing to undo`() = runTest {
-        coEvery { wearer.wear(any()) } returns DataResult.Success(NewOrExistingLog(5, isNew = false))
-        val vm = buildViewModel()
-        val said = mutableListOf<WearResult>()
-        backgroundScope.launch(testDispatcher) { vm.wearResult.collect { said += it } }
-        vm.wearToday(setOf(1, 2))
-        vm.undoWear(said.single() as WearResult.Worn)
-        coVerify(exactly = 0) { wearer.undo(any()) }
     }
 }

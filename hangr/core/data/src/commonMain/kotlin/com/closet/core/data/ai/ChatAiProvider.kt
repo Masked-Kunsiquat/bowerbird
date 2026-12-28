@@ -1,5 +1,7 @@
 package com.closet.core.data.ai
 
+import kotlinx.datetime.LocalDate
+
 /**
  * Contract for AI providers that answer free-form wardrobe questions.
  *
@@ -95,8 +97,8 @@ sealed interface ChatResponse {
         val itemIds: List<Long>,
         val reason: String,
         val action: ChatAction? = null,
-        /** The outfit is for today, so it can be worn now. An AI doesn't say which day it meant. */
-        val forToday: Boolean = false,
+        /** The day the outfit is for: on that day it can be worn. Null from an AI, which doesn't say which day it meant. */
+        val date: LocalDate? = null,
     ) : ChatResponse
 
     /**

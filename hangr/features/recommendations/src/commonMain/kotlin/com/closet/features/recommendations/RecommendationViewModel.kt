@@ -1,7 +1,7 @@
 package com.closet.features.recommendations
 
+import com.closet.core.data.repository.SuggestionWears
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.flow.asStateFlow
 import com.closet.core.data.repository.SuggestionWearer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -77,7 +77,7 @@ private val logger = Logger.withTag("RecommendationViewModel")
  * class that performs no I/O.
  *
  * ### One-shot events
- * - [wearResult]: what "Wear today" did, for a message with Undo.
+ * - [wears]: what "Wear today" did, for a message with Undo.
  * - [saveResult]: emits a [SaveResult] when "Save" completes or fails.
  */
 class RecommendationViewModel(
@@ -86,7 +86,7 @@ class RecommendationViewModel(
     private val weatherRepository: WeatherRepository,
     private val weatherPrefsRepo: WeatherPreferencesRepository,
     private val outfitRepository: OutfitRepository,
-    private val suggestionWearer: SuggestionWearer,
+    suggestionWearer: SuggestionWearer,
     private val lookupRepository: LookupRepository,
     private val imagePathResolver: ImagePathResolver,
     private val aiPrefsRepo: AiPreferencesRepository,
@@ -146,13 +146,8 @@ class RecommendationViewModel(
     // One-shot events
     // -------------------------------------------------------------------------
 
-    /** The combos (by [key]) put in today's journal from here. */
-    private val _worn = MutableStateFlow<Set<Set<Long>>>(emptySet())
-    val worn: StateFlow<Set<Set<Long>>> = _worn.asStateFlow()
-
-    /** What "Wear today" did, for a message with Undo. */
-    private val _wearResult = MutableSharedFlow<WearResult>()
-    val wearResult: SharedFlow<WearResult> = _wearResult.asSharedFlow()
+    /** "Wear today" on the combos, by their [key]. */
+    val wears = SuggestionWears(suggestionWearer, clock, viewModelScope)
 
     /**
      * Emits a [SaveResult] when "Save" completes or fails.
@@ -220,35 +215,8 @@ class RecommendationViewModel(
         runEngine(occasionId = occasionId, weather = weather, includeWash = includeWash, firstOfSession = false)
     }
 
-    /** "Wear today": puts the combo in today's journal, and only there; a second tap does nothing. */
-    fun onWearToday(combo: OutfitCombo) {
-        val itemIds = combo.key()
-        if (itemIds in _worn.value) return
-        _worn.update { it + setOf(itemIds) }
-        viewModelScope.launch {
-            when (val result = suggestionWearer.wear(itemIds.toList())) {
-                is DataResult.Success -> _wearResult.emit(WearResult.Worn(itemIds, result.data.id.takeIf { result.data.isNew }))
-                else -> {
-                    _worn.update { it - setOf(itemIds) }
-                    _wearResult.emit(WearResult.Failed)
-                }
-            }
-        }
-    }
-
-    fun onUndoWear(worn: WearResult.Worn) {
-        val logId = worn.logId ?: return
-        viewModelScope.launch {
-            try {
-                suggestionWearer.undo(logId)
-                _worn.update { it - setOf(worn.itemIds) }
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                logger.e("RecommendationViewModel: undoing a wear failed", e)
-                _wearResult.emit(WearResult.Failed)
-            }
-        }
-    }
+    /** "Wear today": puts the combo in today's journal, and only there. */
+    fun onWearToday(combo: OutfitCombo) = wears.wear(combo.key())
 
     /**
      * User taps "Save" — creates a named outfit from the combo.
@@ -645,12 +613,4 @@ sealed interface SaveResult {
 
     /** The save failed. [message] is a human-readable description. */
     data class Failed(val message: String) : SaveResult
-}
-
-/** What "Wear today" did. */
-sealed interface WearResult {
-    /** In today's journal; [logId] is null when it already was, so there is nothing to undo. */
-    data class Worn(val itemIds: Set<Long>, val logId: Long?) : WearResult
-
-    data object Failed : WearResult
 }

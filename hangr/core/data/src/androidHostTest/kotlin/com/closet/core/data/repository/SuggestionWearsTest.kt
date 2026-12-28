@@ -1,0 +1,116 @@
+package com.closet.core.data.repository
+
+import com.closet.core.data.dao.NewOrExistingLog
+import com.closet.core.data.time.AppClock
+import com.closet.core.data.time.days
+import com.closet.core.data.util.AppError
+import com.closet.core.data.util.DataResult
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SuggestionWearsTest {
+    private val wearer: SuggestionWearer = mockk(relaxed = true) {
+        coEvery { wear(any()) } returns DataResult.Success(NewOrExistingLog(5, isNew = true))
+    }
+    private val clock = object : AppClock {
+        var instant = Instant.parse("2031-06-15T22:30:00Z")
+        override fun now() = instant
+        override fun timeZone() = TimeZone.UTC
+    }
+    private val outfit = setOf(1L, 2L)
+    private val today = LocalDate(2031, 6, 15)
+
+    private fun TestScope.wears() = SuggestionWears(wearer, clock, TestScope(UnconfinedTestDispatcher(testScheduler)))
+
+    @Test
+    fun `an outfit is logged once, and undo takes it back`() = runTest {
+        val wears = wears()
+        wears.wear(outfit)
+        wears.wear(setOf(2, 1))
+        coVerify(exactly = 1) { wearer.wear(any()) }
+        assertEquals(mapOf(outfit to today), wears.worn.value)
+
+        wears.undo(wears.results.first() as WearResult.Worn)
+        coVerify { wearer.undo(5) }
+        assertTrue(wears.worn.value.isEmpty())
+    }
+
+    @Test
+    fun `the next day the same outfit can be worn again`() = runTest {
+        val wears = wears()
+        wears.wear(outfit)
+        clock.instant += 2.hours
+        wears.wear(outfit)
+        coVerify(exactly = 2) { wearer.wear(any()) }
+        assertEquals(mapOf(outfit to LocalDate(2031, 6, 16)), wears.worn.value)
+    }
+
+    @Test
+    fun `an outfit for another day is not worn today`() = runTest {
+        val wears = wears()
+        wears.wear(outfit, forDay = LocalDate(2031, 6, 16))
+        coVerify(exactly = 0) { wearer.wear(any()) }
+        clock.instant += 2.hours
+        wears.wear(outfit, forDay = LocalDate(2031, 6, 16))
+        coVerify(exactly = 1) { wearer.wear(any()) }
+    }
+
+    @Test
+    fun `what happened while nobody watched is said once`() = runTest {
+        val wears = wears()
+        wears.wear(outfit)
+        wears.wear(setOf(3))
+        assertEquals(listOf(outfit, setOf(3L)), wears.results.take(2).toList().map { (it as WearResult.Worn).itemIds })
+        val again = mutableListOf<WearResult>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { wears.results.collect { again += it } }
+        assertTrue(again.isEmpty())
+    }
+
+    @Test
+    fun `an outfit that was in the journal already has nothing to undo`() = runTest {
+        coEvery { wearer.wear(any()) } returns DataResult.Success(NewOrExistingLog(5, isNew = false))
+        val wears = wears()
+        wears.wear(outfit)
+        wears.undo(wears.results.first() as WearResult.Worn)
+        coVerify(exactly = 0) { wearer.undo(any()) }
+    }
+
+    @Test
+    fun `an outfit that could not be logged can be tried again`() = runTest {
+        coEvery { wearer.wear(any()) } returns DataResult.Error(AppError.Unexpected(IllegalStateException()))
+        val wears = wears()
+        wears.wear(outfit)
+        assertEquals(WearResult.Failed, wears.results.first())
+        assertTrue(wears.worn.value.isEmpty())
+    }
+
+    @Test
+    fun `the day changes at midnight`() = runTest {
+        val start = Instant.parse("2031-06-15T23:58:30Z")
+        val ticking = object : AppClock {
+            override fun now() = start + testScheduler.currentTime.milliseconds
+            override fun timeZone() = TimeZone.UTC
+        }
+        assertEquals(listOf(today, LocalDate(2031, 6, 16)), ticking.days().take(2).toList())
+        assertEquals(90_000, currentTime)
+    }
+}
