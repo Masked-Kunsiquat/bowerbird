@@ -96,8 +96,16 @@ class BackupRepository(
                 // 4. Copy DataStore preference files
                 val datastoreDir = File(context.filesDir, "datastore")
                 val prefsDest = File(tempDir, "prefs").also { it.mkdirs() }
-                // An API key that couldn't be moved to the encrypted store stays out with its whole file.
-                val leftOut = if (weatherPreferences.movePrivateValuesOut()) null else WEATHER_PREFS_NAME
+                // A weather file that still holds the API key, or can't be read to tell, stays out.
+                val weatherIsClean = try {
+                    weatherPreferences.movePrivateValuesOut()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.tag(TAG).w(e, "Weather settings can't be read: left out of the backup")
+                    false
+                }
+                val leftOut = if (weatherIsClean) null else WEATHER_PREFS_NAME
                 PREF_STORE_NAMES.forEachIndexed { index, name ->
                     if (name == leftOut) return@forEachIndexed
                     onProgress(BackupProgress.Running("Copying preferences", index, PREF_STORE_NAMES.size))

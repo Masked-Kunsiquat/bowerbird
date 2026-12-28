@@ -652,7 +652,7 @@ private fun ProviderSettings(
         androidx.compose.material3.OutlinedTextField(
             value = keyField.text,
             onValueChange = {
-                keyField.text = it
+                keyField.onType(it)
                 onApiKeyChanged(it)
             },
             label = { Text(keyLabel) },
@@ -666,7 +666,7 @@ private fun ProviderSettings(
             androidx.compose.material3.OutlinedTextField(
                 value = urlField.text,
                 onValueChange = {
-                    urlField.text = it
+                    urlField.onType(it)
                     onBaseUrlChanged(it)
                 },
                 label = { Text(baseUrlLabel) },
@@ -705,7 +705,7 @@ private fun ModelSelector(
         androidx.compose.material3.OutlinedTextField(
             value = if (isLoading) stringResource(Res.string.settings_ai_models_loading) else field.text,
             onValueChange = {
-                field.text = it
+                field.onType(it)
                 onModelSelected(it)
             },
             label = { Text(label) },
@@ -726,7 +726,7 @@ private fun ModelSelector(
                     androidx.compose.material3.DropdownMenuItem(
                         text = { Text(model) },
                         onClick = {
-                            field.text = model
+                            field.onType(model)
                             onModelSelected(model)
                             expanded = false
                         },

@@ -491,7 +491,7 @@ private fun ApiKeyItem(
             OutlinedTextField(
                 value = field.text,
                 onValueChange = {
-                    field.text = it
+                    field.onType(it)
                     onApiKeyChange(it)
                 },
                 label = { Text(stringResource(Res.string.settings_weather_api_key)) },

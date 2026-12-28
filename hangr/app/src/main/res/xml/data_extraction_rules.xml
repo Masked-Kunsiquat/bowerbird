@@ -31,8 +31,8 @@
         <!-- AI preferences: selected provider, model names, style vibe (no API keys) -->
         <include domain="file" path="datastore/ai_prefs.preferences_pb" />
 
-        <!-- Weather preferences: weather service, unit (no API key or location) -->
-        <include domain="file" path="datastore/weather_prefs.preferences_pb" />
+        <!-- weather_prefs is omitted: up to 0.11.0 it held an API key and the last location, and Android may
+             back up before hangr first starts after the update and moves them out (#341). -->
 
         <!-- ai_keys_encrypted.xml omitted intentionally — device-locked, non-portable. -->
     </cloud-backup>
@@ -52,8 +52,8 @@
         <!-- AI preferences: selected provider, model names, style vibe (no API keys) -->
         <include domain="file" path="datastore/ai_prefs.preferences_pb" />
 
-        <!-- Weather preferences: weather service, unit (no API key or location) -->
-        <include domain="file" path="datastore/weather_prefs.preferences_pb" />
+        <!-- weather_prefs is omitted: up to 0.11.0 it held an API key and the last location, and Android may
+             back up before hangr first starts after the update and moves them out (#341). -->
 
         <!-- ai_keys_encrypted.xml omitted intentionally — device-locked, non-portable. -->
     </device-transfer>

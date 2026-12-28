@@ -12,6 +12,8 @@ import com.closet.core.data.model.WeatherService
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Repository for persisting weather feature preferences via [DataStore].
@@ -34,7 +36,10 @@ class WeatherPreferencesRepository(
 ) {
     private val weatherEnabledKey = booleanPreferencesKey("weather_enabled")
     private val weatherServiceKey = stringPreferencesKey("weather_service")
-    private val googleApiKeyKey = stringPreferencesKey("google_api_key")
+    private val googleApiKeyKey = stringPreferencesKey("google_api_key") // Where versions up to 0.11.0 kept it.
+
+    /** Held while the key moves or changes, so a move never overwrites a key saved meanwhile. */
+    private val changingKey = Mutex()
     private val temperatureUnitKey = stringPreferencesKey("temperature_unit")
     private val cachedForecastJsonKey = stringPreferencesKey("cached_forecast_json")
     private val cachedForecastTimestampKey = longPreferencesKey("cached_forecast_timestamp")
@@ -70,7 +75,14 @@ class WeatherPreferencesRepository(
 
     fun getGoogleApiKey(): Flow<String> = secretStore.googleWeatherKeyFlow()
 
-    suspend fun setGoogleApiKey(key: String) = secretStore.setGoogleWeatherKey(key)
+    /** Stores [key], and drops a key an older version left behind: it must not come back later. */
+    suspend fun setGoogleApiKey(key: String): Boolean = changingKey.withLock {
+        val stored = secretStore.setGoogleWeatherKey(key)
+        if (stored && googleApiKeyKey in weatherDataStore.data.first()) {
+            weatherDataStore.edit { it.remove(googleApiKeyKey) }
+        }
+        stored
+    }
 
     /**
      * Clears what versions up to 0.11.0 kept in the backed-up file: the API key, which moves to
@@ -79,7 +91,7 @@ class WeatherPreferencesRepository(
      *
      * Returns `false` when the key is still in the file, because [secretStore] didn't take it.
      */
-    suspend fun movePrivateValuesOut(): Boolean {
+    suspend fun movePrivateValuesOut(): Boolean = changingKey.withLock {
         val stored = weatherDataStore.data.first()
         val key = stored[googleApiKeyKey].orEmpty()
         val safe = key.isBlank() ||
@@ -94,7 +106,7 @@ class WeatherPreferencesRepository(
             add(cachedForecastServiceKey)
         }.filter { it in stored }
         if (leaving.isNotEmpty()) weatherDataStore.edit { prefs -> leaving.forEach { prefs.remove(it) } }
-        return safe
+        safe
     }
 
     // ── Temperature unit ─────────────────────────────────────────────────────

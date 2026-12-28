@@ -16,7 +16,7 @@ Five fixes, two of them about privacy. **If you ever entered a Google weather AP
 
 ### Fixed
 
-- **Your Google weather API key no longer goes into backups** (#341). It is now stored encrypted, like the assistant's keys, and hangr moves a key you already entered. The last weather location stays out of backups too.
+- **Your Google weather API key no longer goes into backups** (#341). It is now stored encrypted, like the assistant's keys, and hangr moves a key you already entered. The last weather location stays out of backups too, and Android's own backup no longer takes the weather settings: on a new phone, choose the weather service and unit again.
 - **Gemini Nano is downloaded only when you use it** (#342): with AI features on and "On-device" chosen. Before, opening Settings started the download on phones that support it.
 - **Editing a journal entry keeps its weather** (#338). Saving a note used to erase the day's temperatures, rain and wind.
 - **Typing in Settings' text fields keeps the letters in order** (#345). API keys, the server address and the model name could be saved with letters swapped when typed by hand. If a key you typed never worked, enter it again.

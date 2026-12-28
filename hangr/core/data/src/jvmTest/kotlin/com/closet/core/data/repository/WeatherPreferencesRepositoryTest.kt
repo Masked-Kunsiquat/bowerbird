@@ -55,6 +55,14 @@ class WeatherPreferencesRepositoryTest {
         assertEquals(setOf("weather_service"), backedUpNames())
     }
 
+    @Test fun aClearedKeyDoesNotComeBackFromAnOldFile() = runBlocking {
+        writeOldFile()
+        repository.setGoogleApiKey("new-key")
+        repository.setGoogleApiKey("")
+        assertTrue(repository.movePrivateValuesOut())
+        assertEquals("", repository.getGoogleApiKey().first())
+    }
+
     @Test fun aKeyThatCannotBeMovedStaysAndIsReported() = runBlocking {
         writeOldFile()
         val refusing = object : SecretStore by secrets {
