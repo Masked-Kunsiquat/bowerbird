@@ -4,6 +4,7 @@ import com.closet.core.data.ai.OutfitReason
 import com.closet.core.data.dao.ItemLastWorn
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.weather.WarmthLevel
+import com.closet.features.recommendations.engine.CoWearStats
 import com.closet.features.recommendations.engine.EngineInput
 import com.closet.features.recommendations.engine.EngineItem
 import com.closet.features.recommendations.engine.EngineOccasion
@@ -34,6 +35,7 @@ class OutfitReasonsTest {
         lastWorn: Map<Long, String> = emptyMap(),
         occasion: EngineOccasion? = null,
         unit: TemperatureUnit = TemperatureUnit.Celsius,
+        timesWorn: Map<Long, Double> = (1L..4L).associateWith { 9.0 },
     ) = outfitReasons(
         items.toList(),
         EngineInput(
@@ -41,6 +43,7 @@ class OutfitReasonsTest {
             tempPercentiles = emptyMap(), rainSuitability = emptyMap(), windSuitability = emptyMap(),
             lastWornDates = lastWorn.mapValues { (id, date) -> ItemLastWorn(id, date) },
             weather = weather, today = LocalDate(2026, 12, 28), occasion = occasion, wornPairs = worn,
+            coWear = CoWearStats(worn.mapValues { it.value.toDouble() }, timesWorn, total = 100.0),
         ),
         OutfitRecommendationEngine(), unit,
     )
@@ -67,6 +70,14 @@ class OutfitReasonsTest {
         assertEquals(listOf<OutfitReason>(OutfitReason.OftenWornTogether), reasons(shoes, sweater, jeans, worn = often))
         assertEquals(emptyList(), reasons(shoes, sweater, jeans, worn = often + ((1L to 3L) to 2)))
         assertEquals(emptyList(), reasons(shoes, sweater, jeans, coat, worn = often))
+    }
+
+    @Test
+    fun oftenWornTogetherIsNoReasonWhenItCountedAgainstTheOutfit() {
+        // Worn 50 times each in 100 days, and only 3 times together: less than chance.
+        val often = mapOf((1L to 2L) to 3)
+        assertEquals(listOf<OutfitReason>(OutfitReason.OftenWornTogether), reasons(sweater, jeans, worn = often))
+        assertEquals(emptyList(), reasons(sweater, jeans, worn = often, timesWorn = mapOf(1L to 50.0, 2L to 50.0)))
     }
 
     @Test

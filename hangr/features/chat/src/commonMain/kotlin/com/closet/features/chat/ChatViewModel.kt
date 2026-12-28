@@ -115,7 +115,11 @@ class ChatViewModel(
     private suspend fun ChatResponse.toAssistantMessage(): ChatMessage.Assistant = when (this) {
         is ChatResponse.Text -> ChatMessage.Assistant.Text(text)
         is ChatResponse.WithItems -> ChatMessage.Assistant.WithItems(text, lookupItems(itemIds), action)
-        is ChatResponse.WithOutfit -> ChatMessage.Assistant.WithOutfit(text, lookupItems(itemIds), reason, action, date, reasons)
+        is ChatResponse.WithOutfit -> {
+            val items = lookupItems(itemIds)
+            // The reasons are about the whole outfit: none when a piece of it can't be shown.
+            ChatMessage.Assistant.WithOutfit(text, items, reason, action, date, reasons.takeIf { items.size == itemIds.size }.orEmpty())
+        }
         is ChatResponse.WithStat -> ChatMessage.Assistant.WithStat(text, label, value, lookupItems(itemIds))
     }
 
