@@ -1,7 +1,8 @@
 # Lattice
 
 [![CI](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Masked-Kunsiquat/lattice)](https://github.com/Masked-Kunsiquat/lattice/releases/latest)
+[![Lattice release](https://img.shields.io/github/v/release/Masked-Kunsiquat/lattice?filter=!hangr-*&label=Lattice)](https://github.com/Masked-Kunsiquat/lattice/releases/latest)
+[![Hangr release](https://img.shields.io/github/v/release/Masked-Kunsiquat/lattice?filter=hangr-v*&label=Hangr)](https://github.com/Masked-Kunsiquat/lattice/releases?q=hangr-v&expanded=true)
 [![Docs](https://img.shields.io/badge/docs-user%20guide-blue)](https://masked-kunsiquat.github.io/lattice/)
 [![CodeQL](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/github-code-scanning/codeql)
 [![AI security scan](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/github-code-scanning/ai-scan/badge.svg?branch=main)](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/github-code-scanning/ai-scan)

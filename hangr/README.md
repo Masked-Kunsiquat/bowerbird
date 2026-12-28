@@ -1,5 +1,7 @@
 # Hangr
 
+[![Hangr release](https://img.shields.io/github/v/release/Masked-Kunsiquat/lattice?filter=hangr-v*&label=Hangr)](https://github.com/Masked-Kunsiquat/lattice/releases?q=hangr-v&expanded=true)
+
 A native Android personal digital wardrobe app. Built with Kotlin and Jetpack Compose, emphasizing a local-first, privacy-focused experience.
 
 ## Features
