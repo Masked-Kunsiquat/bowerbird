@@ -184,6 +184,7 @@ fun RecommendationScreen(
                 is RecommendationUiState.WeatherSheet -> {
                     WeatherSheet(
                         prefill = state.prefill,
+                        unit = state.unit,
                         onConfirm = viewModel::onWeatherConfirmed,
                         onSkip = viewModel::onWeatherSkipped,
                         onDismiss = viewModel::onDismiss,

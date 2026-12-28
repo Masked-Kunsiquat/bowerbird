@@ -30,6 +30,7 @@ val recommendationsModule = module {
             engine = get(),
             scorer = get(),
             weatherRepository = get(),
+            weatherPrefsRepo = get(),
             outfitRepository = get(),
             lookupRepository = get(),
             imagePathResolver = get(),

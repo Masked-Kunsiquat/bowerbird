@@ -1,8 +1,11 @@
 package com.closet.features.recommendations
 
+import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.time.FixedAppClock
+import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -27,6 +30,7 @@ class RecommendationViewModelImageTest {
             engine = mockk(relaxed = true),
             scorer = mockk(relaxed = true),
             weatherRepository = mockk(relaxed = true),
+            weatherPrefsRepo = mockk { every { getTemperatureUnit() } returns flowOf(TemperatureUnit.Fahrenheit) },
             outfitRepository = mockk(relaxed = true),
             lookupRepository = mockk(relaxed = true),
             imagePathResolver = ImagePathResolver { "/root/$it" },

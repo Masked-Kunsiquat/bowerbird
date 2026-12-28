@@ -1,5 +1,6 @@
 package com.closet.features.recommendations
 
+import com.closet.core.data.model.TemperatureUnit
 import com.closet.features.recommendations.engine.OutfitCombo
 import com.closet.features.recommendations.model.RelaxationNote
 import com.closet.features.recommendations.model.WeatherConditions
@@ -33,10 +34,12 @@ sealed interface RecommendationUiState {
      * @property prefill Weather pre-populated from the WeatherRepository cache,
      *   or null if no cached forecast is available. The UI shows a "Pulled from
      *   location data" chip when this is non-null.
+     * @property unit The unit the user reads and types temperatures in. [prefill] stays in °C.
      */
     data class WeatherSheet(
         val occasionId: Long?,
-        val prefill: WeatherConditions?
+        val prefill: WeatherConditions?,
+        val unit: TemperatureUnit = TemperatureUnit.Celsius,
     ) : RecommendationUiState
 
     /** Engine pipeline is running. No user interaction expected in this state. */
