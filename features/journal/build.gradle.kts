@@ -46,9 +46,9 @@ kotlin {
             implementation(libs.jetbrains.navigationevent.compose)
             implementation(libs.kermit)
 
-            implementation(project(":core:ai"))
-            implementation(project(":core:data"))
-            implementation(project(":core:ui"))
+            implementation(project(":lattice:core:ai"))
+            implementation(project(":lattice:core:data"))
+            implementation(project(":lattice:core:ui"))
 
             implementation(libs.compose.mp.runtime)
             implementation(libs.compose.mp.foundation)

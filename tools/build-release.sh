@@ -27,7 +27,7 @@ JKS="$TMP_DIR/release.jks"
 op read "$KEYSTORE_REF" --out-file "$JKS" --force >/dev/null
 
 KEYSTORE_FILE_PATH="$JKS" op run --env-file=.env.build -- bash \
-  ./gradlew --max-workers=1 --no-parallel :app:assembleRelease
+  ./gradlew --max-workers=1 --no-parallel :lattice:app:assembleRelease
 
 APK="$(ls -t app/build/outputs/lattice/lattice-*.apk | head -1)"
 APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"

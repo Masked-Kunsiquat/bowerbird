@@ -7,10 +7,6 @@ plugins {
     alias(libs.plugins.android.lint)
 }
 
-// This module is in two Gradle builds, Lattice's and hangr's: each keeps its output to itself. What
-// it names from `libs` has to be in both version catalogs.
-layout.buildDirectory = rootProject.layout.buildDirectory.dir("nano-lab")
-
 // Runs rounds of invented examples against Nano on a phone, for tools/nano. Debug builds only: an app
 // takes it with debugImplementation, so no release contains it or the alpha library it uses.
 kotlin {

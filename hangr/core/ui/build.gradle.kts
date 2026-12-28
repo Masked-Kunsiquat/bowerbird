@@ -42,7 +42,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core:data"))
+            implementation(project(":hangr:core:data"))
 
             implementation(libs.compose.mp.runtime)
             implementation(libs.compose.mp.foundation)

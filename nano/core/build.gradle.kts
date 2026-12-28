@@ -7,10 +7,6 @@ plugins {
     alias(libs.plugins.android.lint)
 }
 
-// This module is in two Gradle builds, Lattice's and hangr's: each keeps its output to itself. What
-// it names from `libs` has to be in both version catalogs.
-layout.buildDirectory = rootProject.layout.buildDirectory.dir("nano-core")
-
 // What an app needs to know about Gemini Nano, in plain Kotlin: no Google library, no journal, no wardrobe.
 kotlin {
     android {

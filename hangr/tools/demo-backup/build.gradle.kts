@@ -24,7 +24,7 @@ application {
 
 dependencies {
     // The real Room database, DAOs and repositories (resolves core/data's jvm() target).
-    implementation(project(":core:data"))
+    implementation(project(":hangr:core:data"))
     // core/data keeps these as `implementation`, so the tool declares what it calls directly.
     implementation(libs.room.runtime)
     implementation(libs.sqlite.bundled)
@@ -38,8 +38,7 @@ dependencies {
 
 tasks.test {
     // BackupWriterTest pins the manifest field names against the app's BackupManifest source.
-    systemProperty(
-        "closet.backupManifestSource",
-        rootProject.file("app/src/main/kotlin/com/closet/backup/BackupManifest.kt").absolutePath,
-    )
+    val manifest = rootProject.file("hangr/app/src/main/kotlin/com/closet/backup/BackupManifest.kt")
+    inputs.file(manifest).withPropertyName("backupManifest").withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("closet.backupManifestSource", manifest.absolutePath)
 }

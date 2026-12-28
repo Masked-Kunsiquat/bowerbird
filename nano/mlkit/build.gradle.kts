@@ -7,10 +7,6 @@ plugins {
     alias(libs.plugins.android.lint)
 }
 
-// This module is in two Gradle builds, Lattice's and hangr's: each keeps its output to itself. What
-// it names from `libs` has to be in both version catalogs.
-layout.buildDirectory = rootProject.layout.buildDirectory.dir("nano-mlkit")
-
 // The half that knows Google's library. Android only, and never a dependency of hangr's foss flavor.
 kotlin {
     android {

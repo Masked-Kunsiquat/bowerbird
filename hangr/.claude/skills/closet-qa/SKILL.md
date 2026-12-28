@@ -53,7 +53,7 @@ Think about what breaks. Not just happy path — the weird states, empty data, f
 ## Database / Migrations
 - [ ] Migrations run in order on fresh install via Room's `addMigrations()`
 - [ ] Every new migration drops `one_ootd_per_day` index unconditionally at the top
-- [ ] Migration tests pass: `./gradlew connectedAndroidTest` before any schema PR
+- [ ] Migration tests pass: `./gradlew -p hangr connectedAndroidTest` before any schema PR
 - [ ] Seeds don't duplicate rows on re-run (`INSERT OR IGNORE` in `DatabaseSeeder`)
 - [ ] OOTD partial index created in `onOpen()`, not `onCreate()` or a migration
 

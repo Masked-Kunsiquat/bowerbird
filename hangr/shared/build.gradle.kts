@@ -49,14 +49,14 @@ kotlin {
             // Navigation (JetBrains; common toRoute)
             implementation(libs.jetbrains.navigation.compose)
 
-            implementation(project(":core:data"))
-            implementation(project(":core:ui"))
-            implementation(project(":features:wardrobe"))
-            implementation(project(":features:outfits"))
-            implementation(project(":features:stats"))
-            implementation(project(":features:settings"))
-            implementation(project(":features:recommendations"))
-            implementation(project(":features:chat"))
+            implementation(project(":hangr:core:data"))
+            implementation(project(":hangr:core:ui"))
+            implementation(project(":hangr:features:wardrobe"))
+            implementation(project(":hangr:features:outfits"))
+            implementation(project(":hangr:features:stats"))
+            implementation(project(":hangr:features:settings"))
+            implementation(project(":hangr:features:recommendations"))
+            implementation(project(":hangr:features:chat"))
 
             implementation(libs.compose.mp.runtime)
             implementation(libs.compose.mp.foundation)
@@ -80,7 +80,7 @@ kotlin {
     }
 }
 
-apply(from = rootProject.file("gradle/skiko-jvm-test-runtime.gradle.kts"))
+apply(from = rootProject.file("hangr/gradle/skiko-jvm-test-runtime.gradle.kts"))
 
 compose.resources {
     packageOfResClass = "com.closet.shared.resources"

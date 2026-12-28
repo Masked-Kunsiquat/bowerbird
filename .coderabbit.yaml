@@ -31,7 +31,7 @@ reviews:
         - Copy that claims causation ("causes", "makes you").
     - path: "hangr/**"
       instructions: |
-        hangr is a separate app, a wardrobe tracker, with its own Gradle build, rules (hangr/CLAUDE.md) and data.
+        hangr is a separate app, a wardrobe tracker, with its own rules (hangr/CLAUDE.md) and data.
         Lattice's rules do not apply to it: it uses the network, for weather and optional cloud AI.
         Flag reading the clock directly instead of through its AppClock, and anything that would stop an update
         from installing over an existing app and keeping its data (application id, signing, a Room schema change

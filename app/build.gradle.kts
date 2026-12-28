@@ -157,15 +157,15 @@ dependencies {
             because("ML Kit brings Guava 32.0.0-jre, which has GHSA-xxph-c9ww-hj94; 33.7.2-android fixes it")
         }
     }
-    implementation(project(":core:ai"))
+    implementation(project(":lattice:core:ai"))
     implementation(project(":nano:mlkit"))
-    implementation(project(":core:data"))
-    implementation(project(":core:ui"))
-    implementation(project(":features:journal"))
-    implementation(project(":features:insights"))
-    implementation(project(":features:people"))
-    implementation(project(":features:settings"))
-    implementation(project(":shared"))
+    implementation(project(":lattice:core:data"))
+    implementation(project(":lattice:core:ui"))
+    implementation(project(":lattice:features:journal"))
+    implementation(project(":lattice:features:insights"))
+    implementation(project(":lattice:features:people"))
+    implementation(project(":lattice:features:settings"))
+    implementation(project(":lattice:shared"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -189,7 +189,7 @@ dependencies {
     ksp(libs.mlkit.genai.schema.compiler)
 
     // Debug builds only: the sample-data seeder (debug/DebugModules.kt). Release never contains it.
-    debugImplementation(project(":core:sample"))
+    debugImplementation(project(":lattice:core:sample"))
     // Debug builds only: rounds of invented entries against Nano (tools/nano).
     debugImplementation(project(":nano:lab"))
 

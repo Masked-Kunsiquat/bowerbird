@@ -40,11 +40,11 @@ dependencies {
             because("ML Kit brings Guava 32.0.0-jre, which has GHSA-xxph-c9ww-hj94; fixed since 33.7.2-android")
         }
     }
-    implementation(project(":core:data"))
+    implementation(project(":hangr:core:data"))
     implementation(project(":nano:mlkit"))
-    implementation(project(":features:chat"))
-    implementation(project(":features:recommendations"))
-    implementation(project(":features:wardrobe"))
+    implementation(project(":hangr:features:chat"))
+    implementation(project(":hangr:features:recommendations"))
+    implementation(project(":hangr:features:wardrobe"))
 
     // Koin
     implementation(platform(libs.koin.bom))
@@ -71,7 +71,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
 
     // Unit tests
-    testImplementation(project(":core:ui"))
+    testImplementation(project(":hangr:core:ui"))
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
     testImplementation(platform(libs.koin.bom))

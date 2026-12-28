@@ -1,6 +1,6 @@
 name: hangr
 
-# hangr's checks, from its own Gradle build in hangr/: unit tests, lint, debug builds of both
+# hangr's checks: unit tests, lint, debug builds of both
 # flavors, the clock rule and the iOS compile. The `hangr` job stands for all of them. They run
 # when hangr changed (changes.yml); device tests stay manual (see hangr/CLAUDE.md).
 on:
@@ -41,23 +41,19 @@ jobs:
       matrix:
         include:
           - name: test
-            tasks: test :core:data:jvmTest :features:recommendations:scoreboard
+            tasks: -p hangr test scoreboard
             reports: |
               hangr/**/build/reports/tests/
-              hangr/build/nano-*/reports/tests/
+              nano/**/build/reports/tests/
               hangr/**/build/reports/scoreboard/
           - name: lint
-            tasks: lint
+            tasks: -p hangr lint
             reports: |
               hangr/**/build/reports/lint-results-*.html
-              hangr/build/nano-*/reports/lint-results-*.html
+              nano/**/build/reports/lint-results-*.html
           - name: build
-            tasks: assembleFullDebug assembleFossDebug
-            reports: hangr/build/reports/problems/
-
-    defaults:
-      run:
-        working-directory: hangr
+            tasks: :hangr:app:assembleFullDebug :hangr:app:assembleFossDebug
+            reports: build/reports/problems/
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -86,7 +82,7 @@ jobs:
           set -euo pipefail
           AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
           for flavor in full foss; do
-            "$AAPT2" dump xmltree --file AndroidManifest.xml "app/build/outputs/apk/$flavor/debug/app-$flavor-debug.apk" > "$RUNNER_TEMP/$flavor.txt"
+            "$AAPT2" dump xmltree --file AndroidManifest.xml "hangr/app/build/outputs/apk/$flavor/debug/app-$flavor-debug.apk" > "$RUNNER_TEMP/$flavor.txt"
             grep -q 'com.closet.MainActivity' "$RUNNER_TEMP/$flavor.txt"
             if grep -iE '"backend:|CctBackendFactory|firebase\.analytics|firebase\.crashlytics|android\.gms\.measurement' "$RUNNER_TEMP/$flavor.txt"; then
               echo "::error::The $flavor APK can send usage reports: see hangr/app/src/full/AndroidManifest.xml"
@@ -148,10 +144,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
-    defaults:
-      run:
-        working-directory: hangr
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -168,7 +160,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.konan
-          key: hangr-konan-${{ runner.os }}-${{ hashFiles('hangr/gradle/libs.versions.toml') }}
+          key: hangr-konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: |
             hangr-konan-${{ runner.os }}-
 
@@ -178,7 +170,7 @@ jobs:
       - name: Compile KMP modules for iOS
         run: |
           set -o pipefail
-          ./gradlew iosCompileCheck --stacktrace --console=plain \
+          ./gradlew -p hangr iosCompileCheck --stacktrace --console=plain \
             -Pkotlin.native.enableKlibsCrossCompilation=true | tee "$RUNNER_TEMP/ios.log"
           if grep -E "Task :.*:compile(Test)?KotlinIos[A-Za-z0-9]* SKIPPED" "$RUNNER_TEMP/ios.log"; then
             echo "::error::iOS compile tasks were skipped (cross-compilation not active)."
