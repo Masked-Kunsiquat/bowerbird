@@ -11,7 +11,7 @@ A bowerbird collects what it likes and arranges it with care. Each app here does
 
 Security, all apps: [![CodeQL](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/github-code-scanning/codeql)
 
-They are separate apps, each with its own data, version and releases. Lattice never uses the internet. Hangr uses it for the weather, a cloud AI if you set one up, and, in its `full` version, to download Google's on-device models.
+They are separate apps, each with its own data, version and releases. Lattice asks for no internet permission at all. Hangr uses it for the weather, a cloud AI if you set one up, and, in its `full` version, to download Google's on-device models.
 
 ## What's where
 

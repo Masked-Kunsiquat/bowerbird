@@ -33,11 +33,12 @@ Lattice is in the folder `lattice/`:
 | `core/data` | Database, repositories, backup, search, insights, Daylio import |
 | `core/ui` | Theme and shared components |
 | `core/ai` | What suggestions ask, and how answers are checked |
-| `shared/nano`, at the root | Finding and setting up Gemini Nano, shared with [Hangr](https://github.com/Masked-Kunsiquat/lattice/tree/main/hangr) |
 | `core/sample` | The invented journal, in debug builds only |
 | `features/*` | `journal`, `people`, `insights`, `settings` |
 
 Features don't depend on each other. `shared` joins them.
+
+Beside `lattice/`, the folder `shared/nano` finds and sets up Gemini Nano, for Lattice and for [Hangr](https://github.com/Masked-Kunsiquat/lattice/tree/main/hangr).
 
 ## Rules that shape the code
 

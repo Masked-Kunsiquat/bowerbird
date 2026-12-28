@@ -11,7 +11,7 @@ reviews:
     - "!.idea/**"
     - "!.superpowers/**"
   path_instructions:
-    - path: "{app,architecture,core,features,shared}/**/*.kt"
+    - path: "lattice/**/*.kt"
       instructions: |
         Lattice is a local-first, encrypted Android journal (Kotlin Multiplatform, Compose
         Multiplatform, Room KMP, Koin without annotations, Kermit). Flag any of these:
@@ -29,6 +29,10 @@ reviews:
         - Logging the database passphrase, key bytes or journal text.
         - Any network access, analytics or INTERNET permission.
         - Copy that claims causation ("causes", "makes you").
+    - path: "shared/**"
+      instructions: |
+        Code both apps use, Lattice and hangr. It knows neither: flag any import of com.lattice or com.closet, any text
+        shown to a person (it reports codes, and each app words them), and any network access of its own.
     - path: "hangr/**"
       instructions: |
         hangr is a separate app, a wardrobe tracker, with its own rules (hangr/CLAUDE.md) and data.
