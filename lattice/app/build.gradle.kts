@@ -158,7 +158,7 @@ dependencies {
         }
     }
     implementation(project(":lattice:core:ai"))
-    implementation(project(":nano:mlkit"))
+    implementation(project(":shared:nano:mlkit"))
     implementation(project(":lattice:core:data"))
     implementation(project(":lattice:core:ui"))
     implementation(project(":lattice:features:journal"))
@@ -191,7 +191,7 @@ dependencies {
     // Debug builds only: the sample-data seeder (debug/DebugModules.kt). Release never contains it.
     debugImplementation(project(":lattice:core:sample"))
     // Debug builds only: rounds of invented entries against Nano (tools/nano).
-    debugImplementation(project(":nano:lab"))
+    debugImplementation(project(":shared:nano:lab"))
 
     testImplementation(libs.junit)
     testImplementation(platform(libs.koin.bom))

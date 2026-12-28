@@ -24,6 +24,8 @@ It refuses if the journal already has entries or people.
 
 ## Where things are
 
+Lattice is in the folder `lattice/`:
+
 | Module | Holds |
 |---|---|
 | `app` | The Android app: start-up, background work, notifications, suggestions with ML Kit |
@@ -31,11 +33,12 @@ It refuses if the journal already has entries or people.
 | `core/data` | Database, repositories, backup, search, insights, Daylio import |
 | `core/ui` | Theme and shared components |
 | `core/ai` | What suggestions ask, and how answers are checked |
-| `nano/*` | Finding and setting up Gemini Nano, shared with [Hangr](https://github.com/Masked-Kunsiquat/lattice/tree/main/hangr) |
 | `core/sample` | The invented journal, in debug builds only |
 | `features/*` | `journal`, `people`, `insights`, `settings` |
 
 Features don't depend on each other. `shared` joins them.
+
+Beside `lattice/`, the folder `shared/nano` finds and sets up Gemini Nano, for Lattice and for [Hangr](https://github.com/Masked-Kunsiquat/lattice/tree/main/hangr).
 
 ## Rules that shape the code
 
@@ -49,7 +52,7 @@ Features don't depend on each other. `shared` joins them.
 
 - [`CLAUDE.md`](https://github.com/Masked-Kunsiquat/lattice/blob/main/CLAUDE.md): the rules and the build, with a file per topic in [`.claude/rules`](https://github.com/Masked-Kunsiquat/lattice/tree/main/.claude/rules) on how each part works, in detail.
 - [Design specs](https://github.com/Masked-Kunsiquat/lattice/tree/main/docs/superpowers/specs) and [plans](https://github.com/Masked-Kunsiquat/lattice/tree/main/docs/superpowers/plans): why features are the way they are.
-- [Changelog](https://github.com/Masked-Kunsiquat/lattice/blob/main/CHANGELOG.md) and [open issues](https://github.com/Masked-Kunsiquat/lattice/issues).
+- [Changelog](https://github.com/Masked-Kunsiquat/lattice/blob/main/lattice/CHANGELOG.md) and [open issues](https://github.com/Masked-Kunsiquat/lattice/issues).
 
 ## These docs
 

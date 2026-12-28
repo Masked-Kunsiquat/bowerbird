@@ -118,14 +118,13 @@ kover {
 // Not Hangr's yet (#324).
 spotless {
     kotlin {
-        target("*/src/**/*.kt", "*/*/src/**/*.kt")
+        target("lattice/*/src/**/*.kt", "lattice/*/*/src/**/*.kt", "shared/*/*/src/**/*.kt")
         // Written by tools/gen_index_chars.py, never by hand.
-        targetExclude("**/build/**", "**/IndexChars.kt", "hangr/**")
+        targetExclude("**/build/**", "**/IndexChars.kt")
         ktlint(libs.versions.ktlint.get())
     }
     kotlinGradle {
-        target("*.gradle.kts", "*/*.gradle.kts", "*/*/*.gradle.kts")
-        targetExclude("hangr/**")
+        target("*.gradle.kts", "lattice/*.gradle.kts", "lattice/*/*.gradle.kts", "lattice/*/*/*.gradle.kts", "shared/*/*/*.gradle.kts")
         ktlint(libs.versions.ktlint.get())
     }
 }

@@ -1,10 +1,10 @@
 ---
 paths:
-  - "core/ai/**"
-  - "nano/**"
+  - "lattice/core/ai/**"
+  - "shared/nano/**"
   - "tools/nano/**"
-  - "app/**/ai/**"
-  - "features/settings/**/*Suggest*"
+  - "lattice/app/**/ai/**"
+  - "lattice/features/settings/**/*Suggest*"
 ---
 
 # Suggestions (Gemini Nano)

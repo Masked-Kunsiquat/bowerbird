@@ -1,7 +1,7 @@
 ---
 paths:
-  - "core/sample/**"
-  - "app/src/debug/**"
+  - "lattice/core/sample/**"
+  - "lattice/app/src/debug/**"
 ---
 
 # Sample data (debug)

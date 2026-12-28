@@ -10,6 +10,8 @@ The Gradle root is the repo root. Package root `com.lattice`; applicationId `com
 
 ## Modules
 
+Lattice is in the folder `lattice/`: in this file and in `.claude/rules/`, `core/data` means `lattice/core/data`, and so on. `shared/nano/` is at the root.
+
 ```
 app/          Android start-up: LatticeApp (startKoin), MainActivity (reads the stored mood face style in the wait that opens the database and hands it to `App(initialMoodFaces)`), appearance/AppearanceStore (`AppearanceSettings`: the mood face style and the people sort, DataStore `appearance`, not exported), di/AppKoinModule (allModules; binds settings' optional `AppInfo` from `BuildConfig.VERSION_NAME`)
 shared/       KMP/CMP root: App()
@@ -21,17 +23,17 @@ core/ui/      KMP/CMP: LatticeTheme, the shared components, icons, text and date
 features/journal/  KMP/CMP: the timeline and its composer, search, the entry form and read view (journal.md)
 features/insights/ KMP/CMP: InsightsDestination (tab): span and metric pickers, the "tends to go with" rows (RowCard, a tracker row opens search on its "with" side), MoodCalendar, TrendChart; InsightsViewModel, insightsModule
 features/people/   KMP/CMP: the people list and picker, the person page, labels and categories, Today (people.md)
-nano/core/    KMP, also in Hangr: whether the phone has Gemini Nano, setting it up, and why it failed (codes only; package `shared.nano`)
-nano/mlkit/   Android only, also in Hangr: the same with Google's library (`MlKitNanoInitializer`, `GenAiErrors`)
-nano/lab/     Android only, also in Hangr, debug builds only: runs a round of invented examples against Nano, started by adb (tools/nano/README.md)
+shared/nano/core/   KMP, also in Hangr: whether the phone has Gemini Nano, setting it up, and why it failed (codes only; package `shared.nano`)
+shared/nano/mlkit/  Android only, also in Hangr: the same with Google's library (`MlKitNanoInitializer`, `GenAiErrors`)
+shared/nano/lab/    Android only, also in Hangr, debug builds only: runs a round of invented examples against Nano, started by adb (tools/nano/README.md)
 features/settings/ KMP/CMP: Settings and its pages: mood faces, tracker board, reminders, suggestions, Backup & restore, Daylio import, licenses (settings.md)
 ```
 
-Every module but `app`, `architecture`, `nano/mlkit` and `nano/lab` (Android only) targets `android`, `jvm`, `iosArm64` and `iosSimulatorArm64`. Each has a `test` lifecycle task that runs `testAndroidHostTest` and `jvmTest`, so `./gradlew -p lattice test` covers them. The "Check in" launcher shortcut (`res/xml/shortcuts.xml`, action `com.lattice.shortcut.CHECK_IN`) is routed by `MainActivity` into `App(pendingShortcut)`.
+Every module but `app`, `architecture`, `shared/nano/mlkit` and `shared/nano/lab` (Android only) targets `android`, `jvm`, `iosArm64` and `iosSimulatorArm64`. Each has a `test` lifecycle task that runs `testAndroidHostTest` and `jvmTest`, so `./gradlew -p lattice test` covers them. The "Check in" launcher shortcut (`res/xml/shortcuts.xml`, action `com.lattice.shortcut.CHECK_IN`) is routed by `MainActivity` into `App(pendingShortcut)`.
 
 ## Hangr
 
-Hangr, the wardrobe app, lives in `hangr/` since 2026-12-26 (#234), with its own application id, data, version and `CLAUDE.md`. Both apps are in one Gradle build with one version catalog (#322): Lattice's modules are `:lattice:…` (`:lattice:core:data` is the folder `core/data`), Hangr's are `:hangr:…`, and `./gradlew -p lattice test` or `-p hangr test` runs one app's, with `nano/`. The rest of this file doesn't apply there (it uses the internet), and Lattice's formatter and house rules leave it out. `nano/` is in both apps (#289): it knows neither, and a change there, or to the shared build files, runs both apps' checks. Its checks are `hangr.yml`; its releases are `hangr-v*` tags (`hangr-release.yml`), never marked as the latest release, because the README, the guide and the download button link to that one for Lattice.
+Hangr, the wardrobe app, lives in `hangr/` since 2026-12-26 (#234), with its own application id, data, version and `CLAUDE.md`. Both apps are in one Gradle build with one version catalog (#322): Lattice's modules are `:lattice:…` (`:lattice:core:data` is the folder `lattice/core/data`), Hangr's are `:hangr:…`, and `./gradlew -p lattice test` or `-p hangr test` runs one app's, with `shared/nano/`. The rest of this file doesn't apply there (it uses the internet), and Lattice's formatter and house rules leave it out. `shared/` is for code in both apps, today `shared/nano/` (#289): it knows neither, and a change there, or to the shared build files, runs both apps' checks. Its checks are `hangr.yml`; its releases are `hangr-v*` tags (`hangr-release.yml`), never marked as the latest release, because the README, the guide and the download button link to that one for Lattice.
 
 ## Where the details are
 
@@ -65,7 +67,7 @@ Releases are signed with the same key as Hangr (alias `hangr`): the planned cros
 CI runs the full verification: open a **draft** PR and mark it ready when CI is green (the machine here has 16 GB, and CI is faster). Locally, run the affected modules' tests, and `:lattice:core:data:assembleAndroidDeviceTest` when device tests change (CI does not compile them). The full list, for a run without CI:
 
 ```bash
-./gradlew -p lattice :spotlessCheck test lint assembleDebug :lattice:core:ai:compileCommonMainKotlinMetadata :lattice:core:data:compileCommonMainKotlinMetadata :lattice:core:sample:compileCommonMainKotlinMetadata :lattice:core:ui:compileCommonMainKotlinMetadata :lattice:features:insights:compileCommonMainKotlinMetadata :lattice:features:journal:compileCommonMainKotlinMetadata :lattice:features:people:compileCommonMainKotlinMetadata :lattice:features:settings:compileCommonMainKotlinMetadata :nano:core:compileCommonMainKotlinMetadata :lattice:shared:compileCommonMainKotlinMetadata
+./gradlew -p lattice :spotlessCheck test lint assembleDebug :lattice:core:ai:compileCommonMainKotlinMetadata :lattice:core:data:compileCommonMainKotlinMetadata :lattice:core:sample:compileCommonMainKotlinMetadata :lattice:core:ui:compileCommonMainKotlinMetadata :lattice:features:insights:compileCommonMainKotlinMetadata :lattice:features:journal:compileCommonMainKotlinMetadata :lattice:features:people:compileCommonMainKotlinMetadata :lattice:features:settings:compileCommonMainKotlinMetadata :shared:nano:core:compileCommonMainKotlinMetadata :lattice:shared:compileCommonMainKotlinMetadata
 ```
 
 Then check that the debug APK requests no network permission (no output and exit 0 expected; it fails if the APK or aapt2 is missing; CI's `build` job runs the same check; the subshell keeps `set -e` out of your shell):
@@ -73,7 +75,7 @@ Then check that the debug APK requests no network permission (no output and exit
 ```bash
 (
   set -euo pipefail
-  APK=app/build/outputs/apk/debug/app-debug.apk
+  APK=lattice/app/build/outputs/apk/debug/app-debug.apk
   test -f "$APK"
   AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
   PERMS=$("$AAPT2" dump permissions "$APK")
@@ -90,7 +92,7 @@ Test rules and anything that could lose or expose data thoroughly. For a screen,
 
 Coverage (#75) is a report, never a gate: Kover (applied to every KMP module from the root `build.gradle.kts`, with generated code and the test fixtures excluded) merges the JVM tests into `./gradlew :koverHtmlReport :koverXmlReport` (`build/reports/kover/`), and `python -I tools/coverage_summary.py build/reports/kover/report.xml` prints the per-module table. CI's `test` job writes that table to the run summary and uploads the report as the `coverage` artifact. Add no verify rules or thresholds.
 
-CI runs only the checks of the app a PR changes: `tools/changed_apps.sh` decides (`hangr/` is Hangr's, `nano/` and the Gradle build files both, everything else Lattice's), and a push to `main` checks both. The required checks `android`, `ios-compile` and `hangr` always report, so never put a path filter on their workflows.
+CI runs only the checks of the app a PR changes: `tools/changed_apps.sh` decides (`hangr/` is Hangr's, `shared/` and the Gradle build files both, everything else Lattice's), and a push to `main` checks both. The required checks `android`, `ios-compile` and `hangr` always report, so never put a path filter on their workflows.
 
 CI (`ci.yml`) also runs Kover's report; `ios-compile.yml` runs `iosCompileCheck` (add `-Pkotlin.native.enableKlibsCrossCompilation=true` locally). A new module is added to the list above.
 
@@ -101,7 +103,7 @@ Screens share one look through `core/ui`; build new screens from it, never by co
 - **Yes/no confirmations** (every destructive action) use `ConfirmDialog`: its buttons are tagged `confirm-delete` and `confirm-cancel`, and "Cancel" is the default `dismissText`. Dialogs that hold a form or a picker stay their own `AlertDialog`.
 - **A list with nothing to show** uses `EmptyState(text)`.
 - **Colors and type** come from `MaterialTheme` (`LatticeTheme`), never literal colors (the black and white around a full-screen photo or its crop are the exception). New code spaces with `Spacing` (`screen`, `item`, `tight`) instead of literal dp.
-- **Icons** come from `LatticeIcons` (core/ui `icons/`): Material Symbols Rounded XML vectors in core/ui's `composeResources/drawable` (Apache 2.0, `core/ui/MATERIAL_SYMBOLS_NOTICE.md`). Add one with `python -I tools/fetch_icons.py core/ui/src/commonMain/composeResources/drawable <name>[:fill]`, which refuses anything but a plain icon name, sets `fillColor` to `#000000` and drops `tint` (a color or attr reference crashes on Android); then add its `LatticeIcons` getter and its entry and file count in `LatticeIconsTest` (which checks every file, and `noControlIsAGlyph` fails on a control drawn as a bare symbol: a symbol-only `Text("…")` literal or a string resource starting with one). An icon-only button has a content description; an icon beside text that says it is decorative. "+ text" buttons use `AddButton` (an add chip takes the icon as `leadingIcon`). Trackers stay emoji (content); mood faces are drawn by core/ui's `MoodFace` and never as an emoji outside its Emoji style. No icon font or `material-icons-extended`.
+- **Icons** come from `LatticeIcons` (core/ui `icons/`): Material Symbols Rounded XML vectors in core/ui's `composeResources/drawable` (Apache 2.0, `core/ui/MATERIAL_SYMBOLS_NOTICE.md`). Add one with `python -I tools/fetch_icons.py lattice/core/ui/src/commonMain/composeResources/drawable <name>[:fill]`, which refuses anything but a plain icon name, sets `fillColor` to `#000000` and drops `tint` (a color or attr reference crashes on Android); then add its `LatticeIcons` getter and its entry and file count in `LatticeIconsTest` (which checks every file, and `noControlIsAGlyph` fails on a control drawn as a bare symbol: a symbol-only `Text("…")` literal or a string resource starting with one). An icon-only button has a content description; an icon beside text that says it is decorative. "+ text" buttons use `AddButton` (an add chip takes the icon as `leadingIcon`). Trackers stay emoji (content); mood faces are drawn by core/ui's `MoodFace` and never as an emoji outside its Emoji style. No icon font or `material-icons-extended`.
 - **Screen text** lives in each module's `src/commonMain/composeResources/values/strings.xml` (Compose resources, `androidResources { enable = true }`; an internal `Res` in `com.lattice.<module>.resources`), read with `stringResource` / `pluralStringResource` (a count uses `<plurals>`, never an `if` on 1); the Android-only app uses `res/values/strings.xml`. Text in a `semantics {}` block is read in the composable first. Messages a view model produces are `UiText` (`core/ui/.../text`: `Res`, `Plural`, `Raw` for an exception's own technical text; an argument may be a `UiText`), resolved by the screen with `text()` (or `resolve()` outside composition); never put one in a `SavedStateHandle`. The data layer reports refusals as codes: `BackupProblem`, `BackupPart` and `DaylioProblem`, worded in settings (`settings/text/ProblemText.kt`, `reasonText` looks through the cause chain), and `InputProblem` (`AppError.ValidationError.Refused`, from every repository, `DateMath.dateProblem` and `PhotoStore`), worded in core/ui (`InputProblem.text()`; `refusalText(fallback)` looks through the cause chain with core/data's `findCause`). No refusal in the data layer carries English text; a technical error keeps its own, shown as `Raw`. `nano/core` reports codes too: `OnDeviceAiException.Reason`, worded by journal (`journal/text/AiText.kt`), and `NanoSetupProblem`, worded by settings (`settings/text/SetupText.kt`). Tests compare English through `english()`. Compose resources do not unescape `%%`: write a single `%`. Dates and times are formatted in code, only by core/ui's `text/Dates.kt`.
 
 When a second screen needs the same piece (a row, a chip, a picker), move it into `core/ui` rather than copying it.

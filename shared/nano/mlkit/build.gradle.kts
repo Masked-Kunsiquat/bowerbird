@@ -7,9 +7,10 @@ plugins {
     alias(libs.plugins.android.lint)
 }
 
+// The half that knows Google's library. Android only, and never a dependency of hangr's foss flavor.
 kotlin {
     android {
-        namespace = "com.lattice.core.ai"
+        namespace = "shared.nano.mlkit"
         compileSdk {
             version = release(libs.versions.compileSdk.get().toInt()) {
                 minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
@@ -24,24 +25,25 @@ kotlin {
         }
     }
 
-    jvm {
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_17)
+    sourceSets {
+        androidMain.dependencies {
+            api(project(":shared:nano:core"))
+            api(libs.mlkit.genai.prompt)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kermit)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit)
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
+}
 
-    iosArm64()
-    iosSimulatorArm64()
-
-    sourceSets {
-        commonMain.dependencies {
-            // api: DetailSuggester's failures are its OnDeviceAiException.
-            api(project(":nano:core"))
-            implementation(libs.kotlinx.coroutines.core)
-        }
-        commonTest.dependencies {
-            implementation(kotlin("test"))
-            implementation(libs.kotlinx.coroutines.test)
+// The apps pin it for what they ship; this is for this module's own tests and lint.
+dependencies {
+    constraints {
+        add("androidMainImplementation", libs.guava) {
+            because("ML Kit brings Guava 32.0.0-jre, which has GHSA-xxph-c9ww-hj94; fixed since 33.7.2-android")
         }
     }
 }

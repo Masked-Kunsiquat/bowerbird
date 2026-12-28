@@ -41,7 +41,7 @@ dependencies {
         }
     }
     implementation(project(":hangr:core:data"))
-    implementation(project(":nano:mlkit"))
+    implementation(project(":shared:nano:mlkit"))
     implementation(project(":hangr:features:chat"))
     implementation(project(":hangr:features:recommendations"))
     implementation(project(":hangr:features:wardrobe"))

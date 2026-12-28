@@ -1,7 +1,7 @@
 ---
 paths:
-  - "app/**/reminders/**"
-  - "features/settings/**/*Reminder*"
+  - "lattice/app/**/reminders/**"
+  - "lattice/features/settings/**/*Reminder*"
 ---
 
 # Reminders

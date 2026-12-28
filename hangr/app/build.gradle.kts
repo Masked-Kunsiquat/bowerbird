@@ -157,7 +157,7 @@ dependencies {
     // GMS / ML Kit implementations — full flavor only; the only GMS scoping in the build.
     "fullImplementation"(project(":hangr:platform:gms"))
     // Debug builds of the full flavor only: rounds of invented questions against Nano (tools/nano).
-    "fullDebugImplementation"(project(":nano:lab"))
+    "fullDebugImplementation"(project(":shared:nano:lab"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

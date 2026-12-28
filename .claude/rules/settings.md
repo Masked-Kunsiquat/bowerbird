@@ -1,6 +1,6 @@
 ---
 paths:
-  - "features/settings/**"
+  - "lattice/features/settings/**"
 ---
 
 # features/settings: the settings screens

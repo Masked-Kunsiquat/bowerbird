@@ -1,10 +1,10 @@
 ---
 paths:
-  - "core/data/**/backup/**"
-  - "core/data/**/db/**"
-  - "core/data/**/photos/**"
-  - "features/settings/**/Data*.kt"
-  - "app/**/data/**"
+  - "lattice/core/data/**/backup/**"
+  - "lattice/core/data/**/db/**"
+  - "lattice/core/data/**/photos/**"
+  - "lattice/features/settings/**/Data*.kt"
+  - "lattice/app/**/data/**"
 ---
 
 # Export and import

@@ -10,11 +10,15 @@ dependencies {
 
 tasks.test {
     // The tests read every module's source, so a change to any of it runs them again.
-    inputs.files(fileTree(rootDir) { include("*/src/**/*.kt", "*/*/src/**/*.kt") })
+    inputs.files(fileTree(rootDir) { include("lattice/*/src/**/*.kt", "lattice/*/*/src/**/*.kt", "shared/*/*/src/**/*.kt") })
         .withPropertyName("sources")
         .withPathSensitivity(PathSensitivity.RELATIVE)
     // ...and what people read (everythingToReadIsAmerican).
-    inputs.files(fileTree(rootDir) { include("*/src/**/strings.xml", "*/*/src/**/strings.xml", "docs/site/**/*.md", "README.md", "CHANGELOG.md") })
+    inputs.files(
+        fileTree(rootDir) {
+            include("lattice/*/src/**/strings.xml", "lattice/*/*/src/**/strings.xml", "docs/site/**/*.md", "README.md", "lattice/*.md")
+        },
+    )
         .withPropertyName("words")
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }

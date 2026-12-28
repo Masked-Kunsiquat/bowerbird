@@ -1,6 +1,6 @@
 ---
 paths:
-  - "app/aboutlibraries/**"
+  - "lattice/app/aboutlibraries/**"
   - "**/licenses/**"
 ---
 

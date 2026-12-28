@@ -7,10 +7,11 @@ plugins {
     alias(libs.plugins.android.lint)
 }
 
-// The half that knows Google's library. Android only, and never a dependency of hangr's foss flavor.
+// Runs rounds of invented examples against Nano on a phone, for tools/nano. Debug builds only: an app
+// takes it with debugImplementation, so no release contains it or the alpha library it uses.
 kotlin {
     android {
-        namespace = "shared.nano.mlkit"
+        namespace = "shared.nano.lab"
         compileSdk {
             version = release(libs.versions.compileSdk.get().toInt()) {
                 minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
@@ -27,10 +28,11 @@ kotlin {
 
     sourceSets {
         androidMain.dependencies {
-            api(project(":nano:core"))
-            api(libs.mlkit.genai.prompt)
+            implementation(project(":shared:nano:mlkit"))
+            implementation(libs.mlkit.genai.decision)
+            implementation(libs.androidx.activity.compose)
             implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.kermit)
+            api(libs.kotlinx.serialization.json)
         }
         getByName("androidHostTest").dependencies {
             implementation(libs.junit)

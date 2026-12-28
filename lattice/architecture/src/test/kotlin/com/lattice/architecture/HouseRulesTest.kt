@@ -28,8 +28,8 @@ class HouseRulesTest {
 
     /** Without this, a rule over files that were never found would pass. */
     @Test fun everyModuleIsRead() {
-        val modules = listOf("app", "shared") + listOf("ai", "data", "sample", "ui").map { "core/$it" } +
-            listOf("insights", "journal", "people", "settings").map { "features/$it" } + listOf("nano/core", "nano/lab", "nano/mlkit")
+        val modules = listOf("lattice/app", "lattice/shared") + listOf("ai", "data", "sample", "ui").map { "lattice/core/$it" } +
+            listOf("insights", "journal", "people", "settings").map { "lattice/features/$it" } + listOf("core", "lab", "mlkit").map { "shared/nano/$it" }
         assertEquals(emptyList(), modules.filter { m -> files.none { it.place.startsWith("$m/src/") } })
     }
 
@@ -42,7 +42,7 @@ class HouseRulesTest {
     }
 
     /** Repositories the app's screens and workers call. BackupRepository serves only the backup code, which works with exceptions. */
-    private val repositories = files.filter { it.place.startsWith("core/data/src/") }
+    private val repositories = files.filter { it.place.startsWith("lattice/core/data/src/") }
         .flatMap { it.classes() }
         .filter { it.name.endsWith("Repository") && it.name != "BackupRepository" }
 
@@ -98,17 +98,17 @@ class HouseRulesTest {
 
     @Test fun theAiContractsUseNoAndroidAndNoCompose() = assertNone(
         "core/ai and nano/core stay plain Kotlin; the ML Kit code is in nano/mlkit and app:",
-        files.filter { it.place.startsWith("core/ai/") || it.place.startsWith("nano/core/") }
+        files.filter { it.place.startsWith("lattice/core/ai/") || it.place.startsWith("shared/nano/core/") }
             .linesWith(Regex("""^import (android|androidx|org\.jetbrains\.compose|com\.google)\.""")),
     )
 
-    /** `nano/` is in hangr's build too, so it can know neither app. */
+    /** `shared/nano/` is in hangr too, so it can know neither app. */
     @Test fun theSharedNanoCodeKnowsNoApp() {
-        val shared = files.filter { it.place.startsWith("nano/") }
+        val shared = files.filter { it.place.startsWith("shared/nano/") }
         assertNone("nano/ is in both apps:", shared.linesWith(Regex("""\bcom\.(lattice|closet)\.""")))
         assertNone(
             "Only app brings in Google's library, through nano/mlkit (and nano/lab in debug builds):",
-            files.filterNot { it.place.startsWith("app/") || it.place.startsWith("nano/mlkit/") || it.place.startsWith("nano/lab/") }
+            files.filterNot { it.place.startsWith("lattice/app/") || it.place.startsWith("shared/nano/mlkit/") || it.place.startsWith("shared/nano/lab/") }
                 .linesWith(Regex("""^import (shared\.nano\.(mlkit|lab)|com\.google\.mlkit)\.""")),
         )
     }
@@ -121,7 +121,7 @@ class HouseRulesTest {
 
     @Test fun onlyTheDataLayerTouchesTheDatabase() = assertNone(
         "Go through a repository:",
-        files.filterNot { it.place.startsWith("core/data/") || it.name in opensTheDatabase }
+        files.filterNot { it.place.startsWith("lattice/core/data/") || it.name in opensTheDatabase }
             .linesWith(Regex("""^import com\.lattice\.core\.data\.db\.(dao\.|LatticeDatabase|getDatabase)""")),
     )
 
@@ -139,7 +139,7 @@ class HouseRulesTest {
     /** An exception's message can quote what was typed (a search the database refused does), so only its kind is logged. */
     @Test fun codeThatHoldsTheJournalNeverLogsAnException() = assertNone(
         "Log `e::class.simpleName`, never the exception or its message:",
-        files.filter { it.place.startsWith("features/") || it.place.startsWith("core/") || it.place.startsWith("nano/") }.linesWith(logsTheException),
+        files.filter { file -> listOf("lattice/features/", "lattice/core/", "shared/nano/").any { file.place.startsWith(it) } }.linesWith(logsTheException),
     )
 
     @Test fun theLogRuleKnowsEveryWayToLogAnException() {
@@ -209,9 +209,10 @@ class HouseRulesTest {
     @Test fun everythingToReadIsAmerican() {
         val root = File(Konsist.projectRootPath)
         val skipped = setOf("build", ".git", ".gradle", "work", "superpowers")
+        val pages = setOf("README.md", "lattice/README.md", "lattice/CHANGELOG.md")
         val words = root.walkTopDown().onEnter { it.name !in skipped && it != root.resolve("hangr") }.filter { file ->
             val place = file.relativeTo(root).invariantSeparatorsPath
-            file.name == "strings.xml" || place == "README.md" || place == "CHANGELOG.md" || (place.startsWith("docs/site/") && file.extension == "md")
+            file.name == "strings.xml" || place in pages || (place.startsWith("docs/site/") && file.extension == "md")
         }.toList()
         assertTrue(words.size >= 15, "found only ${words.map { it.name }}")
         val british = Regex(

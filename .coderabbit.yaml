@@ -11,13 +11,13 @@ reviews:
     - "!.idea/**"
     - "!.superpowers/**"
   path_instructions:
-    - path: "{app,architecture,core,features,shared}/**/*.kt"
+    - path: "lattice/**/*.kt"
       instructions: |
         Lattice is a local-first, encrypted Android journal (Kotlin Multiplatform, Compose
         Multiplatform, Room KMP, Koin without annotations, Kermit). Flag any of these:
         - Reading the clock directly: Clock.System, currentSystemDefault(), System.currentTimeMillis(),
           Instant.now(), LocalDate(Time).now(), java.util.Date(, Calendar.getInstance, SystemClock.
-          All "now" and "today" reads go through AppClock (core/data .../time); AppClock.kt is the only exception.
+          All "now" and "today" reads go through AppClock (lattice/core/data .../time); AppClock.kt is the only exception.
         - Writing entry_contacts from anything except an explicit "with" choice in the entry form.
           An @mention in text writes only entry_mentions: a mention is never contact.
         - Treating derived data (mentions, contexts, places) as the source of truth: they are rebuilt
@@ -29,6 +29,10 @@ reviews:
         - Logging the database passphrase, key bytes or journal text.
         - Any network access, analytics or INTERNET permission.
         - Copy that claims causation ("causes", "makes you").
+    - path: "shared/**"
+      instructions: |
+        Code both apps use, Lattice and hangr. It knows neither: flag any import of com.lattice or com.closet, any text
+        shown to a person (it reports codes, and each app words them), and any network access of its own.
     - path: "hangr/**"
       instructions: |
         hangr is a separate app, a wardrobe tracker, with its own rules (hangr/CLAUDE.md) and data.
@@ -36,25 +40,25 @@ reviews:
         Flag reading the clock directly instead of through its AppClock, and anything that would stop an update
         from installing over an existing app and keeping its data (application id, signing, a Room schema change
         without a migration).
-    - path: "core/data/src/**/db/**"
+    - path: "lattice/core/data/src/**/db/**"
       instructions: |
         Every Room schema change needs a version bump, a migration, and a newly exported schema JSON
-        committed under core/data/schemas/. Committed schema files are never edited.
-        Changing an entity also means changing its backup row DTO (core/data .../backup) and, if the
+        committed under lattice/core/data/schemas/. Committed schema files are never edited.
+        Changing an entity also means changing its backup row DTO (lattice/core/data .../backup) and, if the
         meaning changes, bumping BACKUP_FORMAT_VERSION while still importing older versions.
         Exception: before release (no users), the database and backup format were reset once to
         version 1 on 2026-12-11 (PR #34), dropping every migration and older format. The rules above
         apply from that version 1 on.
-    - path: "core/data/schemas/**"
+    - path: "lattice/core/data/schemas/**"
       instructions: |
         Exported Room schemas. An existing version's file must never change; only new versions are added.
         Exception: the one-time pre-release reset to version 1 (2026-12-11, PR #34) replaced 1.json and
         removed 2.json and 3.json. From then on, 1.json is never edited.
-    - path: "app/src/main/AndroidManifest.xml"
+    - path: "lattice/app/src/main/AndroidManifest.xml"
       instructions: |
         There must be no INTERNET permission. Android's backup and device-transfer rules include only
         the encrypted backups in files/phone-backup, and nothing else: no database, photos, settings or keys.
-    - path: "app/src/{main,debug}/res/xml/shortcuts.xml"
+    - path: "lattice/app/src/{main,debug}/res/xml/shortcuts.xml"
       instructions: |
         targetPackage must equal the build's application id: com.lattice in main, com.lattice.debug in
         debug. The two copies change together.

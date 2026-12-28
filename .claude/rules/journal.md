@@ -1,6 +1,6 @@
 ---
 paths:
-  - "features/journal/**"
+  - "lattice/features/journal/**"
 ---
 
 # features/journal: the timeline, entries and the check-in
