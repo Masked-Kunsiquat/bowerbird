@@ -1,0 +1,1124 @@
+{
+ "task": "decide",
+ "questions": [],
+ "choices": [
+  {
+   "id": "full",
+   "question": "Which heading does this sentence belong under, on a page of facts about the person named first?",
+   "options": [
+    [
+     "Likes",
+     "Something that person likes, loves or wants"
+    ],
+    [
+     "Dislikes",
+     "Something that person dislikes, avoids or refuses"
+    ],
+    [
+     "Family",
+     "Who that person's relatives, partner or children are"
+    ],
+    [
+     "Work",
+     "That person's job, employer or work life"
+    ],
+    [
+     "Health",
+     "That person's health, body or an allergy"
+    ],
+    [
+     "Plans",
+     "Something that person is going to do or hopes to do later"
+    ],
+    [
+     "Gift idea",
+     "A thing that person would be happy to get as a present"
+    ],
+    [
+     "none",
+     "No lasting fact about that person: only what happened that day, or it is about someone else"
+    ]
+   ]
+  },
+  {
+   "id": "back",
+   "question": "Which heading does this sentence belong under, on a page of facts about the person named first?",
+   "options": [
+    [
+     "none",
+     "No lasting fact about that person: only what happened that day, or it is about someone else"
+    ],
+    [
+     "Gift idea",
+     "A thing that person would be happy to get as a present"
+    ],
+    [
+     "Plans",
+     "Something that person is going to do or hopes to do later"
+    ],
+    [
+     "Health",
+     "That person's health, body or an allergy"
+    ],
+    [
+     "Work",
+     "That person's job, employer or work life"
+    ],
+    [
+     "Family",
+     "Who that person's relatives, partner or children are"
+    ],
+    [
+     "Dislikes",
+     "Something that person dislikes, avoids or refuses"
+    ],
+    [
+     "Likes",
+     "Something that person likes, loves or wants"
+    ]
+   ]
+  },
+  {
+   "id": "own",
+   "question": "Which heading does this sentence belong under, on a page of facts about the person named first?",
+   "options": [
+    [
+     "Likes",
+     "Something that person likes, loves or wants"
+    ],
+    [
+     "Dislikes",
+     "Something that person dislikes, avoids or refuses"
+    ],
+    [
+     "Family",
+     "Who that person's relatives, partner or children are"
+    ],
+    [
+     "Work",
+     "That person's job, employer or work life"
+    ],
+    [
+     "Health",
+     "That person's health, body or an allergy"
+    ],
+    [
+     "Plans",
+     "Something that person is going to do or hopes to do later"
+    ],
+    [
+     "Gift idea",
+     "A thing that person would be happy to get as a present"
+    ],
+    [
+     "Pets",
+     "Pets"
+    ],
+    [
+     "Food",
+     "Food"
+    ],
+    [
+     "none",
+     "No lasting fact about that person: only what happened that day, or it is about someone else"
+    ]
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "id": "s001",
+   "tag": "Likes",
+   "half": "dev",
+   "want": [
+    "Likes"
+   ],
+   "fine": [],
+   "text": "Nora: She could talk about birds all day."
+  },
+  {
+   "id": "s002",
+   "tag": "Likes",
+   "half": "dev",
+   "want": [
+    "Likes"
+   ],
+   "fine": [],
+   "text": "Eli: He's happiest when he's cooking for a crowd."
+  },
+  {
+   "id": "s003",
+   "tag": "Likes",
+   "half": "dev",
+   "want": [
+    "Likes"
+   ],
+   "fine": [],
+   "text": "June: June has gone back to that same beach every summer because she adores it."
+  },
+  {
+   "id": "s004",
+   "tag": "Likes",
+   "half": "dev",
+   "want": [
+    "Likes"
+   ],
+   "fine": [],
+   "text": "Omar: He's really into bouldering these days."
+  },
+  {
+   "id": "s005",
+   "tag": "Likes",
+   "half": "dev",
+   "want": [
+    "Likes"
+   ],
+   "fine": [],
+   "text": "Vera: She lit up when I mentioned the crossword."
+  },
+  {
+   "id": "s006",
+   "tag": "Likes",
+   "half": "dev",
+   "want": [
+    "Likes"
+   ],
+   "fine": [],
+   "text": "Finn: Finn has a soft spot for bad action movies."
+  },
+  {
+   "id": "s007",
+   "tag": "Likes",
+   "half": "test",
+   "want": [
+    "Likes"
+   ],
+   "fine": [],
+   "text": "Rosa: She never says no to karaoke."
+  },
+  {
+   "id": "s008",
+   "tag": "Likes",
+   "half": "test",
+   "want": [
+    "Likes"
+   ],
+   "fine": [],
+   "text": "Ivan: He's crazy about vintage bikes."
+  },
+  {
+   "id": "s009",
+   "tag": "Likes",
+   "half": "test",
+   "want": [
+    "Likes"
+   ],
+   "fine": [],
+   "text": "Kit: Kit loves being up before everyone else."
+  },
+  {
+   "id": "s010",
+   "tag": "Likes",
+   "half": "test",
+   "want": [
+    "Likes"
+   ],
+   "fine": [],
+   "text": "Paula: She swears by that little bakery on the corner."
+  },
+  {
+   "id": "s011",
+   "tag": "Likes",
+   "half": "test",
+   "want": [
+    "Likes"
+   ],
+   "fine": [],
+   "text": "Dev: Dev's favorite season is fall."
+  },
+  {
+   "id": "s012",
+   "tag": "Likes",
+   "half": "test",
+   "want": [
+    "Likes"
+   ],
+   "fine": [],
+   "text": "Mina: She still listens to the same band every single day."
+  },
+  {
+   "id": "s013",
+   "tag": "Dislikes",
+   "half": "dev",
+   "want": [
+    "Dislikes"
+   ],
+   "fine": [],
+   "text": "Nora: She hates being called before nine."
+  },
+  {
+   "id": "s014",
+   "tag": "Dislikes",
+   "half": "dev",
+   "want": [
+    "Dislikes"
+   ],
+   "fine": [],
+   "text": "Eli: He won't go near a boat."
+  },
+  {
+   "id": "s015",
+   "tag": "Dislikes",
+   "half": "dev",
+   "want": [
+    "Dislikes"
+   ],
+   "fine": [],
+   "text": "June: June finds small talk painful."
+  },
+  {
+   "id": "s016",
+   "tag": "Dislikes",
+   "half": "dev",
+   "want": [
+    "Dislikes"
+   ],
+   "fine": [],
+   "text": "Omar: He can't stomach mushrooms."
+  },
+  {
+   "id": "s017",
+   "tag": "Dislikes",
+   "half": "dev",
+   "want": [
+    "Dislikes"
+   ],
+   "fine": [],
+   "text": "Vera: She'd rather walk an hour than take the subway."
+  },
+  {
+   "id": "s018",
+   "tag": "Dislikes",
+   "half": "dev",
+   "want": [
+    "Dislikes"
+   ],
+   "fine": [],
+   "text": "Finn: Finn gets annoyed when people are late."
+  },
+  {
+   "id": "s019",
+   "tag": "Dislikes",
+   "half": "test",
+   "want": [
+    "Dislikes"
+   ],
+   "fine": [],
+   "text": "Rosa: She thinks surprise parties are the worst."
+  },
+  {
+   "id": "s020",
+   "tag": "Dislikes",
+   "half": "test",
+   "want": [
+    "Dislikes"
+   ],
+   "fine": [],
+   "text": "Ivan: He never eats anything spicy."
+  },
+  {
+   "id": "s021",
+   "tag": "Dislikes",
+   "half": "test",
+   "want": [
+    "Dislikes"
+   ],
+   "fine": [],
+   "text": "Kit: Kit can't stand open offices."
+  },
+  {
+   "id": "s022",
+   "tag": "Dislikes",
+   "half": "test",
+   "want": [
+    "Dislikes"
+   ],
+   "fine": [],
+   "text": "Paula: She avoids the mall whenever she can."
+  },
+  {
+   "id": "s023",
+   "tag": "Dislikes",
+   "half": "test",
+   "want": [
+    "Dislikes"
+   ],
+   "fine": [],
+   "text": "Dev: Dev isn't into board games at all."
+  },
+  {
+   "id": "s024",
+   "tag": "Dislikes",
+   "half": "test",
+   "want": [
+    "Dislikes"
+   ],
+   "fine": [],
+   "text": "Mina: She told me she loathes the smell of lilies."
+  },
+  {
+   "id": "s025",
+   "tag": "Family",
+   "half": "dev",
+   "want": [
+    "Family"
+   ],
+   "fine": [],
+   "text": "Nora: Her twin brother lives in Oslo."
+  },
+  {
+   "id": "s026",
+   "tag": "Family",
+   "half": "dev",
+   "want": [
+    "Family"
+   ],
+   "fine": [],
+   "text": "Eli: He and his wife have three boys."
+  },
+  {
+   "id": "s027",
+   "tag": "Family",
+   "half": "dev",
+   "want": [
+    "Family"
+   ],
+   "fine": [],
+   "text": "June: June was adopted when she was two."
+  },
+  {
+   "id": "s028",
+   "tag": "Family",
+   "half": "dev",
+   "want": [
+    "Family"
+   ],
+   "fine": [],
+   "text": "Omar: His dad came over from Egypt in the seventies."
+  },
+  {
+   "id": "s029",
+   "tag": "Family",
+   "half": "dev",
+   "want": [
+    "Family"
+   ],
+   "fine": [],
+   "text": "Vera: She's engaged to a guy named Paul."
+  },
+  {
+   "id": "s030",
+   "tag": "Family",
+   "half": "test",
+   "want": [
+    "Family"
+   ],
+   "fine": [],
+   "text": "Rosa: Her daughter just turned six."
+  },
+  {
+   "id": "s031",
+   "tag": "Family",
+   "half": "test",
+   "want": [
+    "Family"
+   ],
+   "fine": [],
+   "text": "Ivan: He's the oldest of five."
+  },
+  {
+   "id": "s032",
+   "tag": "Family",
+   "half": "test",
+   "want": [
+    "Family"
+   ],
+   "fine": [],
+   "text": "Kit: Kit's grandmother is ninety-four."
+  },
+  {
+   "id": "s033",
+   "tag": "Family",
+   "half": "test",
+   "want": [
+    "Family"
+   ],
+   "fine": [],
+   "text": "Paula: She and her husband split up last year."
+  },
+  {
+   "id": "s034",
+   "tag": "Family",
+   "half": "test",
+   "want": [
+    "Family"
+   ],
+   "fine": [],
+   "text": "Dev: Dev has a half sister in Texas."
+  },
+  {
+   "id": "s035",
+   "tag": "Work",
+   "half": "dev",
+   "want": [
+    "Work"
+   ],
+   "fine": [],
+   "text": "Nora: She started a new job at the library."
+  },
+  {
+   "id": "s036",
+   "tag": "Work",
+   "half": "dev",
+   "want": [
+    "Work"
+   ],
+   "fine": [],
+   "text": "Eli: He got promoted to shift manager."
+  },
+  {
+   "id": "s037",
+   "tag": "Work",
+   "half": "dev",
+   "want": [
+    "Work"
+   ],
+   "fine": [],
+   "text": "June: June runs her own flower shop."
+  },
+  {
+   "id": "s038",
+   "tag": "Work",
+   "half": "dev",
+   "want": [
+    "Work"
+   ],
+   "fine": [],
+   "text": "Omar: He's been a nurse for eleven years."
+  },
+  {
+   "id": "s039",
+   "tag": "Work",
+   "half": "dev",
+   "want": [
+    "Work"
+   ],
+   "fine": [],
+   "text": "Vera: Her company is moving everyone back to the office."
+  },
+  {
+   "id": "s040",
+   "tag": "Work",
+   "half": "test",
+   "want": [
+    "Work"
+   ],
+   "fine": [],
+   "text": "Rosa: She drives a school bus."
+  },
+  {
+   "id": "s041",
+   "tag": "Work",
+   "half": "test",
+   "want": [
+    "Work"
+   ],
+   "fine": [],
+   "text": "Ivan: He was laid off last month."
+  },
+  {
+   "id": "s042",
+   "tag": "Work",
+   "half": "test",
+   "want": [
+    "Work"
+   ],
+   "fine": [],
+   "text": "Kit: Kit writes software for a bank."
+  },
+  {
+   "id": "s043",
+   "tag": "Work",
+   "half": "test",
+   "want": [
+    "Work"
+   ],
+   "fine": [],
+   "text": "Paula: She only works three days a week now."
+  },
+  {
+   "id": "s044",
+   "tag": "Work",
+   "half": "test",
+   "want": [
+    "Work"
+   ],
+   "fine": [],
+   "text": "Dev: Dev reports to someone in London."
+  },
+  {
+   "id": "s045",
+   "tag": "Health",
+   "half": "dev",
+   "want": [
+    "Health"
+   ],
+   "fine": [],
+   "text": "Nora: She's allergic to penicillin."
+  },
+  {
+   "id": "s046",
+   "tag": "Health",
+   "half": "dev",
+   "want": [
+    "Health"
+   ],
+   "fine": [],
+   "text": "Eli: He gets migraines when the weather turns."
+  },
+  {
+   "id": "s047",
+   "tag": "Health",
+   "half": "dev",
+   "want": [
+    "Health"
+   ],
+   "fine": [],
+   "text": "June: June had her knee replaced in the spring."
+  },
+  {
+   "id": "s048",
+   "tag": "Health",
+   "half": "dev",
+   "want": [
+    "Health"
+   ],
+   "fine": [],
+   "text": "Omar: He's been sober for four years."
+  },
+  {
+   "id": "s049",
+   "tag": "Health",
+   "half": "dev",
+   "want": [
+    "Health"
+   ],
+   "fine": [],
+   "text": "Vera: She can't have gluten."
+  },
+  {
+   "id": "s050",
+   "tag": "Health",
+   "half": "test",
+   "want": [
+    "Health"
+   ],
+   "fine": [],
+   "text": "Rosa: She's deaf in her left ear."
+  },
+  {
+   "id": "s051",
+   "tag": "Health",
+   "half": "test",
+   "want": [
+    "Health"
+   ],
+   "fine": [],
+   "text": "Ivan: He has to take pills for his heart."
+  },
+  {
+   "id": "s052",
+   "tag": "Health",
+   "half": "test",
+   "want": [
+    "Health"
+   ],
+   "fine": [],
+   "text": "Kit: Kit broke a wrist and is in a cast until March."
+  },
+  {
+   "id": "s053",
+   "tag": "Health",
+   "half": "test",
+   "want": [
+    "Health"
+   ],
+   "fine": [],
+   "text": "Paula: She's been dealing with bad back pain for months."
+  },
+  {
+   "id": "s054",
+   "tag": "Health",
+   "half": "test",
+   "want": [
+    "Health"
+   ],
+   "fine": [],
+   "text": "Dev: Dev carries an inhaler."
+  },
+  {
+   "id": "s055",
+   "tag": "Plans",
+   "half": "dev",
+   "want": [
+    "Plans"
+   ],
+   "fine": [],
+   "text": "Nora: She's moving to Denver in the summer."
+  },
+  {
+   "id": "s056",
+   "tag": "Plans",
+   "half": "dev",
+   "want": [
+    "Plans"
+   ],
+   "fine": [],
+   "text": "Eli: He wants to go back to school next year."
+  },
+  {
+   "id": "s057",
+   "tag": "Plans",
+   "half": "dev",
+   "want": [
+    "Plans"
+   ],
+   "fine": [],
+   "text": "June: June is thinking about selling the house."
+  },
+  {
+   "id": "s058",
+   "tag": "Plans",
+   "half": "dev",
+   "want": [
+    "Plans"
+   ],
+   "fine": [],
+   "text": "Omar: He's going to try for his pilot's license."
+  },
+  {
+   "id": "s059",
+   "tag": "Plans",
+   "half": "dev",
+   "want": [
+    "Plans"
+   ],
+   "fine": [],
+   "text": "Vera: They're getting married in October."
+  },
+  {
+   "id": "s060",
+   "tag": "Plans",
+   "half": "test",
+   "want": [
+    "Plans"
+   ],
+   "fine": [],
+   "text": "Rosa: She's planning a trip to Peru."
+  },
+  {
+   "id": "s061",
+   "tag": "Plans",
+   "half": "test",
+   "want": [
+    "Plans"
+   ],
+   "fine": [],
+   "text": "Ivan: He hopes to retire before sixty."
+  },
+  {
+   "id": "s062",
+   "tag": "Plans",
+   "half": "test",
+   "want": [
+    "Plans"
+   ],
+   "fine": [],
+   "text": "Kit: Kit is going to run for city council."
+  },
+  {
+   "id": "s063",
+   "tag": "Plans",
+   "half": "test",
+   "want": [
+    "Plans"
+   ],
+   "fine": [],
+   "text": "Paula: She's learning to drive this spring."
+  },
+  {
+   "id": "s064",
+   "tag": "Plans",
+   "half": "test",
+   "want": [
+    "Plans"
+   ],
+   "fine": [],
+   "text": "Dev: Dev starts at the new place on the 12th."
+  },
+  {
+   "id": "s065",
+   "tag": "Gift idea",
+   "half": "dev",
+   "want": [
+    "Gift idea"
+   ],
+   "fine": [
+    "Likes"
+   ],
+   "text": "Nora: She said she'd love a good pair of binoculars."
+  },
+  {
+   "id": "s066",
+   "tag": "Gift idea",
+   "half": "dev",
+   "want": [
+    "Gift idea"
+   ],
+   "fine": [
+    "Likes"
+   ],
+   "text": "Eli: His old chef's knife is falling apart and he keeps saying he needs a new one."
+  },
+  {
+   "id": "s067",
+   "tag": "Gift idea",
+   "half": "dev",
+   "want": [
+    "Gift idea"
+   ],
+   "fine": [
+    "Likes"
+   ],
+   "text": "June: June kept looking at the blue teapot in the window."
+  },
+  {
+   "id": "s068",
+   "tag": "Gift idea",
+   "half": "dev",
+   "want": [
+    "Gift idea"
+   ],
+   "fine": [
+    "Likes"
+   ],
+   "text": "Omar: He mentioned he's been wanting a decent headlamp."
+  },
+  {
+   "id": "s069",
+   "tag": "Gift idea",
+   "half": "test",
+   "want": [
+    "Gift idea"
+   ],
+   "fine": [
+    "Likes"
+   ],
+   "text": "Rosa: She pointed at the green scarf and said she wished someone would buy it for her."
+  },
+  {
+   "id": "s070",
+   "tag": "Gift idea",
+   "half": "test",
+   "want": [
+    "Gift idea"
+   ],
+   "fine": [
+    "Likes"
+   ],
+   "text": "Ivan: He's been wanting a proper bike lock."
+  },
+  {
+   "id": "s071",
+   "tag": "Gift idea",
+   "half": "test",
+   "want": [
+    "Gift idea"
+   ],
+   "fine": [
+    "Likes"
+   ],
+   "text": "Kit: Kit would love a record player."
+  },
+  {
+   "id": "s072",
+   "tag": "Gift idea",
+   "half": "test",
+   "want": [
+    "Gift idea"
+   ],
+   "fine": [
+    "Likes"
+   ],
+   "text": "Paula: She keeps borrowing my umbrella because hers broke."
+  },
+  {
+   "id": "s073",
+   "tag": "none",
+   "half": "dev",
+   "want": [],
+   "fine": [],
+   "text": "Nora: She was late again today."
+  },
+  {
+   "id": "s074",
+   "tag": "none",
+   "half": "dev",
+   "want": [],
+   "fine": [],
+   "text": "Eli: We had soup at his place."
+  },
+  {
+   "id": "s075",
+   "tag": "none",
+   "half": "dev",
+   "want": [],
+   "fine": [],
+   "text": "June: She laughed at my haircut."
+  },
+  {
+   "id": "s076",
+   "tag": "none",
+   "half": "dev",
+   "want": [],
+   "fine": [],
+   "text": "Omar: He called around noon."
+  },
+  {
+   "id": "s077",
+   "tag": "none",
+   "half": "dev",
+   "want": [],
+   "fine": [],
+   "text": "Vera: Traffic was awful on the way there."
+  },
+  {
+   "id": "s078",
+   "tag": "none",
+   "half": "dev",
+   "want": [],
+   "fine": [],
+   "text": "Finn: He sent me a funny video."
+  },
+  {
+   "id": "s079",
+   "tag": "none",
+   "half": "dev",
+   "want": [],
+   "fine": [],
+   "text": "Nora: I told her about my new boss."
+  },
+  {
+   "id": "s080",
+   "tag": "none",
+   "half": "dev",
+   "want": [],
+   "fine": [],
+   "text": "Eli: I'm allergic to his cat."
+  },
+  {
+   "id": "s081",
+   "tag": "none",
+   "half": "dev",
+   "want": [],
+   "fine": [],
+   "text": "June: June introduced me to Pete, who teaches yoga."
+  },
+  {
+   "id": "s082",
+   "tag": "none",
+   "half": "dev",
+   "want": [],
+   "fine": [],
+   "text": "Omar: Omar says Lena is moving to Spain."
+  },
+  {
+   "id": "s083",
+   "tag": "none",
+   "half": "dev",
+   "want": [],
+   "fine": [],
+   "text": "Vera: We talked for two hours."
+  },
+  {
+   "id": "s084",
+   "tag": "none",
+   "half": "dev",
+   "want": [],
+   "fine": [],
+   "text": "Finn: He looked tired today."
+  },
+  {
+   "id": "s085",
+   "tag": "none",
+   "half": "test",
+   "want": [],
+   "fine": [],
+   "text": "Rosa: She brought cookies."
+  },
+  {
+   "id": "s086",
+   "tag": "none",
+   "half": "test",
+   "want": [],
+   "fine": [],
+   "text": "Ivan: We watched the game together."
+  },
+  {
+   "id": "s087",
+   "tag": "none",
+   "half": "test",
+   "want": [],
+   "fine": [],
+   "text": "Kit: Kit walked me to the train."
+  },
+  {
+   "id": "s088",
+   "tag": "none",
+   "half": "test",
+   "want": [],
+   "fine": [],
+   "text": "Paula: She was in a great mood."
+  },
+  {
+   "id": "s089",
+   "tag": "none",
+   "half": "test",
+   "want": [],
+   "fine": [],
+   "text": "Dev: He forgot his jacket at my place."
+  },
+  {
+   "id": "s090",
+   "tag": "none",
+   "half": "test",
+   "want": [],
+   "fine": [],
+   "text": "Mina: I want to visit her more often."
+  },
+  {
+   "id": "s091",
+   "tag": "none",
+   "half": "test",
+   "want": [],
+   "fine": [],
+   "text": "Rosa: Rosa told me her neighbor got a new job."
+  },
+  {
+   "id": "s092",
+   "tag": "none",
+   "half": "test",
+   "want": [],
+   "fine": [],
+   "text": "Ivan: Ivan and I bumped into Tess, who just had a baby."
+  },
+  {
+   "id": "s093",
+   "tag": "none",
+   "half": "test",
+   "want": [],
+   "fine": [],
+   "text": "Kit: I hate that we never have time to talk."
+  },
+  {
+   "id": "s094",
+   "tag": "none",
+   "half": "test",
+   "want": [],
+   "fine": [],
+   "text": "Paula: She picked me up at eight."
+  },
+  {
+   "id": "s095",
+   "tag": "none",
+   "half": "test",
+   "want": [],
+   "fine": [],
+   "text": "Dev: The restaurant was closed so we got tacos."
+  },
+  {
+   "id": "s096",
+   "tag": "none",
+   "half": "test",
+   "want": [],
+   "fine": [],
+   "text": "Mina: She beat me at cards."
+  },
+  {
+   "id": "s097",
+   "tag": "Pets",
+   "half": "dev",
+   "want": [],
+   "fine": [
+    "Family",
+    "Likes"
+   ],
+   "text": "Nora: She has two cats named Salt and Pepper."
+  },
+  {
+   "id": "s098",
+   "tag": "Pets",
+   "half": "dev",
+   "want": [],
+   "fine": [
+    "Family",
+    "Likes"
+   ],
+   "text": "Eli: His dog is fourteen now."
+  },
+  {
+   "id": "s099",
+   "tag": "Pets",
+   "half": "dev",
+   "want": [],
+   "fine": [
+    "Family",
+    "Likes"
+   ],
+   "text": "June: June keeps bees and three chickens."
+  },
+  {
+   "id": "s100",
+   "tag": "Pets",
+   "half": "test",
+   "want": [],
+   "fine": [
+    "Family",
+    "Likes"
+   ],
+   "text": "Rosa: She just adopted a greyhound."
+  },
+  {
+   "id": "s101",
+   "tag": "Pets",
+   "half": "test",
+   "want": [],
+   "fine": [
+    "Family",
+    "Likes"
+   ],
+   "text": "Ivan: He has a parrot that swears."
+  },
+  {
+   "id": "s102",
+   "tag": "Pets",
+   "half": "test",
+   "want": [],
+   "fine": [
+    "Family",
+    "Likes"
+   ],
+   "text": "Kit: Kit's rabbit is called Biscuit."
+  }
+ ]
+}

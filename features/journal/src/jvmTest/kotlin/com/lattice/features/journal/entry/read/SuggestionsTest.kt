@@ -216,7 +216,7 @@ class SuggestionsTest {
         assertEquals(s.entry!!.mentioned.take(3).map { it.displayName }, suggester.requests.map { it.personName })
         assertEquals(listOf("Notes", "Likes", "Dislikes", GIFT_IDEA), suggester.requests.first().categories)
         card.perPerson.forEach { p ->
-            assertEquals(listOf(39, 1, 2), p.items.map { it.sentenceIndex })
+            assertEquals(listOf(1, 2, 39), p.items.map { it.sentenceIndex })
         }
     }
 
@@ -242,18 +242,18 @@ class SuggestionsTest {
         vm.findDetails()
         val items = vm.ready().perPerson.single().items
         // The category comes back in the request's spelling.
-        assertEquals(listOf(GroundedSuggestion(0, "loves figs", "Likes")), items)
+        assertEquals(listOf(GroundedSuggestion(0, "Sam loves figs.", "Likes")), items)
     }
 
     @Test fun existingDetailNotSuggestedAgain() {
         val sam = create("Sam", "sam")
-        ok(await { memory.addDetail(sam, likesId(), "Loves figs") })
+        ok(await { memory.addDetail(sam, likesId(), "sam loves figs.") })
         val id = entry("@sam loves figs. @sam plays chess.")
         suggester.answer = { listOf(RawSuggestion(0, "loves figs", "Likes"), RawSuggestion(1, "plays chess", "Likes")) }
         val vm = newVm()
         vm.openReady(id)
         vm.findDetails()
-        assertEquals(listOf("plays chess"), vm.ready().perPerson.single().items.map { it.text })
+        assertEquals(listOf("Sam plays chess."), vm.ready().perPerson.single().items.map { it.text })
     }
 
     @Test fun saveWritesDetailWithSourceAndRemovesRow() {
@@ -267,11 +267,11 @@ class SuggestionsTest {
         vm.saveSuggestion(sam, first, first.text, vm.target(first.category))
         assertEquals("Saved to Sam · Likes", vm.until { it.message != null }.message.english())
         val saved = details(sam).single()
-        assertEquals("loves figs", saved.text)
+        assertEquals("Sam loves figs.", saved.text)
         assertEquals(id, saved.sourceEntryId)
         assertEquals(likesId(), saved.categoryId)
         // No race: a save's message is its last update, after the card.
-        assertEquals(listOf("plays chess"), (vm.state.value.card as SuggestionCardState.Ready).perPerson.single().items.map { it.text })
+        assertEquals(listOf("Sam plays chess."), (vm.state.value.card as SuggestionCardState.Ready).perPerson.single().items.map { it.text })
 
         // Dismissing the last row hides the card and saves nothing.
         val second = (vm.state.value.card as SuggestionCardState.Ready).perPerson.single().items.single()
@@ -288,28 +288,43 @@ class SuggestionsTest {
         vm.openReady(id)
         vm.findDetails()
         val row = vm.ready().perPerson.single().items.single()
-        assertEquals("likes coffee at the market", row.text)
+        assertEquals("Sam likes coffee at the market.", row.text)
         vm.saveSuggestion(sam, row, row.text, vm.target(row.category))
         vm.until { it.message != null }
-        assertEquals(listOf("likes coffee at the market"), details(sam).map { it.text })
+        assertEquals(listOf("Sam likes coffee at the market."), details(sam).map { it.text })
+    }
+
+    @Test fun eachPersonIsAskedAboutTheirOwnSentencesAsShown() {
+        create("Dr. Lee", "lee")
+        create("Jo", "jo")
+        val vm = newVm()
+        vm.openReady(entry("Saw @lee today. She has a cat. @jo is moving."))
+        vm.findDetails()
+        vm.until { it.card != SuggestionCardState.Loading }
+        val asked = suggester.requests.associateBy { it.personName }
+        assertEquals(setOf(0, 1), asked.getValue("Dr. Lee").about)
+        assertEquals(setOf(2), asked.getValue("Jo").about)
+        val request = asked.getValue("Jo")
+        assertEquals(listOf("Saw Dr. Lee today.", "She has a cat.", "Jo is moving."), request.readable)
+        assertEquals(mapOf("notes" to "Notes", "likes" to "Likes", "dislikes" to "Dislikes"), request.builtin)
     }
 
     @Test fun suggestionsThatRenderAlikeOrToAKnownDetailAreDropped() {
         val sam = create("Sam", "sam")
-        ok(await { memory.addDetail(sam, likesId(), "likes the market") })
-        val id = entry("@sam likes #coffee and ~the_market. Sam likes coffee.")
+        ok(await { memory.addDetail(sam, likesId(), "Sam likes the market.") })
+        val id = entry("@sam likes #coffee. Sam likes coffee. @sam likes ~the_market.")
         suggester.answer = {
             listOf(
                 RawSuggestion(0, "likes #coffee", "Likes"),
                 RawSuggestion(1, "likes coffee", "Likes"),
-                RawSuggestion(0, "likes ~the_market", "Likes"),
+                RawSuggestion(2, "likes ~the_market", "Likes"),
             )
         }
         val vm = newVm()
         vm.openReady(id)
         vm.findDetails()
-        // "likes #coffee" and "likes coffee" show alike: one row. "likes ~the_market" shows as a detail Sam already has.
-        assertEquals(listOf("likes coffee"), vm.ready().perPerson.single().items.map { it.text })
+        // The first two show alike: one row. The third shows as a detail Sam already has.
+        assertEquals(listOf("Sam likes coffee."), vm.ready().perPerson.single().items.map { it.text })
     }
 
     @Test fun doubleTapSaveWritesOneDetail() {
@@ -351,7 +366,7 @@ class SuggestionsTest {
         val item = vm.ready().perPerson.single().items.single()
         vm.saveSuggestion(sam, item, item.text, SaveTarget.GiftIdea)
         assertEquals("Saved to Sam · Gift idea", vm.until { it.message != null }.message.english())
-        assertEquals(listOf("a red scarf"), await { memory.memory(sam).first() }.openGifts.map { it.text })
+        assertEquals(listOf("Sam wants a red scarf."), await { memory.memory(sam).first() }.openGifts.map { it.text })
         assertTrue(details(sam).isEmpty())
     }
 

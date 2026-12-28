@@ -9,6 +9,7 @@ import com.lattice.core.ai.MAX_PEOPLE
 import com.lattice.core.ai.MAX_SENTENCES
 import com.lattice.core.ai.SuggestionRequest
 import com.lattice.core.ai.ground
+import com.lattice.core.ai.sentencesAbout
 import com.lattice.core.ai.splitSentences
 import com.lattice.core.data.model.PersonRef
 import com.lattice.core.data.model.PersonSummary
@@ -258,7 +259,7 @@ internal class EntrySuggestions(
         if (s.entry == null || s.suggestionsEnabled != true || s.nano != NanoReadiness.READY) return
         // Never while the read view is off screen (paused): suggestions only run with Lattice on screen.
         if (!onScreen) return
-        val categories = _state.value.suggestionCategories
+        val categories = s.suggestionCategories
         findJob?.cancel()
         runKey = null
         setCard(SuggestionCardState.Loading)
@@ -274,27 +275,25 @@ internal class EntrySuggestions(
             val key = entry.key()
             runKey = key
             val sentences = splitSentences(entry.text).take(MAX_SENTENCES)
-            val persons = (entry.withPeople + entry.mentioned).distinctBy { it.id }.take(MAX_PEOPLE)
+            val everyone = (entry.withPeople + entry.mentioned).distinctBy { it.id }
+            val persons = everyone.take(MAX_PEOPLE)
             val card = try {
-                val grounded = mutableListOf<Triple<PersonRef, List<GroundedSuggestion>, Set<String>>>()
-                for (person in persons) {
-                    val request = SuggestionRequest(sentences, person.displayName, categories)
-                    val raw = suggester.suggest(request)
-                    val existing = memory.existingTexts(person.id).getOrThrow()
-                    grounded += Triple(person, ground(request, raw, existing = existing, max = MAX_PER_PERSON), existing)
+                val asked = shownNow()
+                // Everyone counts for who a sentence is about, also those past the first few.
+                val about = sentencesAbout(entry.text, everyone.map { it.displayName }, asked)
+                val answers = persons.mapIndexed { i, person ->
+                    val mine = about[i].filterTo(HashSet()) { it < sentences.size }
+                    val request = SuggestionRequest(sentences, person.displayName, categories, sentences.map(asked), mine, s.builtinCategories)
+                    request to suggester.suggest(request)
                 }
-                // Grounded against the raw sentences, then shown (and saved) as the entry shows them: no raw
+                // Checked against the raw sentences, and shown (and saved) as the entry shows them: no raw
                 // token. The names are read after the model ran, so a handle added meanwhile renders too.
-                val names = journal.handleNames().first()
-                val found = grounded.mapNotNull { (person, kept, existing) ->
-                    val seen = HashSet<String>()
-                    val shown = kept
-                        .map { it.copy(text = renderTokens(it.text, names).text) }
-                        .filter {
-                            val key = it.text.trim().lowercase()
-                            key !in existing && seen.add(key)
-                        }
-                    if (shown.isEmpty()) null else PersonSuggestions(person, shown)
+                val shown = sentences.map(shownNow())
+                val found = persons.zip(answers).mapNotNull { (person, answer) ->
+                    val (request, raw) = answer
+                    val existing = memory.existingTexts(person.id).getOrThrow()
+                    val kept = ground(request.copy(readable = shown), raw, existing = existing, max = MAX_PER_PERSON)
+                    if (kept.isEmpty()) null else PersonSuggestions(person, kept)
                 }
                 if (found.isEmpty()) SuggestionCardState.Hidden else SuggestionCardState.Ready(found)
             } catch (e: CancellationException) {
@@ -317,6 +316,12 @@ internal class EntrySuggestions(
             // A message still waiting (a failed save, say) matters more and is not replaced.
             if (!stale && card == SuggestionCardState.Hidden) _state.update { it.copy(message = it.message ?: NOTHING_FOUND) }
         }
+    }
+
+    /** Turns a raw sentence into what the entry shows for it, with the names as they are now. */
+    private suspend fun shownNow(): (String) -> String {
+        val names = journal.handleNames().first()
+        return { renderTokens(it, names).text }
     }
 
     /**

@@ -2,11 +2,15 @@ package com.lattice.debug
 
 import com.google.mlkit.genai.common.FeatureStatus
 import com.lattice.ai.MlKitDetailSuggester
+import com.lattice.ai.MlKitHeadingChooser
 import com.lattice.ai.NanoModel
+import com.lattice.core.ai.BuiltinHeading
 import com.lattice.core.ai.GIFT_IDEA
 import com.lattice.core.ai.MAX_SENTENCES
+import com.lattice.core.ai.SentenceDetailSuggester
 import com.lattice.core.ai.SuggestionRequest
 import com.lattice.core.ai.ground
+import com.lattice.core.ai.sentencesAbout
 import com.lattice.core.ai.splitSentences
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.addJsonObject
@@ -26,13 +30,14 @@ class LatticeNanoLabActivity : NanoLabActivity() {
 }
 
 /**
- * "Find details" for a case's text and "person": the app's own prompt and grounding. It keeps what the
+ * "Find details" for a case's text and "person", as the app does it: the headings question where the phone can
+ * answer one, else the prompt, then grounding. It keeps what the
  * model said and whether grounding let it through, so a round shows which of the two went wrong.
  */
 private class DetailsTask : LabTask {
     override val name = "details"
 
-    private val suggester = MlKitDetailSuggester()
+    private val suggester = SentenceDetailSuggester(MlKitHeadingChooser(), fallback = MlKitDetailSuggester())
 
     override suspend fun prepare() {
         val status = NanoModel.client.checkStatus()
@@ -40,10 +45,16 @@ private class DetailsTask : LabTask {
     }
 
     override fun requests(round: JsonObject, case: JsonObject): List<LabRequest> {
+        val text = case.getValue("text").jsonPrimitive.content
+        val person = case.getValue("person").jsonPrimitive.content
+        val categories = round.getValue("categories").jsonArray.map { it.jsonPrimitive.content }
+        val sentences = splitSentences(text).take(MAX_SENTENCES)
         val request = SuggestionRequest(
-            sentences = splitSentences(case.getValue("text").jsonPrimitive.content).take(MAX_SENTENCES),
-            personName = case.getValue("person").jsonPrimitive.content,
-            categories = round.getValue("categories").jsonArray.map { it.jsonPrimitive.content } + GIFT_IDEA,
+            sentences = sentences,
+            personName = person,
+            categories = categories + GIFT_IDEA,
+            about = sentencesAbout(text, listOf(person)).single().filterTo(HashSet()) { it < sentences.size },
+            builtin = categories.associateBy { it.lowercase() }.filterKeys { it in setOf(BuiltinHeading.NOTES, BuiltinHeading.LIKES, BuiltinHeading.DISLIKES) },
         )
         return listOf(
             LabRequest("whole") {

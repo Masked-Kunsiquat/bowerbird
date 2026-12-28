@@ -1,5 +1,6 @@
 package com.lattice.core.ai
 
+/** A sentence of the entry worth keeping, as the entry shows it. [category] is empty when the person has to pick one. */
 data class GroundedSuggestion(val sentenceIndex: Int, val text: String, val category: String)
 
 private val WORD = Regex("""[\p{L}\p{N}']+""")
@@ -13,11 +14,12 @@ private fun words(text: String): Sequence<String> =
 
 /**
  * Keeps only suggestions that are grounded in the entry: the index is in range, the category is
- * one of [SuggestionRequest.categories], and every word of the text appears in the sentence (a text
+ * one of [SuggestionRequest.categories] (or empty), and every word of the text appears in the sentence (a text
  * with no words at all must occur in the sentence literally).
- * The returned category is the request's own spelling, not the model's.
- * Drops texts already in [existing] and duplicates (compared lowercased, trimmed, with apostrophes
- * normalized; the shown text keeps its spelling), then takes the first [max].
+ * The returned text is always the whole sentence: a part of it can say the opposite ("dislikes tea but
+ * likes coffee", #23). The returned category is the request's own spelling, not the model's.
+ * Drops sentences already in [existing] and duplicates (compared lowercased, trimmed, with apostrophes
+ * normalized; the shown text keeps its spelling), takes the first [max], and returns them in the entry's order.
  */
 fun ground(
     request: SuggestionRequest,
@@ -31,7 +33,8 @@ fun ground(
     for (r in raw) {
         if (out.size >= max) break
         val sentence = request.sentences.getOrNull(r.sentenceIndex) ?: continue
-        val category = request.categories.firstOrNull { it.equals(r.category, ignoreCase = true) } ?: continue
+        val category = if (r.category.isEmpty()) "" else request.categories.firstOrNull { it.equals(r.category, ignoreCase = true) } ?: continue
+        val shown = request.readable.getOrElse(r.sentenceIndex) { sentence }.trim()
         val text = (r.text ?: sentence).trim()
         if (text.isBlank()) continue
         val words = words(text).toList()
@@ -42,9 +45,9 @@ fun ground(
             val sentenceWords = words(sentence).toSet()
             if (!words.all { it in sentenceWords }) continue
         }
-        val key = normalized(text)
+        val key = normalized(shown)
         if (key in known || !seen.add(key)) continue
-        out += GroundedSuggestion(r.sentenceIndex, text, category)
+        out += GroundedSuggestion(r.sentenceIndex, shown, category)
     }
-    return out
+    return out.sortedBy { it.sentenceIndex }
 }

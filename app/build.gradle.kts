@@ -183,6 +183,8 @@ dependencies {
     // ML Kit GenAI Prompt API: Gemini Nano on-device via AICore (ai/MlKitDetailSuggester).
     // Its transport library declares INTERNET and ACCESS_NETWORK_STATE; the manifest removes both.
     implementation(libs.mlkit.genai.prompt)
+    // The Decisions API (alpha): multiple-choice questions, on Nano v4 phones only (ai/MlKitHeadingChooser).
+    implementation(libs.mlkit.genai.decision)
     // Generates the GenerableProvider for the @Generable structured-output class (ai/NanoDetailReply).
     ksp(libs.mlkit.genai.schema.compiler)
 
