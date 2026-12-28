@@ -79,6 +79,16 @@ class LogRepositoryTest {
         assertTrue(testDb.db.outfitDao().getAllOutfitsWithItems().first().isEmpty())
     }
 
+    @Test fun aSuggestionTappedBeforeMidnightIsThatDaysEntryWithThatDaysWeather() = runBlocking {
+        val repo = repo(TimeZone.UTC) // Its clock says January 15 already.
+        val tapped = LocalDate(2026, 1, 14)
+        val before = DailyForecast(tapped, -2.0, 4.5, WeatherCondition.Snowy, 1.5, 20.0, null, null)
+        val after = before.copy(date = LocalDate(2026, 1, 15), tempLow = 9.0)
+        assertTrue(repo.wearSuggestion(listOf(item("Tee"), item("Jeans")), tapped, listOf(after, before)) is DataResult.Success)
+        assertEquals(-2.0, repo.getLogsByDate("2026-01-14").first().single().temperatureLow)
+        assertTrue(repo.getLogsByDate("2026-01-15").first().isEmpty())
+    }
+
     @Test fun theSameSuggestionWornTwiceCountsOnceAndCanBeUndone() = runBlocking {
         val repo = repo(TimeZone.UTC)
         val (tee, jeans) = listOf(item("Tee"), item("Jeans"))

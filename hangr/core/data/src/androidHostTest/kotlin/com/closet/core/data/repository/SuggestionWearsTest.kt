@@ -10,6 +10,7 @@ import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
@@ -25,6 +26,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -79,6 +81,22 @@ class SuggestionWearsTest {
         // The first one failing leaves the new day's alone.
         slow.complete(DataResult.Error(AppError.Unexpected(IllegalStateException())))
         assertEquals(mapOf(outfit to LocalDate(2031, 6, 16)), wears.worn.value)
+    }
+
+    @Test
+    fun `a forecast that comes after midnight still goes to the day of the tap`() = runTest {
+        val logs = mockk<LogRepository> { coEvery { wearSuggestion(any(), any(), any()) } returns DataResult.Success(NewOrExistingLog(5, isNew = true)) }
+        val weather = mockk<WeatherRepository> {
+            coEvery { getForecast() } coAnswers {
+                delay(2.seconds)
+                clock.instant += 2.hours
+                DataResult.Success(emptyList())
+            }
+        }
+        val wears = SuggestionWears(SuggestionWearer(logs, weather), clock, TestScope(UnconfinedTestDispatcher(testScheduler)))
+        wears.wear(outfit)
+        assertEquals(WearResult.Worn(outfit, today, 5), wears.results.first())
+        coVerify(exactly = 1) { logs.wearSuggestion(listOf(1, 2), today, any()) }
     }
 
     @Test
