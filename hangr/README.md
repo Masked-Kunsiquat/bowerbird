@@ -27,7 +27,7 @@ The project follows **MVVM + Clean Architecture** principles and is modularized 
 - **Navigation**: [Type-safe Compose Navigation](https://developer.android.com/guide/navigation/design/type-safety)
 - **Image Loading**: [Coil](https://coil-kt.github.io/coil/)
 - **Charts**: [Vico](https://patrykandpatrick.com/vico/)
-- **Logging**: [Kermit](https://github.com/touchlab/Kermit)
+- **Logging**: [Kermit](https://github.com/touchlab/Kermit), and [Timber](https://github.com/JakeWharton/timber) in the Android app
 
 ### Module Structure
 
