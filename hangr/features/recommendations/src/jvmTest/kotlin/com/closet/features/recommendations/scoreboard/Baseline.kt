@@ -13,6 +13,10 @@ package com.closet.features.recommendations.scoreboard
  */
 object Baseline {
     /**
+     * Re-recorded 2026-12-28 for #307 (outerwear for the occasion, raincoats for rain, summer skirts and warm tops out of
+     * place): over all personas RAIN_READY fails went from 43 to 38 of 231 and WARM_ENOUGH from 153 to 151 of 894, for 1
+     * fewer hit (251 of 345), 1 more NOT_TOO_WARM and 1 more THREE_DIFFER fail.
+     *
      * Re-recorded 2026-12-27 for #307 (a coat on a cold day, more room for a layer under it; at home no outerwear or scarf):
      * over all personas WARM_ENOUGH fails went from 195 to 153 of 894, for 2 fewer hits (252 of 345) and 1 more
      * RAIN_READY fail. THREE_DIFFER fails went from 23 to 37 of 345: with few pieces for lounging, outfits at home
@@ -29,12 +33,12 @@ object Baseline {
      */
     val byPersona: Map<String, PersonaResult> = mapOf(
         "office-commuter-menswear" to PersonaResult(
-            persona = "office-commuter-menswear", evaluatedDays = 68, hitsAt10 = 48,
+            persona = "office-commuter-menswear", evaluatedDays = 68, hitsAt10 = 47,
             noResultDays = 0, layeredCoreDays = 18, unreachableCoreDays = 0,
             savedShare = 0.32,
             checks = mapOf(
                 CheckId.COMPLETE to CheckRate(0, 204),
-                CheckId.WARM_ENOUGH to CheckRate(52, 168),
+                CheckId.WARM_ENOUGH to CheckRate(50, 168),
                 CheckId.NOT_TOO_WARM to CheckRate(0, 72),
                 CheckId.RAIN_READY to CheckRate(16, 36),
                 CheckId.FORMALITY to CheckRate(0, 204),
@@ -67,22 +71,22 @@ object Baseline {
             checks = mapOf(
                 CheckId.COMPLETE to CheckRate(0, 192),
                 CheckId.WARM_ENOUGH to CheckRate(23, 192),
-                CheckId.NOT_TOO_WARM to CheckRate(1, 21),
-                CheckId.RAIN_READY to CheckRate(22, 78),
+                CheckId.NOT_TOO_WARM to CheckRate(2, 21),
+                CheckId.RAIN_READY to CheckRate(17, 78),
                 CheckId.FORMALITY to CheckRate(6, 192),
                 CheckId.CLEAN to CheckRate(0, 192),
                 CheckId.NO_DOUBLED_SLOTS to CheckRate(0, 192),
-                CheckId.THREE_DIFFER to CheckRate(6, 64),
+                CheckId.THREE_DIFFER to CheckRate(7, 64),
                 CheckId.NOT_ON_REPEAT to CheckRate(0, 126),
             ),
         ),
         "mix-and-matcher-womenswear" to PersonaResult(
-            persona = "mix-and-matcher-womenswear", evaluatedDays = 73, hitsAt10 = 44,
+            persona = "mix-and-matcher-womenswear", evaluatedDays = 73, hitsAt10 = 43,
             noResultDays = 0, layeredCoreDays = 2, unreachableCoreDays = 0,
             savedShare = 0.06896551724137931,
             checks = mapOf(
                 CheckId.COMPLETE to CheckRate(0, 219),
-                CheckId.WARM_ENOUGH to CheckRate(10, 219),
+                CheckId.WARM_ENOUGH to CheckRate(13, 219),
                 CheckId.NOT_TOO_WARM to CheckRate(0, 156),
                 CheckId.RAIN_READY to CheckRate(0, 3),
                 CheckId.FORMALITY to CheckRate(0, 219),
@@ -93,12 +97,12 @@ object Baseline {
             ),
         ),
         "active-student" to PersonaResult(
-            persona = "active-student", evaluatedDays = 69, hitsAt10 = 50,
+            persona = "active-student", evaluatedDays = 69, hitsAt10 = 51,
             noResultDays = 0, layeredCoreDays = 13, unreachableCoreDays = 7,
             savedShare = 0.25,
             checks = mapOf(
                 CheckId.COMPLETE to CheckRate(0, 207),
-                CheckId.WARM_ENOUGH to CheckRate(31, 141),
+                CheckId.WARM_ENOUGH to CheckRate(28, 141),
                 CheckId.NOT_TOO_WARM to CheckRate(0, 0),
                 CheckId.RAIN_READY to CheckRate(5, 81),
                 CheckId.FORMALITY to CheckRate(0, 207),
