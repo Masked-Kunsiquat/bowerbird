@@ -1,5 +1,7 @@
 package com.closet.core.data.worker
 
+import kotlin.math.roundToInt
+import com.closet.core.data.util.sampleSizeAtLeast
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -119,11 +121,7 @@ class ImageCompressionWorker(
         // First pass: bounds only.
         val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.absolutePath, boundsOpts)
-        val longest = maxOf(boundsOpts.outWidth, boundsOpts.outHeight)
-
-        // Compute power-of-two inSampleSize.
-        var sampleSize = 1
-        while (longest / (sampleSize * 2) >= MAX_DIMENSION) sampleSize *= 2
+        val sampleSize = sampleSizeAtLeast(maxOf(boundsOpts.outWidth, boundsOpts.outHeight), MAX_DIMENSION)
 
         // Second pass: decode at computed sample size.
         val sampled = BitmapFactory.decodeFile(
@@ -136,8 +134,8 @@ class ImageCompressionWorker(
             val scale = MAX_DIMENSION.toFloat() / maxOf(sampled.width, sampled.height)
             val scaled = Bitmap.createScaledBitmap(
                 sampled,
-                (sampled.width * scale).toInt().coerceAtLeast(1),
-                (sampled.height * scale).toInt().coerceAtLeast(1),
+                (sampled.width * scale).roundToInt().coerceAtLeast(1),
+                (sampled.height * scale).roundToInt().coerceAtLeast(1),
                 /* filter= */ true,
             )
             sampled.recycle()

@@ -99,7 +99,7 @@ class SaveImageOrientationTest {
         val bitmap = save()
         assertEquals("BLUE RED GREEN YELLOW", bitmap.corners())
         assertEquals(2f / 3f, bitmap.width.toFloat() / bitmap.height, 0.01f)
-        assertEquals(true, bitmap.height <= StorageRepository.MAX_DIMENSION)
+        assertEquals(StorageRepository.MAX_DIMENSION, bitmap.height)
         bitmap.recycle()
     }
 

@@ -9,6 +9,7 @@ import com.closet.core.ui.resources.ic_symbol_check
 import com.closet.core.ui.resources.ic_symbol_palette
 import com.closet.core.ui.resources.ic_symbol_settings
 import com.closet.features.wardrobe.resources.brand_management_manage_brands
+import com.closet.features.wardrobe.resources.wardrobe_price_error
 import com.closet.features.wardrobe.resources.wardrobe_add_item
 import com.closet.features.wardrobe.resources.wardrobe_add_photo
 import com.closet.features.wardrobe.resources.wardrobe_back
@@ -70,6 +71,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -104,6 +106,7 @@ fun ClothingFormScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var showDiscardDialog by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
 
     val launchPhotoPicker = rememberPhotoPicker(viewModel::onImageSelected)
 
@@ -158,7 +161,11 @@ fun ClothingFormScreen(
                 isEditMode = uiState.isEditMode,
                 canSave = uiState.canSave,
                 onBackClick = handleBack,
-                onSaveClick = viewModel::save
+                onSaveClick = {
+                    // The keyboard would cover what is wrong when saving is refused.
+                    focusManager.clearFocus()
+                    viewModel.save()
+                }
             )
         }
     ) { padding ->
@@ -506,6 +513,12 @@ internal fun ClothingFormContent(
                 label = { Text(stringResource(Res.string.wardrobe_field_price)) },
                 modifier = Modifier.fillMaxWidth(),
                 prefix = { Text("$") },
+                isError = uiState.isPriceError,
+                supportingText = if (uiState.isPriceError) {
+                    { Text(stringResource(Res.string.wardrobe_price_error)) }
+                } else {
+                    null
+                },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Next

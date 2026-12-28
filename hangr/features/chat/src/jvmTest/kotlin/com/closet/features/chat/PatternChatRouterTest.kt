@@ -13,6 +13,7 @@ import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.test.Test
 
 private class FakeLanguageDetector(private val english: Boolean) : LanguageDetector {
@@ -87,6 +88,16 @@ class PatternChatRouterTest {
         assertEquals("3 items", (result.response as ChatResponse.WithStat).value)
     }
 
+    @Test fun theWholeWardrobe_isStillCounted() = runTest {
+        coEvery { clothingDao.getItemCount() } returns 3
+        val questions = listOf(
+            "Can you count how many items I own?", "How many items from my closet do I own?",
+            "how many items do I own", "how many clothes do i have in total", "How many different pieces are in my closet?",
+            "how many pieces of clothing do I have", "how many articles of clothing do i own", "how many of my items are in here",
+        )
+        for (question in questions) assertTrue(router(ChatIntent.ITEM_COUNT).route(question) is ChatRouter.RouterResult.Routed, question)
+    }
+
     @Test fun theClassifiersNone_isNotOverruledByAPattern() = runTest {
         isUnrouted(ChatIntent.NONE, "How often should I do laundry?")
     }
@@ -151,6 +162,12 @@ class PatternChatRouterTest {
         isUnrouted(ChatIntent.NEVER_WORN, "Is there anything black I've never worn?")
         isUnrouted(ChatIntent.ITEM_COUNT, "How many scarves do I own?")
         isUnrouted(ChatIntent.ITEM_COUNT, "How many winter clothes do I have?")
+        for (intent in listOf(ChatIntent.ITEM_COUNT, null)) {
+            isUnrouted(intent, "How many black items do I have?")
+            isUnrouted(intent, "How many Northline items do I have?")
+            isUnrouted(intent, "how many pieces from Northline do i own")
+            isUnrouted(intent, "count how many Northline items I have")
+        }
         isUnrouted(ChatIntent.NEEDS_WASH, "Are any of my work clothes dirty?")
         isUnrouted(null, "How many clothes do I have for the gym?")
         // Whatever the classifier says.
