@@ -145,7 +145,7 @@ class ChatViewModel(
     private suspend fun ChatResponse.toAssistantMessage(): ChatMessage.Assistant = when (this) {
         is ChatResponse.Text -> ChatMessage.Assistant.Text(text)
         is ChatResponse.WithItems -> ChatMessage.Assistant.WithItems(text, lookupItems(itemIds), action)
-        is ChatResponse.WithOutfit -> ChatMessage.Assistant.WithOutfit(text, lookupItems(itemIds), reason, action, forToday)
+        is ChatResponse.WithOutfit -> ChatMessage.Assistant.WithOutfit(text, lookupItems(itemIds), reason, action, forToday, reasons)
         is ChatResponse.WithStat -> ChatMessage.Assistant.WithStat(text, label, value, lookupItems(itemIds))
     }
 

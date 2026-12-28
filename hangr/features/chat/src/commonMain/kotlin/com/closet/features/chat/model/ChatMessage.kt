@@ -1,5 +1,6 @@
 package com.closet.features.chat.model
 
+import com.closet.core.data.ai.OutfitReason
 import com.closet.core.data.ai.ChatAction
 
 sealed interface ChatMessage {
@@ -17,6 +18,7 @@ sealed interface ChatMessage {
             val reason: String,
             val action: ChatAction? = null,
             val forToday: Boolean = false,
+            val reasons: List<OutfitReason> = emptyList(),
         ) : Assistant
         data class WithStat(
             val text: String,

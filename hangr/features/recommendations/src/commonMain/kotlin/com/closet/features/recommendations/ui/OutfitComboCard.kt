@@ -1,5 +1,6 @@
 package com.closet.features.recommendations.ui
 
+import com.closet.core.ui.components.OutfitReasons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -123,6 +124,8 @@ fun OutfitComboCard(
                     )
                 }
             }
+
+            OutfitReasons(combo.reasons)
 
             Spacer(modifier = Modifier.height(4.dp))
 

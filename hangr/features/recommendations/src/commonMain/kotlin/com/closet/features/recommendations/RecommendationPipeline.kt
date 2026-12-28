@@ -189,7 +189,8 @@ internal class RecommendationPipeline(
 
         val saved = CoWearStats.SAVED_OUTFIT_WEIGHT
         val pairCounts = HashMap<Pair<Long, Long>, Double>()
-        logPairsDeferred.await().forEach { pairCounts.addTo(it.aId to it.bId, it.count.toDouble()) }
+        val logPairs = logPairsDeferred.await()
+        logPairs.forEach { pairCounts.addTo(it.aId to it.bId, it.count.toDouble()) }
         savedPairsDeferred.await().forEach { pairCounts.addTo(it.aId to it.bId, it.count * saved) }
         val itemCounts = HashMap<Long, Double>()
         logItemCountsDeferred.await().forEach { itemCounts.addTo(it.clothingItemId, it.count.toDouble()) }
@@ -283,6 +284,7 @@ internal class RecommendationPipeline(
             weather = engineWeather,
             today = today,
             coWear = coWear,
+            wornPairs = logPairs.associate { (it.aId to it.bId) to it.count },
             itemNeighbors = itemNeighbors,
             subcategoryCoWear = subcategoryCoWear,
             tasteWeights = tasteWeights,

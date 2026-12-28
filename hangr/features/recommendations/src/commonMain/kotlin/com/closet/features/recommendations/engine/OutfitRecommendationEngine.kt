@@ -178,7 +178,7 @@ class OutfitRecommendationEngine private constructor(
 
         // --- Wear recency ---
         private const val RECENT_WEAR_DAYS = 3
-        private const val STALE_WEAR_DAYS = 30
+        internal const val STALE_WEAR_DAYS = 30
         private const val MULTIPLIER_WORN_RECENTLY = 0.90
         private const val BONUS_NOT_WORN_LATELY = 1.05
 

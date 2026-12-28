@@ -1,5 +1,8 @@
 package com.closet.features.recommendations
 
+import com.closet.core.data.ai.OutfitReason
+import com.closet.core.data.model.TemperatureUnit
+import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.ai.OutfitMiss
 import com.closet.core.data.ai.OutfitRequest
 import com.closet.core.data.ai.OutfitWeather
@@ -78,6 +81,7 @@ class EngineOutfitSuggesterTest {
             OutfitRecommendationEngine(),
             mockk<WeatherRepository> { coEvery { getForecast() } returns forecast },
             mockk<LookupRepository> { every { getOccasions() } returns flowOf(listOf(OccasionEntity(1, "Casual"), OccasionEntity(2, "Work/Business"))) },
+            mockk<WeatherPreferencesRepository> { every { getTemperatureUnit() } returns flowOf(TemperatureUnit.Celsius) },
             UnconfinedTestDispatcher(),
         )
     }
@@ -87,6 +91,7 @@ class EngineOutfitSuggesterTest {
         val outfit = suggester().suggest(OutfitRequest(monday, "Work/Business"))
         assertTrue(2L in outfit.itemIds && 3L in outfit.itemIds, "${outfit.itemIds}")
         assertEquals(OutfitWeather(3.0, 8.0, isRaining = true), outfit.weather)
+        assertEquals(listOf<OutfitReason>(OutfitReason.MadeFor("Work/Business")), outfit.reasons)
     }
 
     @Test

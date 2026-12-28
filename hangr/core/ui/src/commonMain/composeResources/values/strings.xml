@@ -6,4 +6,18 @@
     <string name="error_validation_invalid">Invalid input: %1$s</string>
     <string name="error_validation_missing">Missing required field: %1$s</string>
     <string name="error_unexpected">An unexpected error occurred.</string>
+
+    <!-- Why hangr chose an outfit: only what is true, never praise (#314) -->
+    <string name="outfit_reason_warm_enough">Warm enough for %1$s</string>
+    <string name="outfit_reason_rain">Has something for the rain</string>
+    <string name="outfit_reason_often_together">You often wear these together</string>
+    <string name="outfit_reason_made_for">Every piece is tagged for %1$s</string>
+    <plurals name="outfit_reason_not_worn_weeks">
+        <item quantity="one">Main pieces not worn in %1$d week</item>
+        <item quantity="other">Main pieces not worn in %1$d weeks</item>
+    </plurals>
+    <plurals name="outfit_reason_not_worn_months">
+        <item quantity="one">Main pieces not worn in %1$d month</item>
+        <item quantity="other">Main pieces not worn in %1$d months</item>
+    </plurals>
 </resources>
