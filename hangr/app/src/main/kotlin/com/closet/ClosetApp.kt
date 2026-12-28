@@ -8,6 +8,7 @@ import com.closet.backup.restoreSwap
 import com.closet.core.data.BuildFlags
 import com.closet.core.data.logging.configureLogging
 import com.closet.core.data.repository.AiPreferencesRepository
+import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.util.EmbeddingIndex
 import com.closet.core.data.worker.EmbeddingScheduler
 import com.closet.core.data.worker.ImageCompressionScheduler
@@ -34,6 +35,7 @@ import timber.log.Timber
 class ClosetApp : Application() {
 
     private val aiPreferencesRepository: AiPreferencesRepository by inject()
+    private val weatherPreferencesRepository: WeatherPreferencesRepository by inject()
     private val embeddingScheduler: EmbeddingScheduler by inject()
     private val embeddingIndex: EmbeddingIndex by inject()
     private val imageCompressionScheduler: ImageCompressionScheduler by inject()
@@ -90,6 +92,10 @@ class ClosetApp : Application() {
         applicationScope.launch {
             runCatching { aiPrefs.migrateKeysFromPlainDataStore() }
                 .onFailure { Timber.tag("ClosetApp").e(it, "Key migration failed — app will continue without migrated keys") }
+        }
+        applicationScope.launch {
+            runCatching { weatherPreferencesRepository.movePrivateValuesOut() }
+                .onFailure { Timber.tag("ClosetApp").e(it, "Moving the weather key failed — tried again at the next start") }
         }
     }
 }

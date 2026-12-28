@@ -24,6 +24,7 @@ import com.closet.core.data.repository.ModelDiscoveryRepository
 import com.closet.core.data.repository.OutfitRepository
 import com.closet.core.data.repository.RecommendationRepository
 import com.closet.core.data.repository.StatsRepository
+import com.closet.core.data.repository.WEATHER_CACHE_NAME
 import com.closet.core.data.repository.WEATHER_PREFS_NAME
 import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.repository.WeatherRepository
@@ -106,7 +107,7 @@ val commonDataModule = module {
     singleOf(::OutfitRepository)
     singleOf(::RecommendationRepository)
     singleOf(::StatsRepository)
-    single { WeatherPreferencesRepository(get(named(WEATHER_PREFS_NAME))) }
+    single { WeatherPreferencesRepository(get(named(WEATHER_PREFS_NAME)), get(named(WEATHER_CACHE_NAME)), get()) }
     singleOf(::WeatherRepository)
     singleOf(::SuggestionWearer)
     singleOf(::GoogleWeatherClient)

@@ -16,9 +16,10 @@ private const val PREFS_FILE = "ai_keys_encrypted"
 private const val KEY_OPENAI = "openai_api_key"
 private const val KEY_ANTHROPIC = "anthropic_api_key"
 private const val KEY_GEMINI = "gemini_api_key"
+private const val KEY_GOOGLE_WEATHER = "google_weather_api_key"
 
 /**
- * Secure storage for AI provider API keys, backed by [EncryptedSharedPreferences].
+ * Secure storage for the AI providers' and Google weather API keys, backed by [EncryptedSharedPreferences].
  *
  * Keys are encrypted at rest using AES-256-GCM (values) and AES-256-SIV (key names),
  * both backed by the Android Keystore — satisfying the on-device credential protection
@@ -48,6 +49,7 @@ class EncryptedKeyStore(
     private val _openAiKey = MutableStateFlow(prefs.getString(KEY_OPENAI, "") ?: "")
     private val _anthropicKey = MutableStateFlow(prefs.getString(KEY_ANTHROPIC, "") ?: "")
     private val _geminiKey = MutableStateFlow(prefs.getString(KEY_GEMINI, "") ?: "")
+    private val _googleWeatherKey = MutableStateFlow(prefs.getString(KEY_GOOGLE_WEATHER, "") ?: "")
 
     /** A [Flow] of the stored OpenAI-compatible API key. Emits immediately on collection. */
     override fun openAiKeyFlow(): Flow<String> = _openAiKey.asStateFlow()
@@ -57,6 +59,9 @@ class EncryptedKeyStore(
 
     /** A [Flow] of the stored Gemini API key. Emits immediately on collection. */
     override fun geminiKeyFlow(): Flow<String> = _geminiKey.asStateFlow()
+
+    /** A [Flow] of the stored Google weather API key. Emits immediately on collection. */
+    override fun googleWeatherKeyFlow(): Flow<String> = _googleWeatherKey.asStateFlow()
 
     /**
      * Persists [key] for the OpenAI-compatible provider and updates the in-memory flow.
@@ -99,6 +104,20 @@ class EncryptedKeyStore(
             _geminiKey.value = key
         } else {
             Logger.withTag(TAG).e { "setGeminiKey: commit() returned false — key not persisted" }
+        }
+        committed
+    }
+
+    /**
+     * Persists [key] for Google weather and updates the in-memory flow.
+     * Returns `true` when committed; `false` on write failure.
+     */
+    override suspend fun setGoogleWeatherKey(key: String): Boolean = withContext(Dispatchers.IO) {
+        val committed = prefs.edit().putString(KEY_GOOGLE_WEATHER, key).commit()
+        if (committed) {
+            _googleWeatherKey.value = key
+        } else {
+            Logger.withTag(TAG).e { "setGoogleWeatherKey: commit() returned false — key not persisted" }
         }
         committed
     }

@@ -31,7 +31,7 @@
         <!-- AI preferences: selected provider, model names, style vibe (no API keys) -->
         <include domain="file" path="datastore/ai_prefs.preferences_pb" />
 
-        <!-- Weather preferences: weather service, unit -->
+        <!-- Weather preferences: weather service, unit (no API key or location) -->
         <include domain="file" path="datastore/weather_prefs.preferences_pb" />
 
         <!-- ai_keys_encrypted.xml omitted intentionally — device-locked, non-portable. -->
@@ -52,7 +52,7 @@
         <!-- AI preferences: selected provider, model names, style vibe (no API keys) -->
         <include domain="file" path="datastore/ai_prefs.preferences_pb" />
 
-        <!-- Weather preferences: weather service, unit -->
+        <!-- Weather preferences: weather service, unit (no API key or location) -->
         <include domain="file" path="datastore/weather_prefs.preferences_pb" />
 
         <!-- ai_keys_encrypted.xml omitted intentionally — device-locked, non-portable. -->

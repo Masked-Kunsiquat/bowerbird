@@ -20,6 +20,7 @@ import com.closet.core.data.repository.JvmImagePathResolver
 import com.closet.core.data.repository.JvmImageStorageStats
 import com.closet.core.data.repository.NoOpBatchCaptioner
 import com.closet.core.data.repository.SecretStore
+import com.closet.core.data.repository.WEATHER_CACHE_NAME
 import com.closet.core.data.repository.WEATHER_PREFS_NAME
 import com.closet.core.data.repository.createPreferencesDataStore
 import com.closet.core.data.repository.jvmPreferencesPath
@@ -57,6 +58,9 @@ fun jvmDataModule(dataDirectory: File): Module = module {
     }
     single<DataStore<Preferences>>(named(WEATHER_PREFS_NAME)) {
         createPreferencesDataStore(jvmPreferencesPath(dataDirectory, WEATHER_PREFS_NAME))
+    }
+    single<DataStore<Preferences>>(named(WEATHER_CACHE_NAME)) {
+        createPreferencesDataStore(jvmPreferencesPath(dataDirectory, WEATHER_CACHE_NAME))
     }
     single<SecretStore> { InMemorySecretStore() }
     single<ImagePathResolver> { JvmImagePathResolver(File(dataDirectory, IMAGES_DIR_NAME)) }

@@ -23,10 +23,14 @@ import kotlinx.coroutines.flow.map
  * controls display conversion only — never stored values.
  *
  * Provided as a Koin `single`. [weatherDataStore] is the one `weather_prefs` DataStore
- * instance, the Koin single qualified `named(WEATHER_PREFS_NAME)`.
+ * instance, the Koin single qualified `named(WEATHER_PREFS_NAME)`. It goes into backups, so the
+ * Google API key lives in [secretStore], and the last forecast with its location in
+ * [cacheDataStore] (`named(WEATHER_CACHE_NAME)`), which no backup takes.
  */
 class WeatherPreferencesRepository(
     private val weatherDataStore: DataStore<Preferences>,
+    private val cacheDataStore: DataStore<Preferences>,
+    private val secretStore: SecretStore,
 ) {
     private val weatherEnabledKey = booleanPreferencesKey("weather_enabled")
     private val weatherServiceKey = stringPreferencesKey("weather_service")
@@ -64,14 +68,33 @@ class WeatherPreferencesRepository(
 
     // ── Google API key ───────────────────────────────────────────────────────
 
-    fun getGoogleApiKey(): Flow<String> = weatherDataStore.data.map { prefs ->
-        prefs[googleApiKeyKey] ?: ""
-    }
+    fun getGoogleApiKey(): Flow<String> = secretStore.googleWeatherKeyFlow()
 
-    suspend fun setGoogleApiKey(key: String) {
-        weatherDataStore.edit { prefs ->
-            prefs[googleApiKeyKey] = key
-        }
+    suspend fun setGoogleApiKey(key: String) = secretStore.setGoogleWeatherKey(key)
+
+    /**
+     * Clears what versions up to 0.11.0 kept in the backed-up file: the API key, which moves to
+     * [secretStore] unless a key is already there, and the last location with its forecast. Runs at
+     * every start, because restoring an older backup brings them back, and before every backup.
+     *
+     * Returns `false` when the key is still in the file, because [secretStore] didn't take it.
+     */
+    suspend fun movePrivateValuesOut(): Boolean {
+        val stored = weatherDataStore.data.first()
+        val key = stored[googleApiKeyKey].orEmpty()
+        val safe = key.isBlank() ||
+            secretStore.googleWeatherKeyFlow().first().isNotBlank() ||
+            secretStore.setGoogleWeatherKey(key)
+        val leaving = buildList<Preferences.Key<*>> {
+            if (safe) add(googleApiKeyKey)
+            add(cachedForecastJsonKey)
+            add(cachedForecastTimestampKey)
+            add(cachedLatitudeKey)
+            add(cachedLongitudeKey)
+            add(cachedForecastServiceKey)
+        }.filter { it in stored }
+        if (leaving.isNotEmpty()) weatherDataStore.edit { prefs -> leaving.forEach { prefs.remove(it) } }
+        return safe
     }
 
     // ── Temperature unit ─────────────────────────────────────────────────────
@@ -88,24 +111,24 @@ class WeatherPreferencesRepository(
 
     // ── Forecast cache ───────────────────────────────────────────────────────
 
-    fun getCachedForecastJson(): Flow<String> = weatherDataStore.data.map { prefs ->
+    fun getCachedForecastJson(): Flow<String> = cacheDataStore.data.map { prefs ->
         prefs[cachedForecastJsonKey] ?: ""
     }
 
-    fun getCachedForecastTimestamp(): Flow<Long> = weatherDataStore.data.map { prefs ->
+    fun getCachedForecastTimestamp(): Flow<Long> = cacheDataStore.data.map { prefs ->
         prefs[cachedForecastTimestampKey] ?: 0L
     }
 
-    fun getCachedLatitude(): Flow<Double?> = weatherDataStore.data.map { prefs ->
+    fun getCachedLatitude(): Flow<Double?> = cacheDataStore.data.map { prefs ->
         prefs[cachedLatitudeKey]
     }
 
-    fun getCachedLongitude(): Flow<Double?> = weatherDataStore.data.map { prefs ->
+    fun getCachedLongitude(): Flow<Double?> = cacheDataStore.data.map { prefs ->
         prefs[cachedLongitudeKey]
     }
 
     /** Returns the [WeatherService] that produced the current cached forecast, or null if no cache. */
-    fun getCachedForecastService(): Flow<WeatherService?> = weatherDataStore.data.map { prefs ->
+    fun getCachedForecastService(): Flow<WeatherService?> = cacheDataStore.data.map { prefs ->
         prefs[cachedForecastServiceKey]?.let { WeatherService.fromString(it) }
     }
 
@@ -123,7 +146,7 @@ class WeatherPreferencesRepository(
     )
 
     suspend fun getCacheSnapshot(): CacheSnapshot {
-        val prefs = weatherDataStore.data.first()
+        val prefs = cacheDataStore.data.first()
         return CacheSnapshot(
             forecastJson = prefs[cachedForecastJsonKey] ?: "",
             timestamp = prefs[cachedForecastTimestampKey] ?: 0L,
@@ -144,7 +167,7 @@ class WeatherPreferencesRepository(
         longitude: Double,
         service: WeatherService,
     ) {
-        weatherDataStore.edit { prefs ->
+        cacheDataStore.edit { prefs ->
             prefs[cachedForecastJsonKey] = forecastJson
             prefs[cachedForecastTimestampKey] = timestamp
             prefs[cachedLatitudeKey] = latitude
@@ -158,7 +181,7 @@ class WeatherPreferencesRepository(
      * action in Settings.
      */
     suspend fun clearCache() {
-        weatherDataStore.edit { prefs ->
+        cacheDataStore.edit { prefs ->
             prefs.remove(cachedForecastJsonKey)
             prefs.remove(cachedForecastTimestampKey)
             prefs.remove(cachedLatitudeKey)
