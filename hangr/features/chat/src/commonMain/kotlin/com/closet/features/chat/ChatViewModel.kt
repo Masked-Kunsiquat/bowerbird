@@ -1,5 +1,10 @@
 package com.closet.features.chat
 
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import com.closet.core.data.util.DataResult
+import com.closet.core.data.repository.SuggestionWearer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
@@ -28,6 +33,7 @@ class ChatViewModel(
     private val imagePathResolver: ImagePathResolver,
     private val providerSelector: ChatAiProviderSelector,
     private val embeddingIndex: EmbeddingIndex,
+    private val suggestionWearer: SuggestionWearer,
 ) : ViewModel() {
 
     // Rolling conversation history — max 6 turns (3 exchanges). Never persisted.
@@ -99,6 +105,38 @@ class ChatViewModel(
         }
     }
 
+    private val _wearResult = MutableSharedFlow<WearResult>()
+    val wearResult: SharedFlow<WearResult> = _wearResult.asSharedFlow()
+
+    /** Puts the outfit in today's journal, and only there; a second tap does nothing. */
+    fun wearToday(itemIds: Set<Long>) {
+        if (itemIds.isEmpty() || itemIds in _uiState.value.worn) return
+        _uiState.update { it.copy(worn = it.worn + setOf(itemIds)) }
+        viewModelScope.launch {
+            when (val result = suggestionWearer.wear(itemIds.toList())) {
+                is DataResult.Success -> _wearResult.emit(WearResult.Worn(itemIds, result.data.id.takeIf { result.data.isNew }))
+                else -> {
+                    _uiState.update { it.copy(worn = it.worn - setOf(itemIds)) }
+                    _wearResult.emit(WearResult.Failed)
+                }
+            }
+        }
+    }
+
+    fun undoWear(worn: WearResult.Worn) {
+        val logId = worn.logId ?: return
+        viewModelScope.launch {
+            try {
+                suggestionWearer.undo(logId)
+                _uiState.update { it.copy(worn = it.worn - setOf(worn.itemIds)) }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                logger.w("ChatViewModel: undoing a wear failed", e)
+                _wearResult.emit(WearResult.Failed)
+            }
+        }
+    }
+
     fun clearChat() {
         history.clear()
         _uiState.update { it.copy(messages = emptyList(), inputText = "") }
@@ -107,7 +145,7 @@ class ChatViewModel(
     private suspend fun ChatResponse.toAssistantMessage(): ChatMessage.Assistant = when (this) {
         is ChatResponse.Text -> ChatMessage.Assistant.Text(text)
         is ChatResponse.WithItems -> ChatMessage.Assistant.WithItems(text, lookupItems(itemIds), action)
-        is ChatResponse.WithOutfit -> ChatMessage.Assistant.WithOutfit(text, lookupItems(itemIds), reason, action)
+        is ChatResponse.WithOutfit -> ChatMessage.Assistant.WithOutfit(text, lookupItems(itemIds), reason, action, forToday)
         is ChatResponse.WithStat -> ChatMessage.Assistant.WithStat(text, label, value, lookupItems(itemIds))
     }
 
@@ -138,4 +176,12 @@ class ChatViewModel(
         logger.w("ChatViewModel: item lookup failed", e)
         emptyList()
     }
+}
+
+/** What "Wear today" did. */
+sealed interface WearResult {
+    /** In today's journal; [logId] is null when it already was, so there is nothing to undo. */
+    data class Worn(val itemIds: Set<Long>, val logId: Long?) : WearResult
+
+    data object Failed : WearResult
 }

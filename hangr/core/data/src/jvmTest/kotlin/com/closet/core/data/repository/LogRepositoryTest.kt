@@ -1,5 +1,9 @@
 package com.closet.core.data.repository
 
+import kotlinx.datetime.LocalDate
+import com.closet.core.data.model.WeatherCondition
+import com.closet.core.data.model.DailyForecast
+import com.closet.core.data.dao.NewOrExistingLog
 import com.closet.core.data.TestDatabase
 import com.closet.core.data.model.ClothingItemEntity
 import com.closet.core.data.model.OutfitEntity
@@ -43,5 +47,45 @@ class LogRepositoryTest {
         val dates = testDb.db.logDao().getLogsForItem(itemId).first().map { it.date }
         assertEquals(listOf("2026-01-14"), dates)
         assertTrue(testDb.db.logDao().getLogsByDate("2026-01-15").first().isEmpty())
+    }
+
+    private suspend fun item(name: String) = testDb.db.clothingDao().insertClothingItem(ClothingItemEntity(name = name))
+
+    private suspend fun LogRepository.wearSuggestion(vararg ids: Long, forecast: List<DailyForecast> = emptyList()): NewOrExistingLog {
+        val result = wearSuggestionToday(ids.toList(), forecast)
+        assertTrue(result is DataResult.Success)
+        return result.data
+    }
+
+    @Test fun aWornSuggestionIsItsOwnEntryWithTheDaysWeather() = runBlocking {
+        val repo = repo(TimeZone.UTC)
+        val (tee, jeans, shirt) = listOf(item("Tee"), item("Jeans"), item("Shirt"))
+        val day = DailyForecast(LocalDate(2026, 1, 15), -2.0, 4.5, WeatherCondition.Snowy, 1.5, 20.0, null, null)
+        val other = day.copy(date = LocalDate(2026, 1, 16), tempLow = 9.0)
+        repo.wearItemsToday(listOf(shirt))
+        repo.wearSuggestion(tee, jeans, forecast = listOf(other, day))
+        repo.wearSuggestion(shirt, jeans)
+        repo.wearItemsToday(listOf(tee))
+
+        val logs = repo.getLogsByDate("2026-01-15").first()
+        // The two outfits stay apart, and single items worn share their own entry, never an outfit's.
+        assertEquals(
+            listOf(null to setOf(shirt, tee), "Suggested outfit" to setOf(tee, jeans), "Suggested outfit" to setOf(shirt, jeans)),
+            logs.sortedBy { it.id }.map { it.outfitName to testDb.db.logDao().getItemIdsForLog(it.id).toSet() },
+        )
+        val worn = logs.sortedBy { it.id }[1]
+        assertEquals(listOf(-2.0, 4.5, 1.5, 20.0), listOf(worn.temperatureLow, worn.temperatureHigh, worn.precipitationMm, worn.windSpeedKmh))
+        assertEquals(WeatherCondition.Snowy, worn.weatherCondition?.let(WeatherCondition::fromString))
+        assertTrue(testDb.db.outfitDao().getAllOutfitsWithItems().first().isEmpty())
+    }
+
+    @Test fun theSameSuggestionWornTwiceCountsOnceAndCanBeUndone() = runBlocking {
+        val repo = repo(TimeZone.UTC)
+        val (tee, jeans) = listOf(item("Tee"), item("Jeans"))
+        val first = repo.wearSuggestion(tee, jeans)
+        assertEquals(NewOrExistingLog(first.id, isNew = false), repo.wearSuggestion(jeans, tee))
+        repo.deleteLog(first.id)
+        assertTrue(repo.getLogsByDate("2026-01-15").first().isEmpty())
+        assertTrue(repo.wearSuggestion(tee, jeans).isNew)
     }
 }

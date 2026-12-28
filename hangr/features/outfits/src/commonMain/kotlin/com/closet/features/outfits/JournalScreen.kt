@@ -75,15 +75,21 @@ import org.koin.compose.viewmodel.koinViewModel
  * Journal screen: a monthly calendar showing days with wear logs.
  *
  * Tapping a logged day opens [DayDetailSheet] for that date.
+ *
+ * @param pickRequest Not null when the outfit picker should open for today; each new object is a new request.
  */
 @Composable
 fun JournalScreen(
     initialDate: String? = null,
+    pickRequest: Any? = null,
     modifier: Modifier = Modifier,
     viewModel: JournalViewModel = koinViewModel(),
 ) {
     LaunchedEffect(initialDate) {
         if (initialDate != null) viewModel.navigateToDate(initialDate)
+    }
+    LaunchedEffect(pickRequest) {
+        if (pickRequest != null) viewModel.pickOutfitForToday(pickRequest)
     }
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()

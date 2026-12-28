@@ -210,6 +210,16 @@ class JournalViewModel(
         _selectedDate.value = date
     }
 
+    private var lastPickRequest: Any? = null
+
+    /** Opens the outfit picker for today, once per [request] (by identity, so not again on coming back to it). */
+    fun pickOutfitForToday(request: Any) {
+        if (request === lastPickRequest) return
+        lastPickRequest = request
+        navigateToDate(clock.today().toString())
+        openOutfitPicker()
+    }
+
     /**
      * Toggles OOTD for a log entry. If [currentIsOotd] is true, clears the OOTD for that day.
      * Otherwise sets this log as the day's OOTD (atomically clearing any previous one).

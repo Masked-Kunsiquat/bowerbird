@@ -15,4 +15,6 @@ data class ChatUiState(
      * Refreshed each time [ChatViewModel.sendMessage] is called.
      */
     val isIndexReady: Boolean = true,
+    /** The outfits (by their pieces) put in today's journal from this chat. */
+    val worn: Set<Set<Long>> = emptySet(),
 )

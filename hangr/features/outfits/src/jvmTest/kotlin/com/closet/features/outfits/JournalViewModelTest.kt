@@ -183,4 +183,18 @@ class JournalViewModelTest {
         vm.nextMonth()
         assertEquals(before, vm.uiState.value.currentYearMonth)
     }
+
+    @Test
+    fun `the shortcut opens today's picker once per request`() = runTest {
+        val vm = buildViewModel()
+        backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
+        val request = Any()
+        vm.pickOutfitForToday(request)
+        assertEquals(todayJava.toString() to true, vm.uiState.value.selectedDate to vm.uiState.value.showOutfitPicker)
+        vm.selectDate(null)
+        vm.pickOutfitForToday(request)
+        assertEquals(null to false, vm.uiState.value.selectedDate to vm.uiState.value.showOutfitPicker)
+        vm.pickOutfitForToday(Any())
+        assertEquals(true, vm.uiState.value.showOutfitPicker)
+    }
 }

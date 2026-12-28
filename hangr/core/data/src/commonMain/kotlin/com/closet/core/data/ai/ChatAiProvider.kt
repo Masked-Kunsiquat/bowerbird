@@ -95,6 +95,8 @@ sealed interface ChatResponse {
         val itemIds: List<Long>,
         val reason: String,
         val action: ChatAction? = null,
+        /** The outfit is for today, so it can be worn now. An AI doesn't say which day it meant. */
+        val forToday: Boolean = false,
     ) : ChatResponse
 
     /**

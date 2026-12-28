@@ -7,9 +7,11 @@ import kotlinx.serialization.Serializable
  *
  * [initialDate] — when non-null, the journal jumps to that date and opens the day detail sheet.
  * Used for deep-linking from the Item Wear History section of [ClothingDetailScreen].
+ *
+ * [pickOutfitForToday] — opens the outfit picker for today, for the "Log Fit" launcher shortcut (#310).
  */
 @Serializable
-data class JournalRoute(val initialDate: String? = null)
+data class JournalRoute(val initialDate: String? = null, val pickOutfitForToday: Boolean = false)
 
 /** Top-level route for the Outfits gallery screen. */
 @Serializable
@@ -19,8 +21,8 @@ object OutfitsRoute
  * Route for the Outfit Builder screen.
  *
  * [outfitId] = -1 means "create new"; any positive value opens edit mode for that outfit.
- * [preselectedItemIds] seeds the member list on new-outfit creation (e.g. from "Log it" on
- * a recommendation). Ignored in edit mode.
+ * [preselectedItemIds] seeds the member list on new-outfit creation (e.g. from "Save" on
+ * the assistant's outfit). Ignored in edit mode.
  */
 @Serializable
 data class OutfitBuilderDestination(

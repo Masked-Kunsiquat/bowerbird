@@ -39,9 +39,10 @@ import com.closet.features.recommendations.engine.EngineItem
 import com.closet.features.recommendations.engine.OutfitCombo
 import org.jetbrains.compose.resources.stringResource
 import com.closet.features.recommendations.resources.Res
-import com.closet.features.recommendations.resources.recs_action_log_it
+import com.closet.features.recommendations.resources.recs_action_wear_today
+import com.closet.features.recommendations.resources.recs_action_worn_today
 import com.closet.features.recommendations.resources.recs_action_regenerate
-import com.closet.features.recommendations.resources.recs_action_save_for_later
+import com.closet.features.recommendations.resources.recs_action_save
 import com.closet.features.recommendations.resources.recs_combo_item_image_description
 import com.closet.features.recommendations.resources.recs_needs_wash_label
 import com.closet.core.ui.resources.Res as CoreRes
@@ -60,10 +61,9 @@ import org.jetbrains.compose.resources.painterResource
  * @param combo           The outfit combination to display.
  * @param resolveImage    Maps a relative [EngineItem.imagePath] to an absolute path for Coil,
  *                        or returns null when the item has no image path.
- * @param logItEnabled    When false, the "Log it" button is disabled. Set to false until
- *                        [OutfitBuilderDestination] supports pre-selected item IDs.
- * @param onLogIt         Called when the user taps "Log it".
- * @param onSaveForLater  Called when the user taps "Save for later".
+ * @param isWorn          True once the outfit is in today's journal.
+ * @param onWearToday     Puts the outfit in today's journal.
+ * @param onSave          Keeps the outfit for later, and logs nothing.
  * @param onRegenerate    Called when the user taps "Regenerate".
  * @param modifier        Optional [Modifier].
  */
@@ -71,9 +71,9 @@ import org.jetbrains.compose.resources.painterResource
 fun OutfitComboCard(
     combo: OutfitCombo,
     resolveImage: (String?) -> String?,
-    logItEnabled: Boolean = false,
-    onLogIt: () -> Unit,
-    onSaveForLater: () -> Unit,
+    isWorn: Boolean = false,
+    onWearToday: () -> Unit,
+    onSave: () -> Unit,
     onRegenerate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -128,18 +128,18 @@ fun OutfitComboCard(
 
             // ── Action buttons ────────────────────────────────────────────────
             Button(
-                onClick = onLogIt,
-                enabled = logItEnabled,
+                onClick = onWearToday,
+                enabled = !isWorn,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(stringResource(Res.string.recs_action_log_it))
+                Text(stringResource(if (isWorn) Res.string.recs_action_worn_today else Res.string.recs_action_wear_today))
             }
 
             OutlinedButton(
-                onClick = onSaveForLater,
+                onClick = onSave,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(stringResource(Res.string.recs_action_save_for_later))
+                Text(stringResource(Res.string.recs_action_save))
             }
 
             Row(

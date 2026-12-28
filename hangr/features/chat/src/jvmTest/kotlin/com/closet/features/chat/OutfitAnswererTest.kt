@@ -1,5 +1,7 @@
 package com.closet.features.chat
 
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.ai.OutfitMiss
 import com.closet.core.data.ai.OutfitRequest
@@ -65,5 +67,12 @@ class OutfitAnswererTest {
     fun `another question asks the engine nothing`() = runTest {
         assertNull(answer("What goes with my black trousers?", SuggestedOutfit(listOf(1, 2))))
         assertNull(asked)
+    }
+
+    @Test
+    fun `only an outfit for today can be worn now`() = runTest {
+        val outfit = SuggestedOutfit(listOf(1, 2))
+        assertTrue((answer("What should I wear?", outfit) as ChatResponse.WithOutfit).forToday)
+        assertFalse((answer("What should I wear tomorrow?", outfit) as ChatResponse.WithOutfit).forToday)
     }
 }

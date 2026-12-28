@@ -80,11 +80,24 @@ interface LogDao {
     suspend fun getLogIdByOutfitAndDate(outfitId: Long, date: String): Long?
 
     /**
-     * Returns the row ID of the existing ad-hoc (outfit_id = null) log for [date], or null.
-     * Used to enforce one ad-hoc log per calendar day (idempotency for [wearItemsToday]).
+     * Returns the row ID of the log that single items worn on [date] share, or null. An outfit without a saved
+     * one (a suggestion, or an outfit deleted since) has a name in its snapshot and is left alone (#310).
      */
-    @Query("SELECT id FROM outfit_logs WHERE outfit_id IS NULL AND date = :date LIMIT 1")
+    @Query("""
+        SELECT id FROM outfit_logs
+        WHERE outfit_id IS NULL AND date = :date AND NOT EXISTS (
+            SELECT 1 FROM outfit_log_items oli WHERE oli.outfit_log_id = outfit_logs.id AND oli.outfit_name IS NOT NULL
+        )
+        LIMIT 1
+    """)
     suspend fun getAdHocLogIdForDate(date: String): Long?
+
+    /** The logs on [date] without a saved outfit whose snapshot is named [name]. */
+    @Query("""
+        SELECT DISTINCT ol.id FROM outfit_logs ol JOIN outfit_log_items oli ON oli.outfit_log_id = ol.id
+        WHERE ol.outfit_id IS NULL AND ol.date = :date AND oli.outfit_name = :name
+    """)
+    suspend fun getNamedAdHocLogIds(date: String, name: String): List<Long>
 
     /**
      * Inserts a new outfit log entry.
@@ -252,6 +265,20 @@ interface LogDao {
     }
 
     /**
+     * Logs [itemIds] as one outfit called [name], without a saved outfit. The same pieces logged that way on the
+     * same day already are left as they are.
+     */
+    @Transaction
+    suspend fun insertNamedAdHocLog(log: OutfitLogEntity, itemIds: List<Long>, name: String): NewOrExistingLog {
+        val worn = itemIds.toSet()
+        getNamedAdHocLogIds(log.date, name).firstOrNull { getItemIdsForLog(it).toSet() == worn }
+            ?.let { return NewOrExistingLog(it, isNew = false) }
+        val logId = insertLog(log)
+        insertSnapshotItems(worn.map { OutfitLogItemEntity(logId, it, outfitName = name) })
+        return NewOrExistingLog(logId, isNew = true)
+    }
+
+    /**
      * Atomically returns the existing log ID for [outfitId] + [date], or inserts a new
      * log (with optional weather fields) and returns its row ID. The check-then-insert
      * runs inside a single transaction to avoid a TOCTOU race.
@@ -307,3 +334,6 @@ data class ItemWearLog(
     @ColumnInfo(name = "is_ootd") val isOotd: Int,
     @ColumnInfo(name = "outfit_name") val outfitName: String?,
 )
+
+/** A log's row ID, and whether it was made just now. */
+data class NewOrExistingLog(val id: Long, val isNew: Boolean)

@@ -1,5 +1,9 @@
 package com.closet.features.recommendations
 
+import kotlinx.coroutines.flow.collectLatest
+import com.closet.features.recommendations.engine.key
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,6 +55,9 @@ import com.closet.features.recommendations.resources.recs_no_results_title
 import com.closet.features.recommendations.resources.recs_page_indicator_description
 import com.closet.features.recommendations.resources.recs_retry
 import com.closet.features.recommendations.resources.recs_saved_confirmation
+import com.closet.features.recommendations.resources.recs_worn_confirmation
+import com.closet.features.recommendations.resources.recs_worn_undo
+import com.closet.features.recommendations.resources.recs_worn_failed
 
 /**
  * Root composable for the outfit recommendations flow.
@@ -61,34 +68,44 @@ import com.closet.features.recommendations.resources.recs_saved_confirmation
  * replace it.
  *
  * ### One-shot events
- * - [logItEvent][RecommendationViewModel.logItEvent] — navigates to outfit logging
- *   with the combo's item IDs pre-loaded by calling [onNavigateToLog].
+ * - [wearResult][RecommendationViewModel.wearResult] — "In today's journal", with Undo.
  * - [saveResult][RecommendationViewModel.saveResult] — shows a [SnackbarHost]
  *   confirmation ("Outfit saved") or error.
  *
  * @param onNavigateUp     Back-navigation lambda — passed in, not handled internally.
- * @param onNavigateToLog  Called with item IDs when the user taps "Log it". Pass null to
- *                         disable the "Log it" button until the log flow is wired up.
  * @param viewModel        Injected by Koin; override only in tests.
  */
 @Composable
 fun RecommendationScreen(
     onNavigateUp: () -> Unit = {},
-    onNavigateToLog: ((List<Long>) -> Unit)? = null,
     viewModel: RecommendationViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val occasions by viewModel.occasions.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // ── One-shot: "Log it" — navigate to log screen ──────────────────────────
+    LaunchedEffect(viewModel) { viewModel.onOpened() }
+
+    // ── One-shot: "Wear today" result — show snackbar with Undo ──────────────
+    val worn by viewModel.worn.collectAsStateWithLifecycle()
+    val wornMessage = stringResource(Res.string.recs_worn_confirmation)
+    val undoLabel = stringResource(Res.string.recs_worn_undo)
+    val wearFailedMessage = stringResource(Res.string.recs_worn_failed)
     LaunchedEffect(viewModel) {
-        viewModel.logItEvent.collect { itemIds ->
-            onNavigateToLog?.invoke(itemIds)
+        viewModel.wearResult.collectLatest { result ->
+            when (result) {
+                is WearResult.Worn -> {
+                    val tapped = snackbarHostState.showSnackbar(
+                        wornMessage, undoLabel.takeIf { result.logId != null }, duration = SnackbarDuration.Long,
+                    )
+                    if (tapped == SnackbarResult.ActionPerformed) viewModel.onUndoWear(result)
+                }
+                WearResult.Failed -> snackbarHostState.showSnackbar(wearFailedMessage)
+            }
         }
     }
 
-    // ── One-shot: "Save for later" result — show snackbar ────────────────────
+    // ── One-shot: "Save" result — show snackbar ──────────────────────────────
     val savedMessage = stringResource(Res.string.recs_saved_confirmation)
     LaunchedEffect(viewModel) {
         viewModel.saveResult.collect { result ->
@@ -130,9 +147,9 @@ fun RecommendationScreen(
                     combos = contentState.combos,
                     notes = contentState.notes,
                     resolveImage = { path -> viewModel.resolveImage(path) },
-                    logItEnabled = onNavigateToLog != null,
-                    onLogIt = viewModel::onLogIt,
-                    onSaveForLater = viewModel::onSaveForLater,
+                    worn = worn,
+                    onWearToday = viewModel::onWearToday,
+                    onSave = viewModel::onSaveForLater,
                     onRegenerate = viewModel::onRegenerate,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -228,9 +245,9 @@ internal fun ResultsContent(
     combos: List<OutfitCombo>,
     notes: List<RelaxationNote>,
     resolveImage: (String?) -> String?,
-    logItEnabled: Boolean,
-    onLogIt: (OutfitCombo) -> Unit,
-    onSaveForLater: (OutfitCombo) -> Unit,
+    worn: Set<Set<Long>>,
+    onWearToday: (OutfitCombo) -> Unit,
+    onSave: (OutfitCombo) -> Unit,
     onRegenerate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -258,9 +275,9 @@ internal fun ResultsContent(
             OutfitComboCard(
                 combo = combo,
                 resolveImage = resolveImage,
-                logItEnabled = logItEnabled,
-                onLogIt = { onLogIt(combo) },
-                onSaveForLater = { onSaveForLater(combo) },
+                isWorn = combo.key() in worn,
+                onWearToday = { onWearToday(combo) },
+                onSave = { onSave(combo) },
                 onRegenerate = onRegenerate,
             )
         }

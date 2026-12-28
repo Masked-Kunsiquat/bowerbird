@@ -16,6 +16,7 @@ sealed interface ChatMessage {
             val items: List<ChatItemSummary>,
             val reason: String,
             val action: ChatAction? = null,
+            val forToday: Boolean = false,
         ) : Assistant
         data class WithStat(
             val text: String,
