@@ -31,7 +31,7 @@ It refuses if the journal already has entries or people.
 | `core/data` | Database, repositories, backup, search, insights, Daylio import |
 | `core/ui` | Theme and shared components |
 | `core/ai` | What suggestions ask, and how answers are checked |
-| `nano/*` | Finding and setting up Gemini Nano, shared with [hangr](https://github.com/Masked-Kunsiquat/lattice/tree/main/hangr) |
+| `nano/*` | Finding and setting up Gemini Nano, shared with [Hangr](https://github.com/Masked-Kunsiquat/lattice/tree/main/hangr) |
 | `core/sample` | The invented journal, in debug builds only |
 | `features/*` | `journal`, `people`, `insights`, `settings` |
 

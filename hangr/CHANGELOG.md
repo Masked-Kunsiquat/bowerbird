@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to hangr (Android) are documented here.
+All notable changes to Hangr (Android) are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions correspond to `versionName` in `app/build.gradle.kts`.
 
@@ -10,6 +10,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ### Changed
 
+- **The app is called Hangr now, everywhere** (#347). On your phone it said "Closet". It is the same app: updates, backups and your wardrobe stay as they are.
 - **A new app icon**: an H with a hanger as its crossbar. It belongs with Lattice's new icon, and it still follows your wallpaper colors when your phone uses themed icons.
 
 ---

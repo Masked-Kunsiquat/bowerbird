@@ -4,15 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**hangr (Android)** — a native Android port of the hangr personal digital wardrobe app. Kotlin, Jetpack Compose, Room/SQLite on-device. Local-first, no accounts, no cloud.
+**Hangr (Android)** — a native Android port of the Hangr personal digital wardrobe app. Kotlin, Jetpack Compose, Room/SQLite on-device. Local-first, no accounts, no cloud.
 
-hangr has shared a repository with Lattice since 2026-12-26, but not a build: its Gradle root is `hangr/`. Run all Gradle commands from there. Lattice's `CLAUDE.md`, one folder up, doesn't apply here, except for how a PR and its CI work.
+Hangr has shared a repository with Lattice since 2026-12-26, but not a build: its Gradle root is `hangr/`. Run all Gradle commands from there. Lattice's `CLAUDE.md`, one folder up, doesn't apply here, except for how a PR and its CI work.
 
 **Older issue numbers:** `#N` in this folder's code, changelog, plans and specs means an issue or PR of the old repository, [closet](https://github.com/Masked-Kunsiquat/closet); in commit messages from before the move it reads `hangr-N`. New issues are in this repository.
 
 **Releases:** push a tag `hangr-v<version>` (`.github/workflows/hangr-release.yml`). Plain `v*` tags are Lattice's.
 
-**Debug builds are a separate app:** `com.closet.debug`, "hangr debug" on the launcher, with its own data, so installing one never touches the real wardrobe. `src/debug` has its own `app_name` and `res/xml/shortcuts.xml`; change both copies of the shortcuts together (`DebugShortcutsTest` compares them).
+**Debug builds are a separate app:** `com.closet.debug`, "Hangr debug" on the launcher, with its own data, so installing one never touches the real wardrobe. `src/debug` has its own `app_name` and `res/xml/shortcuts.xml`; change both copies of the shortcuts together (`DebugShortcutsTest` compares them).
 
 **Git note:** paths in git commands are relative to where you run them: from `hangr/`, `git add CLAUDE.md`, not `git add hangr/CLAUDE.md`.
 
@@ -61,7 +61,7 @@ Full verification before a PR:
 ./gradlew test :core:data:jvmTest :core:data:testAndroidHostTest :core:data:compileCommonMainKotlinMetadata :core:ui:jvmTest :core:ui:compileCommonMainKotlinMetadata :features:stats:jvmTest :features:stats:compileCommonMainKotlinMetadata :features:settings:jvmTest :features:settings:compileCommonMainKotlinMetadata :features:outfits:jvmTest :features:outfits:compileCommonMainKotlinMetadata :features:recommendations:jvmTest :features:recommendations:scoreboard :features:recommendations:compileCommonMainKotlinMetadata :features:chat:jvmTest :features:chat:compileCommonMainKotlinMetadata :features:wardrobe:jvmTest :features:wardrobe:compileCommonMainKotlinMetadata :shared:jvmTest :shared:compileCommonMainKotlinMetadata iosCompileCheck lint assembleFullDebug assembleFossDebug
 ```
 
-CI runs a subset of that on every push to `main` and every PR that changes hangr, in the repository's `.github/workflows/hangr.yml`: `test :core:data:jvmTest :features:recommendations:scoreboard` (the root `test` includes every KMP module's `jvmTest`; the scoreboard package is excluded from `jvmTest` and runs only under `scoreboard`), `lint`, and `assembleFullDebug assembleFossDebug` on Ubuntu, and `iosCompileCheck` (iOS main and test sources, klib cross-compilation, no linking). Nothing in CI links the `:shared` framework: on a Mac, run `:shared:linkDebugFrameworkIosSimulatorArm64` when the iOS export changes. The `compileCommonMainKotlinMetadata` tasks run only locally and cover **main** sources only; `iosCompileCheck` (in the command above, and in CI) is the only check that compiles `commonTest` for iOS, which rejects some characters JVM accepts, such as a comma in a backticked test name. Run the full command above before a PR. Instrumented tests don't run in CI; run them on a device.
+CI runs a subset of that on every push to `main` and every PR that changes Hangr, in the repository's `.github/workflows/hangr.yml`: `test :core:data:jvmTest :features:recommendations:scoreboard` (the root `test` includes every KMP module's `jvmTest`; the scoreboard package is excluded from `jvmTest` and runs only under `scoreboard`), `lint`, and `assembleFullDebug assembleFossDebug` on Ubuntu, and `iosCompileCheck` (iOS main and test sources, klib cross-compilation, no linking). Nothing in CI links the `:shared` framework: on a Mac, run `:shared:linkDebugFrameworkIosSimulatorArm64` when the iOS export changes. The `compileCommonMainKotlinMetadata` tasks run only locally and cover **main** sources only; `iosCompileCheck` (in the command above, and in CI) is the only check that compiles `commonTest` for iOS, which rejects some characters JVM accepts, such as a comma in a backticked test name. Run the full command above before a PR. Instrumented tests don't run in CI; run them on a device.
 
 Unit and instrumented tests exist for the stats feature. Room tests (`FreshInstallSchemaTest`, `StatsDaoTest`, the repository tests) live in `core/data/src/jvmTest/` and run on the JVM against the bundled SQLite driver with `./gradlew :core:data:jvmTest` (no device needed); run them before any PR that touches the schema. `core/data/src/androidDeviceTest/` keeps only the Android-only checks (`DatabasePathTest`, `ExistingInstallUpgradeTest`, `BitmapDecodeColorSpaceTest`); run `./gradlew :core:data:connectedAndroidDeviceTest` when changing the database builder or driver.
 
@@ -86,7 +86,7 @@ platform/gms/          — GMS/ML Kit implementations of feature capability inte
 ../nano/lab/           — Android, shared with Lattice, full debug builds only: rounds of invented questions against Nano (../tools/nano/README.md)
 ```
 
-Module dependencies: `app` → `shared` → `features/*` → `core/ui` → `core/data`; `app (full)` → `platform/gms` → `features/*`. `nano/` lies at the repository's root and is in both apps' builds: it knows neither app, what it names from `libs` has to be in both version catalogs, and a change there runs both apps' checks. hangr words its codes in `core/data/ai/OnDeviceAiText.kt` and the settings strings.
+Module dependencies: `app` → `shared` → `features/*` → `core/ui` → `core/data`; `app (full)` → `platform/gms` → `features/*`. `nano/` lies at the repository's root and is in both apps' builds: it knows neither app, what it names from `libs` has to be in both version catalogs, and a change there runs both apps' checks. Hangr words its codes in `core/data/ai/OnDeviceAiText.kt` and the settings strings.
 
 ### MVVM + Clean Architecture
 
@@ -165,7 +165,7 @@ Every destructive user action (delete item, delete outfit, delete log entry) mus
 
 `ChatRepository` selects the provider via `ChatAiProviderSelector.current()` on every query, then picks a path. `OutfitAnswerer` and `ChatRouter` are asked before any of that, so their answers need no provider:
 
-- **Outfits.** `OutfitQuestion` reads a plain question for an outfit (occasion, day, weather); any word it doesn't know leaves the question to the assistant. The outfit comes from hangr's own engine through `OutfitSuggester` (contract in core/data, implemented in recommendations), in every flavor.
+- **Outfits.** `OutfitQuestion` reads a plain question for an outfit (occasion, day, weather); any word it doesn't know leaves the question to the assistant. The outfit comes from Hangr's own engine through `OutfitSuggester` (contract in core/data, implemented in recommendations), in every flavor.
 - **Tool path.** If the provider implements `ToolCallingChatProvider` and `supportsTools()` is true (checked per query after selection; a throwing `supportsTools()` counts as false), `ToolChatRunner.run(...)` drives the model: at most 4 tool rounds, then a final answer with tools disabled. RAG does not run. The system prompt ends with today's date. The final reply uses the usual JSON contract (`ChatResponseParser`), and the runner drops any `item_id` that did not appear in a tool result during that turn ("item_ids only from tool results"); an `items`/`outfit` reply left with no ids becomes `Text`.
 - **Instant answers.** `PatternChatRouter` asks `ChatIntentClassifier` what kind of question it is (a linear layer on the search embeddings, `composeResources/files/chat_intents.bin`; text patterns only where the encoder is missing), then strict rules read the item, date or period. Anything uncertain is `Unrouted`: a wrong instant answer is worse than none. The weights fit one embedding model: a new `MODEL_VERSION` or `ChatIntent` needs `tools/chat-intents/train.py` again.
 - **RAG path** (providers without tool support, and the fallback). Queries encode via `EmbeddingEncoder` (`OnnxEmbeddingEncoder` on Android, same model as `EmbeddingWorker`) -> cosine search via `EmbeddingIndex` (top-5) -> fetch `ClothingItemDetail` -> build context block (name, category, colours, materials, `semanticDescription`, `imageCaption`) -> `provider.chat(...)`.
