@@ -31,4 +31,4 @@ These files define canonical data — always consult them before generating seed
 - Use versioned Room migrations — never edit an applied migration, always add a new one.
 - Every manual `migrate()` must `DROP INDEX IF EXISTS one_ootd_per_day` unconditionally at the top.
 - Prefer `INSERT OR IGNORE` for seed data.
-- hangr is the folder `hangr/` of the repository. Run all commands from there; paths here are relative to it.
+- hangr is the folder `hangr/` of the repository. Paths here are relative to it; run Gradle from the root of the repository, one folder up.

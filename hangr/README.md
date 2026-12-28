@@ -35,7 +35,7 @@ The project follows **MVVM + Clean Architecture** principles and is modularized 
 
 Hangr lives in the `hangr/` folder of the Lattice repository, and builds from the root of the repository.
 
-- `:app`: Application entry point and navigation graph.
+- `:hangr:app`: Application entry point and navigation graph.
 - `:hangr:core:data`: Database, repositories, entities, and data models.
 - `:hangr:core:ui`: Shared design system, theme, and reusable UI components.
 - `:hangr:features:wardrobe`: Wardrobe management and item details.

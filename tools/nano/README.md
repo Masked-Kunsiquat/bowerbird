@@ -11,7 +11,7 @@ bash tools/nano/run_round.sh <adb serial> lattice tools/nano/lattice-entries det
 python -I tools/nano/show_details.py tools/nano/lattice-entries tools/nano/lattice-entries/results/<new>.jsonl
 ```
 
-The phone needs the debug app (`:app:installDebug`, or `installFullDebug` in `hangr/`), has to be unlocked, and shows the lab while it runs. About 250 entries take two minutes. A new round needs no new build: change the JSON and run it again.
+The phone needs the debug app (`:lattice:app:installDebug` or `:hangr:app:installFullDebug`), has to be unlocked, and shows the lab while it runs. About 250 entries take two minutes. A new round needs no new build: change the JSON and run it again.
 
 `lattice-sentences` is the question "Find details" asks about each sentence (`HeadingQuestion` in core/ai), its options also in reverse (`back`) and with someone's own headings (`own`). `lattice-headings` is the round that chose the question. The app takes the mean of `full` and `back`, needs 0.6, and leaves out sentences about the writer: 45 of 51 practice sentences right, and 46 of the 51 others, with 1 of 33 suggestions wrong in each (2026-12-28). Gift ideas are mostly missed.
 

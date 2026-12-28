@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Hangr (Android)** — a native Android port of the Hangr personal digital wardrobe app. Kotlin, Jetpack Compose, Room/SQLite on-device. Local-first, no accounts, no cloud.
 
-Hangr has shared a repository with Lattice since 2026-12-26, but not a build: its Gradle root is `hangr/`. Run all Gradle commands from there. Lattice's `CLAUDE.md`, one folder up, doesn't apply here, except for how a PR and its CI work.
+Hangr has shared a repository with Lattice since 2026-12-26, and one Gradle build since 2026-12-28. Run all Gradle commands from the root of the repository, one folder up; paths here are relative to `hangr/`. Lattice's `CLAUDE.md`, one folder up, doesn't apply here, except for how a PR and its CI work.
 
 **Older issue numbers:** `#N` in this folder's code, changelog, plans and specs means an issue or PR of the old repository, [closet](https://github.com/Masked-Kunsiquat/closet); in commit messages from before the move it reads `hangr-N`. New issues are in this repository.
 

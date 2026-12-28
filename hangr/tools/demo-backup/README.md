@@ -21,13 +21,13 @@ photos are unclear, so they stay on your machine.
 
 ## Run
 
-From `hangr/`:
+From the root of the repository:
 
 ```
 ./gradlew :hangr:tools:demo-backup:run --args="--dataset <dir> --out <file.hangr> [--count 300] [--seed 42] [--no-history]"
 ```
 
-Use absolute paths; Gradle runs the tool from `tools/demo-backup/`. On Windows, forward slashes
+Use absolute paths; Gradle runs the tool from `hangr/tools/demo-backup/`. On Windows, forward slashes
 (`C:/Users/you/...`) avoid quoting trouble.
 
 | Flag | Meaning |
