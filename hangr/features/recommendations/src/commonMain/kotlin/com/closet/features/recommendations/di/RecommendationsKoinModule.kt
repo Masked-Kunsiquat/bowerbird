@@ -21,6 +21,7 @@ val recommendationsModule = module {
             weatherRepository = get(),
             weatherPrefsRepo = get(),
             outfitRepository = get(),
+            suggestionWearer = get(),
             lookupRepository = get(),
             imagePathResolver = get(),
             aiPrefsRepo = get(),

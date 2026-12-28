@@ -1,5 +1,6 @@
 package com.closet.features.chat
 
+import com.closet.core.data.repository.LogRepository
 import co.touchlab.kermit.Logger
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.ai.tools.inWords
@@ -73,7 +74,7 @@ class PatternChatRouter(
             ChatIntent.LAST_OUTFIT    -> if (period) routeWornOn(lower) else routeLastOutfit()
             ChatIntent.WEAR_COUNT     -> if (period) ChatRouter.RouterResult.Unrouted else routeWearCount(lower)
             ChatIntent.NEVER_WORN     -> if (narrowed) ChatRouter.RouterResult.Unrouted else routeNeverWorn()
-            ChatIntent.ITEM_COUNT     -> if (narrowed) ChatRouter.RouterResult.Unrouted else routeItemCount()
+            ChatIntent.ITEM_COUNT     -> if (narrowed || ChatRouterPatterns.countsOnlySome(lower)) ChatRouter.RouterResult.Unrouted else routeItemCount()
             ChatIntent.NEEDS_WASH     -> if (narrowed) ChatRouter.RouterResult.Unrouted else routeNeedsWash()
             ChatIntent.MOST_WORN      ->
                 if (period || ChatRouterPatterns.asksMostWornOfAKind(lower)) ChatRouter.RouterResult.Unrouted else routeMostWorn()
@@ -251,7 +252,9 @@ class PatternChatRouter(
             )
         )
         val displayDate = formatDisplayDate(log.date)
-        val text = if (log.outfitName != null) {
+        val text = if (log.outfitId == null && log.outfitName == LogRepository.SUGGESTED_OUTFIT) {
+            "The last outfit you logged was a suggested one, on $displayDate."
+        } else if (log.outfitName != null) {
             "Your last logged outfit was ${log.outfitName} on $displayDate."
         } else {
             "Your last logged wear was on $displayDate."

@@ -1,5 +1,6 @@
 package com.closet.features.outfits
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.closet.core.data.dao.CalendarDay
@@ -73,6 +74,9 @@ data class JournalUiState(
     val temperatureUnit: TemperatureUnit = TemperatureUnit.Celsius,
 )
 
+/** The "Log Fit" request already acted on, in the saved state. */
+private const val HANDLED_PICK = "handled_pick"
+
 /**
  * ViewModel for the Journal screen.
  *
@@ -89,6 +93,7 @@ class JournalViewModel(
     private val weatherRepository: WeatherRepository,
     private val weatherPrefsRepo: WeatherPreferencesRepository,
     private val clock: AppClock,
+    private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
     private val initialToday = clock.today()
@@ -208,6 +213,14 @@ class JournalViewModel(
         _showOutfitPicker.value = false
         _editingLog.value = null
         _selectedDate.value = date
+    }
+
+    /** Opens the outfit picker for today, once per [request]: not again after a rotation, on coming back, or when Android restores the app. */
+    fun pickOutfitForToday(request: String) {
+        if (request == savedState.get<String>(HANDLED_PICK)) return
+        savedState[HANDLED_PICK] = request
+        navigateToDate(clock.today().toString())
+        openOutfitPicker()
     }
 
     /**

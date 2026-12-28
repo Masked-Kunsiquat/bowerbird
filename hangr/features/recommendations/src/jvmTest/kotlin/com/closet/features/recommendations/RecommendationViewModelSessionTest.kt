@@ -1,5 +1,7 @@
 package com.closet.features.recommendations
 
+import com.closet.core.data.repository.SuggestionWearer
+import com.closet.core.data.dao.NewOrExistingLog
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.dao.CandidateItem
 import com.closet.core.data.dao.ItemColorHex
@@ -66,6 +68,7 @@ class RecommendationViewModelSessionTest {
     )
 
     // 2 tops x 2 bottoms = exactly 4 valid combos; the engine returns 3 per run.
+    private val wearer = mockk<SuggestionWearer>(relaxed = true)
     private val viewModel by lazy { buildViewModel() }
 
     private fun buildViewModel(
@@ -110,6 +113,7 @@ class RecommendationViewModelSessionTest {
             weatherRepository = mockk(relaxed = true),
             weatherPrefsRepo = mockk { every { getTemperatureUnit() } returns temperatureUnit },
             outfitRepository = mockk(relaxed = true),
+            suggestionWearer = wearer,
             lookupRepository = mockk(relaxed = true),
             imagePathResolver = ImagePathResolver { it },
             clock = clock,
@@ -361,6 +365,7 @@ class RecommendationViewModelSessionTest {
                 weatherRepository = mockk(relaxed = true),
                 weatherPrefsRepo = mockk { every { getTemperatureUnit() } returns flowOf(TemperatureUnit.Fahrenheit) },
                 outfitRepository = mockk(relaxed = true),
+                suggestionWearer = mockk(relaxed = true),
                 lookupRepository = mockk(relaxed = true),
                 imagePathResolver = ImagePathResolver { it },
                 clock = FixedAppClock(Instant.parse("2031-07-10T12:00:00Z")),
@@ -434,5 +439,22 @@ class RecommendationViewModelSessionTest {
         vm.onWeatherConfirmed(weather)
         val state = assertIs<RecommendationUiState.Results>(vm.uiState.value)
         assertEquals(listOf(RelaxationNote(Requirement.RAIN, inWash = true)), state.notes)
+    }
+
+    @Test fun `opening goes straight to the occasion, once`() {
+        viewModel.onOpened()
+        assertEquals(RecommendationUiState.OccasionSheet, viewModel.uiState.value)
+        viewModel.onDismiss()
+        viewModel.onOpened()
+        assertEquals(RecommendationUiState.Idle, viewModel.uiState.value)
+    }
+
+    @Test fun `wear today logs the combo's pieces`() {
+        coEvery { wearer.wear(any(), any()) } returns DataResult.Success(NewOrExistingLog(5, isNew = true))
+        viewModel.onWeatherSkipped()
+        val combo = results().first()
+        viewModel.onWearToday(combo)
+        coVerify(exactly = 1) { wearer.wear(match { it.toSet() == combo.key() }, any()) }
+        assertEquals(setOf(combo.key()), viewModel.wears.worn.value.keys)
     }
 }

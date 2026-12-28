@@ -1,5 +1,12 @@
 package com.closet.features.chat
 
+import com.closet.core.data.repository.WearResult
+import kotlinx.datetime.LocalDate
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.Button
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -78,7 +85,12 @@ import com.closet.features.chat.resources.chat_action_alternatives
 import com.closet.features.chat.resources.chat_action_chip_explore_outfits
 import com.closet.features.chat.resources.chat_action_chip_log_outfit
 import com.closet.features.chat.resources.chat_action_chip_view_item
-import com.closet.features.chat.resources.chat_action_log_it
+import com.closet.features.chat.resources.chat_action_save
+import com.closet.features.chat.resources.chat_action_wear_today
+import com.closet.features.chat.resources.chat_action_worn_today
+import com.closet.features.chat.resources.chat_worn_confirmation
+import com.closet.features.chat.resources.chat_worn_failed
+import com.closet.features.chat.resources.chat_worn_undo
 import com.closet.features.chat.resources.chat_clear_dialog_cancel
 import com.closet.features.chat.resources.chat_clear_dialog_confirm
 import com.closet.features.chat.resources.chat_clear_dialog_message
@@ -105,8 +117,30 @@ fun ChatScreen(
     viewModel: ChatViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val worn by viewModel.wears.worn.collectAsStateWithLifecycle()
+    val today by viewModel.wears.days.collectAsStateWithLifecycle(initialValue = remember { viewModel.wears.today() })
+    val wornMessage = stringResource(Res.string.chat_worn_confirmation)
+    val undo = stringResource(Res.string.chat_worn_undo)
+    val failed = stringResource(Res.string.chat_worn_failed)
+    LaunchedEffect(viewModel) {
+        // One after the other: a second outfit must not take away the first one's Undo.
+        viewModel.wears.results.collect { result ->
+            when (result) {
+                is WearResult.Worn -> {
+                    val tapped = snackbarHostState.showSnackbar(wornMessage, undo.takeIf { result.logId != null }, duration = SnackbarDuration.Long)
+                    if (tapped == SnackbarResult.ActionPerformed) viewModel.wears.undo(result)
+                }
+                WearResult.Failed -> snackbarHostState.showSnackbar(failed)
+            }
+        }
+    }
     ChatContent(
         uiState = uiState,
+        snackbarHostState = snackbarHostState,
+        worn = worn.filterValues { it == today }.keys,
+        today = today,
+        onWearToday = viewModel.wears::wear,
         onInputChanged = viewModel::onInputChanged,
         onSendMessage = viewModel::sendMessage,
         onSuggestionSelected = { suggestion ->
@@ -133,6 +167,10 @@ internal fun ChatContent(
     onNavigateToItem: (Long) -> Unit,
     onNavigateToRecommendations: () -> Unit,
     onNavigateToLog: ((List<Long>) -> Unit)?,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    worn: Set<Set<Long>> = emptySet(),
+    today: LocalDate? = null,
+    onWearToday: (Set<Long>, LocalDate?) -> Unit = { _, _ -> },
 ) {
     val listState = rememberLazyListState()
     val lastMessage = uiState.messages.lastOrNull()
@@ -167,6 +205,7 @@ internal fun ChatContent(
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -229,6 +268,9 @@ internal fun ChatContent(
                 onNavigateToItem = onNavigateToItem,
                 onNavigateToRecommendations = onNavigateToRecommendations,
                 onNavigateToLog = onNavigateToLog,
+                worn = worn,
+                today = today,
+                onWearToday = onWearToday,
                 modifier = Modifier.padding(padding),
             )
         }
@@ -339,6 +381,9 @@ private fun MessageList(
     onNavigateToItem: (Long) -> Unit,
     onNavigateToRecommendations: () -> Unit,
     onNavigateToLog: ((List<Long>) -> Unit)?,
+    worn: Set<Set<Long>>,
+    today: LocalDate?,
+    onWearToday: (Set<Long>, LocalDate?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -369,7 +414,9 @@ private fun MessageList(
                     items = msg.items,
                     reason = msg.reason,
                     onItemTapped = onNavigateToItem,
-                    onLogIt = onNavigateToLog?.let { cb -> { cb(msg.items.map { it.id }) } },
+                    wear = msg.items.map { it.id }.toSet().takeIf { msg.date != null && msg.date == today && it.isNotEmpty() }
+                        ?.let { ids -> WearButton(isWorn = ids in worn, onClick = { onWearToday(ids, msg.date) }) },
+                    onSave = onNavigateToLog?.let { cb -> { cb(msg.items.map { it.id }) } },
                     onAlternatives = onNavigateToRecommendations,
                     action = msg.action,
                     onNavigateToLog = onNavigateToLog,
@@ -539,7 +586,8 @@ private fun AssistantBubbleWithOutfit(
     items: List<ChatItemSummary>,
     reason: String,
     onItemTapped: (Long) -> Unit,
-    onLogIt: (() -> Unit)?,
+    wear: WearButton?,
+    onSave: (() -> Unit)?,
     onAlternatives: () -> Unit,
     action: ChatAction? = null,
     onNavigateToLog: ((List<Long>) -> Unit)? = null,
@@ -553,7 +601,8 @@ private fun AssistantBubbleWithOutfit(
             items = items,
             reason = reason,
             onItemTapped = onItemTapped,
-            onLogIt = onLogIt,
+            wear = wear,
+            onSave = onSave,
             onAlternatives = onAlternatives,
         )
         if (action != null) {
@@ -567,12 +616,16 @@ private fun AssistantBubbleWithOutfit(
     }
 }
 
+/** The card's "Wear today", for an outfit that is for today. */
+private class WearButton(val isWorn: Boolean, val onClick: () -> Unit)
+
 @Composable
 private fun OutfitMiniCard(
     items: List<ChatItemSummary>,
     reason: String,
     onItemTapped: (Long) -> Unit,
-    onLogIt: (() -> Unit)?,
+    wear: WearButton?,
+    onSave: (() -> Unit)?,
     onAlternatives: () -> Unit,
 ) {
     Card(
@@ -628,16 +681,29 @@ private fun OutfitMiniCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (onLogIt != null) {
-                    OutlinedButton(
-                        onClick = onLogIt,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                        modifier = Modifier.height(32.dp),
-                    ) {
-                        Text(text = stringResource(Res.string.chat_action_log_it), style = MaterialTheme.typography.labelMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (wear != null) {
+                        Button(
+                            onClick = wear.onClick,
+                            enabled = !wear.isWorn,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            modifier = Modifier.height(32.dp),
+                        ) {
+                            Text(
+                                text = stringResource(if (wear.isWorn) Res.string.chat_action_worn_today else Res.string.chat_action_wear_today),
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        }
                     }
-                } else {
-                    Spacer(Modifier.width(1.dp))
+                    if (onSave != null) {
+                        OutlinedButton(
+                            onClick = onSave,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            modifier = Modifier.height(32.dp),
+                        ) {
+                            Text(text = stringResource(Res.string.chat_action_save), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
                 }
                 TextButton(onClick = onAlternatives) {
                     Text(

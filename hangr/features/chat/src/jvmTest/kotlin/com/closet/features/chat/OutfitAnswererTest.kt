@@ -36,7 +36,7 @@ class OutfitAnswererTest {
         val outfit = SuggestedOutfit(listOf(3, 1, 2), OutfitWeather(2.0, 7.0, isRaining = true))
         val question = "What should I wear to work tomorrow?"
         assertEquals(
-            ChatResponse.WithOutfit("Here's an outfit for work tomorrow, going by 2 to 7 °C with rain.", listOf(3, 1, 2), ""),
+            ChatResponse.WithOutfit("Here's an outfit for work tomorrow, going by 2 to 7 °C with rain.", listOf(3, 1, 2), "", date = LocalDate(2026, 12, 28)),
             answer(question, outfit),
         )
         assertEquals(OutfitRequest(LocalDate(2026, 12, 28), "Work/Business"), asked)
@@ -65,5 +65,12 @@ class OutfitAnswererTest {
     fun `another question asks the engine nothing`() = runTest {
         assertNull(answer("What goes with my black trousers?", SuggestedOutfit(listOf(1, 2))))
         assertNull(asked)
+    }
+
+    @Test
+    fun `the answer says which day the outfit is for`() = runTest {
+        val outfit = SuggestedOutfit(listOf(1, 2))
+        assertEquals(LocalDate(2026, 12, 27), (answer("What should I wear?", outfit) as ChatResponse.WithOutfit).date)
+        assertEquals(LocalDate(2026, 12, 28), (answer("What should I wear tomorrow?", outfit) as ChatResponse.WithOutfit).date)
     }
 }

@@ -24,7 +24,12 @@
     <string name="chat_send_button_description">Send</string>
 
     <!-- Outfit card actions -->
-    <string name="chat_action_log_it">Save outfit</string>
+    <string name="chat_action_wear_today">Wear today</string>
+    <string name="chat_action_worn_today">Worn today</string>
+    <string name="chat_action_save">Save</string>
+    <string name="chat_worn_confirmation">In today's journal</string>
+    <string name="chat_worn_undo">Undo</string>
+    <string name="chat_worn_failed">Your journal couldn't be changed</string>
     <string name="chat_action_alternatives">Alternatives →</string>
 
     <!-- Action intent chips -->

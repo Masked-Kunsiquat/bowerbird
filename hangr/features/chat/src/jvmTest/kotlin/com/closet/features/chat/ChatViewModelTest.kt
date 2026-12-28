@@ -1,5 +1,8 @@
 package com.closet.features.chat
 
+import com.closet.core.data.time.FixedAppClock
+import kotlin.time.Instant
+import com.closet.core.data.repository.SuggestionWearer
 import app.cash.turbine.test
 import com.closet.core.data.ai.ChatAction
 import com.closet.core.data.ai.ChatResponse
@@ -44,6 +47,7 @@ class ChatViewModelTest {
     private val imagePathResolver = ImagePathResolver { "/root/$it" }
     private val providerSelector = mockk<ChatAiProviderSelector>()
     private val embeddingIndex = mockk<EmbeddingIndex>()
+    private val wearer = mockk<SuggestionWearer>(relaxed = true)
 
     @BeforeTest
     fun setUp() {
@@ -71,7 +75,7 @@ class ChatViewModelTest {
      */
     private fun TestScope.buildViewModel(): ChatViewModel {
         val vm = ChatViewModel(
-            chatRepository, clothingDao, imagePathResolver, providerSelector, embeddingIndex
+            chatRepository, clothingDao, imagePathResolver, providerSelector, embeddingIndex, wearer, FixedAppClock(Instant.parse("2031-06-15T12:00:00Z")),
         )
         backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
         return vm

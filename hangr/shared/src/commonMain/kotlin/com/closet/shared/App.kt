@@ -244,12 +244,7 @@ private fun AppContent(
             outfitBuilderScreen(navController)
             wardrobePickerScreen(navController)
 
-            recommendationScreen(
-                onNavigateUp = { navController.popBackStack() },
-                onNavigateToLog = { itemIds ->
-                    navController.navigate(OutfitBuilderDestination(preselectedItemIds = itemIds))
-                },
-            )
+            recommendationScreen(onNavigateUp = { navController.popBackStack() })
             journalScreen()
 
             statsScreen(

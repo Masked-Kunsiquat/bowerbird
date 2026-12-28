@@ -31,6 +31,7 @@ class RecommendationViewModelImageTest {
             weatherRepository = mockk(relaxed = true),
             weatherPrefsRepo = mockk { every { getTemperatureUnit() } returns flowOf(TemperatureUnit.Fahrenheit) },
             outfitRepository = mockk(relaxed = true),
+            suggestionWearer = mockk(relaxed = true),
             lookupRepository = mockk(relaxed = true),
             imagePathResolver = ImagePathResolver { "/root/$it" },
             aiPrefsRepo = mockk(relaxed = true),

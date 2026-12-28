@@ -1,5 +1,8 @@
 package com.closet.core.data.repository
 
+import kotlinx.datetime.LocalDate
+import com.closet.core.data.dao.NewOrExistingLog
+import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.dao.CalendarDay
 import com.closet.core.data.dao.ItemWearLog
 import com.closet.core.data.dao.LogDao
@@ -170,5 +173,37 @@ class LogRepository(
         val startDate = "${yearMonth}-01"
         val endDate = "${yearMonth}-31" // SQLite handles 31 safely even for shorter months
         return logDao.getCalendarDaysInRange(startDate, endDate)
+    }
+
+    /**
+     * Logs a suggested outfit as worn on [day], as an entry of its own, with that day's weather when [forecast] has it.
+     * Nothing is added to the saved outfits (#310). The same pieces suggested and worn twice in a day count once.
+     */
+    suspend fun wearSuggestion(itemIds: List<Long>, day: LocalDate, forecast: List<DailyForecast>): DataResult<NewOrExistingLog> = try {
+        val weather = forecast.find { it.date == day }
+        DataResult.Success(
+            logDao.insertNamedAdHocLog(
+                OutfitLogEntity(
+                    outfitId = null,
+                    date = day.toString(),
+                    temperatureLow = weather?.tempLow,
+                    temperatureHigh = weather?.tempHigh,
+                    weatherCondition = weather?.condition,
+                    precipitationMm = weather?.precipitationMm,
+                    windSpeedKmh = weather?.windSpeedKmh,
+                ),
+                itemIds,
+                SUGGESTED_OUTFIT,
+            ),
+        )
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        Logger.withTag("LogRepository").e(e) { "Error logging a suggested outfit" }
+        DataResult.Error(AppError.DatabaseError.QueryError(e))
+    }
+
+    companion object {
+        /** What the journal calls a suggestion that was worn; stored with the log, like a saved outfit's name. */
+        const val SUGGESTED_OUTFIT = "Suggested outfit"
     }
 }
