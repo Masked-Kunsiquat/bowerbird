@@ -15,7 +15,7 @@ Full conventions and checklist: `hangr/core/data/src/commonMain/kotlin/com/close
 - Never edit an applied migration — add a new one
 - Current DB version: **1** (squashed baseline; no migration files yet)
 - Room schema JSON exported to `core/data/schemas/` — commit it alongside every migration
-- Run schema/migration tests before any PR that touches the schema: `./gradlew :core:data:jvmTest` (no device needed)
+- Run schema/migration tests before any PR that touches the schema: `./gradlew :hangr:core:data:jvmTest` (no device needed)
 
 ### Every migration must start with:
 ```kotlin

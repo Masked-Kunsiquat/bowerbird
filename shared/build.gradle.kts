@@ -44,12 +44,12 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core:data"))
-            implementation(project(":core:ui"))
-            implementation(project(":features:journal"))
-            implementation(project(":features:insights"))
-            implementation(project(":features:people"))
-            implementation(project(":features:settings"))
+            implementation(project(":lattice:core:data"))
+            implementation(project(":lattice:core:ui"))
+            implementation(project(":lattice:features:journal"))
+            implementation(project(":lattice:features:insights"))
+            implementation(project(":lattice:features:people"))
+            implementation(project(":lattice:features:settings"))
 
             // api: App()'s public signature takes a NavHostController (Kotlin 2.5 checks callers see it).
             api(libs.jetbrains.navigation.compose)

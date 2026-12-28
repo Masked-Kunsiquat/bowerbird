@@ -40,19 +40,14 @@ jobs:
         include:
           - name: test
             # Kover's merged report rides on the same JVM test run (#75): a report, never a gate.
-            tasks: test :core:data:jvmTest :koverXmlReport :koverHtmlReport
-            # nano/'s own output lies in build/nano-*, because the folder is in two builds.
-            reports: |
-              **/build/reports/tests/
-              build/nano-*/reports/tests/
+            tasks: -p lattice test :koverXmlReport :koverHtmlReport
+            reports: "**/build/reports/tests/"
           - name: lint
             # The formatter check rides along (#152): run `./gradlew spotlessApply` to fix it.
-            tasks: spotlessCheck lint
-            reports: |
-              **/build/reports/lint-results-*.html
-              build/nano-*/reports/lint-results-*.html
+            tasks: -p lattice :spotlessCheck lint
+            reports: "**/build/reports/lint-results-*.html"
           - name: build
-            tasks: assembleDebug
+            tasks: :lattice:app:assembleDebug
             reports: build/reports/problems/
 
     steps:

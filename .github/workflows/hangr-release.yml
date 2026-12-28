@@ -50,13 +50,9 @@ jobs:
       matrix:
         include:
           - flavor: full
-            task: assembleFullRelease
+            task: :hangr:app:assembleFullRelease
           - flavor: foss
-            task: assembleFossRelease
-
-    defaults:
-      run:
-        working-directory: hangr
+            task: :hangr:app:assembleFossRelease
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

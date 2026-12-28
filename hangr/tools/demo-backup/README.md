@@ -24,7 +24,7 @@ photos are unclear, so they stay on your machine.
 From `hangr/`:
 
 ```
-./gradlew :tools:demo-backup:run --args="--dataset <dir> --out <file.hangr> [--count 300] [--seed 42] [--no-history]"
+./gradlew :hangr:tools:demo-backup:run --args="--dataset <dir> --out <file.hangr> [--count 300] [--seed 42] [--no-history]"
 ```
 
 Use absolute paths; Gradle runs the tool from `tools/demo-backup/`. On Windows, forward slashes
@@ -75,12 +75,12 @@ Restore replaces the current wardrobe, so use a test install or take a backup fi
 
 ## Measure colours
 
-`./gradlew :tools:demo-backup:run --args="measure-colors <imagesDir> <idsFile> <outJson>"` measures
+`./gradlew :hangr:tools:demo-backup:run --args="measure-colors <imagesDir> <idsFile> <outJson>"` measures
 `<imagesDir>/<id>.jpg` for each id (one per line) with the app's colour extractor and writes
 hexes, shares and colour names as JSON.
 
 ## Tests
 
-`./gradlew :tools:demo-backup:test` (also part of `./gradlew test`). The tests use a tiny
+`./gradlew :hangr:tools:demo-backup:test` (also part of `./gradlew -p hangr test`). The tests use a tiny
 generated fixture, not the real dataset, and pin the manifest field names against the app's
 `BackupManifest`.

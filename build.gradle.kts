@@ -24,6 +24,7 @@ buildscript {
 
 plugins {
     alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.library) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.serialization) apply false
@@ -39,14 +40,6 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
-// Aggregate iOS compile check for KMP modules (main sources for both iOS targets,
-// test sources for the simulator). Wiring uses task paths (strings), so it is lazy
-// and independent of project evaluation order.
-val iosCompileCheck = tasks.register("iosCompileCheck") {
-    group = "verification"
-    description = "Compiles every Kotlin Multiplatform module for iOS (arm64 device + simulator)."
-}
-
 subprojects {
     val subproject = this
     // Same Bouncy Castle pin as the buildscript block, for AGP's per-module tool classpaths
@@ -59,6 +52,18 @@ subprojects {
             }
         }
     }
+    plugins.withId("org.jetbrains.kotlin.multiplatform") {
+        // Main sources for both iOS targets, test sources for the simulator (same sources, so one target is
+        // enough). `-p lattice` or `-p hangr` runs one app's. A module without iOS (nano/mlkit) has none of these.
+        tasks.register("iosCompileCheck") {
+            group = "verification"
+            description = "Compiles this module for iOS (arm64 device + simulator)."
+            val names = setOf("compileKotlinIosArm64", "compileKotlinIosSimulatorArm64", "compileTestKotlinIosSimulatorArm64")
+            dependsOn(subproject.tasks.matching { it.name in names })
+        }
+    }
+    // What follows is Lattice's and nano's. Hangr takes on each rule in a change of its own (#322).
+    if (subproject.path.startsWith(":hangr")) return@subprojects
     // Ignoring the answer of a function in a class marked @MustUseReturnValues is an error (#151): the
     // repositories report a failed save through theirs. `val _ = ...` says it is on purpose. Kotlin 2.5
     // has the check on by default. Not in tests, whose set-up may ignore an id.
@@ -70,12 +75,6 @@ subprojects {
         )
     }
     plugins.withId("org.jetbrains.kotlin.multiplatform") {
-        iosCompileCheck.configure {
-            // Test sources too (simulator only: same sources, so one target is enough). A module without
-            // iOS (nano/mlkit) has none of these.
-            val names = setOf("compileKotlinIosArm64", "compileKotlinIosSimulatorArm64", "compileTestKotlinIosSimulatorArm64")
-            dependsOn(subproject.tasks.matching { it.name in names })
-        }
         // KMP makes no `test` task, so the root `./gradlew test` would skip these modules.
         tasks.register("test") {
             group = "verification"
@@ -116,7 +115,7 @@ kover {
 }
 
 // One formatter for all Kotlin (#152): `./gradlew spotlessApply` formats, CI runs `spotlessCheck`.
-// Not hangr's: it is a build of its own (#234).
+// Not Hangr's yet (#324).
 spotless {
     kotlin {
         target("*/src/**/*.kt", "*/*/src/**/*.kt")

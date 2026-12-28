@@ -44,8 +44,8 @@ kotlin {
             // Navigation (JetBrains; common toRoute)
             implementation(libs.jetbrains.navigation.compose)
 
-            implementation(project(":core:data"))
-            implementation(project(":core:ui"))
+            implementation(project(":lattice:core:data"))
+            implementation(project(":lattice:core:ui"))
             implementation(libs.jetbrains.navigationevent.compose)
 
             implementation(libs.compose.mp.runtime)

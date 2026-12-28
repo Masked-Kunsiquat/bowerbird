@@ -19,25 +19,25 @@ Hangr has shared a repository with Lattice since 2026-12-26, but not a build: it
 ## Commands
 
 ```bash
-./gradlew assembleDebug          # Build debug APK (all flavors)
-./gradlew assembleFullDebug      # Build full-flavor debug APK (GMS features)
-./gradlew assembleFossDebug      # Build FOSS-flavor debug APK (no GMS)
-./gradlew installFullDebug       # Install full flavor on connected device/emulator
-./gradlew installFossDebug       # Install FOSS flavor on connected device/emulator
-./gradlew clean build            # Full clean rebuild
-./gradlew lint                   # Lint all modules
-./gradlew :app:lint              # Lint specific module
-./gradlew :features:wardrobe:lint
-./gradlew :core:data:kspAndroidMain        # Run Room KSP (generates the schema in core/data/schemas/)
-./gradlew test                             # Unit tests (all modules; core/data's `test` runs testAndroidHostTest + jvmTest)
-./gradlew connectedAndroidTest             # Instrumented tests
-./gradlew :core:data:testAndroidHostTest   # core/data unit tests (Android host)
-./gradlew :core:data:jvmTest               # core/data JVM tests: schema, DAO, repository (no device needed)
-./gradlew :core:data:connectedAndroidDeviceTest   # core/data instrumented tests (database path, existing-install upgrade, bitmap decode color space)
-./gradlew :core:data:compileCommonMainKotlinMetadata  # local stand-in for the iOS compile (CI only)
-./gradlew :core:ui:jvmTest                 # core/ui JVM tests (preferences, Koin module; commonTest runs here too)
-./gradlew :core:ui:compileCommonMainKotlinMetadata  # local stand-in for the iOS compile of core/ui (CI only)
-./gradlew :features:recommendations:scoreboard  # recommendation scoreboard: simulated persona years scored by common-sense checks; report in features/recommendations/build/reports/scoreboard/scoreboard.md
+./gradlew -p hangr assembleDebug          # Build debug APK (all flavors)
+./gradlew -p hangr assembleFullDebug      # Build full-flavor debug APK (GMS features)
+./gradlew -p hangr assembleFossDebug      # Build FOSS-flavor debug APK (no GMS)
+./gradlew -p hangr installFullDebug       # Install full flavor on connected device/emulator
+./gradlew -p hangr installFossDebug       # Install FOSS flavor on connected device/emulator
+./gradlew -p hangr clean build            # Full clean rebuild
+./gradlew -p hangr lint                   # Lint all modules
+./gradlew :hangr:app:lint              # Lint specific module
+./gradlew :hangr:features:wardrobe:lint
+./gradlew :hangr:core:data:kspAndroidMain        # Run Room KSP (generates the schema in core/data/schemas/)
+./gradlew -p hangr test                             # Unit tests (all modules; core/data's `test` runs testAndroidHostTest + jvmTest)
+./gradlew -p hangr connectedAndroidTest             # Instrumented tests
+./gradlew :hangr:core:data:testAndroidHostTest   # core/data unit tests (Android host)
+./gradlew :hangr:core:data:jvmTest               # core/data JVM tests: schema, DAO, repository (no device needed)
+./gradlew :hangr:core:data:connectedAndroidDeviceTest   # core/data instrumented tests (database path, existing-install upgrade, bitmap decode color space)
+./gradlew :hangr:core:data:compileCommonMainKotlinMetadata  # local stand-in for the iOS compile (CI only)
+./gradlew :hangr:core:ui:jvmTest                 # core/ui JVM tests (preferences, Koin module; commonTest runs here too)
+./gradlew :hangr:core:ui:compileCommonMainKotlinMetadata  # local stand-in for the iOS compile of core/ui (CI only)
+./gradlew :hangr:features:recommendations:scoreboard  # recommendation scoreboard: simulated persona years scored by common-sense checks; report in features/recommendations/build/reports/scoreboard/scoreboard.md
 ```
 
 `core/data` is a Kotlin Multiplatform module (targets `android`, `jvm`, `iosArm64`, `iosSimulatorArm64`). Its source sets are `commonMain`, `androidMain`, `jvmMain`, `iosMain`, `commonTest`, `jvmTest`, `androidHostTest` and `androidDeviceTest`; it has no `BuildConfig` (the debug flag is `BuildFlags`, bound in `appModule`).
@@ -45,7 +45,7 @@ Hangr has shared a repository with Lattice since 2026-12-26, but not a build: it
 - **`commonMain`:** Room (database, entities, DAOs), the repositories, `ai/*`, the Ktor clients and weather, preferences, `EmbeddingIndex`, the work constants, and the platform interfaces. Nothing platform-specific: no `android.*`, `java.*` or WorkManager imports (`compileCommonMainKotlinMetadata` catches leaks).
 - **`androidMain`:** the platform implementations (`EncryptedKeyStore`, `AndroidLocationProvider`, `OnnxEmbeddingEncoder`, the WorkManager schedulers in `androidDataModule`, `WorkInfo.toWorkStatus()`), the workers, the Android database/DataStore builders, and code still built on `Uri`/`Bitmap`/`Context` (`StorageRepository`, `CaptionEnrichmentProvider`, `BitmapUtils`, `toArgbPixels`, `WordPieceTokenizer`).
 - **Platform interfaces** (common; Android binds the real one, `jvmDataModule`/`iosDataModule` bind honest stubs): `SecretStore` (`InMemorySecretStore`), `LocationProvider` (`NoLocationProvider`), `EmbeddingEncoder` (`UnavailableEmbeddingEncoder`; `modelVersion` is the stored `model_version`), and `EmbeddingScheduler` / `ImageCompressionScheduler` / `BatchSegmentationScheduler` / `ColorRedetectScheduler` (`NoOp*Scheduler`), and `ShortcutUsageReporter` in `com.closet.core.data.shortcuts` (`NoOpShortcutUsageReporter`; Android binds `AndroidShortcutUsageReporter` in `androidDataModule`). `AppClock` (`com.closet.core.data.time`; `SystemAppClock` in production, `FixedAppClock` in tests) is bound in `commonDataModule` on every platform, not one of the per-platform stubs — read now/today through it, never `Clock.System`, `currentTimeZone()`, `currentSystemDefault()` or `System.currentTimeMillis()`. The only exceptions are `AppClock.kt` itself and the entity timestamp defaults (`ClothingItemEntity`, `OutfitEntities`); CI's `clock-reads` job (`hangr.yml`) fails on any other direct read. Schedulers expose `workStatus: Flow<WorkStatus?>` — never `WorkInfo` — so feature code reads `WorkStatus`/`WorkState`. Android's `BatchSegmentationScheduler` and `ColorRedetectScheduler` (both flavors; colour extraction needs no GMS) are bound by `wardrobeModule`.
-- **Colour extraction:** `com.closet.core.data.color` (commonMain) holds `ColorExtractor` (alpha-mask or border background removal, Oklab k-means, linear-RGB representative hexes), `ColorNamer`, `Oklab` and `ReferenceShade`. Photos are named against the reference shades in `color_shades`, and each tag keeps its measured hex and share. AndroidX Palette is gone, along with `PaletteUtil` and `ColorMatcher`. `./gradlew :tools:demo-backup:run --args="color-check <datasetDir> [--limit N] [--seed S] [--merge <deltaE>] [--min-share <s>]"` reports extraction accuracy against the demo dataset and a legacy-HSL baseline.
+- **Colour extraction:** `com.closet.core.data.color` (commonMain) holds `ColorExtractor` (alpha-mask or border background removal, Oklab k-means, linear-RGB representative hexes), `ColorNamer`, `Oklab` and `ReferenceShade`. Photos are named against the reference shades in `color_shades`, and each tag keeps its measured hex and share. AndroidX Palette is gone, along with `PaletteUtil` and `ColorMatcher`. `./gradlew :hangr:tools:demo-backup:run --args="color-check <datasetDir> [--limit N] [--seed S] [--merge <deltaE>] [--min-share <s>]"` reports extraction accuracy against the demo dataset and a legacy-HSL baseline.
 - **Logging:** `core/data` logs with Kermit (`Logger.withTag(...)`), not Timber.
 
 `core/ui` is also a Kotlin/Compose Multiplatform module (targets `android`, `jvm`, `iosArm64`, `iosSimulatorArm64`). Its source sets are `commonMain`, `androidMain`, `jvmMain`, `iosMain`, `commonTest`, `jvmTest` and `androidHostTest`.
@@ -58,12 +58,12 @@ Hangr has shared a repository with Lattice since 2026-12-26, but not a build: it
 Full verification before a PR:
 
 ```bash
-./gradlew test :core:data:jvmTest :core:data:testAndroidHostTest :core:data:compileCommonMainKotlinMetadata :core:ui:jvmTest :core:ui:compileCommonMainKotlinMetadata :features:stats:jvmTest :features:stats:compileCommonMainKotlinMetadata :features:settings:jvmTest :features:settings:compileCommonMainKotlinMetadata :features:outfits:jvmTest :features:outfits:compileCommonMainKotlinMetadata :features:recommendations:jvmTest :features:recommendations:scoreboard :features:recommendations:compileCommonMainKotlinMetadata :features:chat:jvmTest :features:chat:compileCommonMainKotlinMetadata :features:wardrobe:jvmTest :features:wardrobe:compileCommonMainKotlinMetadata :shared:jvmTest :shared:compileCommonMainKotlinMetadata iosCompileCheck lint assembleFullDebug assembleFossDebug
+./gradlew -p hangr test :hangr:core:data:jvmTest :hangr:core:data:testAndroidHostTest :hangr:core:data:compileCommonMainKotlinMetadata :hangr:core:ui:jvmTest :hangr:core:ui:compileCommonMainKotlinMetadata :hangr:features:stats:jvmTest :hangr:features:stats:compileCommonMainKotlinMetadata :hangr:features:settings:jvmTest :hangr:features:settings:compileCommonMainKotlinMetadata :hangr:features:outfits:jvmTest :hangr:features:outfits:compileCommonMainKotlinMetadata :hangr:features:recommendations:jvmTest :hangr:features:recommendations:scoreboard :hangr:features:recommendations:compileCommonMainKotlinMetadata :hangr:features:chat:jvmTest :hangr:features:chat:compileCommonMainKotlinMetadata :hangr:features:wardrobe:jvmTest :hangr:features:wardrobe:compileCommonMainKotlinMetadata :hangr:shared:jvmTest :hangr:shared:compileCommonMainKotlinMetadata iosCompileCheck lint assembleFullDebug assembleFossDebug
 ```
 
-CI runs a subset of that on every push to `main` and every PR that changes Hangr, in the repository's `.github/workflows/hangr.yml`: `test :core:data:jvmTest :features:recommendations:scoreboard` (the root `test` includes every KMP module's `jvmTest`; the scoreboard package is excluded from `jvmTest` and runs only under `scoreboard`), `lint`, and `assembleFullDebug assembleFossDebug` on Ubuntu, and `iosCompileCheck` (iOS main and test sources, klib cross-compilation, no linking). Nothing in CI links the `:shared` framework: on a Mac, run `:shared:linkDebugFrameworkIosSimulatorArm64` when the iOS export changes. The `compileCommonMainKotlinMetadata` tasks run only locally and cover **main** sources only; `iosCompileCheck` (in the command above, and in CI) is the only check that compiles `commonTest` for iOS, which rejects some characters JVM accepts, such as a comma in a backticked test name. Run the full command above before a PR. Instrumented tests don't run in CI; run them on a device.
+CI runs a subset of that on every push to `main` and every PR that changes Hangr, in the repository's `.github/workflows/hangr.yml`: `-p hangr test scoreboard` (`test` includes every KMP module's `jvmTest`; the scoreboard package is excluded from `jvmTest` and runs only under `scoreboard`), `lint`, and `assembleFullDebug assembleFossDebug` on Ubuntu, and `iosCompileCheck` (iOS main and test sources, klib cross-compilation, no linking). Nothing in CI links the `:shared` framework: on a Mac, run `:hangr:shared:linkDebugFrameworkIosSimulatorArm64` when the iOS export changes. The `compileCommonMainKotlinMetadata` tasks run only locally and cover **main** sources only; `iosCompileCheck` (in the command above, and in CI) is the only check that compiles `commonTest` for iOS, which rejects some characters JVM accepts, such as a comma in a backticked test name. Run the full command above before a PR. Instrumented tests don't run in CI; run them on a device.
 
-Unit and instrumented tests exist for the stats feature. Room tests (`FreshInstallSchemaTest`, `StatsDaoTest`, the repository tests) live in `core/data/src/jvmTest/` and run on the JVM against the bundled SQLite driver with `./gradlew :core:data:jvmTest` (no device needed); run them before any PR that touches the schema. `core/data/src/androidDeviceTest/` keeps only the Android-only checks (`DatabasePathTest`, `ExistingInstallUpgradeTest`, `BitmapDecodeColorSpaceTest`); run `./gradlew :core:data:connectedAndroidDeviceTest` when changing the database builder or driver.
+Unit and instrumented tests exist for the stats feature. Room tests (`FreshInstallSchemaTest`, `StatsDaoTest`, the repository tests) live in `core/data/src/jvmTest/` and run on the JVM against the bundled SQLite driver with `./gradlew :hangr:core:data:jvmTest` (no device needed); run them before any PR that touches the schema. `core/data/src/androidDeviceTest/` keeps only the Android-only checks (`DatabasePathTest`, `ExistingInstallUpgradeTest`, `BitmapDecodeColorSpaceTest`); run `./gradlew :hangr:core:data:connectedAndroidDeviceTest` when changing the database builder or driver.
 
 ## Architecture
 
@@ -86,7 +86,7 @@ platform/gms/          — GMS/ML Kit implementations of feature capability inte
 ../nano/lab/           — Android, shared with Lattice, full debug builds only: rounds of invented questions against Nano (../tools/nano/README.md)
 ```
 
-Module dependencies: `app` → `shared` → `features/*` → `core/ui` → `core/data`; `app (full)` → `platform/gms` → `features/*`. `nano/` lies at the repository's root and is in both apps' builds: it knows neither app, what it names from `libs` has to be in both version catalogs, and a change there runs both apps' checks. Hangr words its codes in `core/data/ai/OnDeviceAiText.kt` and the settings strings.
+Module dependencies: `app` → `shared` → `features/*` → `core/ui` → `core/data`; `app (full)` → `platform/gms` → `features/*`. `nano/` lies at the repository's root and is in both apps: it knows neither, and a change there runs both apps' checks. Both apps are in one Gradle build: `settings.gradle.kts`, `gradle.properties` and `gradle/libs.versions.toml` are at the repository's root, Hangr's modules are `:hangr:…`, and commands run from the root. Hangr words its codes in `core/data/ai/OnDeviceAiText.kt` and the settings strings.
 
 ### MVVM + Clean Architecture
 
@@ -101,7 +101,7 @@ Two flavors on the `distribution` dimension. Only `app/` declares flavors; every
 - **`full`** — includes GMS-backed features (MLKit GenAI Prompt API / Gemini Nano). Use for local dev, GitHub releases, sideload APKs. Android Studio defaults to `fullDebug`.
 - **`foss`** — no Google Play Services dependencies. GMS features are stubbed to no-ops. Target: F-Droid distribution.
 
-GMS code lives in `platform/gms` and is bound by its `gmsModule`; the part shared with Lattice (Nano's setup and errors) is in `../nano/mlkit`, which only `platform/gms` depends on. Pure-Kotlin no-op stubs live in each feature's main code (`commonMain` for the KMP features; `features/wardrobe`'s stubs stay in `androidMain` because they are `Bitmap`-typed), bound by a `<feature>NoOpModule` (`chatNoOpModule`, `wardrobeNoOpModule`). `app/src/full` and `app/src/foss` each define `flavorModule` (full includes `gmsModule`; foss includes the two `*NoOpModule`s and binds `UnavailableNanoInitializer`), so the active source set decides the bindings at compile time — no runtime conditionals needed. `"fullImplementation"(project(":platform:gms"))` in `app/build.gradle.kts` is the only GMS scoping; ML Kit / Play Services deps are declared only in `platform/gms/build.gradle.kts` and, for the Prompt API, `../nano/mlkit/build.gradle.kts`.
+GMS code lives in `platform/gms` and is bound by its `gmsModule`; the part shared with Lattice (Nano's setup and errors) is in `../nano/mlkit`, which only `platform/gms` depends on. Pure-Kotlin no-op stubs live in each feature's main code (`commonMain` for the KMP features; `features/wardrobe`'s stubs stay in `androidMain` because they are `Bitmap`-typed), bound by a `<feature>NoOpModule` (`chatNoOpModule`, `wardrobeNoOpModule`). `app/src/full` and `app/src/foss` each define `flavorModule` (full includes `gmsModule`; foss includes the two `*NoOpModule`s and binds `UnavailableNanoInitializer`), so the active source set decides the bindings at compile time — no runtime conditionals needed. `"fullImplementation"(project(":hangr:platform:gms"))` in `app/build.gradle.kts` is the only GMS scoping; ML Kit / Play Services deps are declared only in `platform/gms/build.gradle.kts` and, for the Prompt API, `../nano/mlkit/build.gradle.kts`.
 
 ### Dependency injection
 
@@ -202,7 +202,7 @@ Two distinct MLKit namespaces — do not confuse them. Both are used only from `
 | `core/data/src/.../di/DataKoinModule.kt` | `dataModule` = `commonDataModule` (DAOs, repositories, HTTP clients, weather) + `androidDataModule` (DB, WorkManager, schedulers, workers, OkHttp engine, `OnnxEmbeddingEncoder`, `AndroidLocationProvider`, DataStores, `EncryptedKeyStore`) |
 | `app/src/.../di/AppKoinModule.kt` | `appModule` and `allModules` (the list passed to `startKoin`) |
 | `core/ui/src/.../theme/Color.kt` | Palette constants and accent enums |
-| `gradle/libs.versions.toml` | Centralized version catalog (all deps here) |
+| `gradle/libs.versions.toml` (repository root) | Centralized version catalog (all deps here) |
 | `core/data/src/.../migrations/AGENTS.md` | Full migration conventions and checklist |
 | `core/data/src/.../dao/StatsDao.kt` | Stats queries (wear counts, breakdowns by category/color/occasion) |
 | `features/stats/src/.../StatsViewModel.kt` | Stats state with `StatPeriod` filter |

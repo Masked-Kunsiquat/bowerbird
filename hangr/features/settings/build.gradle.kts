@@ -46,8 +46,8 @@ kotlin {
             // Navigation (JetBrains; common toRoute)
             implementation(libs.jetbrains.navigation.compose)
 
-            implementation(project(":core:data"))
-            implementation(project(":core:ui"))
+            implementation(project(":hangr:core:data"))
+            implementation(project(":hangr:core:ui"))
 
             implementation(libs.compose.mp.runtime)
             implementation(libs.compose.mp.foundation)
@@ -97,7 +97,7 @@ kotlin {
     }
 }
 
-apply(from = rootProject.file("gradle/skiko-jvm-test-runtime.gradle.kts"))
+apply(from = rootProject.file("hangr/gradle/skiko-jvm-test-runtime.gradle.kts"))
 
 // Runtime-only (KMP Android library has no debugImplementation): lets Android Studio render @Preview.
 dependencies {

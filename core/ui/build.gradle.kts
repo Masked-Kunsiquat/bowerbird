@@ -42,7 +42,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // Face is the mood vocabulary MoodFaces renders.
-            implementation(project(":core:data"))
+            implementation(project(":lattice:core:data"))
 
             implementation(libs.compose.mp.runtime)
             implementation(libs.compose.mp.foundation)

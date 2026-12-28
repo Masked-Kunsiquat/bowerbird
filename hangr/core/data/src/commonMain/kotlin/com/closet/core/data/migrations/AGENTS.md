@@ -58,7 +58,7 @@ If a constant is later renamed or a seeder method changes, old migration SQL sil
 
 **Run the KSP task after every version bump to regenerate the schema JSON.**
 ```bash
-./gradlew :core:data:kspAndroidMain
+./gradlew :hangr:core:data:kspAndroidMain
 ```
 Commit the generated `core/data/schemas/com.closet.core.data.ClothingDatabase/<version>.json`
 alongside the migration file. Room uses these files to validate migrations in tests, and
@@ -108,7 +108,7 @@ unexpected index. Handle it the way the old chain did:
 3. Use literal SQL strings — no Kotlin string interpolation of variable values.
 4. Register it with `.addMigrations(MIGRATION_N_N1)` in `configureClosetDatabase()` (`ClothingDatabase.kt`).
 5. Bump `@Database(version = N+1)`.
-6. Run `./gradlew :core:data:kspAndroidMain` and commit the generated schema JSON.
+6. Run `./gradlew :hangr:core:data:kspAndroidMain` and commit the generated schema JSON.
 7. Add a `MigrationTest` in `core/data/src/jvmTest` using Room KMP's `MigrationTestHelper`
    (`androidx.room:room-testing`; add it to `jvmTest`'s dependencies) with the committed schema
    directory, a temp database file, `BundledSQLiteDriver()` and `ClothingDatabase::class`:
@@ -139,10 +139,10 @@ and skip writing a migration file. Still run KSP and commit the schema JSON.
 
 ## Running the schema tests
 
-Schema, DAO and repository tests run on the JVM (no device needed) and are part of `./gradlew test`:
+Schema, DAO and repository tests run on the JVM (no device needed) and are part of `./gradlew -p hangr test`:
 
 ```bash
-./gradlew :core:data:jvmTest
+./gradlew :hangr:core:data:jvmTest
 ```
 
 `core/data/src/jvmTest/kotlin/com/closet/core/data/FreshInstallSchemaTest.kt` opens a fresh
@@ -152,7 +152,7 @@ hash, every table/column/index), plus `PRAGMA foreign_keys`, the seeded lookup r
 `one_ootd_per_day` partial index and the category triggers. The `jvmTest` task passes the schema
 directory as the `closet.schemaDir` system property. Run it before any PR that touches the schema.
 
-Two Android-only checks stay on the device (`./gradlew :core:data:connectedAndroidDeviceTest`):
+Two Android-only checks stay on the device (`./gradlew :hangr:core:data:connectedAndroidDeviceTest`):
 `DatabasePathTest` (the file is `closet.db` under `Context.getDatabasePath`) and
 `ExistingInstallUpgradeTest` (a database written by the old framework-SQLite build opens in place
 with the bundled driver, keeping its rows and seeds).

@@ -9,8 +9,8 @@ You need JDK 17 and the Android SDK.
 ```bash
 git clone https://github.com/Masked-Kunsiquat/lattice
 cd lattice
-./gradlew assembleDebug   # com.lattice.debug: installs beside the real app, with its own data
-./gradlew test            # JVM and Android host tests
+./gradlew -p lattice assembleDebug   # com.lattice.debug: installs beside the real app, with its own data
+./gradlew -p lattice test            # JVM and Android host tests
 ./gradlew spotlessApply   # format the Kotlin (CI checks it)
 ```
 

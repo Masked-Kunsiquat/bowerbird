@@ -52,8 +52,8 @@ features/settings  settings, reminders, data
 ## Building
 
 ```bash
-./gradlew assembleDebug    # debug build: com.lattice.debug, a separate app with its own data
-./gradlew test             # JVM and Android host tests
+./gradlew -p lattice assembleDebug    # debug build: com.lattice.debug, a separate app with its own data
+./gradlew -p lattice test             # JVM and Android host tests
 ```
 
 Release builds are signed by `tools/build-release.sh` locally, and by `release.yml` when a `v*` tag is pushed to `main`. See [CHANGELOG.md](CHANGELOG.md) for releases.

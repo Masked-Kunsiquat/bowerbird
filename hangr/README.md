@@ -33,17 +33,17 @@ The project follows **MVVM + Clean Architecture** principles and is modularized 
 
 ### Module Structure
 
-Hangr lives in the `hangr/` folder of the Lattice repository, with its own Gradle build.
+Hangr lives in the `hangr/` folder of the Lattice repository, and builds from the root of the repository.
 
 - `:app`: Application entry point and navigation graph.
-- `:core:data`: Database, repositories, entities, and data models.
-- `:core:ui`: Shared design system, theme, and reusable UI components.
-- `:features:wardrobe`: Wardrobe management and item details.
-- `:features:outfits`: Outfit creation and daily logging.
-- `:features:stats`: Wardrobe analytics and statistics.
-- `:features:recommendations`: Outfit suggestions.
-- `:features:settings`: App configuration and AI provider management.
-- `:features:chat`: RAG-based wardrobe chat with intent routing.
+- `:hangr:core:data`: Database, repositories, entities, and data models.
+- `:hangr:core:ui`: Shared design system, theme, and reusable UI components.
+- `:hangr:features:wardrobe`: Wardrobe management and item details.
+- `:hangr:features:outfits`: Outfit creation and daily logging.
+- `:hangr:features:stats`: Wardrobe analytics and statistics.
+- `:hangr:features:recommendations`: Outfit suggestions.
+- `:hangr:features:settings`: App configuration and AI provider management.
+- `:hangr:features:chat`: RAG-based wardrobe chat with intent routing.
 
 ## Product Flavors
 
@@ -60,12 +60,12 @@ The app supports two distribution flavors:
 
 ### Building
 
-Run all Gradle commands from the `hangr/` directory.
+Run all Gradle commands from the root of the repository.
 
 ```bash
-./gradlew assembleFullDebug   # full-flavor debug APK
-./gradlew assembleFossDebug   # FOSS-flavor debug APK
-./gradlew test                # unit tests
+./gradlew -p hangr assembleFullDebug   # full-flavor debug APK
+./gradlew -p hangr assembleFossDebug   # FOSS-flavor debug APK
+./gradlew -p hangr test                # unit tests
 ```
 
 ### Database Migrations
@@ -73,7 +73,7 @@ Run all Gradle commands from the `hangr/` directory.
 Database migrations are strictly tracked. If you modify the schema, follow the checklist in `core/data/src/commonMain/kotlin/com/closet/core/data/migrations/AGENTS.md` and run migration tests:
 
 ```bash
-./gradlew connectedAndroidTest
+./gradlew -p hangr connectedAndroidTest
 ```
 
 ## Contributing

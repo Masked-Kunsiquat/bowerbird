@@ -144,18 +144,18 @@ tasks.withType<Test>().configureEach {
 configurations.create("fullDebugImplementation")
 
 dependencies {
-    implementation(project(":core:data"))
-    implementation(project(":core:ui"))
-    implementation(project(":shared"))
+    implementation(project(":hangr:core:data"))
+    implementation(project(":hangr:core:ui"))
+    implementation(project(":hangr:shared"))
     implementation(libs.room.runtime)
-    implementation(project(":features:wardrobe"))
-    implementation(project(":features:outfits"))
-    implementation(project(":features:stats"))
-    implementation(project(":features:settings"))
-    implementation(project(":features:recommendations"))
-    implementation(project(":features:chat"))
+    implementation(project(":hangr:features:wardrobe"))
+    implementation(project(":hangr:features:outfits"))
+    implementation(project(":hangr:features:stats"))
+    implementation(project(":hangr:features:settings"))
+    implementation(project(":hangr:features:recommendations"))
+    implementation(project(":hangr:features:chat"))
     // GMS / ML Kit implementations — full flavor only; the only GMS scoping in the build.
-    "fullImplementation"(project(":platform:gms"))
+    "fullImplementation"(project(":hangr:platform:gms"))
     // Debug builds of the full flavor only: rounds of invented questions against Nano (tools/nano).
     "fullDebugImplementation"(project(":nano:lab"))
 

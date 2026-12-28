@@ -56,7 +56,7 @@ Module dependencies: `app` → `features/*` → `core/ui` → `core/data`.
 - Migrations are `Migration` objects in `core/data` `commonMain` (`migrations/`), registered in `configureClosetDatabase()`; they implement `migrate(connection: SQLiteConnection)`
 - Never edit an applied migration — add a new one
 - Room schema JSON exported to `core/data/schemas/`
-- Run schema tests before any PR that touches the schema: `./gradlew :core:data:jvmTest`
+- Run schema tests before any PR that touches the schema: `./gradlew :hangr:core:data:jvmTest`
 - Full migration conventions: `core/data/src/commonMain/kotlin/com/closet/core/data/migrations/AGENTS.md`
 
 ## Error Handling

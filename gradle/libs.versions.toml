@@ -58,6 +58,31 @@ mlkitGenaiSchema = "1.0.0"
 # release that fixes GHSA-xxph-c9ww-hj94. Drop it once ML Kit itself asks for 33.7.2 or later.
 guava = "33.8.0-android"
 
+# Only Hangr uses these.
+# The BOM with androidx Compose 1.13.0, which Compose Multiplatform 1.13.0 is built on; move them together.
+composeBom = "2026.11.01"
+androidxLifecycle = "2.11.0"
+androidxNavigation = "2.10.0"
+# Skiko native runtime for JVM tests; keep equal to the skiko version CMP resolves (see dependencyInsight --dependency skiko).
+skiko = "0.156.1"
+androidxEspresso = "3.7.0"
+material = "1.13.0"
+timber = "5.0.1"
+okio = "3.18.2"
+securityCrypto = "1.1.0-alpha06"
+vico = "3.0.3"
+turbine = "1.2.0"
+mockk = "1.13.14"
+ktor = "3.1.3"
+mlkitGenaiImageDescription = "1.0.0-beta2"
+mlkitSubjectSegmentation = "16.0.0-beta1" # beta accepted; no stable release exists for this API
+mlkitLanguageId = "17.0.6"
+mlkitEntityExtraction = "16.0.0-beta6"
+kotlinxCoroutinesPlayServices = "1.11.0"
+# Stay below 1.29: from there on the Android library sends usage reports to Microsoft (its own INTERNET permission
+# and a TelemetryInitializer that starts with the app). Also check libonnxruntime4j_jni.so for 16 KB pages.
+onnxRuntime = "1.23.2"
+
 [libraries]
 kage = { module = "com.github.android-password-store:kage", version.ref = "kage" }
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
@@ -106,6 +131,52 @@ mlkit-genai-decision = { group = "com.google.mlkit", name = "genai-decision", ve
 mlkit-genai-schema-compiler = { group = "com.google.mlkit", name = "genai-schema-compiler", version.ref = "mlkitGenaiSchema" }
 guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
 
+# Only Hangr uses these.
+koin-androidx-compose = { group = "io.insert-koin", name = "koin-androidx-compose" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "androidxLifecycle" }
+androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "androidxLifecycle" }
+androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "androidxLifecycle" }
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
+androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
+# Not referenced by any module: the JetBrains alias below resolves to this androidx version on Android.
+# Kept so `androidxNavigation` names the pairing explicitly.
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "androidxNavigation" }
+room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
+# Skiko native libs are OS/arch specific: the build script picks the classifier; declare them by coordinates here.
+skiko-awt-runtime-linux-x64 = { group = "org.jetbrains.skiko", name = "skiko-awt-runtime-linux-x64", version.ref = "skiko" }
+skiko-awt-runtime-macos-x64 = { group = "org.jetbrains.skiko", name = "skiko-awt-runtime-macos-x64", version.ref = "skiko" }
+skiko-awt-runtime-macos-arm64 = { group = "org.jetbrains.skiko", name = "skiko-awt-runtime-macos-arm64", version.ref = "skiko" }
+skiko-awt-runtime-windows-x64 = { group = "org.jetbrains.skiko", name = "skiko-awt-runtime-windows-x64", version.ref = "skiko" }
+androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "androidxEspresso" }
+google-material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
+androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
+androidx-datastore-preferences-core = { group = "androidx.datastore", name = "datastore-preferences-core", version.ref = "datastorePreferences" }
+okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
+androidx-security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "securityCrypto" }
+vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version.ref = "vico" }
+turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
+mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
+ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
+ktor-client-darwin = { group = "io.ktor", name = "ktor-client-darwin", version.ref = "ktor" }
+ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }
+ktor-client-content-negotiation = { group = "io.ktor", name = "ktor-client-content-negotiation", version.ref = "ktor" }
+ktor-serialization-kotlinx-json = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
+ktor-client-logging = { group = "io.ktor", name = "ktor-client-logging", version.ref = "ktor" }
+mlkit-genai-image-description = { group = "com.google.mlkit", name = "genai-image-description", version.ref = "mlkitGenaiImageDescription" }
+mlkit-subject-segmentation = { group = "com.google.android.gms", name = "play-services-mlkit-subject-segmentation", version.ref = "mlkitSubjectSegmentation" }
+mlkit-language-id = { group = "com.google.mlkit", name = "language-id", version.ref = "mlkitLanguageId" }
+mlkit-entity-extraction = { group = "com.google.mlkit", name = "entity-extraction", version.ref = "mlkitEntityExtraction" }
+kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "kotlinxCoroutinesPlayServices" }
+onnx-runtime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android", version.ref = "onnxRuntime" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
@@ -120,3 +191,6 @@ android-lint = { id = "com.android.lint", version.ref = "agp" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 aboutlibraries-android = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutlibraries" }
+
+# Only Hangr uses these.
+android-library = { id = "com.android.library", version.ref = "agp" }
