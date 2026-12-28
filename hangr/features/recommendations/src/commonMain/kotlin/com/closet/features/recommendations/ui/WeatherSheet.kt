@@ -343,8 +343,8 @@ internal fun WeatherSheetContent(
                 onClick = {
                     onConfirm(
                         WeatherConditions(
-                            tempLowC = typedTemp(tempLowText, unit),
-                            tempHighC = typedTemp(tempHighText, unit),
+                            tempLowC = enteredTemp(tempLowText, unit, prefill?.tempLowC),
+                            tempHighC = enteredTemp(tempHighText, unit, prefill?.tempHighC),
                             isRaining = isRaining,
                             isWindy = isWindy,
                         ),
@@ -368,8 +368,9 @@ internal fun shownTemp(celsius: Double, unit: TemperatureUnit): String = when {
     else -> celsius.toString()
 }
 
-/** What was typed, in °C; null when it is no number. */
-internal fun typedTemp(text: String, unit: TemperatureUnit): Double? = text.toDoubleOrNull()?.let(unit::toCelsius)
+/** What the field holds, in °C; null when it is no number. A [forecast] left as it was shown keeps its exact value. */
+internal fun enteredTemp(text: String, unit: TemperatureUnit, forecast: Double? = null): Double? =
+    if (forecast != null && text == shownTemp(forecast, unit)) forecast else text.toDoubleOrNull()?.let(unit::toCelsius)
 
 /** A labelled switch whose whole row is one toggle, so TalkBack reads the label with the switch. */
 @Composable

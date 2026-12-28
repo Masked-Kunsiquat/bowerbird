@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.closet.core.data.dao.CandidateItem
 import com.closet.core.data.model.AiProvider
 import com.closet.core.data.model.OccasionEntity
-import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.repository.AiPreferencesRepository
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.repository.LookupRepository
@@ -87,7 +86,7 @@ class RecommendationViewModel(
     private val engine: OutfitRecommendationEngine,
     private val scorer: OutfitCoherenceScorer,
     private val weatherRepository: WeatherRepository,
-    weatherPrefsRepo: WeatherPreferencesRepository,
+    private val weatherPrefsRepo: WeatherPreferencesRepository,
     private val outfitRepository: OutfitRepository,
     private val lookupRepository: LookupRepository,
     private val imagePathResolver: ImagePathResolver,
@@ -107,10 +106,6 @@ class RecommendationViewModel(
     // -------------------------------------------------------------------------
     // Occasions list — loaded once, used by OccasionSheet
     // -------------------------------------------------------------------------
-
-    /** Read from the start, so that it is there when the weather sheet opens. */
-    private val temperatureUnit: StateFlow<TemperatureUnit> = weatherPrefsRepo.getTemperatureUnit()
-        .stateIn(viewModelScope, SharingStarted.Eagerly, TemperatureUnit.Celsius)
 
     /**
      * Whether AI coherence scoring is currently enabled.
@@ -289,13 +284,13 @@ class RecommendationViewModel(
      * is set so the UI can show the "Pulled from location data" chip.
      */
     private fun openWeatherSheet(occasionId: Long?) {
-        // Open immediately with no prefill — the cache check happens asynchronously below.
-        _uiState.value = RecommendationUiState.WeatherSheet(
-            occasionId = occasionId,
-            prefill = null,
-            unit = temperatureUnit.value,
-        )
+        val before = _uiState.value
         viewModelScope.launch {
+            val unit = weatherPrefsRepo.getTemperatureUnit().first()
+            // Dismissed, or tapped twice, while the unit was read.
+            if (_uiState.value != before) return@launch
+            // Open with no prefill: the forecast can take a while.
+            _uiState.value = RecommendationUiState.WeatherSheet(occasionId = occasionId, prefill = null, unit = unit)
             val result = weatherRepository.getForecast()
             if (result is DataResult.Success) {
                 val today = result.data.firstOrNull()

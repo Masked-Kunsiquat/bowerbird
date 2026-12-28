@@ -2,8 +2,8 @@ package com.closet.features.recommendations
 
 import com.closet.core.data.model.TemperatureUnit.Celsius
 import com.closet.core.data.model.TemperatureUnit.Fahrenheit
+import com.closet.features.recommendations.ui.enteredTemp
 import com.closet.features.recommendations.ui.shownTemp
-import com.closet.features.recommendations.ui.typedTemp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -17,10 +17,17 @@ class WeatherSheetTemperatureTest {
 
     @Test
     fun `what is typed counts in the chosen unit`() {
-        assertEquals(40.0, typedTemp("40", Celsius))
-        assertEquals(4.4, typedTemp("40", Fahrenheit) ?: 0.0, 0.1)
-        assertEquals(-40.0, typedTemp("-40", Fahrenheit))
-        assertNull(typedTemp("", Fahrenheit))
-        assertNull(typedTemp("-", Celsius))
+        assertEquals(40.0, enteredTemp("40", Celsius))
+        assertEquals(4.4, enteredTemp("40", Fahrenheit) ?: 0.0, 0.1)
+        assertEquals(-40.0, enteredTemp("-40", Fahrenheit))
+        assertNull(enteredTemp("", Fahrenheit))
+        assertNull(enteredTemp("-", Celsius))
+    }
+
+    @Test
+    fun `an untouched forecast keeps its exact value`() {
+        assertEquals("59", shownTemp(14.9, Fahrenheit))
+        assertEquals(14.9, enteredTemp("59", Fahrenheit, forecast = 14.9))
+        assertEquals(15.6, enteredTemp("60", Fahrenheit, forecast = 14.9) ?: 0.0, 0.1)
     }
 }

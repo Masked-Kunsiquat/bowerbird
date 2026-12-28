@@ -36,6 +36,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -81,6 +83,7 @@ class RecommendationViewModelSessionTest {
         repo: RecommendationRepository = mockk<RecommendationRepository>(),
         engine: OutfitRecommendationEngine = OutfitRecommendationEngine(),
         scorer: OutfitCoherenceScorer = this.scorer,
+        temperatureUnit: Flow<TemperatureUnit> = flowOf(TemperatureUnit.Fahrenheit),
     ): RecommendationViewModel {
         coEvery { repo.getCandidates() } returns DataResult.Success(
             listOf(candidate(1, "Top"), candidate(2, "Top"), candidate(3, "Bottom"), candidate(4, "Bottom"))
@@ -117,7 +120,7 @@ class RecommendationViewModelSessionTest {
             engine = engine,
             scorer = scorer,
             weatherRepository = mockk(relaxed = true),
-            weatherPrefsRepo = mockk { every { getTemperatureUnit() } returns flowOf(TemperatureUnit.Fahrenheit) },
+            weatherPrefsRepo = mockk { every { getTemperatureUnit() } returns temperatureUnit },
             outfitRepository = mockk(relaxed = true),
             lookupRepository = mockk(relaxed = true),
             imagePathResolver = ImagePathResolver { it },
@@ -374,6 +377,22 @@ class RecommendationViewModelSessionTest {
         assertEquals(listOf(setOf(1L, 3L), setOf(2L, 4L), setOf(6L, 7L)), keys(page))
         assertEquals(OutfitRecommendationEngine.pickShownPage(pool, OutfitRecommendationEngine.TOP_N), page)
         assertEquals(listOf(25 to false), calls)
+    }
+
+    @Test fun `the weather sheet waits for the unit and stays away once dismissed`() {
+        val unit = MutableSharedFlow<TemperatureUnit>()
+        val vm = buildViewModel(aiReady = false, temperatureUnit = unit)
+        vm.onGetSuggestionsClicked()
+        vm.onOccasionSkipped()
+        assertIs<RecommendationUiState.OccasionSheet>(vm.uiState.value)
+        vm.onDismiss()
+        collectorScope.launch { unit.emit(TemperatureUnit.Fahrenheit) }
+        assertIs<RecommendationUiState.Idle>(vm.uiState.value)
+
+        vm.onGetSuggestionsClicked()
+        vm.onOccasionSkipped()
+        collectorScope.launch { unit.emit(TemperatureUnit.Fahrenheit) }
+        assertEquals(TemperatureUnit.Fahrenheit, assertIs<RecommendationUiState.WeatherSheet>(vm.uiState.value).unit)
     }
 
     @Test fun `the weather sheet opens in the unit from Settings`() {
