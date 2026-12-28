@@ -13,6 +13,12 @@ const val AI_PREFS_NAME = "ai_prefs"
 const val WEATHER_PREFS_NAME = "weather_prefs"
 
 /**
+ * File name (without extension) of the last forecast and where it was for; also its Koin qualifier.
+ * Kept out of [WEATHER_PREFS_NAME] because that file goes into backups, and a location must not.
+ */
+const val WEATHER_CACHE_NAME = "weather_cache"
+
+/**
  * Opens a Preferences DataStore on the file at [path] (absolute, ending in `.preferences_pb`).
  *
  * DataStore allows only one instance per file per process, so create each store once (a Koin

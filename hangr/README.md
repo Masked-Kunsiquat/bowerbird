@@ -10,7 +10,7 @@ A native Android personal digital wardrobe app. Built with Kotlin and Jetpack Co
 - **Statistics**: Insightful breakdowns of your wardrobe usage, costs, and habits.
 - **Outfit Suggestions**: Worked out on your phone, without AI, from the weather, the occasion and what you wear. Each says why it was chosen, and one tap logs it as today's outfit.
 - **Assistant**: Ask about your wardrobe or what to wear. Counts, dates and outfits are answered on the phone at once; for the rest you can use Gemini Nano or a cloud AI.
-- **Privacy First**: No accounts, no cloud sync, no telemetry. All data stays on your device in a Room/SQLite database, unless you turn on the weather or a cloud AI provider. The `full` flavor uses Google's ML Kit on the phone, with its usage reports removed; it downloads its models from Google.
+- **Privacy First**: No accounts, no sync of its own, no telemetry. Your data stays on your phone in a Room/SQLite database, unless you turn on the weather or a cloud AI provider. If Android's own backup is on for your phone, it can also copy your wardrobe, without API keys, to your Google account. The `full` flavor uses Google's ML Kit on the phone, with its usage reports removed; it downloads its models from Google.
 
 ## Install
 

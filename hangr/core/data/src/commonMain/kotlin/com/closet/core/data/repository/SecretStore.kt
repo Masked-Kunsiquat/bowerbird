@@ -3,8 +3,8 @@ package com.closet.core.data.repository
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Storage for AI provider API keys. Kept apart from the plain `ai_prefs` DataStore, which holds
- * only non-sensitive configuration.
+ * Storage for API keys: the AI providers' and the Google weather one. Kept apart from the plain
+ * DataStores, which hold only non-sensitive configuration and go into backups.
  *
  * Android binds [EncryptedKeyStore] (Keystore-backed, persistent). JVM and iOS bind
  * [InMemorySecretStore] until they get a real secure store.
@@ -19,6 +19,9 @@ interface SecretStore {
     /** The stored Gemini API key, or `""` when unset. Emits immediately on collection. */
     fun geminiKeyFlow(): Flow<String>
 
+    /** The stored Google weather API key, or `""` when unset. Emits immediately on collection. */
+    fun googleWeatherKeyFlow(): Flow<String>
+
     /**
      * Stores [key] for the OpenAI-compatible provider. Returns `true` when the store accepted it;
      * `false` on write failure, in which case the flow keeps its previous value.
@@ -30,4 +33,7 @@ interface SecretStore {
 
     /** Stores [key] for the Gemini provider. Same contract as [setOpenAiKey]. */
     suspend fun setGeminiKey(key: String): Boolean
+
+    /** Stores [key] for Google weather. Same contract as [setOpenAiKey]. */
+    suspend fun setGoogleWeatherKey(key: String): Boolean
 }

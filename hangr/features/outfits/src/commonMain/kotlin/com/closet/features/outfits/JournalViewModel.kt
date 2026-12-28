@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.closet.core.data.dao.CalendarDay
 import com.closet.core.data.dao.OutfitLogWithMeta
 import com.closet.core.data.model.DailyForecast
-import com.closet.core.data.model.OutfitLogEntity
 import com.closet.core.data.model.OutfitWithItems
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherCondition
@@ -22,7 +21,6 @@ import com.closet.core.data.util.AppError
 import com.closet.core.data.util.DataResult
 import com.closet.core.ui.util.UserMessage
 import com.closet.core.ui.util.asUserMessage
-import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.YearMonth
@@ -277,34 +275,13 @@ class JournalViewModel(
     }
 
     /**
-     * Saves edits to the current [editingLog]. Preserves all fields not exposed by the editor
-     * (outfitId, date, isOotd, createdAt) so only notes and weatherCondition change.
-     *
-     * Parses [OutfitLogWithMeta.createdAt] before launching the coroutine so a malformed
-     * timestamp aborts early without touching the repository or clearing [_editingLog].
+     * Saves edits to the current [editingLog]: its notes and weather condition. Nothing else changes.
      */
     fun saveLogEdit(notes: String?, weatherCondition: WeatherCondition?) {
         val log = _editingLog.value ?: return
-        val createdAt = try {
-            Instant.parse(log.createdAt)
-        } catch (e: Exception) {
-            logger.e(e) { "saveLogEdit: unparseable createdAt '${log.createdAt}' for log ${log.id}" }
-            handleActionError(e)
-            return
-        }
         viewModelScope.launch {
             try {
-                logRepository.updateLog(
-                    OutfitLogEntity(
-                        id = log.id,
-                        outfitId = log.outfitId,
-                        date = log.date,
-                        isOotd = log.isOotd,
-                        notes = notes?.trim()?.ifEmpty { null },
-                        weatherCondition = weatherCondition,
-                        createdAt = createdAt,
-                    )
-                )
+                logRepository.updateNotesAndCondition(log.id, notes?.trim()?.ifEmpty { null }, weatherCondition)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

@@ -13,12 +13,15 @@ class InMemorySecretStore : SecretStore {
     private val openAiKey = MutableStateFlow("")
     private val anthropicKey = MutableStateFlow("")
     private val geminiKey = MutableStateFlow("")
+    private val googleWeatherKey = MutableStateFlow("")
 
     override fun openAiKeyFlow(): Flow<String> = openAiKey.asStateFlow()
 
     override fun anthropicKeyFlow(): Flow<String> = anthropicKey.asStateFlow()
 
     override fun geminiKeyFlow(): Flow<String> = geminiKey.asStateFlow()
+
+    override fun googleWeatherKeyFlow(): Flow<String> = googleWeatherKey.asStateFlow()
 
     override suspend fun setOpenAiKey(key: String): Boolean {
         openAiKey.value = key
@@ -32,6 +35,11 @@ class InMemorySecretStore : SecretStore {
 
     override suspend fun setGeminiKey(key: String): Boolean {
         geminiKey.value = key
+        return true
+    }
+
+    override suspend fun setGoogleWeatherKey(key: String): Boolean {
+        googleWeatherKey.value = key
         return true
     }
 }

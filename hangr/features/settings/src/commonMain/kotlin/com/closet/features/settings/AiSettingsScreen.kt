@@ -648,21 +648,29 @@ private fun ProviderSettings(
         modifier = Modifier.padding(start = 32.dp, end = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        val keyField = rememberFieldText(apiKey)
         androidx.compose.material3.OutlinedTextField(
-            value = apiKey,
-            onValueChange = onApiKeyChanged,
+            value = keyField.text,
+            onValueChange = {
+                keyField.onType(it)
+                onApiKeyChanged(it)
+            },
             label = { Text(keyLabel) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(keyField.modifier),
             singleLine = true,
             visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
         )
 
         if (baseUrl != null && onBaseUrlChanged != null && baseUrlLabel != null) {
+            val urlField = rememberFieldText(baseUrl)
             androidx.compose.material3.OutlinedTextField(
-                value = baseUrl,
-                onValueChange = onBaseUrlChanged,
+                value = urlField.text,
+                onValueChange = {
+                    urlField.onType(it)
+                    onBaseUrlChanged(it)
+                },
                 label = { Text(baseUrlLabel) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().then(urlField.modifier),
                 singleLine = true,
                 placeholder = { Text("https://api.openai.com/v1") },
             )
@@ -688,19 +696,24 @@ private fun ModelSelector(
     label: String,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val field = rememberFieldText(selectedModel)
 
     androidx.compose.material3.ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { expanded = it },
     ) {
         androidx.compose.material3.OutlinedTextField(
-            value = if (isLoading) stringResource(Res.string.settings_ai_models_loading) else selectedModel,
-            onValueChange = onModelSelected,
+            value = if (isLoading) stringResource(Res.string.settings_ai_models_loading) else field.text,
+            onValueChange = {
+                field.onType(it)
+                onModelSelected(it)
+            },
             label = { Text(label) },
             trailingIcon = { androidx.compose.material3.ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .menuAnchor(androidx.compose.material3.ExposedDropdownMenuAnchorType.PrimaryEditable)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .then(field.modifier),
             readOnly = false, // Allow manual input if discovery fails
         )
 
@@ -713,6 +726,7 @@ private fun ModelSelector(
                     androidx.compose.material3.DropdownMenuItem(
                         text = { Text(model) },
                         onClick = {
+                            field.onType(model)
                             onModelSelected(model)
                             expanded = false
                         },

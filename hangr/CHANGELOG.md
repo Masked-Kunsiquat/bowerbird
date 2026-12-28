@@ -10,6 +10,20 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ---
 
+## [0.11.1] — 2026-12-28
+
+Five fixes, two of them about privacy. **If you ever entered a Google weather API key:** backups made with 0.11.0 or older hold it as readable text. Don't share those files; if you already have, replace the key at Google.
+
+### Fixed
+
+- **Your Google weather API key no longer goes into backups** (#341). It is now stored encrypted, like the assistant's keys, and hangr moves a key you already entered. The last weather location stays out of backups too, and Android's own backup no longer takes the weather settings: on a new phone, choose the weather service and unit again.
+- **Gemini Nano is downloaded only when you use it** (#342): with AI features on and "On-device" chosen. Before, opening Settings started the download on phones that support it.
+- **Editing a journal entry keeps its weather** (#338). Saving a note used to erase the day's temperatures, rain and wind.
+- **Typing in Settings' text fields keeps the letters in order** (#345). API keys, the server address and the model name could be saved with letters swapped when typed by hand. If a key you typed never worked, enter it again.
+- The README now says that Android's own backup can copy your wardrobe to your Google account (#343).
+
+---
+
 ## [0.11.0] — 2026-12-28
 
 Suggested outfits now come **straight from hangr, without AI**: they appear right away, say why they were chosen, and one tap on "Wear today" puts one in your journal. Ask the assistant what to wear and it uses the same suggestions, on every phone. Shoes, coats and jackets follow the occasion and the cold much better, and the on-device AI library's usage reports to Google are gone.

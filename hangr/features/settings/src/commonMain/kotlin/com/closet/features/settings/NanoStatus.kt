@@ -13,7 +13,7 @@ import shared.nano.NanoSetupProblem
  * [Downloading] may be emitted zero or more times between [Checking] and the terminal state.
  */
 sealed class NanoStatus {
-    /** Initial state — no init has been attempted yet. */
+    /** Nothing was set up: AI is off, or another provider is chosen. */
     data object Idle : NanoStatus()
 
     /** checkStatus() is in progress. Show an indeterminate progress indicator. */

@@ -3,6 +3,8 @@ package com.closet.backup
 import android.content.Context
 import android.net.Uri
 import com.closet.BuildConfig
+import com.closet.core.data.repository.WEATHER_PREFS_NAME
+import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.ClothingDatabase
 import com.closet.core.data.time.AppClock
 import kotlinx.coroutines.CancellationException
@@ -33,6 +35,7 @@ class BackupRepository(
     private val database: ClothingDatabase,
     private val json: Json,
     private val clock: AppClock,
+    private val weatherPreferences: WeatherPreferencesRepository,
 ) {
 
     companion object {
@@ -93,7 +96,18 @@ class BackupRepository(
                 // 4. Copy DataStore preference files
                 val datastoreDir = File(context.filesDir, "datastore")
                 val prefsDest = File(tempDir, "prefs").also { it.mkdirs() }
+                // A weather file that still holds the API key, or can't be read to tell, stays out.
+                val weatherIsClean = try {
+                    weatherPreferences.movePrivateValuesOut()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.tag(TAG).w(e, "Weather settings can't be read: left out of the backup")
+                    false
+                }
+                val leftOut = if (weatherIsClean) null else WEATHER_PREFS_NAME
                 PREF_STORE_NAMES.forEachIndexed { index, name ->
+                    if (name == leftOut) return@forEachIndexed
                     onProgress(BackupProgress.Running("Copying preferences", index, PREF_STORE_NAMES.size))
                     val src = File(datastoreDir, "$name.preferences_pb")
                     if (src.exists()) {
