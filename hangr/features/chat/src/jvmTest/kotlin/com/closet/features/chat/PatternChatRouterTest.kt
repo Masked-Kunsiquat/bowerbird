@@ -1,5 +1,7 @@
 package com.closet.features.chat
 
+import kotlin.test.assertTrue
+import com.closet.core.data.repository.LogRepository
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.dao.LogDao
@@ -104,6 +106,17 @@ class PatternChatRouterTest {
         coEvery { logDao.getItemIdsForLog(7) } returns listOf(4, 5)
         val result = router(ChatIntent.LAST_OUTFIT).route("What did I wear last?") as ChatRouter.RouterResult.Routed
         assertEquals(listOf(4L, 5L), (result.response as ChatResponse.WithStat).itemIds)
+    }
+
+    @Test fun lastOutfit_onlyAnEntryWithoutASavedOutfitIsASuggestedOne() = runTest {
+        suspend fun answer(outfitId: Long?): String {
+            coEvery { logDao.getMostRecentLog() } returns log(7, "2031-06-10").copy(outfitId = outfitId, outfitName = LogRepository.SUGGESTED_OUTFIT)
+            coEvery { logDao.getItemIdsForLog(7) } returns listOf(4, 5)
+            val result = router(ChatIntent.LAST_OUTFIT).route("What did I wear last?") as ChatRouter.RouterResult.Routed
+            return (result.response as ChatResponse.WithStat).text
+        }
+        assertTrue("was a suggested one" in answer(outfitId = null))
+        assertTrue("was Suggested outfit" in answer(outfitId = 3))
     }
 
     private fun log(id: Long, date: String) = OutfitLogWithMeta(

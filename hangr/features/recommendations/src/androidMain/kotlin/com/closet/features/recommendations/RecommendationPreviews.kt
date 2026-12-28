@@ -106,9 +106,9 @@ private fun ResultsContentPreview() {
                 combos = previewCombos,
                 notes = previewNotes,
                 resolveImage = { null },
-                logItEnabled = false,
-                onLogIt = {},
-                onSaveForLater = {},
+                worn = emptySet(),
+                onWearToday = {},
+                onSave = {},
                 onRegenerate = {},
                 modifier = Modifier.fillMaxSize(),
             )
@@ -158,8 +158,8 @@ private fun OutfitComboCardPreview() {
             OutfitComboCard(
                 combo = previewCombo,
                 resolveImage = { null },
-                onLogIt = {},
-                onSaveForLater = {},
+                onWearToday = {},
+                onSave = {},
                 onRegenerate = {},
                 modifier = Modifier.padding(16.dp),
             )
@@ -175,8 +175,8 @@ private fun OutfitComboCardNeedsWashPreview() {
             OutfitComboCard(
                 combo = previewDirtyCombo,
                 resolveImage = { null },
-                onLogIt = {},
-                onSaveForLater = {},
+                onWearToday = {},
+                onSave = {},
                 onRegenerate = {},
                 modifier = Modifier.padding(16.dp),
             )

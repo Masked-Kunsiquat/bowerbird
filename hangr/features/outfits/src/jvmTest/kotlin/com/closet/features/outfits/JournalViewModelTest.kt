@@ -1,5 +1,6 @@
 package com.closet.features.outfits
 
+import androidx.lifecycle.SavedStateHandle
 import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.model.DailyForecast
@@ -86,7 +87,7 @@ class JournalViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun buildViewModel() = JournalViewModel(
+    private fun buildViewModel(savedState: SavedStateHandle = SavedStateHandle()) = JournalViewModel(
         shortcutUsageReporter = reporter,
         logRepository = logRepository,
         outfitRepository = outfitRepository,
@@ -94,6 +95,7 @@ class JournalViewModelTest {
         weatherRepository = weatherRepository,
         weatherPrefsRepo = weatherPrefsRepo,
         clock = clock,
+        savedState = savedState,
     )
 
     @Test
@@ -182,5 +184,26 @@ class JournalViewModelTest {
         val before = vm.uiState.value.currentYearMonth
         vm.nextMonth()
         assertEquals(before, vm.uiState.value.currentYearMonth)
+    }
+
+    @Test
+    fun `the shortcut opens today's picker once per request`() = runTest {
+        val savedState = SavedStateHandle()
+        val vm = buildViewModel(savedState)
+        backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
+        val request = "entry-1"
+        vm.pickOutfitForToday(request)
+        assertEquals(todayJava.toString() to true, vm.uiState.value.selectedDate to vm.uiState.value.showOutfitPicker)
+        vm.selectDate(null)
+        vm.pickOutfitForToday(request)
+        assertEquals(null to false, vm.uiState.value.selectedDate to vm.uiState.value.showOutfitPicker)
+        vm.pickOutfitForToday("entry-2")
+        assertEquals(true, vm.uiState.value.showOutfitPicker)
+
+        // Android closed the app and brought the screen back.
+        val restored = buildViewModel(savedState)
+        backgroundScope.launch(testDispatcher) { restored.uiState.collect {} }
+        restored.pickOutfitForToday("entry-2")
+        assertEquals(false, restored.uiState.value.showOutfitPicker)
     }
 }

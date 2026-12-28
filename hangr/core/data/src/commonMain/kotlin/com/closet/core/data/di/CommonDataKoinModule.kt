@@ -1,5 +1,6 @@
 package com.closet.core.data.di
 
+import com.closet.core.data.repository.SuggestionWearer
 import com.closet.core.data.BuildFlags
 import com.closet.core.data.ai.tools.GetItemsTool
 import com.closet.core.data.ai.tools.ItemsNotWornSinceTool
@@ -107,6 +108,7 @@ val commonDataModule = module {
     singleOf(::StatsRepository)
     single { WeatherPreferencesRepository(get(named(WEATHER_PREFS_NAME))) }
     singleOf(::WeatherRepository)
+    singleOf(::SuggestionWearer)
     singleOf(::GoogleWeatherClient)
     singleOf(::NwsClient)
     singleOf(::OpenMeteoClient)
