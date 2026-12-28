@@ -23,6 +23,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.closet.core.ui.navigation.leave
 import com.closet.core.ui.preferences.PreferencesRepository
 import com.closet.core.ui.resources.ic_icon_calendar_dots
 import com.closet.core.ui.resources.ic_icon_chart_bar
@@ -40,8 +41,11 @@ import com.closet.features.outfits.journalScreen
 import com.closet.features.outfits.outfitBuilderScreen
 import com.closet.features.outfits.outfitsScreen
 import com.closet.features.outfits.wardrobePickerScreen
+import com.closet.features.recommendations.RecommendationRoute
 import com.closet.features.recommendations.navigateToRecommendations
 import com.closet.features.recommendations.recommendationScreen
+import com.closet.features.settings.AiSettingsRoute
+import com.closet.features.settings.SettingsRoute
 import com.closet.features.settings.aiSettingsScreen
 import com.closet.features.settings.navigateToAiSettings
 import com.closet.features.settings.navigateToSettings
@@ -205,7 +209,7 @@ private fun AppContent(
 
             composable<ClothingDetailDestination> {
                 ClothingDetailScreen(
-                    onBack = { navController.popBackStack() },
+                    onBack = { navController.leave<ClothingDetailDestination>() },
                     onEdit = { itemId -> navController.navigate(EditClothingDestination(itemId)) },
                     onNavigateToJournal = { date ->
                         navController.navigate(JournalRoute(initialDate = date)) {
@@ -219,23 +223,23 @@ private fun AppContent(
 
             composable<AddClothingDestination> {
                 ClothingFormScreen(
-                    onBackClick = { navController.popBackStack() },
+                    onBackClick = { navController.leave<AddClothingDestination>() },
                     onManageBrands = { navController.navigate(BrandManagementDestination) }
                 )
             }
 
             composable<EditClothingDestination> {
                 ClothingFormScreen(
-                    onBackClick = { navController.popBackStack() },
+                    onBackClick = { navController.leave<EditClothingDestination>() },
                     onManageBrands = { navController.navigate(BrandManagementDestination) }
                 )
             }
 
             composable<BrandManagementDestination> {
-                BrandManagementScreen(onBack = { navController.popBackStack() })
+                BrandManagementScreen(onBack = { navController.leave<BrandManagementDestination>() })
             }
 
-            bulkWashScreen(onBack = { navController.popBackStack() })
+            bulkWashScreen(onBack = { navController.leave<BulkWashDestination>() })
 
             outfitsScreen(
                 navController = navController,
@@ -244,7 +248,7 @@ private fun AppContent(
             outfitBuilderScreen(navController)
             wardrobePickerScreen(navController)
 
-            recommendationScreen(onNavigateUp = { navController.popBackStack() })
+            recommendationScreen(onNavigateUp = { navController.leave<RecommendationRoute>() })
             journalScreen()
 
             statsScreen(
@@ -252,14 +256,14 @@ private fun AppContent(
             )
 
             settingsScreen(
-                onNavigateUp = { navController.popBackStack() },
+                onNavigateUp = { navController.leave<SettingsRoute>() },
                 onNavigateToBulkWash = { navController.navigate(BulkWashDestination) },
                 onNavigateToAiSettings = { navController.navigateToAiSettings() },
                 onNavigateToBackup = { onNavigateToBackup(navController) },
             )
 
             aiSettingsScreen(
-                onNavigateUp = { navController.popBackStack() },
+                onNavigateUp = { navController.leave<AiSettingsRoute>() },
             )
 
             chatScreen(

@@ -51,6 +51,9 @@ kotlin {
             // api: feature modules call painterResource/stringResource/getString on Res.* values.
             api(libs.compose.mp.components.resources)
 
+            // api: leave() is inlined into the feature modules.
+            api(libs.jetbrains.navigation.compose)
+
             // Image loading
             implementation(libs.coil.compose)
 
