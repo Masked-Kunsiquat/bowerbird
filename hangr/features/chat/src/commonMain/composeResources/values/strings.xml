@@ -3,6 +3,7 @@
     <!-- Top bar -->
     <string name="chat_title">Wardrobe Assistant</string>
     <string name="chat_powered_by">Powered by %1$s</string>
+    <string name="chat_ai_off">AI is off: instant answers only</string>
     <string name="chat_new_chat">New chat</string>
 
     <!-- Welcome state -->

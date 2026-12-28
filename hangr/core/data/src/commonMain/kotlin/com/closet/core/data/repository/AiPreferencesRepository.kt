@@ -52,7 +52,7 @@ class AiPreferencesRepository(
     // ── Master AI toggle ─────────────────────────────────────────────────────
 
     /**
-     * Whether AI coherence scoring is enabled at all. Independent of [getAiReady] —
+     * Whether anything may be asked of an AI provider at all. Independent of [getAiReady] —
      * a user can have AI enabled with an OpenAI key without Nano ever being downloaded.
      * Defaults to false (off by default).
      */
