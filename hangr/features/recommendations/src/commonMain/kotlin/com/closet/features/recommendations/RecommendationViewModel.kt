@@ -271,6 +271,7 @@ class RecommendationViewModel(
 
     /** User dismisses any sheet or the suggestions screen — return to Idle. */
     fun onDismiss() {
+        weatherSheetJob?.cancel()
         _uiState.value = RecommendationUiState.Idle
     }
 
@@ -278,17 +279,18 @@ class RecommendationViewModel(
     // Internal helpers
     // -------------------------------------------------------------------------
 
+    /** Reads what the weather sheet needs; canceled when the person dismisses the sheets. */
+    private var weatherSheetJob: Job? = null
+
     /**
      * Opens the weather sheet, then attempts to pre-populate it from the WeatherRepository
      * cache. If a cached forecast is available, [RecommendationUiState.WeatherSheet.prefill]
      * is set so the UI can show the "Pulled from location data" chip.
      */
     private fun openWeatherSheet(occasionId: Long?) {
-        val before = _uiState.value
-        viewModelScope.launch {
+        weatherSheetJob?.cancel()
+        weatherSheetJob = viewModelScope.launch {
             val unit = weatherPrefsRepo.getTemperatureUnit().first()
-            // Dismissed, or tapped twice, while the unit was read.
-            if (_uiState.value != before) return@launch
             // Open with no prefill: the forecast can take a while.
             _uiState.value = RecommendationUiState.WeatherSheet(occasionId = occasionId, prefill = null, unit = unit)
             val result = weatherRepository.getForecast()

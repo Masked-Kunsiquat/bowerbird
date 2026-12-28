@@ -341,10 +341,11 @@ internal fun WeatherSheetContent(
 
             Button(
                 onClick = {
+                    val shown = prefill.takeIf { didApplyPrefill }
                     onConfirm(
                         WeatherConditions(
-                            tempLowC = enteredTemp(tempLowText, unit, prefill?.tempLowC),
-                            tempHighC = enteredTemp(tempHighText, unit, prefill?.tempHighC),
+                            tempLowC = enteredTemp(tempLowText, unit, shown?.tempLowC),
+                            tempHighC = enteredTemp(tempHighText, unit, shown?.tempHighC),
                             isRaining = isRaining,
                             isWindy = isWindy,
                         ),

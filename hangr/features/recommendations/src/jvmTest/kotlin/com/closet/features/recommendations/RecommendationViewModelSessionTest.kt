@@ -386,10 +386,10 @@ class RecommendationViewModelSessionTest {
         vm.onOccasionSkipped()
         assertIs<RecommendationUiState.OccasionSheet>(vm.uiState.value)
         vm.onDismiss()
-        collectorScope.launch { unit.emit(TemperatureUnit.Fahrenheit) }
-        assertIs<RecommendationUiState.Idle>(vm.uiState.value)
-
         vm.onGetSuggestionsClicked()
+        collectorScope.launch { unit.emit(TemperatureUnit.Fahrenheit) }
+        assertIs<RecommendationUiState.OccasionSheet>(vm.uiState.value)
+
         vm.onOccasionSkipped()
         collectorScope.launch { unit.emit(TemperatureUnit.Fahrenheit) }
         assertEquals(TemperatureUnit.Fahrenheit, assertIs<RecommendationUiState.WeatherSheet>(vm.uiState.value).unit)
