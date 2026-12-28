@@ -8,6 +8,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import co.touchlab.kermit.Logger
 
@@ -46,6 +48,8 @@ class EncryptedKeyStore(
 
     private val prefs: SharedPreferences = openOrRecreate()
 
+    private val writing = Mutex()
+
     private val _openAiKey = MutableStateFlow(prefs.getString(KEY_OPENAI, "") ?: "")
     private val _anthropicKey = MutableStateFlow(prefs.getString(KEY_ANTHROPIC, "") ?: "")
     private val _geminiKey = MutableStateFlow(prefs.getString(KEY_GEMINI, "") ?: "")
@@ -70,7 +74,7 @@ class EncryptedKeyStore(
      * consistent). Callers that need to act on failure (e.g., migration) should check
      * the return value.
      */
-    override suspend fun setOpenAiKey(key: String): Boolean = withContext(Dispatchers.IO) {
+    override suspend fun setOpenAiKey(key: String): Boolean = inOrder {
         val committed = prefs.edit().putString(KEY_OPENAI, key).commit()
         if (committed) {
             _openAiKey.value = key
@@ -84,7 +88,7 @@ class EncryptedKeyStore(
      * Persists [key] for the Anthropic provider and updates the in-memory flow.
      * Returns `true` when committed; `false` on write failure.
      */
-    override suspend fun setAnthropicKey(key: String): Boolean = withContext(Dispatchers.IO) {
+    override suspend fun setAnthropicKey(key: String): Boolean = inOrder {
         val committed = prefs.edit().putString(KEY_ANTHROPIC, key).commit()
         if (committed) {
             _anthropicKey.value = key
@@ -98,7 +102,7 @@ class EncryptedKeyStore(
      * Persists [key] for the Gemini provider and updates the in-memory flow.
      * Returns `true` when committed; `false` on write failure.
      */
-    override suspend fun setGeminiKey(key: String): Boolean = withContext(Dispatchers.IO) {
+    override suspend fun setGeminiKey(key: String): Boolean = inOrder {
         val committed = prefs.edit().putString(KEY_GEMINI, key).commit()
         if (committed) {
             _geminiKey.value = key
@@ -112,7 +116,7 @@ class EncryptedKeyStore(
      * Persists [key] for Google weather and updates the in-memory flow.
      * Returns `true` when committed; `false` on write failure.
      */
-    override suspend fun setGoogleWeatherKey(key: String): Boolean = withContext(Dispatchers.IO) {
+    override suspend fun setGoogleWeatherKey(key: String): Boolean = inOrder {
         val committed = prefs.edit().putString(KEY_GOOGLE_WEATHER, key).commit()
         if (committed) {
             _googleWeatherKey.value = key
@@ -123,6 +127,10 @@ class EncryptedKeyStore(
     }
 
     // ── Private helpers ───────────────────────────────────────────────────────
+
+    /** One write after the other, in the order they were asked for: a key is saved letter by letter. */
+    private suspend fun inOrder(write: () -> Boolean): Boolean =
+        writing.withLock { withContext(Dispatchers.IO) { write() } }
 
     private fun openOrRecreate(): SharedPreferences {
         return try {

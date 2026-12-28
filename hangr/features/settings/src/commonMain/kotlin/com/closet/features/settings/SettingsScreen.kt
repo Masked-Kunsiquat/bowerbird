@@ -485,11 +485,15 @@ private fun ApiKeyItem(
     apiKey: String,
     onApiKeyChange: (String) -> Unit,
 ) {
+    val field = rememberFieldText(apiKey)
     ListItem(
         headlineContent = {
             OutlinedTextField(
-                value = apiKey,
-                onValueChange = onApiKeyChange,
+                value = field.text,
+                onValueChange = {
+                    field.text = it
+                    onApiKeyChange(it)
+                },
                 label = { Text(stringResource(Res.string.settings_weather_api_key)) },
                 placeholder = { Text(stringResource(Res.string.settings_weather_api_key_placeholder)) },
                 singleLine = true,
@@ -497,7 +501,7 @@ private fun ApiKeyItem(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().then(field.modifier),
             )
         },
     )
