@@ -76,12 +76,12 @@ import org.koin.compose.viewmodel.koinViewModel
  *
  * Tapping a logged day opens [DayDetailSheet] for that date.
  *
- * @param pickRequest Not null when the outfit picker should open for today; each new object is a new request.
+ * @param pickRequest Not null when the outfit picker should open for today; each new value is a new request.
  */
 @Composable
 fun JournalScreen(
     initialDate: String? = null,
-    pickRequest: Any? = null,
+    pickRequest: String? = null,
     modifier: Modifier = Modifier,
     viewModel: JournalViewModel = koinViewModel(),
 ) {

@@ -38,7 +38,7 @@ class OutfitAnswerer(
             return ChatResponse.Text("I can't put together an outfit $asked from your clean clothes. It takes a top and a bottom, or a dress.")
         }
         val sentences = listOf(introduction(asked, outfit.weather, unit)) + outfit.misses.map { it.inWords(request) }
-        return ChatResponse.WithOutfit(sentences.joinToString(" "), outfit.itemIds, reason = "", forToday = request.date == today, reasons = outfit.reasons)
+        return ChatResponse.WithOutfit(sentences.joinToString(" "), outfit.itemIds, reason = "", date = request.date, reasons = outfit.reasons)
     }
 
     /** "for work tomorrow", "for Friday, January 1". */

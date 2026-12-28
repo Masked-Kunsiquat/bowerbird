@@ -1,6 +1,6 @@
 package com.closet.features.recommendations
 
-import kotlinx.coroutines.flow.collectLatest
+import com.closet.core.data.repository.WearResult
 import com.closet.features.recommendations.engine.key
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarDuration
@@ -87,18 +87,20 @@ fun RecommendationScreen(
     LaunchedEffect(viewModel) { viewModel.onOpened() }
 
     // ── One-shot: "Wear today" result — show snackbar with Undo ──────────────
-    val worn by viewModel.worn.collectAsStateWithLifecycle()
+    val worn by viewModel.wears.worn.collectAsStateWithLifecycle()
+    val today by viewModel.wears.days.collectAsStateWithLifecycle(initialValue = remember { viewModel.wears.today() })
     val wornMessage = stringResource(Res.string.recs_worn_confirmation)
     val undoLabel = stringResource(Res.string.recs_worn_undo)
     val wearFailedMessage = stringResource(Res.string.recs_worn_failed)
     LaunchedEffect(viewModel) {
-        viewModel.wearResult.collectLatest { result ->
+        // One after the other: a second outfit must not take away the first one's Undo.
+        viewModel.wears.results.collect { result ->
             when (result) {
                 is WearResult.Worn -> {
                     val tapped = snackbarHostState.showSnackbar(
                         wornMessage, undoLabel.takeIf { result.logId != null }, duration = SnackbarDuration.Long,
                     )
-                    if (tapped == SnackbarResult.ActionPerformed) viewModel.onUndoWear(result)
+                    if (tapped == SnackbarResult.ActionPerformed) viewModel.wears.undo(result)
                 }
                 WearResult.Failed -> snackbarHostState.showSnackbar(wearFailedMessage)
             }
@@ -147,7 +149,7 @@ fun RecommendationScreen(
                     combos = contentState.combos,
                     notes = contentState.notes,
                     resolveImage = { path -> viewModel.resolveImage(path) },
-                    worn = worn,
+                    worn = worn.filterValues { it == today }.keys,
                     onWearToday = viewModel::onWearToday,
                     onSave = viewModel::onSaveForLater,
                     onRegenerate = viewModel::onRegenerate,

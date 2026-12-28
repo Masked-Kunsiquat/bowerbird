@@ -1,6 +1,7 @@
 package com.closet.features.chat.model
 
 import com.closet.core.data.ai.OutfitReason
+import kotlinx.datetime.LocalDate
 import com.closet.core.data.ai.ChatAction
 
 sealed interface ChatMessage {
@@ -17,7 +18,8 @@ sealed interface ChatMessage {
             val items: List<ChatItemSummary>,
             val reason: String,
             val action: ChatAction? = null,
-            val forToday: Boolean = false,
+            /** The day it is for; null when nobody said. */
+            val date: LocalDate? = null,
             val reasons: List<OutfitReason> = emptyList(),
         ) : Assistant
         data class WithStat(

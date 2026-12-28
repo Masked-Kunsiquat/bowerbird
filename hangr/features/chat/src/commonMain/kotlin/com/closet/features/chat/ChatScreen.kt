@@ -2,7 +2,8 @@ package com.closet.features.chat
 
 import com.closet.core.ui.components.OutfitReasons
 import com.closet.core.data.ai.OutfitReason
-import kotlinx.coroutines.flow.collectLatest
+import com.closet.core.data.repository.WearResult
+import kotlinx.datetime.LocalDate
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarHost
@@ -119,15 +120,18 @@ fun ChatScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val worn = stringResource(Res.string.chat_worn_confirmation)
+    val worn by viewModel.wears.worn.collectAsStateWithLifecycle()
+    val today by viewModel.wears.days.collectAsStateWithLifecycle(initialValue = remember { viewModel.wears.today() })
+    val wornMessage = stringResource(Res.string.chat_worn_confirmation)
     val undo = stringResource(Res.string.chat_worn_undo)
     val failed = stringResource(Res.string.chat_worn_failed)
     LaunchedEffect(viewModel) {
-        viewModel.wearResult.collectLatest { result ->
+        // One after the other: a second outfit must not take away the first one's Undo.
+        viewModel.wears.results.collect { result ->
             when (result) {
                 is WearResult.Worn -> {
-                    val tapped = snackbarHostState.showSnackbar(worn, undo.takeIf { result.logId != null }, duration = SnackbarDuration.Long)
-                    if (tapped == SnackbarResult.ActionPerformed) viewModel.undoWear(result)
+                    val tapped = snackbarHostState.showSnackbar(wornMessage, undo.takeIf { result.logId != null }, duration = SnackbarDuration.Long)
+                    if (tapped == SnackbarResult.ActionPerformed) viewModel.wears.undo(result)
                 }
                 WearResult.Failed -> snackbarHostState.showSnackbar(failed)
             }
@@ -136,7 +140,9 @@ fun ChatScreen(
     ChatContent(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
-        onWearToday = viewModel::wearToday,
+        worn = worn.filterValues { it == today }.keys,
+        today = today,
+        onWearToday = viewModel.wears::wear,
         onInputChanged = viewModel::onInputChanged,
         onSendMessage = viewModel::sendMessage,
         onSuggestionSelected = { suggestion ->
@@ -164,7 +170,9 @@ internal fun ChatContent(
     onNavigateToRecommendations: () -> Unit,
     onNavigateToLog: ((List<Long>) -> Unit)?,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
-    onWearToday: (Set<Long>) -> Unit = {},
+    worn: Set<Set<Long>> = emptySet(),
+    today: LocalDate? = null,
+    onWearToday: (Set<Long>, LocalDate?) -> Unit = { _, _ -> },
 ) {
     val listState = rememberLazyListState()
     val lastMessage = uiState.messages.lastOrNull()
@@ -262,7 +270,8 @@ internal fun ChatContent(
                 onNavigateToItem = onNavigateToItem,
                 onNavigateToRecommendations = onNavigateToRecommendations,
                 onNavigateToLog = onNavigateToLog,
-                worn = uiState.worn,
+                worn = worn,
+                today = today,
                 onWearToday = onWearToday,
                 modifier = Modifier.padding(padding),
             )
@@ -375,7 +384,8 @@ private fun MessageList(
     onNavigateToRecommendations: () -> Unit,
     onNavigateToLog: ((List<Long>) -> Unit)?,
     worn: Set<Set<Long>>,
-    onWearToday: (Set<Long>) -> Unit,
+    today: LocalDate?,
+    onWearToday: (Set<Long>, LocalDate?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -407,8 +417,8 @@ private fun MessageList(
                     reason = msg.reason,
                     reasons = msg.reasons,
                     onItemTapped = onNavigateToItem,
-                    wear = msg.items.map { it.id }.toSet().takeIf { msg.forToday && it.isNotEmpty() }
-                        ?.let { ids -> WearButton(isWorn = ids in worn, onClick = { onWearToday(ids) }) },
+                    wear = msg.items.map { it.id }.toSet().takeIf { msg.date != null && msg.date == today && it.isNotEmpty() }
+                        ?.let { ids -> WearButton(isWorn = ids in worn, onClick = { onWearToday(ids, msg.date) }) },
                     onSave = onNavigateToLog?.let { cb -> { cb(msg.items.map { it.id }) } },
                     onAlternatives = onNavigateToRecommendations,
                     action = msg.action,
