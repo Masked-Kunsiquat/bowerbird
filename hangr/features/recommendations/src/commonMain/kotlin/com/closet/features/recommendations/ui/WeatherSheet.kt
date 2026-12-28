@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.closet.core.data.model.TemperatureUnit
 import com.closet.features.recommendations.model.WeatherConditions
 import org.jetbrains.compose.resources.stringResource
 import com.closet.features.recommendations.resources.Res
@@ -60,10 +61,11 @@ import com.closet.features.recommendations.resources.recs_weather_section_temper
 import com.closet.features.recommendations.resources.recs_weather_sheet_title
 import com.closet.features.recommendations.resources.recs_weather_temp_high
 import com.closet.features.recommendations.resources.recs_weather_temp_low
-import com.closet.features.recommendations.resources.recs_weather_temp_unit
 import com.closet.features.recommendations.resources.recs_weather_toggle_raining
 import com.closet.features.recommendations.resources.recs_weather_toggle_windy
 import org.jetbrains.compose.resources.StringResource
+import kotlin.math.floor
+import kotlin.math.roundToInt
 
 /**
  * Conditions available in the condition picker row. Each carries the Compose
@@ -96,6 +98,7 @@ private enum class WeatherConditionOption(val labelRes: StringResource) {
  *
  * @param prefill Pre-populated values from the WeatherRepository cache, or null
  *   if no cached forecast is available.
+ * @param unit The unit temperatures are shown and typed in; [prefill] and the result are in °C.
  * @param onConfirm Called with the current form values and the "Include items in the wash"
  *   switch when the user taps "Use these conditions". Temp fields left blank produce null in
  *   [WeatherConditions].
@@ -107,6 +110,7 @@ private enum class WeatherConditionOption(val labelRes: StringResource) {
 @Composable
 fun WeatherSheet(
     prefill: WeatherConditions?,
+    unit: TemperatureUnit,
     onConfirm: (WeatherConditions, includeWash: Boolean) -> Unit,
     onSkip: (includeWash: Boolean) -> Unit,
     onDismiss: () -> Unit,
@@ -121,6 +125,7 @@ fun WeatherSheet(
     ) {
         WeatherSheetContent(
             prefill = prefill,
+            unit = unit,
             onConfirm = onConfirm,
             onSkip = onSkip,
         )
@@ -134,6 +139,7 @@ fun WeatherSheet(
 @Composable
 internal fun WeatherSheetContent(
     prefill: WeatherConditions?,
+    unit: TemperatureUnit,
     onConfirm: (WeatherConditions, includeWash: Boolean) -> Unit,
     onSkip: (includeWash: Boolean) -> Unit,
 ) {
@@ -157,8 +163,8 @@ internal fun WeatherSheetContent(
             tempLowText.isEmpty() && tempHighText.isEmpty() &&
             selectedCondition == null && !isRaining && !isWindy
         ) {
-            tempLowText = prefill.tempLowC?.let { formatTemp(it) } ?: ""
-            tempHighText = prefill.tempHighC?.let { formatTemp(it) } ?: ""
+            tempLowText = prefill.tempLowC?.let { shownTemp(it, unit) } ?: ""
+            tempHighText = prefill.tempHighC?.let { shownTemp(it, unit) } ?: ""
             isRaining = prefill.isRaining
             isWindy = prefill.isWindy
             selectedCondition = when {
@@ -223,7 +229,7 @@ internal fun WeatherSheetContent(
                 value = tempLowText,
                 onValueChange = { v -> if (v.matches(Regex("""^-?\d*(\.\d*)?$"""))) tempLowText = v },
                 label = { Text(stringResource(Res.string.recs_weather_temp_low)) },
-                suffix = { Text(stringResource(Res.string.recs_weather_temp_unit)) },
+                suffix = { Text(unit.label) },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Next,
@@ -236,7 +242,7 @@ internal fun WeatherSheetContent(
                 value = tempHighText,
                 onValueChange = { v -> if (v.matches(Regex("""^-?\d*(\.\d*)?$"""))) tempHighText = v },
                 label = { Text(stringResource(Res.string.recs_weather_temp_high)) },
-                suffix = { Text(stringResource(Res.string.recs_weather_temp_unit)) },
+                suffix = { Text(unit.label) },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Done,
@@ -337,8 +343,8 @@ internal fun WeatherSheetContent(
                 onClick = {
                     onConfirm(
                         WeatherConditions(
-                            tempLowC = tempLowText.toDoubleOrNull(),
-                            tempHighC = tempHighText.toDoubleOrNull(),
+                            tempLowC = typedTemp(tempLowText, unit),
+                            tempHighC = typedTemp(tempHighText, unit),
                             isRaining = isRaining,
                             isWindy = isWindy,
                         ),
@@ -355,12 +361,15 @@ internal fun WeatherSheetContent(
     }
 }
 
-/**
- * Formats a temperature double for display in the text field.
- * Drops the trailing ".0" for whole numbers to keep the field clean.
- */
-private fun formatTemp(value: Double): String =
-    if (value == kotlin.math.floor(value)) value.toInt().toString() else value.toString()
+/** A temperature as the field shows it: whole degrees in °F, no trailing ".0" in °C. */
+internal fun shownTemp(celsius: Double, unit: TemperatureUnit): String = when {
+    unit == TemperatureUnit.Fahrenheit -> unit.fromCelsius(celsius).roundToInt().toString()
+    celsius == floor(celsius) -> celsius.toInt().toString()
+    else -> celsius.toString()
+}
+
+/** What was typed, in °C; null when it is no number. */
+internal fun typedTemp(text: String, unit: TemperatureUnit): Double? = text.toDoubleOrNull()?.let(unit::toCelsius)
 
 /** A labelled switch whose whole row is one toggle, so TalkBack reads the label with the switch. */
 @Composable

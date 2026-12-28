@@ -1,5 +1,6 @@
 package com.closet.features.recommendations
 
+import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.dao.CandidateItem
 import com.closet.core.data.dao.ItemColorHex
 import com.closet.core.data.dao.ItemCount
@@ -116,6 +117,7 @@ class RecommendationViewModelSessionTest {
             engine = engine,
             scorer = scorer,
             weatherRepository = mockk(relaxed = true),
+            weatherPrefsRepo = mockk { every { getTemperatureUnit() } returns flowOf(TemperatureUnit.Fahrenheit) },
             outfitRepository = mockk(relaxed = true),
             lookupRepository = mockk(relaxed = true),
             imagePathResolver = ImagePathResolver { it },
@@ -374,6 +376,11 @@ class RecommendationViewModelSessionTest {
         assertEquals(listOf(25 to false), calls)
     }
 
+    @Test fun `the weather sheet opens in the unit from Settings`() {
+        viewModel.onOccasionSkipped()
+        assertEquals(TemperatureUnit.Fahrenheit, assertIs<RecommendationUiState.WeatherSheet>(viewModel.uiState.value).unit)
+    }
+
     // Learned taste is paused (#142): stored weights are ignored and nothing is trained,
     // whether the stored watermark matches or is stale.
     @Test fun pausedLearnedTasteIgnoresCachedWeights() = assertPausedTaste(watermark = "v5:25:42")
@@ -406,6 +413,7 @@ class RecommendationViewModelSessionTest {
                 engine = OutfitRecommendationEngine(),
                 scorer = customScorer,
                 weatherRepository = mockk(relaxed = true),
+                weatherPrefsRepo = mockk { every { getTemperatureUnit() } returns flowOf(TemperatureUnit.Fahrenheit) },
                 outfitRepository = mockk(relaxed = true),
                 lookupRepository = mockk(relaxed = true),
                 imagePathResolver = ImagePathResolver { it },

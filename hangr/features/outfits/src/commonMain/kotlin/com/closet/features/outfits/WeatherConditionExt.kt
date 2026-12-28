@@ -28,7 +28,4 @@ internal fun WeatherCondition.icon(): DrawableResource = when (this) {
 }
 
 /** Converts a °C value to the user's preferred display unit and formats it as "N°". */
-internal fun Double.toDisplayTemp(unit: TemperatureUnit): String {
-    val value = if (unit == TemperatureUnit.Fahrenheit) (this * 9.0 / 5.0 + 32) else this
-    return "${value.roundToInt()}°"
-}
+internal fun Double.toDisplayTemp(unit: TemperatureUnit): String = "${unit.fromCelsius(this).roundToInt()}°"

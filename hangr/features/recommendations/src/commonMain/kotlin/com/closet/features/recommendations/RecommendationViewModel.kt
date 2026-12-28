@@ -5,12 +5,14 @@ import androidx.lifecycle.viewModelScope
 import com.closet.core.data.dao.CandidateItem
 import com.closet.core.data.model.AiProvider
 import com.closet.core.data.model.OccasionEntity
+import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.repository.AiPreferencesRepository
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.repository.OutfitRepository
 import com.closet.core.data.repository.RecommendationRepository
 import com.closet.core.data.repository.ImagePathResolver
+import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.repository.WeatherRepository
 import com.closet.core.data.util.DataResult
 import com.closet.features.recommendations.engine.EngineInput
@@ -85,6 +87,7 @@ class RecommendationViewModel(
     private val engine: OutfitRecommendationEngine,
     private val scorer: OutfitCoherenceScorer,
     private val weatherRepository: WeatherRepository,
+    weatherPrefsRepo: WeatherPreferencesRepository,
     private val outfitRepository: OutfitRepository,
     private val lookupRepository: LookupRepository,
     private val imagePathResolver: ImagePathResolver,
@@ -104,6 +107,10 @@ class RecommendationViewModel(
     // -------------------------------------------------------------------------
     // Occasions list — loaded once, used by OccasionSheet
     // -------------------------------------------------------------------------
+
+    /** Read from the start, so that it is there when the weather sheet opens. */
+    private val temperatureUnit: StateFlow<TemperatureUnit> = weatherPrefsRepo.getTemperatureUnit()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, TemperatureUnit.Celsius)
 
     /**
      * Whether AI coherence scoring is currently enabled.
@@ -285,7 +292,8 @@ class RecommendationViewModel(
         // Open immediately with no prefill — the cache check happens asynchronously below.
         _uiState.value = RecommendationUiState.WeatherSheet(
             occasionId = occasionId,
-            prefill = null
+            prefill = null,
+            unit = temperatureUnit.value,
         )
         viewModelScope.launch {
             val result = weatherRepository.getForecast()
