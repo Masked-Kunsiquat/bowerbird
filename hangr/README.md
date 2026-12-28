@@ -8,8 +8,13 @@ A native Android personal digital wardrobe app. Built with Kotlin and Jetpack Co
 - **Outfit Builder**: Create and save outfits from your wardrobe.
 - **OOTD Journal**: Log your daily outfits and track wear history.
 - **Statistics**: Insightful breakdowns of your wardrobe usage, costs, and habits.
-- **AI Recommendations**: Outfit suggestions worked out on your phone from the weather, the occasion and what you wear. A chat assistant that can use Gemini Nano or a cloud AI.
+- **Outfit Suggestions**: Worked out on your phone, without AI, from the weather, the occasion and what you wear. Each says why it was chosen, and one tap logs it as today's outfit.
+- **Assistant**: Ask about your wardrobe or what to wear. Counts, dates and outfits are answered on the phone at once; for the rest you can use Gemini Nano or a cloud AI.
 - **Privacy First**: No accounts, no cloud sync, no telemetry. All data stays on your device in a Room/SQLite database, unless you turn on the weather or a cloud AI provider. The `full` flavor uses Google's ML Kit on the phone, with its usage reports removed; it downloads its models from Google.
+
+## Install
+
+Download an APK from [the releases](https://github.com/Masked-Kunsiquat/lattice/releases?q=hangr-v&expanded=true) (tags `hangr-v*`): `full`, or `foss` without anything from Google. It updates an older hangr in place; export a backup first. Versions up to 0.10.0 are in [the old repository](https://github.com/Masked-Kunsiquat/closet/releases).
 
 ## Architecture & Tech Stack
 
@@ -22,7 +27,7 @@ The project follows **MVVM + Clean Architecture** principles and is modularized 
 - **Navigation**: [Type-safe Compose Navigation](https://developer.android.com/guide/navigation/design/type-safety)
 - **Image Loading**: [Coil](https://coil-kt.github.io/coil/)
 - **Charts**: [Vico](https://patrykandpatrick.com/vico/)
-- **Logging**: [Timber](https://github.com/JakeWharton/timber)
+- **Logging**: [Kermit](https://github.com/touchlab/Kermit)
 
 ### Module Structure
 
@@ -47,8 +52,8 @@ The app supports two distribution flavors:
 ## Getting Started
 
 ### Prerequisites
-- Android Studio Ladybug (or newer)
-- Android SDK 35
+- A recent Android Studio
+- Android SDK 37
 - JDK 17
 
 ### Building
