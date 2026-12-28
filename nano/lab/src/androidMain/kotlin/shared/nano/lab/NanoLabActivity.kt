@@ -34,12 +34,13 @@ abstract class NanoLabActivity : ComponentActivity() {
         }
         setContentView(status)
         val round = intent.getStringExtra("round") ?: return
-        if (savedInstanceState != null) {
-            // Android made this screen again: running now would replace the answers the round already has.
-            status.text = "$round was interrupted. Start it again from the computer."
+        val folder = File(filesDir, "nano-lab")
+        if (File(folder, "$round.results.jsonl").exists()) {
+            // Opened again, by hand or by Android: running now would replace the answers the round already has.
+            // run_round.sh removes them before it starts one.
+            status.text = "$round already has answers. Start it again from the computer."
             return
         }
-        val folder = File(filesDir, "nano-lab")
         lifecycleScope.launch {
             status.text = try {
                 withContext(Dispatchers.IO) {

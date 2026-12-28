@@ -69,6 +69,14 @@ class ListeningProvidersTest {
         )
     }
 
+    @Test fun `Nano is asked again with new numbers, so neither they nor the scores give the order away`() {
+        val scored = outfit(1, 2, 21).let { it.copy(items = it.items.map { piece -> piece.copy(suitabilityScore = 0.5) }) }
+        val asked = asked(listOf(outfit(0, 1, 20), scored), reversed = true, scores = false)
+        assertEquals(listOf(1 to 0, 0 to 1), asked.map { (original, sent) -> original.comboId to sent.comboId })
+        assertEquals(setOf(1.0), asked.flatMap { it.second.items }.map { it.suitabilityScore }.toSet())
+        assertEquals(scored.items, asked(listOf(scored), reversed = true, scores = true).single().second.items)
+    }
+
     @Test fun `favorites are the likeliest outfits, the same clothes twice only when there is nothing else`() {
         val all = listOf(outfit(0, 1, 20), outfit(1, 1, 21), outfit(2, 2, 20), outfit(3, 3, 20))
         val p = mapOf(0 to 0.4, 1 to 0.3, 2 to 0.1, 3 to 0.2)
