@@ -8,6 +8,9 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ## [Unreleased]
 
+### Added
+- **Lattice has its own icon**: an L in a lattice. It also follows your wallpaper colors when your phone uses themed icons.
+
 ### Changed
 - **"Find details" suggests your own sentences** (#154). Each suggestion is now a whole sentence from the entry, never a piece that could say the opposite of what you wrote (#23). On phones with the newest Gemini Nano, it also reads each sentence on its own, so it finds more lasting facts and picks fewer sentences about what just happened (#24).
 

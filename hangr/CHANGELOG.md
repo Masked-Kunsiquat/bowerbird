@@ -9,7 +9,9 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 ## [Unreleased]
 
 ### Changed
+
 - **The app is called Hangr now, everywhere** (#347). On your phone it said "Closet". It is the same app: updates, backups and your wardrobe stay as they are.
+- **A new app icon**: an H with a hanger as its crossbar. It belongs with Lattice's new icon, and it still follows your wallpaper colors when your phone uses themed icons.
 
 ---
 
