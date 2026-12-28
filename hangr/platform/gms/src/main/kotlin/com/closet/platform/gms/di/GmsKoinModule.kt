@@ -31,8 +31,11 @@ val gmsModule = module {
     single<LanguageDetector> { MlKitLanguageDetector() }
     single<ChatRouter> { PatternChatRouter(get(), get(), get(), get(), get(), get()) }
 
-    // Nano's setup, for Settings
-    single<NanoInitializer> { MlKitNanoInitializer { Generation.getClient() } }
+    // Nano's setup, for Settings: one client for all of it, made when it is first asked for.
+    single<NanoInitializer> {
+        val model by lazy { Generation.getClient() }
+        MlKitNanoInitializer { model }
+    }
 
     // wardrobe
     single<CaptionEnrichmentProvider> { MlKitImageCaptioner(androidContext(), get(), get()) } bind BatchCaptioner::class
