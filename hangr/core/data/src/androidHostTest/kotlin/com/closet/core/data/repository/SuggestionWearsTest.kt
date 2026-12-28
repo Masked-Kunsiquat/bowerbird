@@ -8,6 +8,7 @@ import com.closet.core.data.util.DataResult
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
@@ -29,7 +30,7 @@ import kotlin.time.Instant
 @OptIn(ExperimentalCoroutinesApi::class)
 class SuggestionWearsTest {
     private val wearer: SuggestionWearer = mockk(relaxed = true) {
-        coEvery { wear(any()) } returns DataResult.Success(NewOrExistingLog(5, isNew = true))
+        coEvery { wear(any(), any()) } returns DataResult.Success(NewOrExistingLog(5, isNew = true))
     }
     private val clock = object : AppClock {
         var instant = Instant.parse("2031-06-15T22:30:00Z")
@@ -46,7 +47,7 @@ class SuggestionWearsTest {
         val wears = wears()
         wears.wear(outfit)
         wears.wear(setOf(2, 1))
-        coVerify(exactly = 1) { wearer.wear(any()) }
+        coVerify(exactly = 1) { wearer.wear(any(), any()) }
         assertEquals(mapOf(outfit to today), wears.worn.value)
 
         wears.undo(wears.results.first() as WearResult.Worn)
@@ -60,7 +61,23 @@ class SuggestionWearsTest {
         wears.wear(outfit)
         clock.instant += 2.hours
         wears.wear(outfit)
-        coVerify(exactly = 2) { wearer.wear(any()) }
+        coVerify(exactly = 2) { wearer.wear(any(), any()) }
+        assertEquals(mapOf(outfit to LocalDate(2031, 6, 16)), wears.worn.value)
+    }
+
+    @Test
+    fun `an outfit tapped before midnight goes in that day's journal, whenever the forecast comes`() = runTest {
+        val slow = CompletableDeferred<DataResult<NewOrExistingLog>>()
+        coEvery { wearer.wear(any(), today) } coAnswers { slow.await() }
+        val wears = wears()
+        wears.wear(outfit)
+        clock.instant += 2.hours
+        wears.wear(outfit)
+        coVerify(exactly = 1) { wearer.wear(listOf(1, 2), today) }
+        coVerify(exactly = 1) { wearer.wear(listOf(1, 2), LocalDate(2031, 6, 16)) }
+
+        // The first one failing leaves the new day's alone.
+        slow.complete(DataResult.Error(AppError.Unexpected(IllegalStateException())))
         assertEquals(mapOf(outfit to LocalDate(2031, 6, 16)), wears.worn.value)
     }
 
@@ -68,10 +85,10 @@ class SuggestionWearsTest {
     fun `an outfit for another day is not worn today`() = runTest {
         val wears = wears()
         wears.wear(outfit, forDay = LocalDate(2031, 6, 16))
-        coVerify(exactly = 0) { wearer.wear(any()) }
+        coVerify(exactly = 0) { wearer.wear(any(), any()) }
         clock.instant += 2.hours
         wears.wear(outfit, forDay = LocalDate(2031, 6, 16))
-        coVerify(exactly = 1) { wearer.wear(any()) }
+        coVerify(exactly = 1) { wearer.wear(any(), any()) }
     }
 
     @Test
@@ -87,7 +104,7 @@ class SuggestionWearsTest {
 
     @Test
     fun `an outfit that was in the journal already has nothing to undo`() = runTest {
-        coEvery { wearer.wear(any()) } returns DataResult.Success(NewOrExistingLog(5, isNew = false))
+        coEvery { wearer.wear(any(), any()) } returns DataResult.Success(NewOrExistingLog(5, isNew = false))
         val wears = wears()
         wears.wear(outfit)
         wears.undo(wears.results.first() as WearResult.Worn)
@@ -96,7 +113,7 @@ class SuggestionWearsTest {
 
     @Test
     fun `an outfit that could not be logged can be tried again`() = runTest {
-        coEvery { wearer.wear(any()) } returns DataResult.Error(AppError.Unexpected(IllegalStateException()))
+        coEvery { wearer.wear(any(), any()) } returns DataResult.Error(AppError.Unexpected(IllegalStateException()))
         val wears = wears()
         wears.wear(outfit)
         assertEquals(WearResult.Failed, wears.results.first())

@@ -52,7 +52,7 @@ class LogRepositoryTest {
     private suspend fun item(name: String) = testDb.db.clothingDao().insertClothingItem(ClothingItemEntity(name = name))
 
     private suspend fun LogRepository.wearSuggestion(vararg ids: Long, forecast: List<DailyForecast> = emptyList()): NewOrExistingLog {
-        val result = wearSuggestionToday(ids.toList(), forecast)
+        val result = wearSuggestion(ids.toList(), LocalDate(2026, 1, 15), forecast)
         assertTrue(result is DataResult.Success)
         return result.data
     }

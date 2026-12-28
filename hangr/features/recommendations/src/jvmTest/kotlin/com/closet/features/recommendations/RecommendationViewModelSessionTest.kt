@@ -450,11 +450,11 @@ class RecommendationViewModelSessionTest {
     }
 
     @Test fun `wear today logs the combo's pieces`() {
-        coEvery { wearer.wear(any()) } returns DataResult.Success(NewOrExistingLog(5, isNew = true))
+        coEvery { wearer.wear(any(), any()) } returns DataResult.Success(NewOrExistingLog(5, isNew = true))
         viewModel.onWeatherSkipped()
         val combo = results().first()
         viewModel.onWearToday(combo)
-        coVerify(exactly = 1) { wearer.wear(match { it.toSet() == combo.key() }) }
+        coVerify(exactly = 1) { wearer.wear(match { it.toSet() == combo.key() }, any()) }
         assertEquals(setOf(combo.key()), viewModel.wears.worn.value.keys)
     }
 }

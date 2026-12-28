@@ -18,8 +18,8 @@ import kotlinx.datetime.LocalDate
 
 /** What "Wear today" did. */
 sealed interface WearResult {
-    /** In today's journal; [logId] is null when it already was, so there is nothing to undo. */
-    data class Worn(val itemIds: Set<Long>, val logId: Long?) : WearResult
+    /** In the journal of [day]; [logId] is null when it already was, so there is nothing to undo. */
+    data class Worn(val itemIds: Set<Long>, val day: LocalDate, val logId: Long?) : WearResult
 
     data object Failed : WearResult
 }
@@ -43,16 +43,16 @@ class SuggestionWears(
 
     fun today(): LocalDate = clock.today()
 
-    /** Puts the outfit in today's journal, and only there. A second tap does nothing, nor does one on an outfit [forDay] another day. */
+    /** Puts the outfit in today's journal, the day of the tap even when the forecast comes after midnight. A second tap does nothing, nor does one on an outfit [forDay] another day. */
     fun wear(itemIds: Set<Long>, forDay: LocalDate? = null) {
         val today = clock.today()
         if (itemIds.isEmpty() || (forDay != null && forDay != today) || _worn.value[itemIds] == today) return
         _worn.update { it + (itemIds to today) }
         scope.launch {
-            when (val result = wearer.wear(itemIds.toList())) {
-                is DataResult.Success -> _results.send(WearResult.Worn(itemIds, result.data.id.takeIf { result.data.isNew }))
+            when (val result = wearer.wear(itemIds.toList(), today)) {
+                is DataResult.Success -> _results.send(WearResult.Worn(itemIds, today, result.data.id.takeIf { result.data.isNew }))
                 else -> {
-                    _worn.update { it - setOf(itemIds) }
+                    forget(itemIds, today)
                     _results.send(WearResult.Failed)
                 }
             }
@@ -64,7 +64,7 @@ class SuggestionWears(
         scope.launch {
             try {
                 wearer.undo(logId)
-                _worn.update { it - setOf(worn.itemIds) }
+                forget(worn.itemIds, worn.day)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 log.w(e) { "undoing a wear failed" }
@@ -72,6 +72,9 @@ class SuggestionWears(
             }
         }
     }
+
+    /** Not when the same outfit was worn again on a later day. */
+    private fun forget(itemIds: Set<Long>, day: LocalDate) = _worn.update { if (it[itemIds] == day) it - setOf(itemIds) else it }
 
     private companion object {
         val log = Logger.withTag("SuggestionWears")

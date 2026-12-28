@@ -1,5 +1,6 @@
 package com.closet.core.data.repository
 
+import kotlinx.datetime.LocalDate
 import com.closet.core.data.dao.NewOrExistingLog
 import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.dao.CalendarDay
@@ -175,17 +176,16 @@ class LogRepository(
     }
 
     /**
-     * Logs a suggested outfit as worn today, as an entry of its own, with today's weather when [forecast] has it.
+     * Logs a suggested outfit as worn on [day], as an entry of its own, with that day's weather when [forecast] has it.
      * Nothing is added to the saved outfits (#310). The same pieces suggested and worn twice in a day count once.
      */
-    suspend fun wearSuggestionToday(itemIds: List<Long>, forecast: List<DailyForecast>): DataResult<NewOrExistingLog> = try {
-        val today = clock.today()
-        val weather = forecast.find { it.date == today }
+    suspend fun wearSuggestion(itemIds: List<Long>, day: LocalDate, forecast: List<DailyForecast>): DataResult<NewOrExistingLog> = try {
+        val weather = forecast.find { it.date == day }
         DataResult.Success(
             logDao.insertNamedAdHocLog(
                 OutfitLogEntity(
                     outfitId = null,
-                    date = today.toString(),
+                    date = day.toString(),
                     temperatureLow = weather?.tempLow,
                     temperatureHigh = weather?.tempHigh,
                     weatherCondition = weather?.condition,
