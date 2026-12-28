@@ -309,6 +309,16 @@ class SuggestionsTest {
         assertEquals(mapOf("notes" to "Notes", "likes" to "Likes", "dislikes" to "Dislikes"), request.builtin)
     }
 
+    @Test fun aLineOfOnlyTagsIsNeverSuggested() {
+        create("Sam", "sam")
+        suggester.answer = { listOf(RawSuggestion(1, null, "Likes"), RawSuggestion(2, null, "Likes")) }
+        val vm = newVm()
+        vm.openReady(entry("@sam came by.\n#makeupyourmind +home!\nLikes #coffee."))
+        vm.findDetails()
+        assertEquals(listOf("Likes coffee."), vm.ready().perPerson.single().items.map { it.text })
+        assertEquals(setOf(0, 2), suggester.requests.single().about)
+    }
+
     @Test fun suggestionsThatRenderAlikeOrToAKnownDetailAreDropped() {
         val sam = create("Sam", "sam")
         ok(await { memory.addDetail(sam, likesId(), "Sam likes the market.") })

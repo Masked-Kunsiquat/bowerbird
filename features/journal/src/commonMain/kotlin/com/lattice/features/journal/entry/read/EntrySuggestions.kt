@@ -17,6 +17,7 @@ import com.lattice.core.data.model.TimelineItem
 import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.repository.PersonMemoryRepository
 import com.lattice.core.data.settings.SuggestionSettings
+import com.lattice.core.data.tokens.TokenParser
 import com.lattice.core.data.tokens.renderTokens
 import com.lattice.core.data.util.InputProblem
 import com.lattice.core.data.util.getOrThrow
@@ -63,6 +64,13 @@ sealed interface SuggestionCardState {
 
 /** Where the on-device model stands for this screen. */
 enum class NanoReadiness { UNKNOWN, CHECKING, READY, UNAVAILABLE }
+
+/** A line of tags, trackers or handles with no words of its own says nothing about anyone. */
+private fun isOnlyTokens(sentence: String): Boolean {
+    var words = sentence
+    for (span in TokenParser.scan(sentence).asReversed()) words = words.removeRange(span.start, span.endExclusive)
+    return words.none { it.isLetterOrDigit() }
+}
 
 /**
  * The target a suggestion starts with: the model's [category] name. "Gift idea" is the gift
@@ -291,7 +299,7 @@ internal class EntrySuggestions(
                 // Everyone counts for who a sentence is about, also those past the first few.
                 val about = sentencesAbout(entry.text, everyone.map { it.displayName }, asked)
                 val answers = persons.mapIndexed { i, person ->
-                    val mine = about[i].filterTo(HashSet()) { it < sentences.size }
+                    val mine = about[i].filterTo(HashSet()) { it < sentences.size && !isOnlyTokens(sentences[it]) }
                     val request = SuggestionRequest(sentences, person.displayName, categories, sentences.map(asked), mine, s.builtinCategories)
                     request to suggester.suggest(request)
                 }
@@ -301,7 +309,8 @@ internal class EntrySuggestions(
                 val found = persons.zip(answers).mapNotNull { (person, answer) ->
                     val (request, raw) = answer
                     val existing = memory.existingTexts(person.id).getOrThrow()
-                    val kept = ground(request.copy(readable = shown), raw, existing = existing, max = MAX_PER_PERSON)
+                    val worded = raw.filterNot { r -> sentences.getOrNull(r.sentenceIndex)?.let(::isOnlyTokens) == true }
+                    val kept = ground(request.copy(readable = shown), worded, existing = existing, max = MAX_PER_PERSON)
                     if (kept.isEmpty()) null else PersonSuggestions(person, kept)
                 }
                 if (found.isEmpty()) SuggestionCardState.Hidden else SuggestionCardState.Ready(found)
