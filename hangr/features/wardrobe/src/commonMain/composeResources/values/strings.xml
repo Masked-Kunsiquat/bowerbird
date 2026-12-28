@@ -73,6 +73,7 @@
     <string name="wardrobe_field_category">Category</string>
     <string name="wardrobe_field_subcategory">Subcategory</string>
     <string name="wardrobe_field_price">Purchase Price</string>
+    <string name="wardrobe_price_error">Enter the price as a number, like 12.50</string>
     <string name="wardrobe_field_purchase_date">Purchase Date</string>
     <string name="wardrobe_field_location">Purchase Location</string>
     <string name="wardrobe_field_notes">Notes</string>

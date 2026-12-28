@@ -6,6 +6,7 @@ import com.closet.core.ui.resources.error_unexpected
 import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.features.wardrobe.resources.Res
 import org.jetbrains.compose.resources.StringResource
+import com.closet.features.wardrobe.resources.wardrobe_price_error
 import com.closet.features.wardrobe.resources.wardrobe_model_download_error
 import com.closet.features.wardrobe.resources.wardrobe_segmentation_error
 import androidx.lifecycle.SavedStateHandle
@@ -80,6 +81,7 @@ data class ClothingFormUiState(
     val subcategories: List<SubcategoryEntity> = emptyList(),
     val allColors: List<ColorEntity> = emptyList(),
     val isNameError: Boolean = false,
+    val isPriceError: Boolean = false,
     val isSaving: Boolean = false,
     val isLoading: Boolean = false,
     val errorMessage: StringResource? = null,
@@ -146,6 +148,7 @@ private data class FormState(
     /** The colour selection when background removal started; undo or a failed removal restores it. */
     val preSegmentationColors: ColorSelection? = null,
     val isNameError: Boolean = false,
+    val isPriceError: Boolean = false,
     val isSaving: Boolean = false,
     val isLoading: Boolean = false,
     /** True when the edit load failed; the form never saves, since it would overwrite the item with partial data. */
@@ -323,6 +326,7 @@ class ClothingFormViewModel(
             imageCaption = form.imageCaption,
             selectedColors = form.selectedColors,
             isNameError = form.isNameError,
+            isPriceError = form.isPriceError,
             isSaving = form.isSaving,
             isLoading = form.isLoading,
             errorMessage = form.errorMessage,
@@ -549,7 +553,7 @@ class ClothingFormViewModel(
     }
 
     fun onPriceChange(price: String) {
-        _form.update { it.copy(price = price) }
+        _form.update { it.copy(price = price, isPriceError = false) }
     }
 
     fun onDateChange(date: LocalDate?) {
@@ -897,6 +901,14 @@ class ClothingFormViewModel(
             _form.update { it.copy(isNameError = true) }
             return
         }
+        // A price nobody touched stays exactly what it was, also one this form wouldn't take (12.345).
+        val storedPrice = originalEntity?.purchasePrice
+        val price = if (state.price == storedPrice?.toString()) storedPrice else parsePrice(state.price)
+        if (price == null && state.price.isNotBlank()) {
+            // Said in a message too: the field may be scrolled out of view.
+            _form.update { it.copy(isPriceError = true, errorMessage = Res.string.wardrobe_price_error) }
+            return
+        }
 
         viewModelScope.launch {
             _form.update { it.copy(isSaving = true) }
@@ -907,7 +919,7 @@ class ClothingFormViewModel(
                     brandId = state.selectedBrandId,
                     categoryId = state.category?.id,
                     subcategoryId = state.subcategory?.id,
-                    purchasePrice = state.price.toDoubleOrNull(),
+                    purchasePrice = price,
                     purchaseDate = state.purchaseDate?.toString(), // ISO yyyy-MM-dd
                     purchaseLocation = state.purchaseLocation.ifBlank { null },
                     notes = state.notes.ifBlank { null },

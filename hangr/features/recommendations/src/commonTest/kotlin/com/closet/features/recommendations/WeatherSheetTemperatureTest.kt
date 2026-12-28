@@ -1,5 +1,8 @@
 package com.closet.features.recommendations
 
+import com.closet.features.recommendations.ui.isTempSoFar
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import com.closet.core.data.model.TemperatureUnit.Celsius
 import com.closet.core.data.model.TemperatureUnit.Fahrenheit
 import com.closet.features.recommendations.ui.enteredTemp
@@ -18,6 +21,7 @@ class WeatherSheetTemperatureTest {
     @Test
     fun `what is typed counts in the chosen unit`() {
         assertEquals(40.0, enteredTemp("40", Celsius))
+        assertEquals(12.5, enteredTemp("12,5", Celsius))
         assertEquals(4.4, enteredTemp("40", Fahrenheit) ?: 0.0, 0.1)
         assertEquals(-40.0, enteredTemp("-40", Fahrenheit))
         assertNull(enteredTemp("", Fahrenheit))
@@ -29,5 +33,13 @@ class WeatherSheetTemperatureTest {
         assertEquals("59", shownTemp(14.9, Fahrenheit))
         assertEquals(14.9, enteredTemp("59", Fahrenheit, forecast = 14.9))
         assertEquals(15.6, enteredTemp("60", Fahrenheit, forecast = 14.9) ?: 0.0, 0.1)
+    }
+
+    @Test
+    fun aTemperatureCanBeTypedWithAPointOrAComma() {
+        for (typed in listOf("12,5", "12.5", "-3,", ",5")) {
+            for (end in 0..typed.length) assertTrue(isTempSoFar(typed.take(end)), typed.take(end))
+        }
+        for (typed in listOf("1,2,3", "1,2.3", "12a", "1-")) assertFalse(isTempSoFar(typed), typed)
     }
 }

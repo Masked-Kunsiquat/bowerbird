@@ -1,5 +1,7 @@
 package com.closet.core.data.repository
 
+import kotlin.math.roundToInt
+import com.closet.core.data.util.sampleSizeAtLeast
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -34,8 +36,8 @@ class StorageRepository(
      * to JPEG.
      *
      * Uses a two-pass decode: first reads image bounds without allocating a full bitmap, then
-     * decodes at the largest power-of-two [inSampleSize] that keeps the longest edge ≤ [MAX_DIMENSION].
-     * A final [Bitmap.createScaledBitmap] handles any remainder after power-of-two sampling.
+     * decodes at the largest power-of-two [inSampleSize] that keeps the longest edge ≥ [MAX_DIMENSION].
+     * A final [Bitmap.createScaledBitmap] brings it down to exactly [MAX_DIMENSION].
      *
      * @param uri The source Uri (from camera or picker).
      * @return The relative path (filename) of the saved image.
@@ -57,10 +59,7 @@ class StorageRepository(
             val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(tempFile.absolutePath, boundsOpts)
 
-            // Compute largest power-of-two inSampleSize that keeps longest edge ≤ MAX_DIMENSION.
-            val longest = maxOf(boundsOpts.outWidth, boundsOpts.outHeight)
-            var sampleSize = 1
-            while (longest / sampleSize > MAX_DIMENSION) sampleSize *= 2
+            val sampleSize = sampleSizeAtLeast(maxOf(boundsOpts.outWidth, boundsOpts.outHeight), MAX_DIMENSION)
 
             // Second pass: decode at computed sample size.
             val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
@@ -75,8 +74,8 @@ class StorageRepository(
                 val scale = MAX_DIMENSION.toFloat() / maxOf(sampled.width, sampled.height)
                 val scaled = Bitmap.createScaledBitmap(
                     sampled,
-                    (sampled.width * scale).toInt(),
-                    (sampled.height * scale).toInt(),
+                    (sampled.width * scale).roundToInt().coerceAtLeast(1),
+                    (sampled.height * scale).roundToInt().coerceAtLeast(1),
                     /* filter= */ true
                 )
                 sampled.recycle()

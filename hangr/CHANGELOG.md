@@ -28,6 +28,9 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **The assistant knows what day it is** (#303). It could look up "November 14" in the wrong year. A date without a year now means the last time it came around, and the answer names the full date.
 - **The assistant finds shoes, handbags and watches** (#303), and clothes for a wedding or an interview, where it could say you had none. It is also told when nothing fully matches what you asked for.
 - **The assistant can suggest a whole outfit** (#303). One with a jacket, shoes and an accessory counted as too big, and you got an error instead. Up to seven pieces fit now, and the card shows a picture of each.
+- **A price typed with a comma is saved** (#283). "12,50" became no price, and nothing said so. A comma and a dot both work now, also for temperatures, and a price hangr can't read shows an error.
+- **New photos are saved as sharp as intended** (#285): 1,600 pixels on the long side, where a large photo ended up at about 1,000. They take more room; photos you already have stay as they are.
+- **"How many Northline items do I have?" no longer gets your whole wardrobe's number** (#287).
 - **With "Show weather forecast" off, nothing asks for one.** Opening the weather sheet in Suggestions still looked up your location and sent it to the weather service. Now only the switch decides, everywhere.
 - **Rain counts with the National Weather Service too.** It gives no amount of rain, so suggestions treated its rainy days as dry.
 - **"AI features" off now means off in the assistant too** (#315). It kept using the provider you had set up, so a question and the matching clothes could still go to a cloud AI. Instant answers and outfits still work, because hangr works those out itself. If you use the assistant with the switch off, turn on Settings → AI & Image Tools → AI features once.

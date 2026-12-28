@@ -1198,4 +1198,32 @@ class ClothingFormViewModelTest {
         assertNull(item.warmthOverride)
         assertNull(item.rainReadyOverride)
     }
+
+    // ─── Price ────────────────────────────────────────────────────────────────
+
+    @Test
+    fun `a price typed with a comma is saved`() = runTest {
+        val saved = slot<ClothingItemEntity>()
+        coEvery { clothingRepository.insertItemWithAttributes(capture(saved), any(), any(), any(), any(), any()) } returns DataResult.Success(1L)
+        val viewModel = subscribed(buildViewModel())
+        viewModel.onNameChange("Tee")
+        viewModel.onPriceChange("12,50")
+        viewModel.save()
+        assertEquals(12.5, saved.captured.purchasePrice)
+    }
+
+    @Test
+    fun `a price that can't be read is an error and saves nothing`() = runTest {
+        val viewModel = subscribed(buildViewModel())
+        viewModel.onNameChange("Tee")
+        viewModel.onPriceChange("12 dollars")
+        viewModel.save()
+        assertTrue(viewModel.uiState.value.isPriceError)
+        coVerify(exactly = 0) { clothingRepository.insertItemWithAttributes(any(), any(), any(), any(), any(), any()) }
+
+        viewModel.onPriceChange("")
+        assertFalse(viewModel.uiState.value.isPriceError)
+        viewModel.save()
+        coVerify(exactly = 1) { clothingRepository.insertItemWithAttributes(any(), any(), any(), any(), any(), any()) }
+    }
 }
