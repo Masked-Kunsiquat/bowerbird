@@ -2,7 +2,7 @@ name: hangr release
 
 # Builds hangr's signed Full and FOSS release APKs and publishes a GitHub Release.
 # Fires on hangr's own tags (hangr-v*), only when the tag points to a commit on main; Lattice's
-# v* tags belong to release.yml. A manual run on main builds and uploads the APKs as artifacts
+# lattice-v* tags belong to release.yml. A manual run on main builds and uploads the APKs as artifacts
 # but never publishes a release.
 on:
   push:

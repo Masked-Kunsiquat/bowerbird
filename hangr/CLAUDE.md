@@ -10,7 +10,7 @@ Hangr has shared a repository with Lattice since 2026-12-26, and one Gradle buil
 
 **Older issue numbers:** `#N` in this folder's code, changelog, plans and specs means an issue or PR of the old repository, [closet](https://github.com/Masked-Kunsiquat/closet); in commit messages from before the move it reads `hangr-N`. New issues are in this repository.
 
-**Releases:** push a tag `hangr-v<version>` (`.github/workflows/hangr-release.yml`). Plain `v*` tags are Lattice's.
+**Releases:** push a tag `hangr-v<version>` (`.github/workflows/hangr-release.yml`). `lattice-v*` tags are Lattice's.
 
 **Debug builds are a separate app:** `com.closet.debug`, "Hangr debug" on the launcher, with its own data, so installing one never touches the real wardrobe. `src/debug` has its own `app_name` and `res/xml/shortcuts.xml`; change both copies of the shortcuts together (`DebugShortcutsTest` compares them).
 
