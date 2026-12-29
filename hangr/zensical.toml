@@ -1,0 +1,75 @@
+# Hangr's guide (#332), built by Zensical: `zensical serve -f hangr/zensical.toml` to preview. Same version and look
+# as Lattice's (../zensical.toml); the stylesheet and the lightbox are copies, because a site only holds its own folder.
+[project]
+site_name = "Hangr"
+site_description = "A wardrobe app for Android: your clothes, outfits, a journal of what you wear, and suggestions made on your phone."
+site_url = "https://masked-kunsiquat.github.io/lattice/hangr/"
+# No repo_url: its box in the header shows the repository's latest release, which is Lattice's. The edit button needs it too.
+docs_dir = "docs/site"
+site_dir = "build/docs-site"
+
+nav = [
+  { "Home" = "index.md" },
+  { "Guide" = [
+    { "Install and update" = "guide/install.md" },
+    { "Getting started" = "guide/getting-started.md" },
+    { "Your closet" = "guide/closet.md" },
+    { "Outfits" = "guide/outfits.md" },
+    { "Suggestions" = "guide/suggestions.md" },
+    { "Journal" = "guide/journal.md" },
+    { "Stats" = "guide/stats.md" },
+    { "Assistant" = "guide/assistant.md" },
+    { "Weather" = "guide/weather.md" },
+    { "Backups and moving phones" = "guide/backups.md" },
+    { "Troubleshooting" = "guide/troubleshooting.md" },
+  ] },
+  { "Privacy" = "privacy.md" },
+]
+
+# The lightbox (GLightbox 3.3.1, MIT, unchanged from npm) comes with the site: without this copy, Zensical
+# would load it from unpkg.com.
+extra_css = ["stylesheets/extra.css", "vendor/glightbox/glightbox.min.css"]
+extra_javascript = ["vendor/glightbox/glightbox.min.js"]
+
+[project.theme]
+language = "en"
+# No web fonts: the text needs nothing from another server.
+font = false
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.instant",
+  "navigation.sections",
+  "navigation.top",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light"
+
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.md_in_html]
+[project.markdown_extensions.tables]
+[project.markdown_extensions.toc]
+permalink = true
+[project.markdown_extensions.pymdownx.blocks.caption]
+[project.markdown_extensions.pymdownx.superfences]
+
+# Icons as `:lucide-shirt:`, drawn into the page.
+[project.markdown_extensions.pymdownx.emoji]
+emoji_generator = "zensical.extensions.emoji.to_svg"
+emoji_index = "zensical.extensions.emoji.twemoji"
+
+# A tap on a screenshot shows it large.
+[project.plugins.glightbox]

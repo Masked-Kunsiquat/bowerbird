@@ -1,0 +1,32 @@
+/* Phone screenshots: phone-sized. */
+img.phone {
+  width: 260px;
+  border-radius: 14px;
+  border: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset figure:has(img.phone) {
+  width: fit-content;
+  margin: 0.8rem 0;
+}
+
+.md-typeset figure:has(img.phone) figcaption {
+  margin: 0 auto;
+  max-width: 260px;
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+
+.md-typeset .grid.cards .twemoji.lg {
+  margin-right: 0.2rem;
+}
+
+/* Two of them side by side, on a phone too. */
+.phones {
+  display: flex;
+  gap: 1rem;
+}
+
+.phones figure {
+  flex: 0 1 260px;
+}
