@@ -72,6 +72,7 @@
     <string name="wardrobe_brand_add">Add "%1$s" as new brand</string>
     <string name="wardrobe_field_category">Category</string>
     <string name="wardrobe_field_subcategory">Subcategory</string>
+    <string name="wardrobe_subcategory_error">Choose a subcategory too</string>
     <string name="wardrobe_field_price">Purchase Price</string>
     <string name="wardrobe_price_error">Enter the price as a number, like 12.50</string>
     <string name="wardrobe_field_purchase_date">Purchase Date</string>

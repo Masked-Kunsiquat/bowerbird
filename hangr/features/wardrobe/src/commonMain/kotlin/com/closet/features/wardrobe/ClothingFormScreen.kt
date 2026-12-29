@@ -10,6 +10,7 @@ import com.closet.core.ui.resources.ic_symbol_palette
 import com.closet.core.ui.resources.ic_symbol_settings
 import com.closet.features.wardrobe.resources.brand_management_manage_brands
 import com.closet.features.wardrobe.resources.wardrobe_price_error
+import com.closet.features.wardrobe.resources.wardrobe_subcategory_error
 import com.closet.features.wardrobe.resources.wardrobe_add_item
 import com.closet.features.wardrobe.resources.wardrobe_add_photo
 import com.closet.features.wardrobe.resources.wardrobe_back
@@ -410,7 +411,8 @@ internal fun ClothingFormContent(
                 onItemSelect = onSubcategorySelect,
                 label = stringResource(Res.string.wardrobe_field_subcategory),
                 itemLabel = { it.name },
-                enabled = uiState.category != null
+                enabled = uiState.category != null,
+                error = if (uiState.isSubcategoryError) stringResource(Res.string.wardrobe_subcategory_error) else null,
             )
         }
 

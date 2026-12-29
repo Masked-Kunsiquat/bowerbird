@@ -27,6 +27,7 @@ import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.features.wardrobe.resources.Res
 import com.closet.features.wardrobe.resources.wardrobe_model_download_error
 import com.closet.features.wardrobe.resources.wardrobe_segmentation_error
+import com.closet.features.wardrobe.resources.wardrobe_subcategory_error
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -1133,6 +1134,42 @@ class ClothingFormViewModelTest {
 
         viewModel.onSubcategorySelected(coat)
         assertEquals(WarmthLevel.HEAVY, viewModel.uiState.value.derivedWarmth)
+    }
+
+    @Test
+    fun `a category without a subcategory is not saved and says what is missing`() = runTest {
+        val viewModel = subscribed(buildViewModel())
+        viewModel.onNameChange("Coat")
+        viewModel.onCategorySelected(outerwear)
+
+        viewModel.save()
+        advanceUntilIdle()
+
+        // The database takes both or neither, so this used to end in "A database error occurred."
+        coVerify(exactly = 0) { clothingRepository.insertItemWithAttributes(any(), any(), any(), any(), any(), any()) }
+        assertTrue(viewModel.uiState.value.isSubcategoryError)
+        assertEquals(Res.string.wardrobe_subcategory_error, viewModel.uiState.value.errorMessage)
+
+        viewModel.onSubcategorySelected(coat)
+        assertFalse(viewModel.uiState.value.isSubcategoryError)
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { clothingRepository.insertItemWithAttributes(any(), any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `clearing the category clears the subcategory error too`() = runTest {
+        val viewModel = subscribed(buildViewModel())
+        viewModel.onNameChange("Coat")
+        viewModel.onCategorySelected(outerwear)
+        viewModel.save()
+
+        viewModel.onCategorySelected(null)
+
+        assertFalse(viewModel.uiState.value.isSubcategoryError)
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { clothingRepository.insertItemWithAttributes(any(), any(), any(), any(), any(), any()) }
     }
 
     @Test

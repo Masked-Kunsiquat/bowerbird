@@ -95,6 +95,7 @@ import kotlinx.datetime.LocalDate
  * @param label         The floating label shown on the text field.
  * @param itemLabel     Converts an item to its display string.
  * @param enabled       When false the field is visually disabled and the menu cannot open.
+ * @param error         What is wrong with the choice, shown under the field, or null.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -105,6 +106,7 @@ internal fun <T> DropdownSelector(
     label: String,
     itemLabel: (T) -> String,
     enabled: Boolean = true,
+    error: String? = null,
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -116,6 +118,8 @@ internal fun <T> DropdownSelector(
             readOnly = true,
             enabled = enabled,
             label = { Text(label) },
+            isError = error != null,
+            supportingText = error?.let { { Text(it) } },
             modifier = Modifier.fillMaxWidth(),
             trailingIcon = {
                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
