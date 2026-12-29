@@ -50,13 +50,22 @@ private val DENIAL = Regex(NOT, RegexOption.IGNORE_CASE)
 
 /** Whether [clause] names one of [others] and not [person]: "and Sam starts a new job on April 5th" is not about Mira. */
 private fun isOnlyAbout(others: List<String>, clause: String, person: String): Boolean {
-    fun names(name: String, words: List<String>, ignoreCase: Boolean) = (words + name).filter { it.length > 1 && it.lowercase() !in NO_NAME }.any {
+    // "Kim Lee" doesn't name Sam Lee.
+    val rest = others.filterNot {
+        it.equals(person, ignoreCase = true)
+    }.sortedByDescending { it.length }.fold(clause) { text, other -> text.replace(other, " ") }
+    fun names(
+        text: String,
+        name: String,
+        words: List<String>,
+        ignoreCase: Boolean,
+    ) = (words + name).filter { it.length > 1 && it.lowercase() !in NO_NAME }.any {
         Regex(
             """(?<![\p{L}\p{N}])${Regex.escape(it)}(?![\p{L}\p{N}])""",
             if (ignoreCase) setOf(RegexOption.IGNORE_CASE) else emptySet(),
-        ).containsMatchIn(clause)
+        ).containsMatchIn(text)
     }
-    return !names(person, person.split(' '), true) && others.any { names(it, listOf(it.substringBefore(' ')), false) }
+    return !names(rest, person, person.split(' '), true) && others.any { names(clause, it, listOf(it.substringBefore(' ')), false) }
 }
 
 /** A date as written, at [start] until [end]. A null [month] is "the 12th". */

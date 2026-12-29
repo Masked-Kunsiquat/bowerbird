@@ -186,6 +186,16 @@ class DatesInTextTest {
         }
     }
 
+    @Test fun aSharedLastNameIsNotTheSamePerson() {
+        val lees = "Sam Lee's birthday is March 3rd and Kim Lee starts a new job on April 5th."
+        assertEquals(yearly("Birthday", 3, 3), find(lees, person = "Sam Lee", others = listOf("Kim Lee")))
+        assertEquals(once("Starts a new job", 2027, 4, 5), find(lees, person = "Kim Lee", others = listOf("Sam Lee")))
+        val both = "Sam Lee and Kim Lee fly out on March 3rd."
+        assertEquals(1, find(both, person = "Sam Lee", others = listOf("Kim Lee")).size)
+        // A short name inside a longer one doesn't hide it.
+        assertEquals(1, find("Samantha flies out on March 3rd.", person = "Samantha", others = listOf("Sam")).size)
+    }
+
     @Test fun aWrittenYearIsNeverReplaced() {
         assertTrue(find("Mira's wedding is May 6, 2100.").none { it.year != 2100 })
         assertEquals(emptyList(), find("Mira's wedding is May 6, 1850."))
