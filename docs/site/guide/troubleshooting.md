@@ -45,7 +45,7 @@ A digest with nothing due sends nothing, and the check-in reminder stays quiet o
 
 Android refuses an update that is signed with another key or is older than what you have.
 
-- Check that the file came from [Lattice's releases](https://github.com/Masked-Kunsiquat/lattice/releases), and [check its signature](install.md#check-the-download).
+- Check that the file came from [Lattice's releases](https://github.com/Masked-Kunsiquat/bowerbird/releases), and [check its signature](install.md#check-the-download).
 - You can't go back to an older version without uninstalling, which deletes your journal. A backup from the newer version may not open in the older one.
 
 ## "This export was made by a newer version of Lattice"
@@ -58,4 +58,4 @@ It needs a few weeks. A row takes at least 14 days with something and 14 without
 
 ## Something else
 
-[Open an issue on GitHub](https://github.com/Masked-Kunsiquat/lattice/issues). Issues are public, so please don't include anything from your journal, and check screenshots for names.
+[Open an issue on GitHub](https://github.com/Masked-Kunsiquat/bowerbird/issues). Issues are public, so please don't include anything from your journal, and check screenshots for names.

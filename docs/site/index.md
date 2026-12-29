@@ -4,7 +4,7 @@ Lattice is a private journal for Android. Tap a face to check in, write when you
 
 Everything stays on your phone. There is no account and no cloud, and the app has no permission to use the internet.
 
-[Download Lattice](https://github.com/Masked-Kunsiquat/lattice/releases/latest){ .md-button .md-button--primary }
+[Download Lattice](https://github.com/Masked-Kunsiquat/bowerbird/releases/latest){ .md-button .md-button--primary }
 [Get started](guide/getting-started.md){ .md-button }
 
 <div class="phones" markdown>

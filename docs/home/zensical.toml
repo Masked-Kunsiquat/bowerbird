@@ -2,7 +2,7 @@
 [project]
 site_name = "Bowerbird"
 site_description = "Android apps that keep your things on your phone: Lattice, a private journal, and Hangr, a digital wardrobe."
-site_url = "https://masked-kunsiquat.github.io/lattice/"
+site_url = "https://masked-kunsiquat.github.io/bowerbird/"
 docs_dir = "pages"
 site_dir = "build/home-site"
 nav = [{ "Home" = "index.md" }]

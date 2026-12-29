@@ -1,10 +1,10 @@
 # Lattice
 
-[![Lattice release](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2FMasked-Kunsiquat%2Flattice%2Fmain%2Flattice%2FCHANGELOG.md&search=%23%23%20%5C%5B%28%5B0-9.%5D%2B%29%5C%5D&replace=v%241&label=Lattice&color=blue)](https://github.com/Masked-Kunsiquat/lattice/releases/latest) [![Lattice checks](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Masked-Kunsiquat/lattice/actions/workflows/ci.yml) [![Docs](https://img.shields.io/badge/docs-user%20guide-blue)](https://masked-kunsiquat.github.io/lattice/)
+[![Lattice release](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2FMasked-Kunsiquat%2Fbowerbird%2Fmain%2Flattice%2FCHANGELOG.md&search=%23%23%20%5C%5B%28%5B0-9.%5D%2B%29%5C%5D&replace=v%241&label=Lattice&color=blue)](https://github.com/Masked-Kunsiquat/bowerbird/releases/latest) [![Lattice checks](https://github.com/Masked-Kunsiquat/bowerbird/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Masked-Kunsiquat/bowerbird/actions/workflows/ci.yml) [![Docs](https://img.shields.io/badge/docs-user%20guide-blue)](https://masked-kunsiquat.github.io/bowerbird/lattice/)
 
 A local-first Android journal: moods, words, people and trackers. No account, no cloud, no network permission. Everything stays on the phone, encrypted.
 
-**[Read the user guide](https://masked-kunsiquat.github.io/lattice/)**: installing, getting started, backups, privacy and troubleshooting.
+**[Read the user guide](https://masked-kunsiquat.github.io/bowerbird/lattice/)**: installing, getting started, backups, privacy and troubleshooting.
 
 ## Features
 
