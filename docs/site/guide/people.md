@@ -22,6 +22,18 @@ Entries that already mention the handle are linked to them right away. If you ch
 
 The arrows :lattice-swap_vert: beside the search box sort the list: recently seen, longest ago, A–Z or Z–A. Lattice remembers your choice.
 
+## Find people in old entries
+
+Did you write about someone before you added them, or without the `@`? **Settings → Find people in old entries** lists everyone your entries name without a link.
+
+1. Tap a person to see each sentence with their name.
+2. Tick the ones that mean them.
+3. Tap **Link**. Lattice puts their `@handle` in those entries. **Undo** shows for a few seconds and puts the text back.
+
+If a name means somebody else, tick the entry and tap **Not** and their name, and Lattice won't ask about it again. When two people share a name, the entry is listed under both until you link one of them.
+
+A link made here is a mention. It never counts as time together. What you turned down is remembered on this phone only, so it isn't in your backups.
+
 ## Their page
 
 - **Photo:** tap the initials to choose one, then drag and pinch until the face fits the circle. Later, a tap shows it large, and pressing and holding lets you replace or remove it.

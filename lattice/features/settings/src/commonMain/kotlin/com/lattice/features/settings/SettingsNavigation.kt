@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.lattice.core.data.daylio.ZipWalker
 import com.lattice.core.data.settings.AppearanceSettings
+import com.lattice.core.data.settings.OldNamesSettings
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.ui.navigation.leave
 import com.lattice.core.ui.platform.NotificationAccess
@@ -24,6 +25,8 @@ import com.lattice.features.settings.home.SettingsHomeViewModel
 import com.lattice.features.settings.licenses.LicenseScreen
 import com.lattice.features.settings.licenses.LicenseSource
 import com.lattice.features.settings.licenses.LicensesScreen
+import com.lattice.features.settings.names.OldNamesScreen
+import com.lattice.features.settings.names.PersonOldNamesScreen
 import kotlinx.serialization.Serializable
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
@@ -45,6 +48,14 @@ object RemindersDestination
 /** The mood face style (#132). */
 @Serializable
 object MoodFacesDestination
+
+/** People an old entry names without a link (#48). */
+@Serializable
+object OldNamesDestination
+
+/** The entries that may name one of them. */
+@Serializable
+data class PersonOldNamesDestination(val personId: Long)
 
 /** Gemini Nano suggestions. */
 @Serializable
@@ -94,11 +105,14 @@ fun NavGraphBuilder.settingsGraph(
         val licenses = getKoin().getOrNull<LicenseSource>() != null
         // The mood face choice is stored by the Android app; elsewhere the row is hidden.
         val faces = getKoin().getOrNull<AppearanceSettings>() != null
+        // So are the names turned down in old entries.
+        val oldNames = getKoin().getOrNull<OldNamesSettings>() != null
         SettingsScreen(
             viewModel = home,
             onTrackerBoard = { navController.navigate(TrackerBoardDestination) },
             onLabelsAndCategories = onLabelsAndCategories,
             onMoodFaces = if (faces) ({ navController.navigate(MoodFacesDestination) }) else null,
+            onOldNames = if (oldNames) ({ navController.navigate(OldNamesDestination) }) else null,
             onReminders = { navController.navigate(RemindersDestination) },
             onSuggestions = { navController.navigate(SuggestionsDestination) },
             onData = { navController.navigate(DataDestination()) },
@@ -110,6 +124,15 @@ fun NavGraphBuilder.settingsGraph(
     }
     composable<MoodFacesDestination> {
         MoodFacesScreen(onBack = { navController.leave<MoodFacesDestination>() })
+    }
+    composable<OldNamesDestination> {
+        OldNamesScreen(
+            onPerson = { navController.navigate(PersonOldNamesDestination(it)) { launchSingleTop = true } },
+            onBack = { navController.leave<OldNamesDestination>() },
+        )
+    }
+    composable<PersonOldNamesDestination> { entry ->
+        PersonOldNamesScreen(entry.toRoute<PersonOldNamesDestination>().personId, onBack = { navController.leave<PersonOldNamesDestination>() })
     }
     composable<SuggestionsDestination> {
         SuggestionsScreen(onBack = { navController.leave<SuggestionsDestination>() })

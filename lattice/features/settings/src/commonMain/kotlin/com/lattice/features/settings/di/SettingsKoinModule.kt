@@ -19,6 +19,8 @@ import com.lattice.features.settings.encryption.EncryptionViewModel
 import com.lattice.features.settings.faces.MoodFacesViewModel
 import com.lattice.features.settings.home.SettingsHomeViewModel
 import com.lattice.features.settings.licenses.LicensesViewModel
+import com.lattice.features.settings.names.OldNamesViewModel
+import com.lattice.features.settings.names.PersonOldNamesViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -33,6 +35,9 @@ val settingsModule = module {
     viewModelOf(::RemindersViewModel)
     // AppearanceSettings is bound by the Android app; the page is reachable only where it is.
     viewModelOf(::MoodFacesViewModel)
+    // OldNamesSettings too.
+    viewModelOf(::OldNamesViewModel)
+    viewModel { (personId: Long) -> PersonOldNamesViewModel(personId, get(), get(), get(), get()) }
     // AutoBackupSettings and AppInfo are bound on Android only; elsewhere those rows keep their
     // static subtitle and the footer has no version line.
     viewModel {

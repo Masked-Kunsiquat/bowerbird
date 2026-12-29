@@ -33,6 +33,8 @@ import com.lattice.features.settings.home.SettingsHomeUiState
 import com.lattice.features.settings.home.SettingsHomeViewModel
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.licenses_title
+import com.lattice.features.settings.resources.old_names_summary
+import com.lattice.features.settings.resources.old_names_title
 import com.lattice.features.settings.resources.settings_backup_first_soon
 import com.lattice.features.settings.resources.settings_backup_folder_lost
 import com.lattice.features.settings.resources.settings_backup_left_out
@@ -89,9 +91,11 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     /** Opens the mood faces page (#132); null where the choice is not stored, which hides the row. */
     onMoodFaces: (() -> Unit)? = null,
+    /** Opens "Find people in old entries" (#48); null hides the row, as above. */
+    onOldNames: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsState()
-    SettingsContent(state, onTrackerBoard, onLabelsAndCategories, onReminders, onSuggestions, onData, onLicenses, modifier, onMoodFaces)
+    SettingsContent(state, onTrackerBoard, onLabelsAndCategories, onReminders, onSuggestions, onData, onLicenses, modifier, onMoodFaces, onOldNames)
 }
 
 /**
@@ -109,6 +113,7 @@ internal fun SettingsContent(
     onLicenses: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onMoodFaces: (() -> Unit)? = null,
+    onOldNames: (() -> Unit)? = null,
 ) {
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.screen),
@@ -124,6 +129,9 @@ internal fun SettingsContent(
             }
             SettingsRow(stringResource(Res.string.settings_labels_categories), "labels", onLabelsAndCategories) {
                 Muted(labelsAndCategoriesText(state.labels, state.categoryCount))
+            }
+            onOldNames?.let {
+                SettingsRow(stringResource(Res.string.old_names_title), "old-names", it) { Muted(stringResource(Res.string.old_names_summary)) }
             }
             onMoodFaces?.let {
                 SettingsRow(stringResource(Res.string.settings_mood_faces), "faces", it) {

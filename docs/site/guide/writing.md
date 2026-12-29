@@ -24,7 +24,7 @@ An entry started with words
 
 Type `@` and pick a person from the list. "Shows as" previews how your text will look in the timeline, with names instead of `@handles`.
 
-You can also just write the name. When Lattice knows a Mira and you write "Lunch with Mira", it asks **Link Mira?** Tap it to link her, or the × to leave it as plain text. Once per entry is enough: after that, "Mira" and "she" count as her when you use [Find details](suggestions.md). A name that is also a word, such as Will or May, isn't offered where it probably means the word; type `@` there.
+You can also just write the name. When Lattice knows a Mira and you write "Lunch with Mira", it asks **Link Mira?** Tap it to link her, or the × to leave it as plain text. Once per entry is enough: after that, "Mira" and "she" count as her when you use [Find details](suggestions.md). A name that is also a word, such as Will or May, isn't offered where it probably means the word; type `@` there. For entries you wrote before, see [Find people in old entries](people.md#find-people-in-old-entries).
 
 !!! tip "With, or just mentioned?"
     "With" means you tapped someone under **Who were you with?** Writing `@sam` in the text only mentions Sam. Lattice keeps the two apart, so Sam's page can tell you when you were last with them.

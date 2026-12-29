@@ -3,6 +3,8 @@ package com.lattice.core.data.testing
 import com.lattice.core.data.model.PeopleSort
 import com.lattice.core.data.mood.MoodFaceStyle
 import com.lattice.core.data.settings.AppearanceSettings
+import com.lattice.core.data.settings.NotThem
+import com.lattice.core.data.settings.OldNamesSettings
 import com.lattice.core.data.settings.ReminderSettings
 import com.lattice.core.data.settings.SuggestionSettings
 import java.io.IOException
@@ -52,6 +54,21 @@ class InMemorySuggestionSettings : SuggestionSettings {
     override val enabled: Flow<Boolean> = state
     override suspend fun setEnabled(enabled: Boolean) {
         state.value = enabled
+    }
+}
+
+/** Default: nothing turned down. [failSaves] makes every save throw. */
+class InMemoryOldNamesSettings : OldNamesSettings {
+    private val state = MutableStateFlow(emptySet<NotThem>())
+    var failSaves = false
+    override val turnedDown: Flow<Set<NotThem>> = state
+    override suspend fun turnDown(names: Collection<NotThem>) {
+        if (failSaves) throw IOException("unwritable")
+        state.value += names
+    }
+    override suspend fun takeBack(names: Collection<NotThem>) {
+        if (failSaves) throw IOException("unwritable")
+        state.value -= names.toSet()
     }
 }
 
