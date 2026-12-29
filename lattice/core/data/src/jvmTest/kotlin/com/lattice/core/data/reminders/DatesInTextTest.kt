@@ -176,6 +176,47 @@ class DatesInTextTest {
         assertEquals(emptyList(), find("Mira was born on February 29, 2025."))
     }
 
+    @Test fun anotherPersonsPlanIsNotOfferedForThisOne() {
+        val sentence = "Mira's birthday is March 3rd and Sam starts a new job on April 5th."
+        assertEquals(yearly("Birthday", 3, 3), find(sentence, person = "Mira", others = listOf("Sam")))
+        assertEquals(once("Starts a new job", 2027, 4, 5), find(sentence, person = "Sam", others = listOf("Mira")))
+        val both = "Mira and Sam fly out on March 3rd and come back on March 10th."
+        listOf("Mira" to "Sam", "Sam" to "Mira").forEach { (person, other) ->
+            assertEquals(listOf(3, 10), find(both, person = person, others = listOf(other)).map { it.day }, person)
+        }
+    }
+
+    @Test fun aWrittenYearIsNeverReplaced() {
+        assertTrue(find("Mira's wedding is May 6, 2100.").none { it.year != 2100 })
+        assertEquals(emptyList(), find("Mira's wedding is May 6, 1850."))
+    }
+
+    @Test fun aDateThatIsDeniedIsSkipped() {
+        listOf(
+            "Mira's birthday is not March 3rd.",
+            "Mira's birthday isn't on March 3rd.",
+            "Mira's exam is not on March 3rd.",
+            "March 3rd is not Mira's birthday.",
+        )
+            .forEach { assertEquals(emptyList(), find(it).filter { d -> d.repeatsYearly || d.label.contains("not") || d.label.contains("n't") }, it) }
+    }
+
+    @Test fun aPartyForABirthdayIsNotTheBirthday() {
+        assertEquals(once("The party for Mira's birthday", 2027, 3, 8), find("March 8 is the party for Mira's birthday."))
+        assertEquals(yearly("Birthday", 3, 3), find("March 3 is when Mira was born."))
+        assertEquals(yearly("Oldest son's birthday", 3, 3).map { it.day }, find("March 3 is Mira's oldest son's birthday.").map { it.day })
+    }
+
+    @Test fun eachClauseHasItsOwnTense() {
+        assertEquals(once("Her trip", 2027, 3, 8).map { it.day }, find("Mira moved on March 3rd and her trip is on March 8th.").map { it.day })
+        assertEquals(emptyList(), find("Mira went to Lisbon on March 3 and to Porto on March 8."))
+    }
+
+    @Test fun aPlanAlmostAYearAheadIsKept() {
+        val april = LocalDate(2026, 4, 10)
+        assertEquals(once("Fly to Lisbon", 2027, 3, 3), find("Mira will fly to Lisbon on March 3.", written = april))
+    }
+
     @Test fun aLeapDayBirthdayIsKept() {
         assertEquals(yearly("Birthday", 2, 29), find("Mira's birthday is February 29."))
     }

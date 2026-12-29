@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.job
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import shared.nano.NanoInitResult
@@ -761,6 +762,36 @@ class SuggestionsTest {
         assertTrue(s.canFindDetails)
         assertEquals("Birthday", vm.ready().perPerson.single().dates.single().date.label)
         assertEquals(0, suggester.requests.size)
+    }
+
+    @Test fun leavingTheScreenStopsASearchForDatesOnly() {
+        create("Sam", "sam")
+        val id = entry("@sam leaves on the 12th.")
+        val vm = newVm(nano = noNano)
+        vm.openReady(id)
+        // Nothing on the main thread runs from here on, so the search is still on its way when the screen goes.
+        val held = StandardTestDispatcher()
+        Dispatchers.setMain(held)
+        vm.findDetails()
+        assertEquals(SuggestionCardState.Hidden, vm.state.value.card)
+        vm.stopSuggestions()
+        val card = vm.state.value.card
+        // Let go of it, so the view model can close.
+        held.scheduler.advanceUntilIdle()
+        Dispatchers.setMain(Dispatchers.Unconfined)
+        assertIs<SuggestionCardState.Failed>(card)
+        assertEquals(card, vm.state.value.card)
+    }
+
+    @Test fun movingTheEntryToAnotherDayDropsItsDates() {
+        create("Sam", "sam")
+        val id = entry("@sam leaves on the 12th.")
+        val vm = newVm(nano = noNano)
+        vm.openReady(id)
+        vm.findDetails()
+        vm.ready()
+        ok(await { journal.saveEntry(id, EntryDraft("@sam leaves on the 12th.", null, Instant.parse("2026-12-14T09:00:00Z"))) })
+        vm.until { it.card == SuggestionCardState.Hidden }
     }
 
     @Test fun aPhoneWithoutNanoSaysNothingUnlessAsked() {

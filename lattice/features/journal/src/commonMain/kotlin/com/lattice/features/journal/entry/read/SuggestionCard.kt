@@ -234,8 +234,7 @@ private fun DateRow(personId: Long, item: DateSuggestion, actions: SuggestionCar
 /** "Birthday · Mar 3 · every year". A one-time date always shows its year, which may be Lattice's own conclusion. */
 @Composable
 private fun dateLine(date: FoundDate): String {
-    val monthDay = formatMonthDay(date.month, date.day)
-    val day = date.year?.let { "$monthDay, $it" } ?: monthDay
+    val day = formatMonthDay(date.month, date.day, date.year)
     return stringResource(if (date.repeatsYearly) Res.string.suggestion_date_yearly else Res.string.suggestion_date_once, date.label, day)
 }
 

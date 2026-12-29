@@ -18,8 +18,8 @@ private val MONTHS = listOf(
 /** "Mar", for month 3. */
 fun shortMonth(month: Int): String = SHORT_MONTHS[month - 1]
 
-/** "Dec 4": a day that comes back every year. */
-fun formatMonthDay(month: Int, day: Int): String = "${shortMonth(month)} $day"
+/** "Dec 4": a day that comes back every year. With a [year], "Dec 4, 2026". */
+fun formatMonthDay(month: Int, day: Int, year: Int? = null): String = "${shortMonth(month)} $day" + year?.let { ", $it" }.orEmpty()
 
 /** "Dec 4" in [today]'s year, "Dec 4, 2025" in any other year. */
 fun formatShortDate(date: LocalDate, today: LocalDate): String {

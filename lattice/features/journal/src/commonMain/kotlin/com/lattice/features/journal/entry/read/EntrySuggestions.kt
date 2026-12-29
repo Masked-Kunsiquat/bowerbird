@@ -35,6 +35,7 @@ import com.lattice.features.journal.resources.message_nothing_found
 import com.lattice.features.journal.resources.message_pick_category
 import com.lattice.features.journal.text.text
 import kotlin.concurrent.Volatile
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -121,11 +122,11 @@ internal const val ROUTE_SUGGEST_HANDLED = "route_suggest_handled"
 
 private val log = Logger.withTag("EntryRead")
 
-/** What a Find details run depends on: the text and who is with or mentioned. */
-private data class EntryKey(val text: String, val with: List<Long>, val mentioned: List<Long>)
+/** What a Find details run depends on: the text, who is with or mentioned, and when it was ("the 12th" counts from there). */
+private data class EntryKey(val text: String, val with: List<Long>, val mentioned: List<Long>, val at: Instant)
 
 // Ids sorted by id: the item lists people by name, so renaming someone must not count as a change.
-private fun TimelineItem.key() = EntryKey(text, withPeople.map { it.id }.sorted(), mentioned.map { it.id }.sorted())
+private fun TimelineItem.key() = EntryKey(text, withPeople.map { it.id }.sorted(), mentioned.map { it.id }.sorted(), occurredAt)
 
 /** At most this many details, and this many dates, are kept per person. */
 private const val MAX_PER_PERSON = 3
@@ -152,6 +153,12 @@ internal class EntrySuggestions(
     private val writeDate: (request: SaveRequest, saved: UiText, onResult: (saved: Boolean) -> Unit, block: suspend () -> DataResult<*>) -> Unit,
 ) {
     private var findJob: Job? = null
+
+    /** A search is on its way and its card is not out yet. The card alone doesn't say so: a search for dates only shows nothing. */
+    private var searching = false
+
+    /** Somebody asked for the search in progress. */
+    private var askedFor = false
     private var entryId: Long? = null
 
     /** What the current card (or search) was built from; null when there is none. */
@@ -316,12 +323,15 @@ internal class EntrySuggestions(
         runKey = null
         // Dates alone are found at once: no "Finding details…" flashing by.
         setCard(if (withModel) SuggestionCardState.Loading else SuggestionCardState.Hidden)
+        searching = true
+        askedFor = !quiet
         findJob = scope.launch {
             // Read the row afresh rather than trusting the state: after an edit save, the
             // observed flow may not have re-emitted the edited row yet. The save has committed
             // before the read view is asked again, so this read sees it.
             val entry = journal.item(id).first()
             if (entry == null) {
+                searching = false
                 setCard(SuggestionCardState.Hidden)
                 return@launch
             }
@@ -380,6 +390,7 @@ internal class EntrySuggestions(
             // A rename while the search ran: the names are read inside the update, so a rename
             // published meanwhile makes it retry with them (see the people collector).
             cardGeneration++
+            searching = false
             _state.update { s -> s.copy(card = if (stale) SuggestionCardState.Hidden else renamed(card)) }
             // The card showed "Finding details…": an empty answer must not just vanish.
             // A message still waiting (a failed save, say) matters more and is not replaced.
@@ -516,11 +527,13 @@ internal class EntrySuggestions(
         if (!job.isActive) return
         // The search publishes its card and then still has a step to run (the "nothing found"
         // message): once the card is out it is left to finish, and only a search still running stops.
-        if (_state.value.card !is SuggestionCardState.Loading) return
+        if (!searching) return
         job.cancel()
         findJob = null
         runKey = null
-        setCard(SuggestionCardState.Failed(OnDeviceAiException.Reason.BACKGROUND_BLOCKED.text()))
+        searching = false
+        // A search nobody asked for showed nothing, so its end says nothing either.
+        setCard(if (askedFor) SuggestionCardState.Failed(OnDeviceAiException.Reason.BACKGROUND_BLOCKED.text()) else SuggestionCardState.Hidden)
     }
 
     /**
