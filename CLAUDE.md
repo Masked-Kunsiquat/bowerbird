@@ -94,6 +94,8 @@ Coverage (#75) is a report, never a gate: Kover (applied to every KMP module fro
 
 CI runs only the checks of the app a PR changes: `tools/changed_apps.sh` decides (`hangr/` is Hangr's, `shared/` and the Gradle build files both, everything else Lattice's), and a push to `main` checks both. The required checks `android`, `ios-compile` and `hangr` always report, so never put a path filter on their workflows.
 
+Code scanning is our own `codeql.yml` (GitHub's default setup ran out of memory building both apps): it compiles both apps with 4 GB and without the build cache, because CodeQL sees only what is compiled in that run. A new app or flavor is added there. It isn't a required check.
+
 CI (`ci.yml`) also runs Kover's report; `ios-compile.yml` runs `iosCompileCheck` (add `-Pkotlin.native.enableKlibsCrossCompilation=true` locally). A new module is added to the list above.
 
 ## UI

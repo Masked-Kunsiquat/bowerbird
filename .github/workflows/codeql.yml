@@ -1,0 +1,83 @@
+name: CodeQL
+
+# Code scanning for both apps. GitHub's default setup built every variant of both in one Gradle run with the
+# 2 GB of gradle.properties, and ran out of memory while packaging the APKs. This gives it 4 GB, and only
+# compiles: CodeQL reads what the compiler sees, so packaging adds nothing.
+# The category names are the default setup's, so that existing alerts carry on.
+on:
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - '**/docs/**'
+      - 'docs/**'
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: '17 6 * * 1'
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  GRADLE_OPTS: '-Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"'
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            build-mode: none
+          - language: python
+            build-mode: none
+          - language: java-kotlin
+            # Kotlin is only analyzed while it compiles.
+            build-mode: manual
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        if: matrix.build-mode == 'manual'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      # For the downloads. Its restored build cache is not used below.
+      - name: Set up Gradle
+        if: matrix.build-mode == 'manual'
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      # Compiling the apps compiles every module they use. Without the build cache: a module that comes from
+      # the cache is never compiled, so CodeQL would not see it.
+      - name: Compile both apps
+        if: matrix.build-mode == 'manual'
+        run: >-
+          bash ./gradlew --no-daemon --no-build-cache --no-configuration-cache
+          :lattice:app:compileDebugSources
+          :hangr:app:compileFullDebugSources
+          :hangr:app:compileFossDebugSources
+
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}
