@@ -18,6 +18,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import com.lattice.core.data.model.CategoryDetails
 import com.lattice.core.data.model.PersonLinkView
 import com.lattice.core.data.repository.StayInTouchView
+import com.lattice.core.ui.components.DateDialog
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.theme.LatticeTheme
 import com.lattice.features.people.PersonEditDialog

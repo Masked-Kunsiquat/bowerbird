@@ -158,6 +158,8 @@ fun EntryScreen(
                 onDismiss = viewModel::dismissSuggestion,
                 onDismissCard = viewModel::dismissCard,
                 onTryAgain = viewModel::findDetails,
+                onSaveDate = viewModel::saveDate,
+                onDismissDate = viewModel::dismissDate,
             )
         },
         modifier = modifier,

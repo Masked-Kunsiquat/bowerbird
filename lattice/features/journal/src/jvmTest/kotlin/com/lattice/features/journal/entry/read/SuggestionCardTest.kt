@@ -12,6 +12,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import com.lattice.core.ai.GIFT_IDEA
 import com.lattice.core.ai.GroundedSuggestion
 import com.lattice.core.data.model.PersonRef
+import com.lattice.core.data.reminders.FoundDate
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.theme.LatticeTheme
 import kotlin.test.Test
@@ -104,6 +106,51 @@ class SuggestionCardTest {
         onNodeWithTag("suggestion-card-dismiss").performClick()
         waitForIdle()
         assertEquals(1, r.cardDismissed)
+    }
+
+    @Test fun aDateRowSaysWhatItSavesAndCanBeEdited() = runComposeUiTest {
+        val birthday = DateSuggestion(0, "Sam's birthday is March 3rd.", FoundDate("Birthday", 3, 3, null, true))
+        val job = DateSuggestion(1, "Sam starts the new job on the 12th.", FoundDate("Starts the new job", 1, 12, 2027, false))
+        val saved = mutableListOf<Pair<DateSuggestion, DateSuggestion>>()
+        val dismissed = mutableListOf<DateSuggestion>()
+        val actions = SuggestionCardActions(
+            onSave = { _, _, _, _ -> },
+            onDismiss = { _, _ -> },
+            onDismissCard = {},
+            onTryAgain = {},
+            onSaveDate = { _, row, edited -> saved += row to edited },
+            onDismissDate = { _, row -> dismissed += row },
+        )
+        val state = SuggestionCardState.Ready(listOf(PersonSuggestions(PersonRef(7, "Sam"), emptyList(), listOf(birthday, job))))
+        setContent { LatticeTheme { Box { SuggestionCard(state, targets, actions) } } }
+
+        onNodeWithText("Birthday · Mar 3 · every year").assertExists()
+        onNodeWithText("Reminds you 3 days before").assertExists()
+        onNodeWithText("Starts the new job · Jan 12, 2027 · once").assertExists()
+        onNodeWithText("Reminds you on the day").assertExists()
+
+        onNodeWithTag("date-7-0-3-3-save").performClick()
+        waitForIdle()
+        assertEquals(birthday to birthday, saved.single())
+
+        // A day that doesn't exist is refused in the form; a good one saves what the form says.
+        onNodeWithTag("date-7-1-1-12-edit").performClick()
+        waitForIdle()
+        onNodeWithTag("date-day").performTextReplacement("40")
+        onAllNodesWithText("Save").onLast().performClick()
+        waitForIdle()
+        onNodeWithText("That day doesn't exist in that month.").assertExists()
+        assertEquals(1, saved.size)
+        onNodeWithTag("date-day").performTextReplacement("14")
+        onNodeWithTag("date-label").performTextReplacement("New job")
+        onAllNodesWithText("Save").onLast().performClick()
+        waitForIdle()
+        assertEquals(job to job.copy(date = FoundDate("New job", 1, 14, 2027, false)), saved.last())
+        onNodeWithTag("date-day").assertDoesNotExist()
+
+        onNodeWithTag("date-7-0-3-3-dismiss").performClick()
+        waitForIdle()
+        assertEquals(listOf(birthday), dismissed)
     }
 
     @Test fun aRowWithoutACategoryIsSavedOnlyOnceOneIsPicked() = runComposeUiTest {

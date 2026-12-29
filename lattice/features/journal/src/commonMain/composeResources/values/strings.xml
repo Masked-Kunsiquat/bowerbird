@@ -118,6 +118,15 @@
     <string name="suggestion_dismiss">Dismiss</string>
     <!-- On a suggestion's category chip when none of the journal's categories fits. -->
     <string name="suggestion_pick_category">Pick a category</string>
+    <!-- A date found in the text: "Birthday · Mar 3 · every year", "Graduation · Jun 5, 2027 · once". -->
+    <string name="suggestion_date_yearly">%1$s · %2$s · every year</string>
+    <string name="suggestion_date_once">%1$s · %2$s · once</string>
+    <string name="suggestion_no_reminder">No reminder</string>
+    <string name="suggestion_reminder_same_day">Reminds you on the day</string>
+    <plurals name="suggestion_reminder_before">
+        <item quantity="one">Reminds you %1$d day before</item>
+        <item quantity="other">Reminds you %1$d days before</item>
+    </plurals>
     <string name="photo">Photo</string>
     <string name="photos">Photos</string>
     <!-- The count is the total (%2$d). -->
@@ -179,6 +188,7 @@
     <string name="message_nothing_found">No details found.</string>
     <string name="message_pick_category">Pick a category.</string>
     <string name="message_saved_to_person">Saved to %1$s · %2$s</string>
+    <string name="message_date_added">Added to %1$s · %2$s</string>
     <string name="message_saved_to">Saved to %1$s</string>
     <string name="message_photos_while_saving">Photos can't be changed while saving.</string>
     <string name="message_settle_failed">Couldn't check whether your last save went through. Tap Save to check again.</string>

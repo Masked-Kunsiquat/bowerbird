@@ -62,6 +62,7 @@ sealed interface SaveTarget {
 sealed interface SaveRequest {
     data class Sentence(val personId: Long, val sentence: String) : SaveRequest
     data class Suggestion(val personId: Long, val suggestion: GroundedSuggestion) : SaveRequest
+    data class Date(val personId: Long, val suggestion: DateSuggestion) : SaveRequest
 }
 
 data class EntryUiState(
@@ -96,9 +97,9 @@ data class EntryUiState(
     /** "Find details" is shown only while suggestions are on. */
     val showFindDetails: Boolean get() = suggestionsEnabled == true
 
-    /** …and it is enabled only once Nano reports ready, for a loaded entry, while no search runs. */
+    /** …and it is enabled once Nano is ready, or known to be missing (then it finds dates only), for a loaded entry, while no search runs. */
     val canFindDetails: Boolean
-        get() = showFindDetails && nano == NanoReadiness.READY && entry != null && card != SuggestionCardState.Loading
+        get() = showFindDetails && nano.isKnown && entry != null && card != SuggestionCardState.Loading
 
     /** The category names the model may pick from: the visible categories, then "Gift idea". */
     val suggestionCategories: List<String> get() = categories.map { it.name } + GIFT_IDEA
@@ -131,7 +132,7 @@ class EntryViewModel(
     private var started = false
 
     /** Find details and its card. It works on this same [_state], so a card and the entry it was read from change together. */
-    private val suggestions = EntrySuggestions(_state, viewModelScope, journal, memory, suggester, suggestionSettings, nano, savedState, ::save)
+    private val suggestions = EntrySuggestions(_state, viewModelScope, journal, memory, suggester, suggestionSettings, nano, savedState, ::save, ::write)
 
     /**
      * Opens entry [id]. Only the first call counts, so recomposition is harmless. The route's
@@ -202,6 +203,12 @@ class EntryViewModel(
     /** Drops one row from the card; nothing is saved. */
     fun dismissSuggestion(personId: Long, suggestion: GroundedSuggestion) = suggestions.removeRow(personId, suggestion)
 
+    /** Saves [edited], one date row of the card, to the person's dates; the row comes back if that fails. */
+    fun saveDate(personId: Long, suggestion: DateSuggestion, edited: DateSuggestion) = suggestions.saveDate(personId, suggestion, edited)
+
+    /** Drops one date row from the card; nothing is saved. */
+    fun dismissDate(personId: Long, suggestion: DateSuggestion) = suggestions.removeDate(personId, suggestion)
+
     /** The read view left the screen: a search still running stops. */
     fun stopSuggestions() = suggestions.stop()
 
@@ -243,25 +250,28 @@ class EntryViewModel(
             _state.update { it.copy(message = InputProblem.DETAIL_BLANK.text()) }
             return onResult(false)
         }
+        val name = _state.value.people.firstOrNull { it.id == personId }?.displayName
+        val saved = if (name != null) uiText(Res.string.message_saved_to_person, name, target.label) else uiText(Res.string.message_saved_to, target.label)
+        write(request, saved, onResult) {
+            when (target) {
+                is SaveTarget.Category -> memory.addDetail(personId, target.id, trimmed, sourceEntryId = entry.id)
+                SaveTarget.GiftIdea -> memory.addGift(personId, trimmed, occasion = null)
+            }
+        }
+    }
+
+    /** Runs [block] unless [request] is still being written, then shows [saved] or why it failed. */
+    private fun write(request: SaveRequest, saved: UiText, onResult: (saved: Boolean) -> Unit, block: suspend () -> DataResult<*>) {
         if (request in _state.value.savesInFlight) return onResult(false)
         _state.update { it.copy(savesInFlight = it.savesInFlight + request) }
-        val name = _state.value.people.firstOrNull { it.id == personId }?.displayName
         viewModelScope.launch {
             val result = try {
-                when (target) {
-                    is SaveTarget.Category -> memory.addDetail(personId, target.id, trimmed, sourceEntryId = entry.id)
-                    SaveTarget.GiftIdea -> memory.addGift(personId, trimmed, occasion = null)
-                }
+                block()
             } finally {
                 _state.update { it.copy(savesInFlight = it.savesInFlight - request) }
             }
             val message = when (result) {
-                is DataResult.Success ->
-                    if (name != null) {
-                        uiText(Res.string.message_saved_to_person, name, target.label)
-                    } else {
-                        uiText(Res.string.message_saved_to, target.label)
-                    }
+                is DataResult.Success -> saved
 
                 is DataResult.Error -> {
                     log.e { "save to failed: ${result.throwable::class.simpleName}" }

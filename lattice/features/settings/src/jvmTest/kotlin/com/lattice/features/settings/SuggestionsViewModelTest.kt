@@ -70,7 +70,7 @@ class SuggestionsViewModelTest {
         val vm = vm()
         vm.setEnabled(true)
         nano.results.tryEmit(NanoInitResult.NotSupported)
-        assertEquals("Not available on this phone", vm.state.value.status?.text.english())
+        assertEquals("Dates only: this phone doesn't have Gemini Nano", vm.state.value.status?.text.english())
     }
 
     @Test fun failedShowsReason() {
