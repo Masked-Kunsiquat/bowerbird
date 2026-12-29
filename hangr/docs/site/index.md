@@ -4,7 +4,7 @@ Hangr is a wardrobe app for Android. Photograph your clothes, put outfits togeth
 
 There is no account. Your wardrobe is kept on your phone, and outfits are chosen there too. The weather and cloud AI are extras that are off until you turn them on.
 
-[Download Hangr](https://github.com/Masked-Kunsiquat/lattice/releases?q=hangr-v&expanded=true){ .md-button .md-button--primary }
+[Download Hangr](https://github.com/Masked-Kunsiquat/bowerbird/releases?q=hangr-v&expanded=true){ .md-button .md-button--primary }
 [Get started](guide/getting-started.md){ .md-button }
 
 <div class="phones" markdown>

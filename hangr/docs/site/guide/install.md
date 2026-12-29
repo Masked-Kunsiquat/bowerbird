@@ -4,7 +4,7 @@ Hangr needs Android 8.0 or newer.
 
 ## Choose a version
 
-Each [release](https://github.com/Masked-Kunsiquat/lattice/releases?q=hangr-v&expanded=true) has two files:
+Each [release](https://github.com/Masked-Kunsiquat/bowerbird/releases?q=hangr-v&expanded=true) has two files:
 
 | | `hangr-full` | `hangr-foss` |
 |---|---|---|

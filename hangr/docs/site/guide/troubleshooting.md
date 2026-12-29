@@ -25,4 +25,4 @@ It's only in the full version.
 Log a saved outfit in the period you chose. Single pieces, and suggestions you wore without saving, don't open that part of Stats yet.
 
 **Something else?**
-[Open an issue](https://github.com/Masked-Kunsiquat/lattice/issues). Don't attach a backup: it holds your photos and journal.
+[Open an issue](https://github.com/Masked-Kunsiquat/bowerbird/issues). Don't attach a backup: it holds your photos and journal.

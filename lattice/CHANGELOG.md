@@ -68,7 +68,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **Pick a tracker's emoji from a grid** (#37).
 - **Other files in a Daylio backup** can still be saved when that backup is already imported (#102).
 - **Open-source licenses** in Settings (#134).
-- **[A user guide](https://masked-kunsiquat.github.io/lattice/)** (#80).
+- **[A user guide](https://masked-kunsiquat.github.io/bowerbird/lattice/)** (#80).
 
 ### Changed
 - **The timeline** has today at the bottom, a strip with the last seven days' moods on top, and names instead of `@handles`.

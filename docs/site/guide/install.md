@@ -4,7 +4,7 @@ Lattice needs **Android 8.0 or newer**. It isn't on Google Play: you download it
 
 ## Install
 
-1. On your phone, open the [latest release](https://github.com/Masked-Kunsiquat/lattice/releases/latest).
+1. On your phone, open the [latest release](https://github.com/Masked-Kunsiquat/bowerbird/releases/latest).
 2. Under **Assets**, download `lattice-<version>.apk`.
 3. Open the file. Android asks whether your browser may install apps. Allow it, then install.
 

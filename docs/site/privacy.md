@@ -34,7 +34,7 @@ Turning encryption off deletes the ones made on this phone. A copy already in yo
 
 ## Check it yourself
 
-Lattice's code is [public](https://github.com/Masked-Kunsiquat/lattice). To list what a release may do, with Android's build tools:
+Lattice's code is [public](https://github.com/Masked-Kunsiquat/bowerbird). To list what a release may do, with Android's build tools:
 
 ```bash
 aapt2 dump permissions lattice-<version>.apk

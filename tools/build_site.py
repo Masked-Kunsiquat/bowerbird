@@ -20,7 +20,7 @@ import tarfile
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-REPO = os.environ.get("GITHUB_REPOSITORY", "Masked-Kunsiquat/lattice")
+REPO = os.environ.get("GITHUB_REPOSITORY", "Masked-Kunsiquat/bowerbird")
 OWNER, NAME = REPO.split("/")
 SITE = f"https://{OWNER.lower()}.github.io/{NAME}/"
 # Where each app's guide is configured, and its release tags. Lattice's were plain v* up to 0.5.0.

@@ -34,4 +34,4 @@ Hangr has no lock of its own: anyone who can use your unlocked phone can open it
 
 ## Check it yourself
 
-The code is [public](https://github.com/Masked-Kunsiquat/lattice/tree/main/hangr).
+The code is [public](https://github.com/Masked-Kunsiquat/bowerbird/tree/main/hangr).

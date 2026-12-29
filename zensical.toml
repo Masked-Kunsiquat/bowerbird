@@ -3,9 +3,9 @@
 [project]
 site_name = "Lattice"
 site_description = "A private, local-first journal for Android: mood check-ins, entries, people and trackers."
-site_url = "https://masked-kunsiquat.github.io/lattice/"
+site_url = "https://masked-kunsiquat.github.io/bowerbird/lattice/"
 # The header's GitHub box: the visitor's browser asks api.github.com for the stars, forks and latest release.
-repo_url = "https://github.com/Masked-Kunsiquat/lattice"
+repo_url = "https://github.com/Masked-Kunsiquat/bowerbird"
 repo_name = "Lattice"
 edit_uri = "edit/main/docs/site/"
 docs_dir = "docs/site"

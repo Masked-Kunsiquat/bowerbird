@@ -3,7 +3,7 @@
 [project]
 site_name = "Hangr"
 site_description = "A wardrobe app for Android: your clothes, outfits, a journal of what you wear, and suggestions made on your phone."
-site_url = "https://masked-kunsiquat.github.io/lattice/hangr/"
+site_url = "https://masked-kunsiquat.github.io/bowerbird/hangr/"
 # No repo_url: its box in the header shows the repository's latest release, which is Lattice's. The edit button needs it too.
 docs_dir = "docs/site"
 site_dir = "build/docs-site"

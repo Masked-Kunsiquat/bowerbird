@@ -7,7 +7,7 @@ Lattice is a Kotlin Multiplatform app with a Compose Multiplatform interface. An
 You need JDK 17 and the Android SDK.
 
 ```bash
-git clone https://github.com/Masked-Kunsiquat/lattice
+git clone https://github.com/Masked-Kunsiquat/bowerbird
 cd lattice
 ./gradlew -p lattice assembleDebug   # com.lattice.debug: installs beside the real app, with its own data
 ./gradlew -p lattice test            # JVM and Android host tests
@@ -38,7 +38,7 @@ Lattice is in the folder `lattice/`:
 
 Features don't depend on each other. `shared` joins them.
 
-Beside `lattice/`, the folder `shared/nano` finds and sets up Gemini Nano, for Lattice and for [Hangr](https://github.com/Masked-Kunsiquat/lattice/tree/main/hangr).
+Beside `lattice/`, the folder `shared/nano` finds and sets up Gemini Nano, for Lattice and for [Hangr](https://github.com/Masked-Kunsiquat/bowerbird/tree/main/hangr).
 
 ## Rules that shape the code
 
@@ -50,9 +50,9 @@ Beside `lattice/`, the folder `shared/nano` finds and sets up Gemini Nano, for L
 
 ## Read more
 
-- [`CLAUDE.md`](https://github.com/Masked-Kunsiquat/lattice/blob/main/CLAUDE.md): the rules and the build, with a file per topic in [`.claude/rules`](https://github.com/Masked-Kunsiquat/lattice/tree/main/.claude/rules) on how each part works, in detail.
-- [Design specs](https://github.com/Masked-Kunsiquat/lattice/tree/main/docs/superpowers/specs) and [plans](https://github.com/Masked-Kunsiquat/lattice/tree/main/docs/superpowers/plans): why features are the way they are.
-- [Changelog](https://github.com/Masked-Kunsiquat/lattice/blob/main/lattice/CHANGELOG.md) and [open issues](https://github.com/Masked-Kunsiquat/lattice/issues).
+- [`CLAUDE.md`](https://github.com/Masked-Kunsiquat/bowerbird/blob/main/CLAUDE.md): the rules and the build, with a file per topic in [`.claude/rules`](https://github.com/Masked-Kunsiquat/bowerbird/tree/main/.claude/rules) on how each part works, in detail.
+- [Design specs](https://github.com/Masked-Kunsiquat/bowerbird/tree/main/docs/superpowers/specs) and [plans](https://github.com/Masked-Kunsiquat/bowerbird/tree/main/docs/superpowers/plans): why features are the way they are.
+- [Changelog](https://github.com/Masked-Kunsiquat/bowerbird/blob/main/lattice/CHANGELOG.md) and [open issues](https://github.com/Masked-Kunsiquat/bowerbird/issues).
 
 ## These docs
 
