@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextRange
 import com.lattice.core.data.model.PersonSummary
 import com.lattice.core.data.tokens.FoundName
-import com.lattice.core.data.tokens.unlinkedNames
+import com.lattice.core.data.tokens.NameFinder
 import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.link_name
@@ -28,23 +28,35 @@ import com.lattice.features.journal.resources.link_name_which
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * "Link Mira Calder?" under or over a text box (#38): the first name in [field] that is written out and not linked, one
- * name at a time. A tap turns it into the `@handle`, which is a mention and never contact. Turned down, a person is not
- * offered again until [textId] changes. [fits] says whether the box can hold a text: a link that doesn't fit is not made.
+ * "Link Mira Calder?" by a text box (#38): the first name in [field] that is written out and not linked, one name at a
+ * time. A tap turns it into the `@handle`, which is a mention and never contact. Turned down, a person is not offered
+ * again until [textId] changes; so keep this in the composition and hide it with [visible]. [fits] says whether the box
+ * can hold a text: a link that doesn't fit is not offered. [shown] is the name shown for each handle.
  */
 @Composable
-internal fun NameLinks(field: TextFieldState, people: List<PersonSummary>, textId: Int, fits: (CharSequence) -> Boolean) {
+internal fun NameLinks(
+    field: TextFieldState,
+    people: List<PersonSummary>,
+    textId: Int,
+    visible: Boolean,
+    fits: (CharSequence) -> Boolean,
+    shown: Map<String, String> = emptyMap(),
+) {
     var turnedDown by rememberSaveable(textId) { mutableStateOf(emptyList<Long>()) }
+    val finder = remember(people) { NameFinder(people) }
+    if (!visible) return
     val text = field.text.toString()
-    val found = remember(text, people, turnedDown) { firstOffer(text, people, turnedDown) } ?: return
+    val found = remember(text, finder, shown, turnedDown) {
+        finder.unlinked(text, shown).firstNotNullOfOrNull { name ->
+            val left = name.people.filter { it.id !in turnedDown && fits(text.withLink(name, it)) }
+            if (left.isEmpty()) null else name.copy(people = left)
+        }
+    } ?: return
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             for (person in found.people) {
-                TextButton(onClick = {
-                    // Looked up again: a keystroke may have come in since the last composition.
-                    val now = firstOffer(field.text.toString(), people, turnedDown)?.takeIf { person in it.people }
-                    if (now != null) field.link(now, person, fits)
-                }) {
+                // The text this offer was made for: after a keystroke in between, the tap does nothing and the offer is made anew.
+                TextButton(onClick = { if (field.text.toString() == text) field.link(found, person) }) {
                     val name = person.displayName
                     Text(
                         if (found.people.size ==
@@ -58,22 +70,20 @@ internal fun NameLinks(field: TextFieldState, people: List<PersonSummary>, textI
                 }
             }
         }
-        IconButton(onClick = { turnedDown = turnedDown + found.people.map { it.id } }) {
-            Icon(LatticeIcons.Close, contentDescription = stringResource(Res.string.link_name_dismiss, found.people.first().displayName))
-        }
+        val dismiss = stringResource(Res.string.link_name_dismiss, found.people.singleOrNull()?.displayName ?: text.substring(found.start, found.end))
+        IconButton(onClick = { turnedDown = turnedDown + found.people.map { it.id } }) { Icon(LatticeIcons.Close, contentDescription = dismiss) }
     }
 }
 
-private fun firstOffer(text: String, people: List<PersonSummary>, turnedDown: List<Long>): FoundName? =
-    unlinkedNames(text, people).firstOrNull { name -> name.people.none { it.id in turnedDown } }
+/** At the end of the text a space, so the next word doesn't become part of the handle. */
+private fun handleFor(textLength: Int, name: FoundName, person: PersonSummary) = if (name.end == textLength) "@${person.handle} " else "@${person.handle}"
+
+private fun String.withLink(name: FoundName, person: PersonSummary) = replaceRange(name.start, name.end, handleFor(length, name, person))
 
 /** Puts [person]'s handle over [name], and leaves the cursor where the writer had it. */
-private fun TextFieldState.link(name: FoundName, person: PersonSummary, fits: (CharSequence) -> Boolean) {
-    // At the end a space, so the next word doesn't become part of the handle.
-    val handle = if (name.end == text.length) "@${person.handle} " else "@${person.handle}"
-    // edit {} skips the input transformation, so the budget is checked here.
-    if (!fits(text.toString().replaceRange(name.start, name.end, handle))) return
-    val cursor = selection.end
+private fun TextFieldState.link(name: FoundName, person: PersonSummary) {
+    val handle = handleFor(text.length, name, person)
+    val cursor = selection.max
     edit {
         replace(name.start, name.end, handle)
         selection = TextRange(

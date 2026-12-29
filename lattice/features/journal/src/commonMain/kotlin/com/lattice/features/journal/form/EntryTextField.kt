@@ -94,9 +94,14 @@ internal fun EntryTextField(state: EntryFormUiState, field: TextFieldState, minL
                 }
             })
         }
-        if (state.editable && at == null) {
-            NameLinks(field, state.everyone, state.textGeneration, fits = { escapedLength(it) <= maxOf(state.textBudget, escapedLength(field.text)) })
-        }
+        NameLinks(
+            field,
+            state.everyone,
+            state.textGeneration,
+            visible = state.editable && at == null,
+            fits = { escapedLength(it) <= maxOf(state.textBudget, escapedLength(field.text)) },
+            shown = state.names,
+        )
 
         val shown = remember(state.text, state.names) { renderTokens(state.text, state.names) }
         if (shown.tokens.isNotEmpty()) {

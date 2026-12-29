@@ -82,7 +82,13 @@ internal fun Composer(
                     }
                 })
             }
-            if (!state.locked && at == null) NameLinks(textState, state.people, state.generation, fits = { composerTextCut(it) == it.length })
+            NameLinks(
+                textState,
+                state.people,
+                state.generation,
+                visible = !state.locked && at == null,
+                fits = { composerTextCut(it) == it.length },
+            )
             MoodFaces(selected = state.face, onSelect = onFace, colored = true, enabled = !state.locked)
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.tight)) {
                 OutlinedTextField(

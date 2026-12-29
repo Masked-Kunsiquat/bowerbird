@@ -125,6 +125,8 @@ class ComposerTest {
             LatticeTheme { Composer(ComposerUiState(text = "x", people = sams), box, onFace = {}, onSend = {}, onOpen = {}) }
         }
         onNodeWithText("Link Sam Lee (@samlee)?").assertExists()
+        // The button turns both down, so it names neither.
+        onNodeWithContentDescription("Don't link Sam").assertExists()
         onNodeWithText("Link Sam Ray (@samray)?").performClick()
         runOnIdle { assertEquals("Tea with @samray.", box.text.toString()) }
     }
@@ -137,6 +139,14 @@ class ComposerTest {
         runOnIdle { box.edit { append(" Mira laughed.") } }
         onNodeWithText("Link Mira Calder?").assertDoesNotExist()
         runOnIdle { assertEquals("Tea with Mira. Mira laughed.", box.text.toString()) }
+        // Nor after another @, or a save that failed.
+        runOnIdle { box.edit { append(" @mi") } }
+        waitForIdle()
+        runOnIdle { box.edit { append("a and") } }
+        state = state.copy(saving = true)
+        waitForIdle()
+        state = state.copy(saving = false)
+        onNodeWithText("Link Mira Calder?").assertDoesNotExist()
         state = state.copy(generation = 1)
         onNodeWithText("Link Mira Calder?").assertExists()
         // Nothing can change under a save.

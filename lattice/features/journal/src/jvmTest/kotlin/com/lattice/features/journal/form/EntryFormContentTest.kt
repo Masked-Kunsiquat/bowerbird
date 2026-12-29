@@ -340,13 +340,11 @@ class EntryFormContentTest {
         assertTrue(calls.none { it.startsWith("with") }, calls.toString())
     }
 
-    @Test fun aLinkThatDoesNotFitIsNotMade() = runComposeUiTest {
+    @Test fun aLinkThatDoesNotFitIsNotOffered() = runComposeUiTest {
         show(everything.copy(everyone = listOf(PersonSummary(8, "Jo", "jo_from_the_choir", null)), textBudget = 14))
         fieldNode().performTextReplacement("Lunch with Jo.")
         waitForIdle()
-        scrollTo("Link Jo?")
-        onNodeWithText("Link Jo?").performClick()
-        waitForIdle()
+        onNodeWithText("Link Jo?").assertDoesNotExist()
         onNodeWithTag("entry-text").assertFieldText("Lunch with Jo.")
     }
 

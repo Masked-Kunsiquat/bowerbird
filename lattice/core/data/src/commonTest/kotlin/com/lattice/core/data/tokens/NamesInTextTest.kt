@@ -11,7 +11,7 @@ class NamesInTextTest {
 
     /** Each name found, with the handles it could be. */
     private fun find(text: String, vararg people: PersonSummary = arrayOf(mira)) =
-        unlinkedNames(text, people.toList()).map { text.substring(it.start, it.end) to it.people.map { p -> p.handle } }
+        NameFinder(people.toList()).unlinked(text).toList().map { text.substring(it.start, it.end) to it.people.map { p -> p.handle } }
 
     @Test fun aNameIsFoundByItsFirstWordOrInFull() {
         assertEquals(listOf("Mira" to listOf("mira")), find("Lunch with Mira."))
@@ -63,6 +63,45 @@ class NamesInTextTest {
 
     @Test fun nothingToFindInNothing() {
         assertEquals(emptyList(), find(""))
-        assertEquals(emptyList(), unlinkedNames("Lunch with Mira", emptyList()))
+        assertEquals(emptyList(), find("Lunch with Mira", *emptyArray()))
+    }
+
+    @Test fun aContractionOrAnAccentIsNotTheName() {
+        assertEquals(emptyList(), find("Don't forget the milk. Don’t!", person("Don Smith", "don")))
+        assertEquals(emptyList(), find("Lunch with Noe\u0308l", person("Noe", "noe")))
+        assertEquals(listOf("Don" to listOf("don2")), find("Don's milk", person("Don Smith", "don2")))
+    }
+
+    @Test fun littleWordsAreNotOfferedAtTheStart() {
+        assertEquals(emptyList(), find("He went home. So tired.", person("He Lin", "helin"), person("So Jin", "sojin")))
+        assertEquals(emptyList(), find("Miss you already.", person("Miss Parker", "parker")))
+        assertEquals(emptyList(), find("- Will call", person("Will", "will")))
+        assertEquals(listOf("Will" to listOf("will2")), find("Will's birthday is near", person("Will", "will2")))
+        assertEquals(emptyList(), find("Arriving 15 June.", person("June Kim", "june")))
+    }
+
+    @Test fun aCapitalAfterTheNameIsNotAlwaysALastName() {
+        val ben = person("Ben", "ben")
+        assertEquals(listOf("Mira" to listOf("mira")), find("Lunch with Mira Friday."))
+        assertEquals(listOf("Mira" to listOf("mira"), "Ben" to listOf("ben")), find("Told Mira Ben called.", mira, ben))
+        assertEquals(emptyList(), find("Saw Sam Donald.", person("Sam McDonald", "sam")))
+    }
+
+    @Test fun aTitleMayBeLeftOut() {
+        assertEquals(listOf("Mira Calder" to listOf("drmira")), find("Lunch with Mira Calder.", person("Dr. Mira Calder", "drmira")))
+    }
+
+    @Test fun anOldHandleIsALinkToo() {
+        val renamed = NameFinder(listOf(person("Mira Calder", "mira_c")))
+        assertEquals(0, renamed.unlinked("Lunch with @mira. Mira was late.", mapOf("mira" to "Mira Calder")).count())
+    }
+
+    @Test fun aHandleThatCannotBeWrittenIsNotOffered() {
+        assertEquals(emptyList(), find("Lunch with Mira", person("Mira", "")))
+        assertEquals(emptyList(), find("Lunch with Mira", person("Mira", "i\u0307rem")))
+    }
+
+    @Test fun aNameNeverCoversAToken() {
+        assertEquals(listOf("Sam" to listOf("sam")), find("Saw Sam #1 today", person("Sam #1", "sam")))
     }
 }
