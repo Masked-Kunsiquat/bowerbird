@@ -66,13 +66,14 @@ class PersonOldNamesTest {
 
     private fun text(id: Long) = runBlocking { journal.item(id).first()!!.text }
 
-    private fun ComposeUiTest.open() {
+    private fun ComposeUiTest.open(): PersonOldNamesViewModel {
         val vm = vms.track(PersonOldNamesViewModel(mira, names, people, settings, clock))
         setContent {
             val state by vm.state.collectAsState()
             LatticeTheme { PersonOldNamesContent(state, vm, onBack = {}) }
         }
         shows("Tea with Mira")
+        return vm
     }
 
     private fun ComposeUiTest.shows(text: String) = waitUntil(timeoutMillis = WAIT_MS) { runCatching { onNodeWithText(text).assertExists() }.isSuccess }
@@ -123,6 +124,33 @@ class PersonOldNamesTest {
         onNodeWithTag("old-names-not-them").performClick()
         shows("That didn't work. Nothing was changed.")
         shows("Link 1 entry")
+        shows("Mira called")
+    }
+
+    /** Straight at the view model, with no time for the page to catch up in between. */
+    @Test fun anEntryUntickedJustBeforeLinkIsLeftOut() = runComposeUiTest {
+        val vm = open()
+        tick(tea)
+        tick(call)
+        shows("Link 2 entries")
+        runOnUiThread {
+            vm.tick(tea, false)
+            vm.link()
+        }
+        shows("Linked 1 entry")
+        assertEquals(listOf("Tea with Mira", "@mira called"), listOf(text(tea), text(call)))
+    }
+
+    @Test fun anUndoThatFailsCanBeTriedAgain() = runComposeUiTest {
+        open()
+        tick(call)
+        onNodeWithTag("old-names-not-them").performClick()
+        shows("Undo")
+        settings.failSaves = true
+        onNodeWithText("Undo").performClick()
+        shows("That didn't work. Nothing was changed.")
+        settings.failSaves = false
+        onNodeWithText("Undo").performClick()
         shows("Mira called")
     }
 

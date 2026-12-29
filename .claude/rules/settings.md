@@ -14,7 +14,7 @@ paths:
 A radio row per `MoodFaceStyle`, with its five faces drawn in that style. A tap saves at once; a failed save keeps the old style and says so. `rememberMoodFaceStyle` feeds `App`'s theme.
 
 ## Find people in old entries (#48)
-- `core/data`'s `OldNamesRepository.named()` runs `NameFinder` (#38) over every text, off the main thread; `link` reads each text again and writes the handle over the name's first place, one transaction for all ticked entries. It writes `entry_mentions` through the text rebuild, never contact. `undo` leaves an entry whose text is no longer what `link` wrote.
+- `core/data`'s `OldNamesRepository.named()` runs `NameFinder` (#38) over every text, off the main thread; `link` is given what was shown, skips an entry whose text is no longer that, and writes the handle over the name's first place, one transaction for all ticked entries. It writes `entry_mentions` through the text rebuild, never contact. `undo` leaves an entry whose text is no longer what `link` wrote.
 - By person, nothing ticked at first, and no "tick all": one wrong guess would change many entries.
 - "Not <name>" is kept in `OldNamesSettings` (`NotThem`: entry id, its created time and person id; the app's `names/OldNamesStore`, DataStore `old_names`), not in the database and not exported. The row is hidden where that is unbound. The app doesn't know pronouns: never "her" or "him".
 

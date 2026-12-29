@@ -8,11 +8,13 @@ import com.lattice.core.data.repository.OldNamesRepository
 import com.lattice.core.data.settings.NotThem
 import com.lattice.core.data.settings.OldNamesSettings
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
@@ -38,7 +40,7 @@ internal fun openNames(names: OldNamesRepository, settings: OldNamesSettings): F
             val open = named.entries.filter { it.notThem(named.person.id) !in turnedDown }
             if (open.isEmpty()) null else named.copy(entries = open)
         }.sortedByDescending { it.entries.size }
-    }
+    }.flowOn(Dispatchers.Default)
 
 internal fun NameInEntry.notThem(personId: Long) = NotThem(entryId, createdAt, personId)
 
