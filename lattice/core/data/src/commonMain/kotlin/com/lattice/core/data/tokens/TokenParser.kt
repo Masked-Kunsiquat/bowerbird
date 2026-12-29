@@ -46,7 +46,10 @@ object TokenParser {
     }
 
     private const val SIGILS = "@#+~"
-    private const val OPENERS = "([{\"'"
+    internal const val OPENERS = "([{\"'"
+
+    /** Whether a token may start at [at]: at the start of [text], after a space or after an opening bracket or quote. */
+    internal fun canStart(text: String, at: Int): Boolean = at == 0 || text[at - 1].isWhitespace() || text[at - 1] in OPENERS
 
     private fun isNameChar(c: Char) = c.isLetterOrDigit() || c == '_'
 
@@ -80,8 +83,7 @@ object TokenParser {
         var i = 0
         while (i < text.length) {
             val c = text[i]
-            val startOk = i == 0 || text[i - 1].isWhitespace() || text[i - 1] in OPENERS
-            if (c !in SIGILS || !startOk) {
+            if (c !in SIGILS || !canStart(text, i)) {
                 i++
                 continue
             }

@@ -149,6 +149,10 @@
     <string name="ok">OK</string>
     <string name="note">Note</string>
     <string name="editor_token_hint">@person  #tracker(value)  +context  ~place</string>
+    <string name="link_name">Link %1$s?</string>
+    <!-- When two people share the name: the handle tells them apart. -->
+    <string name="link_name_which">Link %1$s (@%2$s)?</string>
+    <string name="link_name_dismiss">Don't link %1$s</string>
     <string name="more_options">More options</string>
     <string name="editor_shows_as">Shows as:</string>
     <string name="form_mood_optional">Mood (optional)</string>

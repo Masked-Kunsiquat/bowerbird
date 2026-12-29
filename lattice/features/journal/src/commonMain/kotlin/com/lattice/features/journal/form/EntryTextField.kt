@@ -27,6 +27,7 @@ import com.lattice.core.ui.components.atWord
 import com.lattice.core.ui.components.peopleMatching
 import com.lattice.core.ui.text.tokenText
 import com.lattice.core.ui.theme.Spacing
+import com.lattice.features.journal.entry.NameLinks
 import com.lattice.features.journal.entry.rememberTokenHighlighting
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.composer_placeholder
@@ -93,6 +94,14 @@ internal fun EntryTextField(state: EntryFormUiState, field: TextFieldState, minL
                 }
             })
         }
+        NameLinks(
+            field,
+            state.everyone,
+            state.textGeneration,
+            visible = state.editable && at == null,
+            fits = { escapedLength(it) <= maxOf(state.textBudget, escapedLength(field.text)) },
+            shown = state.names,
+        )
 
         val shown = remember(state.text, state.names) { renderTokens(state.text, state.names) }
         if (shown.tokens.isNotEmpty()) {

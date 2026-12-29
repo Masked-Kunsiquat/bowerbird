@@ -92,6 +92,74 @@ class ComposerTest {
         }
     }
 
+    @Test fun aNameWrittenOutCanBeLinked() = runComposeUiTest {
+        val box = TextFieldState("Mira's cat and Mira", TextRange(10))
+        setContent {
+            LatticeTheme { Composer(ComposerUiState(text = "x", people = listOf(mira)), box, onFace = {}, onSend = {}, onOpen = {}) }
+        }
+        onNodeWithText("Link Mira Calder?").performClick()
+        runOnIdle {
+            assertEquals("@mira's cat and Mira", box.text.toString())
+            assertEquals(TextRange(11), box.selection)
+        }
+        // Once is enough.
+        onNodeWithText("Link Mira Calder?").assertDoesNotExist()
+    }
+
+    @Test fun aPersonLinkedByAnOldHandleIsNotOffered() = runComposeUiTest {
+        val state = ComposerUiState(text = "x", people = listOf(mira), names = mapOf("mira" to "Mira Calder", "mimi" to "Mira Calder"))
+        setContent { LatticeTheme { Composer(state, TextFieldState("Tea with @mimi. Mira laughed."), onFace = {}, onSend = {}, onOpen = {}) } }
+        onNodeWithText("Link Mira Calder?").assertDoesNotExist()
+    }
+
+    @Test fun aNameAtTheEndGetsASpaceAfterIt() = runComposeUiTest {
+        val box = TextFieldState("Tea with Mira", TextRange(13))
+        setContent {
+            LatticeTheme { Composer(ComposerUiState(text = "x", people = listOf(mira)), box, onFace = {}, onSend = {}, onOpen = {}) }
+        }
+        onNodeWithText("Link Mira Calder?").performClick()
+        runOnIdle {
+            assertEquals("Tea with @mira ", box.text.toString())
+            assertEquals(TextRange(15), box.selection)
+        }
+    }
+
+    @Test fun twoPeopleWithTheNameAreBothOffered() = runComposeUiTest {
+        val box = TextFieldState("Tea with Sam.")
+        val sams = listOf(PersonSummary(2, "Sam Lee", "samlee", lastWith = null), PersonSummary(3, "Sam Ray", "samray", lastWith = null))
+        setContent {
+            LatticeTheme { Composer(ComposerUiState(text = "x", people = sams), box, onFace = {}, onSend = {}, onOpen = {}) }
+        }
+        onNodeWithText("Link Sam Lee (@samlee)?").assertExists()
+        // The button turns both down, so it names neither.
+        onNodeWithContentDescription("Don't link Sam").assertExists()
+        onNodeWithText("Link Sam Ray (@samray)?").performClick()
+        runOnIdle { assertEquals("Tea with @samray.", box.text.toString()) }
+    }
+
+    @Test fun aNameTurnedDownStaysAwayUntilTheNextText() = runComposeUiTest {
+        val box = TextFieldState("Tea with Mira.")
+        var state by mutableStateOf(ComposerUiState(text = "x", people = listOf(mira)))
+        setContent { LatticeTheme { Composer(state, box, onFace = {}, onSend = {}, onOpen = {}) } }
+        onNodeWithContentDescription("Don't link Mira Calder").performClick()
+        runOnIdle { box.edit { append(" Mira laughed.") } }
+        onNodeWithText("Link Mira Calder?").assertDoesNotExist()
+        runOnIdle { assertEquals("Tea with Mira. Mira laughed.", box.text.toString()) }
+        // Nor after another @, or a save that failed.
+        runOnIdle { box.edit { append(" @mi") } }
+        waitForIdle()
+        runOnIdle { box.edit { append("a and") } }
+        state = state.copy(saving = true)
+        waitForIdle()
+        state = state.copy(saving = false)
+        onNodeWithText("Link Mira Calder?").assertDoesNotExist()
+        state = state.copy(generation = 1)
+        onNodeWithText("Link Mira Calder?").assertExists()
+        // Nothing can change under a save.
+        state = state.copy(saving = true)
+        onNodeWithText("Link Mira Calder?").assertDoesNotExist()
+    }
+
     @Test fun theOpenButtonIsDisabledWhileSaving() = runComposeUiTest {
         setContent {
             LatticeTheme {

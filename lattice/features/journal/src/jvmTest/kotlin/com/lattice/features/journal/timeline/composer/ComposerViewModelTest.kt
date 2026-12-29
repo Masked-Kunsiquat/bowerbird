@@ -86,6 +86,11 @@ class ComposerViewModelTest {
             handle.get<String>(key)
         }
 
+    @Test fun theBoxKnowsWhoAHandleIs() {
+        await { people.create("Sam Ito", "sam") }
+        assertEquals("Sam Ito", composer().until { it.names.isNotEmpty() }.names["sam"])
+    }
+
     @Test fun sendSavesAnEntryNow() {
         val c = composer()
         c.setText("  Tea with @sam  ")
