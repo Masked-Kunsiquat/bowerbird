@@ -13,6 +13,10 @@ internal fun isPlainJpeg(bytes: ByteArray): Boolean {
     fun byte(at: Int): Int = if (at in bytes.indices) bytes[at].toInt() and 0xFF else -1
     fun startsWith(at: Int, text: String) = text.indices.all { byte(at + it) == text[it].code }
 
+    /** A color profile starts with its own length and is signed "acsp". Its texts are not looked at: that is what the small limit is for. */
+    fun isProfile(at: Int, size: Int) = size >= PROFILE_HEADER && startsWith(at + 36, "acsp") &&
+        (0..3).fold(0L) { length, i -> (length shl 8) or byte(at + i).toLong() } == size.toLong()
+
     if (byte(0) != 0xFF || byte(1) != START_OF_IMAGE) return false
     var at = 2
     var frames = 0
@@ -31,7 +35,8 @@ internal fun isPlainJpeg(bytes: ByteArray): Boolean {
             // First, without a small picture of its own.
             JFIF -> at == 2 && size == JFIF_SIZE && startsWith(content, "JFIF\u0000") && byte(content + 12) == 0 && byte(content + 13) == 0
 
-            COLOR_PROFILE -> ++profiles == 1 && size <= MAX_PROFILE && startsWith(content, "ICC_PROFILE\u0000\u0001\u0001")
+            COLOR_PROFILE -> ++profiles == 1 && size <= MAX_PROFILE && startsWith(content, "ICC_PROFILE\u0000\u0001\u0001") &&
+                isProfile(content + 14, size - 14)
 
             BASELINE_FRAME -> ++frames == 1 && size == FRAME_SIZE && byte(content) == 8 && byte(content + 5) == 3
 
@@ -97,6 +102,7 @@ private const val HUFFMAN_TABLES = 416
 
 /** Android writes a profile of about 600 bytes. */
 private const val MAX_PROFILE = 1024
+private const val PROFILE_HEADER = 128
 
 /** Everything before the picture's data: the tables take about 600 bytes. */
 private const val MAX_HEADER = 4096

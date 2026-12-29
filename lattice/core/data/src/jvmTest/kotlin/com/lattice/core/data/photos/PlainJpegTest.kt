@@ -40,7 +40,14 @@ class PlainJpegTest {
         return plain.copyOfRange(0, 20) + segment + plain.copyOfRange(20, plain.size)
     }
 
-    private fun profile(size: Int) = "ICC_PROFILE\u0000\u0001\u0001".encodeToByteArray() + ByteArray(size - 14)
+    /** A segment of [size] bytes with a color profile that says it is [length] long. */
+    private fun profile(size: Int, length: Int = size - 14): ByteArray {
+        val body = ByteArray(size - 14)
+        body[2] = (length shr 8).toByte()
+        body[3] = length.toByte()
+        "acsp".encodeToByteArray().copyInto(body, 36)
+        return "ICC_PROFILE\u0000\u0001\u0001".encodeToByteArray() + body
+    }
 
     @Test fun aPlainPictureIsPlainAlsoWithItsColorProfile() {
         assertTrue(isPlainJpeg(plain))
@@ -54,6 +61,8 @@ class PlainJpegTest {
         assertFalse(isPlainJpeg(with(0xED, "Photoshop 3.0\u0000".encodeToByteArray())), "IPTC")
         assertFalse(isPlainJpeg(with(0xE2, "MPF\u0000more".encodeToByteArray())), "a second picture's index")
         assertFalse(isPlainJpeg(with(0xE2, profile(1025))), "a large profile")
+        assertFalse(isPlainJpeg(with(0xE2, "ICC_PROFILE\u0000\u0001\u0001".encodeToByteArray() + ByteArray(300) { 'x'.code.toByte() })), "text as a profile")
+        assertFalse(isPlainJpeg(with(0xE2, profile(600, length = 400))), "more after the profile")
         assertFalse(isPlainJpeg(plain + 0), "a byte after the end")
         assertFalse(isPlainJpeg(plain + plain), "a second picture")
         assertFalse(isPlainJpeg(with(0xDB, byteArrayOf(2) + ByteArray(64) { 1 })), "a table nothing uses")

@@ -20,7 +20,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **Suggestions no longer go missing after you change an entry.** The search could stop without a word.
 - **Suggestions start even when the phone can't say how much text on-device AI takes** (#289). Setting them up used to fail then.
 - **Tapping Back several times quickly no longer leaves an empty screen** (#333). The later taps closed the journal behind it.
-- **Restoring a backup no longer lowers the quality of your photos** (#247). Each restore used to save every photo again, a little worse each time.
+- **Restoring a backup no longer lowers the quality of ordinary photos** (#247). Each restore used to save every photo again, a little worse each time. Ultra HDR photos still are (#370).
 
 ---
 
