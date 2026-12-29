@@ -141,6 +141,22 @@ class PersonOldNamesTest {
         assertEquals(listOf("Tea with Mira", "@mira called"), listOf(text(tea), text(call)))
     }
 
+    /** Edited behind the page: only the other one is linked, and this one comes back as it reads now. */
+    @Test fun anEntryThatWasSkippedStaysOnThePage() = runComposeUiTest {
+        val vm = open()
+        tick(tea)
+        tick(call)
+        shows("Link 2 entries")
+        // On the page's own thread, so it can't show the edit before the tap.
+        runOnUiThread {
+            assertEquals(tea, done { journal.saveEntry(tea, EntryDraft("Cake with Mira", null)) })
+            vm.link()
+        }
+        shows("Linked 1 entry")
+        shows("Cake with Mira")
+        assertEquals("@mira called", text(call))
+    }
+
     @Test fun anUndoThatFailsCanBeTriedAgain() = runComposeUiTest {
         open()
         tick(call)

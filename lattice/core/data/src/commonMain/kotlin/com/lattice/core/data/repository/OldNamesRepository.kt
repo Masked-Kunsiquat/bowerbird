@@ -68,7 +68,7 @@ class OldNamesRepository(
             for (found in finder.unlinked(entry.text, names)) {
                 val line by lazy(LazyThreadSafetyMode.NONE) { sentenceAround(shown.text, shown.rawToShown[found.start], shown.rawToShown[found.end]) }
                 for (person in found.people) {
-                    if (!inThisEntry.add(person.id)) continue
+                    if (!inThisEntry.add(person.id) || entry.text.withLink(found, person) == null) continue
                     byPerson.getOrPut(person.id) { person to mutableListOf() }.second +=
                         NameInEntry(entry.id, entry.createdAt, LocalDate.parse(entry.localDate), entry.text, line.first, line.second)
                 }
@@ -93,9 +93,7 @@ class OldNamesRepository(
                 entries.distinctBy { it.entryId }.mapNotNull { shown ->
                     val entry = dao.getEntry(shown.entryId)?.takeIf { it.text == shown.text } ?: return@mapNotNull null
                     val found = finder.unlinked(entry.text, names).firstOrNull { name -> name.people.any { it.id == personId } } ?: return@mapNotNull null
-                    val after = entry.text.withLink(found, person)
-                    // One token more and none lost: a name that ends in a quote may be what lets the next "#coffee" be one.
-                    if (TokenParser.scan(after).size != TokenParser.scan(entry.text).size + 1) return@mapNotNull null
+                    val after = entry.text.withLink(found, person) ?: return@mapNotNull null
                     write(entry, after)
                     LinkedText(entry.id, entry.text, after)
                 },
@@ -124,7 +122,9 @@ class OldNamesRepository(
     }
 }
 
-private fun String.withLink(name: FoundName, person: PersonSummary) = replaceRange(name.start, name.end, "@${person.handle}")
+/** This text with [person]'s handle over [name]; null if a token would be lost: a name that ends in a quote may be what lets the next "#coffee" be one. */
+private fun String.withLink(name: FoundName, person: PersonSummary): String? = replaceRange(name.start, name.end, "@${person.handle}")
+    .takeIf { TokenParser.scan(it).size == TokenParser.scan(this).size + 1 }
 
 /** How much of a long sentence is shown before and after the name. */
 private const val BEFORE = 80

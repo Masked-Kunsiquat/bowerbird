@@ -118,12 +118,21 @@ class PersonOldNamesViewModel(
     override fun link() = withTicked { ticked ->
         when (val result = names.link(personId, ticked)) {
             is DataResult.Success -> {
-                val count = result.data.texts.size
+                val linked = result.data.texts.mapTo(HashSet()) { it.entryId }
+                val count = linked.size
                 local.update {
                     if (count == 0) {
                         it.copy(ticked = emptySet()).say(uiText(Res.string.old_names_nothing_linked))
                     } else {
-                        it.finished(uiPlural(Res.plurals.old_names_linked, count, count), Done.Linked(ticked.toSet(), result.data))
+                        it.finished(
+                            uiPlural(Res.plurals.old_names_linked, count, count),
+                            Done.Linked(
+                                ticked.filterTo(HashSet()) { e ->
+                                    e.entryId in linked
+                                },
+                                result.data,
+                            ),
+                        )
                     }
                 }
             }

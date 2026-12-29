@@ -133,9 +133,10 @@ class OldNamesRepositoryTest {
     }
 
     /** The quote that lets "#coffee" be a tracker is part of this name: linking would lose it. */
-    @Test fun aLinkThatWouldBreakTheTokenAfterItIsNotMade() = runTest {
+    @Test fun aLinkThatWouldBreakTheTokenAfterItIsNeitherOfferedNorMade() = runTest {
         val odd = ok(f.people.create("Zed'", "zed"))
         val id = entry("Saw Zed'#coffee(2)")
+        assertEquals(emptyMap(), listed())
         assertEquals(LinkedNames(emptyList()), ok(link(odd, id)))
         assertEquals(1, f.journal.item(id).first()!!.trackers.size)
     }
