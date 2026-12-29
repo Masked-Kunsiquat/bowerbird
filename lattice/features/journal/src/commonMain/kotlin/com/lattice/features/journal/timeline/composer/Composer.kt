@@ -88,6 +88,7 @@ internal fun Composer(
                 state.generation,
                 visible = !state.locked && at == null,
                 fits = { composerTextCut(it) == it.length },
+                shown = state.names,
             )
             MoodFaces(selected = state.face, onSelect = onFace, colored = true, enabled = !state.locked)
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.tight)) {

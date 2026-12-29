@@ -106,6 +106,12 @@ class ComposerTest {
         onNodeWithText("Link Mira Calder?").assertDoesNotExist()
     }
 
+    @Test fun aPersonLinkedByAnOldHandleIsNotOffered() = runComposeUiTest {
+        val state = ComposerUiState(text = "x", people = listOf(mira), names = mapOf("mira" to "Mira Calder", "mimi" to "Mira Calder"))
+        setContent { LatticeTheme { Composer(state, TextFieldState("Tea with @mimi. Mira laughed."), onFace = {}, onSend = {}, onOpen = {}) } }
+        onNodeWithText("Link Mira Calder?").assertDoesNotExist()
+    }
+
     @Test fun aNameAtTheEndGetsASpaceAfterIt() = runComposeUiTest {
         val box = TextFieldState("Tea with Mira", TextRange(13))
         setContent {

@@ -43,9 +43,10 @@ class NameFinder(people: List<PersonSummary>) {
                 nextToken++
                 continue
             }
-            // Only where an @handle would count as one, and never over a token.
+            // Only where an @handle would count as one, never over a token, and not in "O'Mira", whose mark opens no quote.
             val room = token?.start ?: text.length
-            val candidates = if (TokenParser.canStart(text, at)) byFirstLetter[text[at]] else null
+            val afterApostrophe = at > 1 && text[at - 1] == '\'' && text[at - 2].isLetterOrDigit()
+            val candidates = if (TokenParser.canStart(text, at) && !afterApostrophe) byFirstLetter[text[at]] else null
             val name = candidates?.firstOrNull { at + it.length <= room && isWordAt(text, at, it) }
             if (name == null) {
                 at++
@@ -97,10 +98,8 @@ private fun isWordAt(text: String, at: Int, name: String): Boolean {
     }
 }
 
-private val MONTHS = setOf("April", "May", "June", "August")
-private val DAYS = MONTHS +
-    setOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday") +
-    setOf("January", "February", "March", "July", "September", "October", "November", "December")
+private val MONTHS = setOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+private val DAYS = MONTHS + setOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 private val ALSO_WORDS = MONTHS +
     setOf("Will", "Mark", "Grace", "Hope", "Faith", "Joy", "Rose", "Art", "Bill", "Rich") +
     setOf("Pat", "Sue", "Drew", "Chase", "Skip", "Miles", "Dawn", "Summer", "Autumn") +

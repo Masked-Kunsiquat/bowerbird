@@ -46,27 +46,23 @@ internal fun NameLinks(
     val finder = remember(people) { NameFinder(people) }
     if (!visible) return
     val text = field.text.toString()
-    val found = remember(text, finder, shown, turnedDown) {
+    val offer = remember(text, finder, shown, turnedDown) {
         finder.unlinked(text, shown).firstNotNullOfOrNull { name ->
-            val left = name.people.filter { it.id !in turnedDown && fits(text.withLink(name, it)) }
-            if (left.isEmpty()) null else name.copy(people = left)
+            name.people.filter { it.id !in turnedDown }.takeIf { it.isNotEmpty() }?.let { name.copy(people = it) }
         }
     } ?: return
+    // Only this one name is tried against the budget: trying each in a long text would copy it every time.
+    val fitting = offer.people.filter { fits(text.withLink(offer, it)) }
+    if (fitting.isEmpty()) return
+    val found = offer.copy(people = fitting)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             for (person in found.people) {
                 // The text this offer was made for: after a keystroke in between, the tap does nothing and the offer is made anew.
-                TextButton(onClick = { if (field.text.toString() == text) field.link(found, person) }) {
+                TextButton(onClick = { if (field.text.toString() == text && fits(text.withLink(found, person))) field.link(found, person) }) {
                     val name = person.displayName
-                    Text(
-                        if (found.people.size ==
-                            1
-                        ) {
-                            stringResource(Res.string.link_name, name)
-                        } else {
-                            stringResource(Res.string.link_name_which, name, person.handle)
-                        },
-                    )
+                    val several = found.people.size > 1
+                    Text(if (several) stringResource(Res.string.link_name_which, name, person.handle) else stringResource(Res.string.link_name, name))
                 }
             }
         }

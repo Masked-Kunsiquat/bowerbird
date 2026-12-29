@@ -20,7 +20,7 @@ class NamesInTextTest {
     }
 
     @Test fun partOfAnotherWordIsNoName() {
-        listOf("Miranda called", "mira called", "Mira-Lee called", "see Mira.com", "x@Mira.com", "/Mira/", "Mira_x", "#Mira")
+        listOf("Miranda called", "mira called", "Mira-Lee called", "see Mira.com", "x@Mira.com", "/Mira/", "Mira_x", "#Mira", "O'Mira called")
             .forEach { assertEquals(emptyList(), find(it), it) }
     }
 
@@ -78,6 +78,9 @@ class NamesInTextTest {
         assertEquals(emptyList(), find("- Will call", person("Will", "will")))
         assertEquals(listOf("Will" to listOf("will2")), find("Will's birthday is near", person("Will", "will2")))
         assertEquals(emptyList(), find("Arriving 15 June.", person("June Kim", "june")))
+        val january = person("January Jones", "january")
+        assertEquals(emptyList(), find("Back in January.", january))
+        assertEquals(listOf("January" to listOf("january")), find("Lunch with January.", january))
     }
 
     @Test fun aCapitalAfterTheNameIsNotAlwaysALastName() {

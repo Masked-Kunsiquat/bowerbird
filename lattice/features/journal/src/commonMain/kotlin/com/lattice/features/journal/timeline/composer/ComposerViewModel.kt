@@ -54,6 +54,8 @@ data class ComposerUiState(
     val newestSaved: Long? = null,
     val generation: Int = 0,
     val people: List<PersonSummary> = emptyList(),
+    /** Handle to shown name, old handles too: whom the text links already. */
+    val names: Map<String, String> = emptyMap(),
 ) {
     /** Saving, checking a restored save, or asking about new people: the box, faces and buttons are off. */
     val locked: Boolean get() = saving || settling || peoplePrompt.pending.isNotEmpty()
@@ -126,6 +128,11 @@ class ComposerViewModel(
             people.people()
                 .catch { e -> if (e is CancellationException) throw e else log.e { "people list unreadable (no suggestions): ${e::class.simpleName}" } }
                 .collect { list -> _state.update { it.copy(people = list) } }
+        }
+        viewModelScope.launch {
+            journal.handleNames()
+                .catch { e -> if (e is CancellationException) throw e else log.e { "handle names unreadable: ${e::class.simpleName}" } }
+                .collect { names -> _state.update { it.copy(names = names) } }
         }
         settler.restore()
     }
