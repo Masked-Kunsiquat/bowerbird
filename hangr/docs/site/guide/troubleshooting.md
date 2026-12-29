@@ -1,7 +1,7 @@
 # Troubleshooting
 
 **I can't save a piece.**
-It needs a name. If you chose a category, choose a subcategory too: without one you see "A database error occurred." If you typed a brand, it has to be in your list: tap the gear beside the field to add it, then choose it.
+It needs a name. If you chose a category, choose a subcategory too. If you typed a brand, it has to be in your list: tap the gear beside the field to add it, then choose it.
 
 **Suggestions say nothing matches.**
 Hangr needs at least a top and a bottom, or a dress. Check that enough of your clothes are marked clean, and try another occasion.

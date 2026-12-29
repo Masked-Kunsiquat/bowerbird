@@ -24,6 +24,7 @@ import com.closet.core.ui.preferences.PreferencesRepository
 import com.closet.core.ui.theme.ClosetAccent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -104,6 +106,9 @@ private data class ColorRedetectState(
 
 private data class StorageState(val usedBytes: Long, val compressionWorkStatus: WorkStatus?)
 
+/** What it takes to ask a company for its models. Only the OpenAI-compatible one has an address to choose. */
+private data class ModelAccess(val key: String, val baseUrl: String = "")
+
 /**
  * ViewModel for the Settings screen.
  */
@@ -127,6 +132,7 @@ class SettingsViewModel(
     // ── Private mutable state ─────────────────────────────────────────────────
 
     private val _nanoStatus = MutableStateFlow<NanoStatus>(NanoStatus.Idle)
+    private val aiPageShown = MutableStateFlow(false)
     private val _openAiModels = MutableStateFlow<List<String>>(emptyList())
     private val _openAiModelsLoading = MutableStateFlow(false)
     private val _anthropicModels = MutableStateFlow<List<String>>(emptyList())
@@ -299,75 +305,24 @@ class SettingsViewModel(
                 }
         }
 
-        // Fetch OpenAI models when key, base URL, or AI-enabled changes.
-        viewModelScope.launch {
-            combine(
-                aiPreferencesRepository.getOpenAiApiKey(),
-                aiPreferencesRepository.getOpenAiBaseUrl(),
-                aiPreferencesRepository.getAiEnabled(),
-            ) { key, url, enabled -> Triple(key, url, enabled) }
-                .debounce(800)
-                .collectLatest { (key, url, enabled) ->
-                    if (!enabled || key.isBlank()) {
-                        _openAiModels.value = emptyList()
-                        return@collectLatest
-                    }
-                    _openAiModelsLoading.value = true
-                    try {
-                        modelDiscovery.fetchOpenAiModels(key, url)
-                            .onSuccess { _openAiModels.value = it }
-                            .onFailure { _openAiModels.value = emptyList() }
-                    } finally {
-                        _openAiModelsLoading.value = false
-                    }
-                }
-        }
-
-        // Fetch Anthropic models when key or AI-enabled changes.
-        viewModelScope.launch {
-            combine(
-                aiPreferencesRepository.getAnthropicApiKey(),
-                aiPreferencesRepository.getAiEnabled(),
-            ) { key, enabled -> key to enabled }
-                .debounce(800)
-                .collectLatest { (key, enabled) ->
-                    if (!enabled || key.isBlank()) {
-                        _anthropicModels.value = emptyList()
-                        return@collectLatest
-                    }
-                    _anthropicModelsLoading.value = true
-                    try {
-                        modelDiscovery.fetchAnthropicModels(key)
-                            .onSuccess { _anthropicModels.value = it }
-                            .onFailure { _anthropicModels.value = emptyList() }
-                    } finally {
-                        _anthropicModelsLoading.value = false
-                    }
-                }
-        }
-
-        // Fetch Gemini models when key or AI-enabled changes.
-        viewModelScope.launch {
-            combine(
-                aiPreferencesRepository.getGeminiApiKey(),
-                aiPreferencesRepository.getAiEnabled(),
-            ) { key, enabled -> key to enabled }
-                .debounce(800)
-                .collectLatest { (key, enabled) ->
-                    if (!enabled || key.isBlank()) {
-                        _geminiModels.value = emptyList()
-                        return@collectLatest
-                    }
-                    _geminiModelsLoading.value = true
-                    try {
-                        modelDiscovery.fetchGeminiModels(key)
-                            .onSuccess { _geminiModels.value = it }
-                            .onFailure { _geminiModels.value = emptyList() }
-                    } finally {
-                        _geminiModelsLoading.value = false
-                    }
-                }
-        }
+        followModels(
+            provider = AiProvider.OpenAi,
+            access = combine(aiPreferencesRepository.getOpenAiApiKey(), aiPreferencesRepository.getOpenAiBaseUrl(), ::ModelAccess),
+            models = _openAiModels,
+            loading = _openAiModelsLoading,
+        ) { modelDiscovery.fetchOpenAiModels(it.key, it.baseUrl) }
+        followModels(
+            provider = AiProvider.Anthropic,
+            access = aiPreferencesRepository.getAnthropicApiKey().map { ModelAccess(it) },
+            models = _anthropicModels,
+            loading = _anthropicModelsLoading,
+        ) { modelDiscovery.fetchAnthropicModels(it.key) }
+        followModels(
+            provider = AiProvider.Gemini,
+            access = aiPreferencesRepository.getGeminiApiKey().map { ModelAccess(it) },
+            models = _geminiModels,
+            loading = _geminiModelsLoading,
+        ) { modelDiscovery.fetchGeminiModels(it.key) }
 
         // Refresh in-memory index size when a rebuild completes.
         viewModelScope.launch {
@@ -392,6 +347,48 @@ class SettingsViewModel(
                     _storageUsedBytes.value = imageStorageStats.usedBytes()
                 }
             }
+        }
+    }
+
+    /** The AI page is on screen: only there is the list of models needed. */
+    fun onAiPageShown() {
+        aiPageShown.value = true
+    }
+
+    /**
+     * Keeps [models] at what [provider] offers. Asking sends the user's key to that company, so it
+     * happens only on the AI page, with AI features on, for the provider the user chose.
+     */
+    private fun followModels(
+        provider: AiProvider,
+        access: Flow<ModelAccess>,
+        models: MutableStateFlow<List<String>>,
+        loading: MutableStateFlow<Boolean>,
+        fetch: suspend (ModelAccess) -> Result<List<String>>,
+    ) {
+        viewModelScope.launch {
+            combine(
+                access,
+                aiPreferencesRepository.getAiEnabled(),
+                aiPreferencesRepository.getSelectedProvider(),
+                aiPageShown,
+            ) { saved, enabled, chosen, shown ->
+                saved.takeIf { shown && enabled && chosen == provider && it.key.isNotBlank() }
+            }
+                .distinctUntilChanged()
+                .debounce(800)
+                .collectLatest { usable ->
+                    if (usable == null) {
+                        models.value = emptyList()
+                        return@collectLatest
+                    }
+                    loading.value = true
+                    try {
+                        models.value = fetch(usable).getOrDefault(emptyList())
+                    } finally {
+                        loading.value = false
+                    }
+                }
         }
     }
 

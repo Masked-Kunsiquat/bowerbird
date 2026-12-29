@@ -59,6 +59,7 @@ class SettingsViewModelTest {
     private val captioner = mockk<BatchCaptioner>(relaxed = true)
     private val nanoInitializer = mockk<NanoInitializer>()
     private val prefs = mockk<PreferencesRepository>()
+    private val modelDiscovery = mockk<ModelDiscoveryRepository>()
     private val colorRedetect = mockk<ColorRedetectScheduler>(relaxed = true)
     private val colorRedetectStatus = MutableStateFlow<WorkStatus?>(null)
     private val lastHandledColorRedetectId = MutableStateFlow<String?>(null)
@@ -79,6 +80,9 @@ class SettingsViewModelTest {
         every { captioner.result } returns captionResult
         every { nanoInitializer.initNanoFlow() } returns flowOf()
         coEvery { imageStats.usedBytes() } returns 2048L
+        coEvery { modelDiscovery.fetchOpenAiModels(any(), any()) } returns Result.success(listOf("openai-model"))
+        coEvery { modelDiscovery.fetchAnthropicModels(any()) } returns Result.success(listOf("anthropic-model"))
+        coEvery { modelDiscovery.fetchGeminiModels(any()) } returns Result.success(listOf("gemini-model"))
         every { colorRedetect.isSupported } returns true
         every { colorRedetect.workStatus } returns colorRedetectStatus
         every { prefs.lastHandledColorRedetectId } returns lastHandledColorRedetectId
@@ -126,7 +130,7 @@ class SettingsViewModelTest {
             aiPreferencesRepository = aiPrefs,
             weatherPreferencesRepository = weather,
             clothingDao = dao,
-            modelDiscovery = mockk<ModelDiscoveryRepository>(relaxed = true),
+            modelDiscovery = modelDiscovery,
             nanoInitializer = nanoInitializer,
             embeddingScheduler = embeddingScheduler,
             embeddingIndex = embeddingIndex,
@@ -215,6 +219,63 @@ class SettingsViewModelTest {
         val vm = started(buildViewModel())
         coVerify { aiPrefs.setNanoAvailability(any()) }
         assertEquals(NanoStatus.Ready, vm.uiState.value.nanoStatus)
+    }
+
+    /** AI on, a key saved for every company, and [provider] chosen. */
+    private fun saveEveryKey(provider: MutableStateFlow<AiProvider>) {
+        every { aiPrefs.getAiEnabled() } returns flowOf(true)
+        every { aiPrefs.getSelectedProvider() } returns provider
+        every { aiPrefs.getOpenAiApiKey() } returns flowOf("openai-key")
+        every { aiPrefs.getOpenAiBaseUrl() } returns flowOf("https://example.com")
+        every { aiPrefs.getAnthropicApiKey() } returns flowOf("anthropic-key")
+        every { aiPrefs.getGeminiApiKey() } returns flowOf("gemini-key")
+    }
+
+    private fun verifyKeysSent(openAi: Int = 0, anthropic: Int = 0, gemini: Int = 0) {
+        coVerify(exactly = openAi) { modelDiscovery.fetchOpenAiModels("openai-key", "https://example.com") }
+        coVerify(exactly = anthropic) { modelDiscovery.fetchAnthropicModels("anthropic-key") }
+        coVerify(exactly = gemini) { modelDiscovery.fetchGeminiModels("gemini-key") }
+    }
+
+    @Test fun `opening Settings sends no key`() = runTest(dispatcher) {
+        saveEveryKey(MutableStateFlow(AiProvider.Gemini))
+        started(buildViewModel())
+        verifyKeysSent()
+    }
+
+    @Test fun `the AI page sends only the chosen company's key`() = runTest(dispatcher) {
+        val provider = MutableStateFlow(AiProvider.Anthropic)
+        saveEveryKey(provider)
+        val vm = started(buildViewModel())
+        vm.onAiPageShown()
+        advanceUntilIdle()
+        verifyKeysSent(anthropic = 1)
+        assertEquals(listOf("anthropic-model"), vm.uiState.value.anthropicModels)
+
+        provider.value = AiProvider.OpenAi
+        advanceUntilIdle()
+        verifyKeysSent(anthropic = 1, openAi = 1)
+
+        provider.value = AiProvider.Gemini
+        advanceUntilIdle()
+        verifyKeysSent(anthropic = 1, openAi = 1, gemini = 1)
+    }
+
+    @Test fun `with On-device chosen the AI page sends no key`() = runTest(dispatcher) {
+        saveEveryKey(MutableStateFlow(AiProvider.Nano))
+        val vm = started(buildViewModel())
+        vm.onAiPageShown()
+        advanceUntilIdle()
+        verifyKeysSent()
+    }
+
+    @Test fun `with AI features off the AI page sends no key`() = runTest(dispatcher) {
+        saveEveryKey(MutableStateFlow(AiProvider.Gemini))
+        every { aiPrefs.getAiEnabled() } returns flowOf(false)
+        val vm = started(buildViewModel())
+        vm.onAiPageShown()
+        advanceUntilIdle()
+        verifyKeysSent()
     }
 
     @Test fun `caption result hand-off`() = runTest(dispatcher) {

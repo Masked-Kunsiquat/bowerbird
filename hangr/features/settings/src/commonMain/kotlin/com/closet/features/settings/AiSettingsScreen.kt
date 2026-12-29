@@ -174,6 +174,8 @@ fun AiSettingsScreen(
     var nanoNotSupportedDismissed by remember { mutableStateOf(false) }
     var lastHandledCompressionId by rememberSaveable { mutableStateOf<String?>(null) }
 
+    LaunchedEffect(viewModel) { viewModel.onAiPageShown() }
+
     LaunchedEffect(uiState.batchSegWorkStatus?.id, uiState.batchSegWorkStatus?.state) {
         val info = uiState.batchSegWorkStatus ?: return@LaunchedEffect
         if (info.state == WorkState.SUCCEEDED && info.id != uiState.lastHandledBatchId) {

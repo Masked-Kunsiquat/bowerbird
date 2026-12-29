@@ -7,6 +7,7 @@ import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.features.wardrobe.resources.Res
 import org.jetbrains.compose.resources.StringResource
 import com.closet.features.wardrobe.resources.wardrobe_price_error
+import com.closet.features.wardrobe.resources.wardrobe_subcategory_error
 import com.closet.features.wardrobe.resources.wardrobe_model_download_error
 import com.closet.features.wardrobe.resources.wardrobe_segmentation_error
 import androidx.lifecycle.SavedStateHandle
@@ -82,6 +83,8 @@ data class ClothingFormUiState(
     val allColors: List<ColorEntity> = emptyList(),
     val isNameError: Boolean = false,
     val isPriceError: Boolean = false,
+    /** A category was chosen without its subcategory, and saving was tried. */
+    val isSubcategoryError: Boolean = false,
     val isSaving: Boolean = false,
     val isLoading: Boolean = false,
     val errorMessage: StringResource? = null,
@@ -149,6 +152,7 @@ private data class FormState(
     val preSegmentationColors: ColorSelection? = null,
     val isNameError: Boolean = false,
     val isPriceError: Boolean = false,
+    val isSubcategoryError: Boolean = false,
     val isSaving: Boolean = false,
     val isLoading: Boolean = false,
     /** True when the edit load failed; the form never saves, since it would overwrite the item with partial data. */
@@ -327,6 +331,7 @@ class ClothingFormViewModel(
             selectedColors = form.selectedColors,
             isNameError = form.isNameError,
             isPriceError = form.isPriceError,
+            isSubcategoryError = form.isSubcategoryError,
             isSaving = form.isSaving,
             isLoading = form.isLoading,
             errorMessage = form.errorMessage,
@@ -530,16 +535,18 @@ class ClothingFormViewModel(
 
     fun onCategorySelected(category: CategoryEntity?) {
         sizeSystemUserOverridden = false
-        _form.update { it.copy(category = category, subcategory = null) }
+        _form.update { it.copy(category = category, subcategory = null, isSubcategoryError = false) }
     }
 
     fun onSubcategorySelected(subcategory: SubcategoryEntity?) {
         if (!sizeSystemUserOverridden) {
             val targetName = defaultSizeSystemName(subcategory?.name)
             val systemId = sizeSystems.value.find { it.name == targetName }?.id
-            _form.update { it.copy(subcategory = subcategory, selectedSizeSystemId = systemId, selectedSizeValueId = null) }
+            _form.update { it.copy(
+                    subcategory = subcategory, selectedSizeSystemId = systemId, selectedSizeValueId = null, isSubcategoryError = false,
+                ) }
         } else {
-            _form.update { it.copy(subcategory = subcategory) }
+            _form.update { it.copy(subcategory = subcategory, isSubcategoryError = false) }
         }
     }
 
@@ -907,6 +914,11 @@ class ClothingFormViewModel(
         if (price == null && state.price.isNotBlank()) {
             // Said in a message too: the field may be scrolled out of view.
             _form.update { it.copy(isPriceError = true, errorMessage = Res.string.wardrobe_price_error) }
+            return
+        }
+        // The database takes a category and a subcategory together, or neither.
+        if (state.category != null && state.subcategory == null) {
+            _form.update { it.copy(isSubcategoryError = true, errorMessage = Res.string.wardrobe_subcategory_error) }
             return
         }
 
