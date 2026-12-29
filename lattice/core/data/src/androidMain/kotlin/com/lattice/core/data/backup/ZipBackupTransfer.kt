@@ -395,7 +395,7 @@ class ZipBackupTransfer(
 
     private fun process(source: ByteArray) =
         try {
-            processor.process(source)
+            processor.processRestored(source)
         } catch (e: OutOfMemoryError) {
             null
         } catch (e: Exception) {

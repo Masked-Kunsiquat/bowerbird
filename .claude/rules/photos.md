@@ -17,6 +17,7 @@ paths:
 - Every file is AES-256-GCM over the whole file: `[1 byte version = 1][12-byte IV][ciphertext+tag]`, AAD = the file's own name (`PhotoCipher`, `PhotoFiles`).
 - The key is 32 random bytes wrapped by the Keystore AES-GCM alias `lattice_photo_wrap`, in `noBackupFilesDir/photo.key` (`PhotoKeyStore`). Never log it, a file name or photo bytes.
 - `BitmapPhotoProcessor` applies EXIF orientation, limits the longest edge to 2048 px (never enlarges), re-encodes JPEG at quality 85 without metadata and makes the thumbnail. It refuses a source over 50 MB or one that does not decode, and takes its sample size from a bounds-only pass.
+- `processRestored` does the same for a photo from a backup, but keeps the bytes of one that `isPlainJpeg` accepts (#247). That check reads only the file's structure and refuses every part it doesn't know, because anyone may have edited the backup: never loosen it to let metadata through.
 
 ## Which files are in use
 - `PhotoDao.allFileNames` (both tables) is the one answer. Deleting, the sweep, import and start-up recovery all ask it, so none of them can delete a person's photo.

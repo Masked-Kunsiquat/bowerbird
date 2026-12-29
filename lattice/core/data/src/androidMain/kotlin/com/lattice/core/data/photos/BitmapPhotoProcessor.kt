@@ -32,6 +32,13 @@ class BitmapPhotoProcessor : PhotoProcessor {
         null
     }
 
+    /** Encoding again would lose a little each time (#247), so a picture that [isPlainJpeg] says is ours already is only decoded for its thumbnail. */
+    override fun processRestored(source: ByteArray): ProcessedPhoto? = try {
+        decodeAndEncode(source, keepPlain = true)
+    } catch (e: Exception) {
+        null
+    }
+
     /**
      * The upright photo as [process] makes it (the same orientation code, so a [SquareCrop]'s
      * fractions mean the same photo), at most [FULL_EDGE] px, as JPEG bytes.
@@ -108,7 +115,8 @@ class BitmapPhotoProcessor : PhotoProcessor {
         }
     }
 
-    private fun decodeAndEncode(source: ByteArray): ProcessedPhoto? {
+    /** [keepPlain]: a plain JPEG that needs no shrinking keeps its bytes. */
+    private fun decodeAndEncode(source: ByteArray, keepPlain: Boolean = false): ProcessedPhoto? {
         if (source.isEmpty()) return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(source, 0, source.size, bounds)
@@ -131,7 +139,8 @@ class BitmapPhotoProcessor : PhotoProcessor {
             val oriented = next(flat, orient(flat, orientation(source)))
             val full = next(oriented, scaleToEdge(oriented, FULL_EDGE))
             val thumb = scaleToEdge(full, THUMB_EDGE).also { made += it }
-            return ProcessedPhoto(encode(full), encode(thumb), full.width, full.height)
+            val keep = keepPlain && full === decoded && isPlainJpeg(source)
+            return ProcessedPhoto(if (keep) source else encode(full), encode(thumb), full.width, full.height)
         } finally {
             made.forEach { if (!it.isRecycled) it.recycle() }
         }
