@@ -10,7 +10,7 @@ A backup is one `.hangr` file with your clothes, photos, outfits, journal and se
 !!! warning
     The file isn't encrypted. Anyone who has it can see your clothes, photos and journal. Keep it somewhere only you can open.
 
-API keys aren't in it. **Backups made with 0.11.0 or older can hold your Google weather key,** if you entered one. Don't share those.
+Your API keys and the location of your last forecast aren't in it. **Backups made with 0.11.0 or older can hold that location and your Google weather key.** Don't share those.
 
 ## Restore a backup
 
@@ -20,7 +20,7 @@ Restoring replaces **everything** in Hangr with what's in the file.
 2. Tap **Restore from backup**, choose the file, and confirm.
 3. Tap **Restart now**.
 
-Hangr checks the file first. If something is wrong with it, nothing changes. If the phone turns off halfway, Hangr finishes the restore the next time you open it.
+Hangr checks the file first. If something is wrong with it, or the phone turns off during the check, nothing changes. If the phone turns off after that, while your data is being replaced, Hangr finishes the next time you open it.
 
 API keys already on this phone stay. On a new phone, enter them again.
 

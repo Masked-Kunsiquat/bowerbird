@@ -15,10 +15,10 @@ A piece tagged "All Season" shows up when you filter by "All Season", not by a s
 
 ## Add or edit a piece
 
-Tap **+** to add one. To edit, open the piece and tap the pencil. Only the name is required.
+Tap **+** to add one. To edit, open the piece and tap the pencil. Only the name is required, but a category needs a subcategory too.
 
 - **Brand:** choose from your list. To add a new one, tap the gear beside the field first. Hangr can't save a piece while the brand field holds a name that isn't in your list.
-- **Colors:** filled in from the photo. Once you tap a color yourself, Hangr leaves your choice alone.
+- **Colors:** filled in from the photo. Once you tap a color yourself, Hangr leaves your choice alone until you pick a new photo.
 - **Warmth** and **Rain-ready:** Hangr works these out. Change them if a piece is warmer or more waterproof than Hangr thinks.
 - **Purchase price:** needed for cost per wear and for the value of your wardrobe.
 
@@ -59,7 +59,7 @@ The last two are only in the full version, and only show with **AI features** on
 
 ## Clothes you no longer have
 
-Tap the status under the name and choose **Sold**, **Donated** or **Lost**. The piece leaves your closet, your stats and your suggestions, and its history stays.
+Tap the status beside the name and choose **Sold**, **Donated** or **Lost**. The piece leaves your closet, your stats and your suggestions, and its history stays.
 
 **Delete** removes the piece and its photo for good, also from saved outfits.
 

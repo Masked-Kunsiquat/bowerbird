@@ -18,4 +18,4 @@ All time
 
 The chips at the top set the period: all time, 30 days, 90 days or this year. It applies to what you wore. The number of items, their value, Never Worn, Clean vs Dirty and the breakdowns of your wardrobe are the same for every period.
 
-Cost per wear needs a price and at least one wear. Wear numbers show up once you've logged a saved outfit.
+Cost per wear needs a price and at least one wear. Most Worn, Cost Per Wear and Wear by Category show up once you've logged a saved outfit in the period you chose. Single pieces, and suggestions you wore without saving, don't open them yet.

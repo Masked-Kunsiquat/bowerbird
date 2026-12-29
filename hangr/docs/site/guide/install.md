@@ -13,6 +13,7 @@ Each [release](https://github.com/Masked-Kunsiquat/lattice/releases?q=hangr-v&ex
 | Weather and cloud AI, if you turn them on | Yes | Yes |
 | Instant answers about your wardrobe | Yes | No |
 | Remove photo backgrounds | Yes | No |
+| Photo descriptions for the assistant's AI | Yes | No |
 | On-device AI (Gemini Nano), on phones that have it | Yes | No |
 | Google's ML Kit and Play services libraries | Yes | No |
 

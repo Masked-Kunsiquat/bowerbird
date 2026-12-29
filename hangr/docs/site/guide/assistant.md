@@ -15,7 +15,7 @@ An outfit for 40 °F and rain, without AI
 - "Show me a work outfit"
 - "Outfit for 40 degrees and rainy"
 
-The outfit comes from Hangr's own [suggestions](suggestions.md). **Wear today** puts it in your journal, **Save** opens it as a new outfit, so you can change it first, and **Alternatives** takes you to more.
+The outfit comes from Hangr's own [suggestions](suggestions.md). If it's for today, **Wear today** puts it in your journal. **Save** opens it as a new outfit, so you can change it first, and **Alternatives** takes you to more.
 
 **About your wardrobe,** in the full version:
 

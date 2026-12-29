@@ -1,7 +1,7 @@
 # Troubleshooting
 
 **I can't save a piece.**
-It needs a name. If you typed a brand, it has to be in your list: tap the gear beside the field to add it, then choose it.
+It needs a name. If you chose a category, choose a subcategory too: without one you see "A database error occurred." If you typed a brand, it has to be in your list: tap the gear beside the field to add it, then choose it.
 
 **Suggestions say nothing matches.**
 Hangr needs at least a top and a bottom, or a dress. Check that enough of your clothes are marked clean, and try another occasion.
@@ -22,7 +22,7 @@ Your phone doesn't have Gemini Nano, or you have the `foss` version. You can cho
 It's only in the full version.
 
 **Stats show no wears.**
-Log a saved outfit once. Single pieces alone don't open that part of Stats yet.
+Log a saved outfit in the period you chose. Single pieces, and suggestions you wore without saving, don't open that part of Stats yet.
 
 **Something else?**
 [Open an issue](https://github.com/Masked-Kunsiquat/lattice/issues). Don't attach a backup: it holds your photos and journal.
