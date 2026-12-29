@@ -141,7 +141,19 @@ class BitmapPhotoProcessorTest {
         val restored = assertNotNull(processor.processRestored(tagged))
         assertNull(ExifInterface(ByteArrayInputStream(restored.full)).getAttribute(ExifInterface.TAG_GPS_LATITUDE))
         assertEquals(2048 to 1536, size(assertNotNull(processor.processRestored(jpeg(4000, 3000))).full))
+        // Exactly twice the limit: sampling alone brings it to 2048, with nothing left to scale.
+        val double = assertNotNull(processor.processRestored(jpeg(4096, 3072)))
+        assertEquals(2048 to 1536, size(double.full))
+        assertEquals(2048 to 1536, double.width to double.height)
         assertNull(processor.processRestored(Random(1).nextBytes(5000)))
+    }
+
+    /** Text before the end mark still decodes; what is far larger than its pixels is encoded again, which drops it. */
+    @Test
+    fun aRestoredPhotoStuffedWithOtherBytesIsEncodedAgain() {
+        val plain = assertNotNull(processor.process(jpeg(400, 200))).full
+        val stuffed = plain.copyOf(plain.size - 2) + ByteArray(200_000) { 'x'.code.toByte() } + plain.copyOfRange(plain.size - 2, plain.size)
+        assertTrue(assertNotNull(processor.processRestored(stuffed)).full.size < 20_000)
     }
 
     @Test

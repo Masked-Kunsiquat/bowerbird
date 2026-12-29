@@ -139,7 +139,10 @@ class BitmapPhotoProcessor : PhotoProcessor {
             val oriented = next(flat, orient(flat, orientation(source)))
             val full = next(oriented, scaleToEdge(oriented, FULL_EDGE))
             val thumb = scaleToEdge(full, THUMB_EDGE).also { made += it }
-            val keep = keepPlain && full === decoded && isPlainJpeg(source)
+            // Sampled down while decoding, [decoded] is not the size of the picture in [source]. And a picture this large in
+            // bytes for its pixels is none of ours: something else is in it.
+            val keep = keepPlain && options.inSampleSize == 1 && full === decoded &&
+                source.size <= (full.width + 16L) * (full.height + 16) + MAX_EXTRA_BYTES && isPlainJpeg(source)
             return ProcessedPhoto(if (keep) source else encode(full), encode(thumb), full.width, full.height)
         } finally {
             made.forEach { if (!it.isRecycled) it.recycle() }
@@ -217,6 +220,9 @@ class BitmapPhotoProcessor : PhotoProcessor {
         const val FULL_EDGE = 2048
         const val THUMB_EDGE = 256
         const val JPEG_QUALITY = 85
+
+        /** Room for a JPEG's header, above a byte for each pixel. */
+        private const val MAX_EXTRA_BYTES = 4096
 
         /** The longest edge of a person's photo. */
         const val SQUARE_EDGE = 1024

@@ -56,7 +56,12 @@ class PlainJpegTest {
         assertFalse(isPlainJpeg(with(0xE2, profile(1025))), "a large profile")
         assertFalse(isPlainJpeg(plain + 0), "a byte after the end")
         assertFalse(isPlainJpeg(plain + plain), "a second picture")
-        assertFalse(isPlainJpeg(with(0xDB, ByteArray(4096))), "a huge table")
+        assertFalse(isPlainJpeg(with(0xDB, byteArrayOf(2) + ByteArray(64) { 1 })), "a table nothing uses")
+        assertFalse(isPlainJpeg(with(0xC4, byteArrayOf(2) + ByteArray(16) + ByteArray(0))), "a code table nothing uses")
+        assertFalse(isPlainJpeg(with(0xDD, ByteArray(200))), "a restart interval with more in it")
+        val scan = plain.indices.first { plain[it] == 0xFF.toByte() && plain[it + 1] == 0xDA.toByte() }
+        val longScan = plain.copyOf(scan + 2) + byteArrayOf(0x10, 0x00, 3) + ByteArray(0xFFD) + plain.copyOfRange(scan + 14, plain.size)
+        assertFalse(isPlainJpeg(longScan), "a scan header with more in it")
     }
 
     @Test fun anotherKindOfPictureIsNot() {

@@ -6,7 +6,8 @@ package com.lattice.core.data.photos
  * trailing bytes, so there is no metadata to strip.
  *
  * It reads only the file's structure, and refuses whatever it doesn't know: the file may have been edited by anyone.
- * Whether the picture decodes is the caller's to check.
+ * Bytes hidden inside the picture's own data can't be told from the picture; the caller checks that it decodes and
+ * that it isn't far larger than a picture of its size can be.
  */
 internal fun isPlainJpeg(bytes: ByteArray): Boolean {
     fun byte(at: Int): Int = if (at in bytes.indices) bytes[at].toInt() and 0xFF else -1
@@ -16,6 +17,8 @@ internal fun isPlainJpeg(bytes: ByteArray): Boolean {
     var at = 2
     var frames = 0
     var profiles = 0
+    var quantization = 0
+    var huffman = 0
     while (true) {
         if (at > MAX_HEADER || byte(at) != 0xFF) return false
         val marker = byte(at + 1)
@@ -32,9 +35,20 @@ internal fun isPlainJpeg(bytes: ByteArray): Boolean {
 
             BASELINE_FRAME -> ++frames == 1 && size == FRAME_SIZE && byte(content) == 8 && byte(content + 5) == 3
 
-            QUANTIZATION, HUFFMAN, RESTART_INTERVAL -> true
+            // As much as the tables of one color picture take, so none are there only to carry something.
+            QUANTIZATION -> {
+                quantization += size
+                quantization <= QUANTIZATION_TABLES
+            }
 
-            START_OF_SCAN -> frames == 1
+            HUFFMAN -> {
+                huffman += size
+                huffman <= HUFFMAN_TABLES
+            }
+
+            RESTART_INTERVAL -> size == 2
+
+            START_OF_SCAN -> frames == 1 && size == SCAN_SIZE && byte(content) == 3
 
             else -> false
         }
@@ -71,6 +85,15 @@ private const val JFIF_SIZE = 14
 
 /** Precision, height, width, the number of components, and 3 bytes for each of 3. */
 private const val FRAME_SIZE = 15
+
+/** The number of components, 2 bytes for each of 3, and 3 more. */
+private const val SCAN_SIZE = 10
+
+/** Two tables of 65 bytes. */
+private const val QUANTIZATION_TABLES = 130
+
+/** Two tables of 29 bytes and two of 179. */
+private const val HUFFMAN_TABLES = 416
 
 /** Android writes a profile of about 600 bytes. */
 private const val MAX_PROFILE = 1024
