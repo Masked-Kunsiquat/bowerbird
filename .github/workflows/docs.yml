@@ -2,12 +2,12 @@ name: Docs
 
 # Builds the docs site (tools/build_site.py): the front page for both apps, Lattice's guide and Hangr's.
 # A pull request or a push to main builds this checkout's pages, as a check and a preview artifact.
-# A release tag of either app, or a run by hand (Actions > Docs > Run workflow), publishes to GitHub Pages:
-# the front page from that commit, and each guide from its app's latest release, so that it describes the
-# app people have.
+# When a release of either app is out, or by hand (Actions > Docs > Run workflow on main), it publishes to
+# GitHub Pages: the front page from main, and each guide from its app's latest release, so that it describes
+# the app people have. It waits for the release workflow, so a release that fails is never offered.
 # Publishing also needs the owner's switch: Settings > Pages > Source: GitHub Actions, then the repository
 # variable DOCS_PUBLISH = true. The github-pages environment (Settings > Environments) has its own list of
-# tags that may publish.
+# branches and tags that may publish; main is the one used here.
 on:
   pull_request:
     paths:
@@ -22,10 +22,6 @@ on:
   push:
     branches:
       - main
-    tags:
-      - 'lattice-v*'
-      - 'hangr-v*'
-    # Not looked at for a tag: a release always publishes.
     paths:
       - 'docs/site/**'
       - 'docs/requirements.txt'
@@ -35,10 +31,15 @@ on:
       - 'docs/home/**'
       - 'tools/build_site.py'
       - '.github/workflows/docs.yml'
+  # The names of release.yml and hangr-release.yml.
+  workflow_run:
+    workflows: ['Release', 'hangr release']
+    types: [completed]
   workflow_dispatch:
 
+# Publishing runs wait for each other, so that an older one never goes online last.
 concurrency:
-  group: docs-${{ github.ref }}
+  group: docs-${{ (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch') && 'publish' || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -46,6 +47,8 @@ permissions:
 
 jobs:
   build:
+    # After a release: only one that worked, and not the release workflow's test builds.
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -64,7 +67,8 @@ jobs:
       # It builds with --strict: a warning (a broken link, say) fails the build.
       - name: Build the site
         env:
-          RELEASED: ${{ (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') && '--released' || '' }}
+          RELEASED: ${{ (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch') && '--released' || '' }}
+          GH_TOKEN: ${{ github.token }}
         run: python tools/build_site.py $RELEASED
 
       # The specs and plans are for GitHub, not the site.
@@ -77,7 +81,7 @@ jobs:
 
   publish:
     needs: build
-    if: vars.DOCS_PUBLISH == 'true' && (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
+    if: vars.DOCS_PUBLISH == 'true' && (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
