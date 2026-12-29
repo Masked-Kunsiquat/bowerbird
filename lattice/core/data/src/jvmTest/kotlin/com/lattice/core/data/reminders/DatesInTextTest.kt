@@ -193,7 +193,10 @@ class DatesInTextTest {
         val both = "Sam Lee and Kim Lee fly out on March 3rd."
         assertEquals(1, find(both, person = "Sam Lee", others = listOf("Kim Lee")).size)
         // A short name inside a longer one doesn't hide it.
-        assertEquals(1, find("Samantha flies out on March 3rd.", person = "Samantha", others = listOf("Sam")).size)
+        val names = listOf("Samantha", "Sam")
+        names.forEach { person ->
+            assertEquals(listOf(3), find("Samantha and Sam fly out on March 3rd.", person = person, others = names - person).map { it.day }, person)
+        }
     }
 
     @Test fun aWrittenYearIsNeverReplaced() {

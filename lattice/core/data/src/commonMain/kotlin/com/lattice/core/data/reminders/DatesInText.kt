@@ -48,24 +48,17 @@ private const val NOT = """(?:\b(?:not|never)\b|n['’]t\b)"""
 private val DENIED = Regex("""$NOT(?:\s|\b(?:on|in|by|until|till|from|the)\b)*$""", RegexOption.IGNORE_CASE)
 private val DENIAL = Regex(NOT, RegexOption.IGNORE_CASE)
 
+/** [name] as words of its own: "Sam" is not in "Samantha". */
+private fun wholeName(name: String, vararg options: RegexOption) = Regex("""(?<![\p{L}\p{N}])${Regex.escape(name)}(?![\p{L}\p{N}])""", options.toSet())
+
 /** Whether [clause] names one of [others] and not [person]: "and Sam starts a new job on April 5th" is not about Mira. */
 private fun isOnlyAbout(others: List<String>, clause: String, person: String): Boolean {
+    fun telling(names: List<String>) = names.filter { it.length > 1 && it.lowercase() !in NO_NAME }
     // "Kim Lee" doesn't name Sam Lee.
-    val rest = others.filterNot {
-        it.equals(person, ignoreCase = true)
-    }.sortedByDescending { it.length }.fold(clause) { text, other -> text.replace(other, " ") }
-    fun names(
-        text: String,
-        name: String,
-        words: List<String>,
-        ignoreCase: Boolean,
-    ) = (words + name).filter { it.length > 1 && it.lowercase() !in NO_NAME }.any {
-        Regex(
-            """(?<![\p{L}\p{N}])${Regex.escape(it)}(?![\p{L}\p{N}])""",
-            if (ignoreCase) setOf(RegexOption.IGNORE_CASE) else emptySet(),
-        ).containsMatchIn(text)
-    }
-    return !names(rest, person, person.split(' '), true) && others.any { names(clause, it, listOf(it.substringBefore(' ')), false) }
+    val rest = others.filterNot { it.equals(person, ignoreCase = true) }.sortedByDescending { it.length }
+        .fold(clause) { text, other -> text.replace(wholeName(other), " ") }
+    if (telling(person.split(' ') + person).any { wholeName(it, RegexOption.IGNORE_CASE).containsMatchIn(rest) }) return false
+    return others.any { other -> telling(listOf(other, other.substringBefore(' '))).any { wholeName(it).containsMatchIn(clause) } }
 }
 
 /** A date as written, at [start] until [end]. A null [month] is "the 12th". */
