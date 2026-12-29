@@ -746,11 +746,12 @@ class SuggestionsTest {
         val sam = create("Sam", "sam")
         ok(await { memory.addDate(sam, "birthday", 3, 4, null, true, null) })
         ok(await { memory.addDate(sam, "Job", 12, 12, 2026, false, null) })
-        val id = entry("@sam's birthday is March 3rd. @sam starts a new job on the 12th. @sam moves on June 5.")
+        val id = entry("@sam's birthday is March 3rd. @sam starts a new job on the 12th. Dinner with @sam on March 4.")
         val vm = newVm()
         vm.openReady(id)
         vm.findDetails()
-        assertEquals(listOf("Moves"), vm.ready().perPerson.single().dates.map { it.date.label })
+        // The dinner is on the birthday: a date of its own.
+        assertEquals(listOf("Dinner with Sam"), vm.ready().perPerson.single().dates.map { it.date.label })
     }
 
     @Test fun aPhoneWithoutNanoOffersDates() {

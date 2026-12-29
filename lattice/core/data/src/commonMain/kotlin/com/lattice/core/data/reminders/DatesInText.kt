@@ -16,18 +16,26 @@ data class FoundDate(val label: String, val month: Int, val day: Int, val year: 
  */
 fun datesIn(sentence: String, person: String, others: List<String>, written: LocalDate, today: LocalDate): List<FoundDate> {
     val spoken = spokenDates(sentence)
-    val special = specialDay(sentence, spoken)
+    // Where one date's part of the sentence ends and the next one's starts: at the first comma or "and" between them.
+    val cuts = spoken.zipWithNext { a, b -> CLAUSE_END.find(sentence.substring(a.end, b.start))?.let { a.end + it.range.first } ?: a.end }
     return spoken.mapIndexedNotNull { i, date ->
-        if (special != null && special.date == i) {
-            special.on(date, person, others, written, today)
-        } else {
-            // What belongs to this date: the text since the one before it, and up to the next.
-            val before = sentence.substring(if (i == 0) 0 else spoken[i - 1].end, date.start)
-            val after = sentence.substring(date.end, spoken.getOrNull(i + 1)?.start ?: sentence.length)
-            once(date, sentence, before, after, person, written, today)
+        val before = sentence.substring(if (i == 0) 0 else cuts[i - 1], date.start)
+        val after = sentence.substring(date.end, cuts.getOrNull(i) ?: sentence.length)
+        when {
+            // "to March 10", "or March 4th", "not March 4th"
+            i > 0 && SECOND_CHOICE.matches(before) -> null
+
+            else -> when (val special = specialDay(before, after, person, others)) {
+                Special.Unclear -> null
+                is Special.Day -> yearly(date, special, sentence, written, today)
+                null -> once(date, sentence, before, after, person, written, today)
+            }
         }
     }.distinct()
 }
+
+private val CLAUSE_END = Regex("""[,;]|\s(?:and|but)\s""", RegexOption.IGNORE_CASE)
+private val SECOND_CHOICE = Regex("""[\s,;–-]*(?:(?:and|but|to|through|thru|until|till|or|not|on)\b[\s,]*)*""", RegexOption.IGNORE_CASE)
 
 /** A date as written, at [start] until [end]. A null [month] is "the 12th". */
 private class SpokenDate(val start: Int, val end: Int, val month: Int?, val day: Int, val year: Int?)
@@ -81,55 +89,121 @@ private fun spokenDates(sentence: String): List<SpokenDate> {
 
 // --- Birthdays and anniversaries ---
 
-/** "Mira's birthday", "the son's 30th birthday": whose it is (if it says), then the day. */
-private val SPECIAL = Regex("""(?:([\p{L}]+['’]s?|my) (?:[\p{L}\p{N}]+ )?)?\b(birthday|b-day|bday|anniversary)\b""", RegexOption.IGNORE_CASE)
-private val BORN = Regex("""(?:([\p{L}]+) )?(?:was |were )?\bborn\b""", RegexOption.IGNORE_CASE)
-
-/** "birthday party": something that happens once. */
-private val EVENT =
-    Regex("""^(?:['’]s)? (?:party|dinner|lunch|brunch|breakfast|drinks|trip|weekend|celebration|present|gift|cake|card)\b""", RegexOption.IGNORE_CASE)
-private val NOT_AN_OWNER = setOf("she", "he", "they", "who", "was", "were", "is", "and", "be", "being")
-
-/** The day that comes back, and which of the sentence's dates it is about. */
-private class SpecialDay(val date: Int, val name: String, val owner: String?, val born: Boolean) {
-    fun on(date: SpokenDate, person: String, others: List<String>, written: LocalDate, today: LocalDate): FoundDate? {
-        val month = date.month ?: nextDay(date.day, written)?.month?.let { it.ordinal + 1 } ?: return null
-        // A birthday is one person's; an anniversary may be of two people here.
-        val whose = owner?.trimEnd('s')?.trimEnd('\'', '’')
-        val label = when {
-            whose == null || isIn(whose, owner, person) -> name
-            others.any { isIn(whose, owner, it) } -> if (name == ANNIVERSARY) name else return null
-            else -> "${owner.replaceFirstChar { it.uppercase() }} ${name.lowercase()}"
-        }
-        // "Birthday, March 3, 2027" is the next one, not the year of birth.
-        val year = date.year?.takeIf { born && DateMath.dateProblem(month, date.day, it, false, null) == null && LocalDate(it, month, date.day) <= today }
-        if (DateMath.dateProblem(month, date.day, year, true, null) != null) return null
-        return FoundDate(label, month, date.day, year, true)
-    }
-
-    private fun isIn(whose: String, owner: String, name: String): Boolean =
-        name.split(' ').any { it.equals(whose, ignoreCase = true) || it.equals(owner.trimEnd('\'', '’'), ignoreCase = true) }
-}
-
 private const val BIRTHDAY = "Birthday"
 private const val ANNIVERSARY = "Anniversary"
+private val SPECIAL = Regex("""\b(?:birthday|b-day|bday|(anniversary)|(born))\b""", RegexOption.IGNORE_CASE)
 
-private fun specialDay(sentence: String, dates: List<SpokenDate>): SpecialDay? {
-    if (dates.isEmpty()) return null
-    val named = SPECIAL.findAll(sentence).firstOrNull {
-        !it.groupValues[1].equals("my", ignoreCase = true) &&
-            !EVENT.containsMatchIn(sentence.substring(it.range.last + 1))
+/** What may stand between "birthday" and its date. "Birthday party" is something else, which happens once. */
+private val ONLY_LINKS = Regex("""(?:[\s,:;.!?)(–-]|\b(?:is|was|falls|will|be|on|in|this|next|the|coming|also|always)\b)*""", RegexOption.IGNORE_CASE)
+
+/** "Our anniversary with Mira". */
+private val WITH_SOMEONE = Regex("""^\s+with\s+[\p{L}'’-]+""", RegexOption.IGNORE_CASE)
+
+private sealed interface Special {
+    /** The day that comes back. [born]: a year is the year of birth. */
+    data class Day(val label: String, val born: Boolean) : Special
+
+    /** It is about a birthday, but not surely this date's, or somebody else's. */
+    data object Unclear : Special
+}
+
+/** What the date between [before] and [after] is a birthday or anniversary of. Null when it is an ordinary date. */
+private fun specialDay(before: String, after: String, person: String, others: List<String>): Special? {
+    val leadingUp = SPECIAL.findAll(before).lastOrNull()
+    val (text, match) = when {
+        leadingUp != null -> before to leadingUp
+        else -> after to (SPECIAL.find(after) ?: return null)
     }
-    val born = if (named == null) BORN.find(sentence) else null
-    val match = named ?: born ?: return null
-    // The date said after it, or else the one before it ("March 3 is Mira's birthday").
-    val at = dates.indexOfFirst { it.start > match.range.last }.takeIf { it >= 0 } ?: dates.lastIndex
-    if (born != null) {
-        val subject = born.groupValues[1].takeIf { it.isNotEmpty() && it.lowercase() !in NOT_AN_OWNER }
-        return SpecialDay(at, BIRTHDAY, subject?.let { "$it's" }, born = true)
+    val isAnniversary = match.groupValues[1].isNotEmpty()
+    val rest = text.substring(match.range.last + 1).let { if (isAnniversary) it.replaceFirst(WITH_SOMEONE, "") else it }
+    if (leadingUp != null && !ONLY_LINKS.matches(rest)) {
+        // "Birthday party on March 8" happens once; "born in 1990, and her trip is on March 3" says nothing sure.
+        return if (CLAUSE_END.containsMatchIn(rest)) Special.Unclear else null
     }
-    val name = if (match.groupValues[2].equals(ANNIVERSARY, ignoreCase = true)) ANNIVERSARY else BIRTHDAY
-    return SpecialDay(at, name, match.groupValues[1].ifEmpty { null }, born = false)
+    // "March 3 is Mira's birthday" ends there; "On March 3 we talked about her birthday" doesn't say when it is.
+    if (leadingUp == null && (!ONLY_LINKS.matches(rest.takeWhile { it !in ",;" }) || !SAYS_WHICH_DAY.containsMatchIn(after))) return null
+    val born = match.groupValues[2].isNotEmpty()
+    val name = if (isAnniversary) ANNIVERSARY else BIRTHDAY
+    val words = text.substring(0, match.range.first).trim().split(' ').filter { it.isNotEmpty() }
+    return when (val owner = if (born) ownerOfBirth(words, person, others) else ownerOfDay(words, person, others)) {
+        Owner.Person -> Special.Day(name, born)
+        Owner.Writer -> if (born) Special.Unclear else null
+        Owner.Other -> if (name == ANNIVERSARY) Special.Day(name, born) else Special.Unclear
+        is Owner.Someone -> Special.Day("${owner.possessive.replaceFirstChar { it.uppercase() }} ${name.lowercase()}", born)
+    }
+}
+
+private val SAYS_WHICH_DAY = Regex("""^\s*(?:is|was|:|-|–|\()""", RegexOption.IGNORE_CASE)
+
+/** Whose day it is. */
+private sealed interface Owner {
+    data object Person : Owner
+
+    /** One of the entry's other people. */
+    data object Other : Owner
+
+    /** The writer, or the writer's family. */
+    data object Writer : Owner
+
+    /** Somebody of the person's: "Son's". */
+    data class Someone(val possessive: String) : Owner
+}
+
+private val WRITER = setOf("i", "we", "my")
+private val NO_NAME = setOf("she", "he", "they", "who", "her", "his", "their", "our", "the", "a", "an", "this", "that", "and", "both")
+private val CONTRACTIONS = setOf("it", "that", "today", "tomorrow", "there", "here", "she", "he", "who", "what", "when", "let")
+private val BEFORE_BORN = setOf("was", "were", "is", "be", "being", "been", "also", "just", "actually", "really", "only", "finally", "both", "all")
+private val POSSESSIVE = Regex("""(.+?)(?:['’]s|(?<=s)['’])""", RegexOption.IGNORE_CASE)
+
+/** [words] lead up to "birthday": "Mira's", "Mira's 30th", "her". */
+private fun ownerOfDay(words: List<String>, person: String, others: List<String>): Owner {
+    for (at in words.indices.reversed().take(2)) {
+        val word = words[at].lowercase()
+        if (word in WRITER) return Owner.Writer
+        if (word in NO_NAME) return Owner.Person
+        val stem = POSSESSIVE.matchEntire(words[at])?.groupValues?.get(1) ?: continue
+        if (stem.lowercase() in CONTRACTIONS) return Owner.Person
+        return named(words.take(at) + stem, words[at], person, others)
+    }
+    return Owner.Person
+}
+
+/** [words] lead up to "born": "Mira was", "her son was also". */
+private fun ownerOfBirth(words: List<String>, person: String, others: List<String>): Owner {
+    val subject = words.dropLastWhile { it.lowercase() in BEFORE_BORN }
+    val last = subject.lastOrNull()?.lowercase() ?: return Owner.Person
+    return when {
+        // "Not born on March 3" says no day at all.
+        last in WRITER || last == "not" || last.endsWith("n't") -> Owner.Writer
+
+        last in NO_NAME -> Owner.Person
+
+        else -> named(subject, "${subject.last()}'s", person, others)
+    }
+}
+
+/** Whom [words] end with: the longest name that fits, so "Kim Lee" is not Sam Lee. */
+private fun named(words: List<String>, possessive: String, person: String, others: List<String>): Owner {
+    val text = " " + words.joinToString(" ")
+    fun fit(name: String): Int = (listOf(name) + name.split(' ').filter { it.length > 1 })
+        .filter { text.endsWith(" $it", ignoreCase = true) }.maxOfOrNull { it.length } ?: 0
+    val own = fit(person)
+    val other = others.maxOfOrNull(::fit) ?: 0
+    return when {
+        own > other -> Owner.Person
+        other > 0 -> Owner.Other
+        words.getOrNull(words.size - 2)?.lowercase() in setOf("my", "our") -> Owner.Writer
+        else -> Owner.Someone(possessive)
+    }
+}
+
+private fun yearly(date: SpokenDate, special: Special.Day, sentence: String, written: LocalDate, today: LocalDate): FoundDate? {
+    // "Was on the 2nd" is a month that has gone, and which one isn't said.
+    val month = date.month ?: nextDay(date.day, written)?.takeUnless { isPast(sentence) }?.let { it.month.ordinal + 1 } ?: return null
+    if (DateMath.dateProblem(month, date.day, date.year, true, null) != null) return null
+    // "Birthday, March 3, 2027" is the next one, not the year of birth.
+    val year = date.year?.takeIf { special.born && LocalDate(it, month, date.day) <= today }
+    return FoundDate(special.label, month, date.day, year, true)
 }
 
 // --- One-time dates ---
@@ -138,17 +212,18 @@ private fun specialDay(sentence: String, dates: List<SpokenDate>): SpecialDay? {
 private const val JUST_GONE_DAYS = 300
 private val PAST =
     Regex("""\b(?:was|were|went|had|did|got|came|saw|met|ago|last|yesterday|took|gave|told|made|visited|started|moved|left)\b""", RegexOption.IGNORE_CASE)
-private val AHEAD =
-    Regex(
-        """\b(?:is|are|will|going|has|have|starts?|starting|leaves|leaving|moves|moving|due|coming|until|by|next)\b|['’](?:ll|re|s)\b""",
-        RegexOption.IGNORE_CASE,
-    )
+private val AHEAD = Regex(
+    """\b(?:is|are|will|going|has|have|starts?|starting|leaves|leaving|moves|moving|due|coming|until|next)\b|\b(?:I|she|he|it|that|we|they)['’](?:ll|re|s|m)\b""",
+    RegexOption.IGNORE_CASE,
+)
+
+private fun isPast(sentence: String): Boolean = PAST.containsMatchIn(sentence) && !AHEAD.containsMatchIn(sentence)
 
 private fun once(date: SpokenDate, sentence: String, before: String, after: String, person: String, written: LocalDate, today: LocalDate): FoundDate? {
     val on = when {
         date.year != null -> dayOrNull(date.year, date.month ?: return null, date.day)
 
-        PAST.containsMatchIn(sentence) && !AHEAD.containsMatchIn(sentence) -> null
+        isPast(sentence) -> null
 
         date.month == null -> nextDay(date.day, written)
 
@@ -170,7 +245,7 @@ private fun nextDay(day: Int, from: LocalDate): LocalDate? = (0..2).firstNotNull
 }
 
 private const val MAX_LABEL = 60
-private val LEADS_TO_DATE = Regex("""(?:[\s,;:(–-]|\b(?:is|are|on|from|the)\b)+$""", RegexOption.IGNORE_CASE)
+private val LEADS_TO_DATE = Regex("""(?:[\s,;:(–-]|\b(?:is|are|was|were|on|from|the|to|by|until|till)\b)+$""", RegexOption.IGNORE_CASE)
 private val LEFT_OVER = Regex("""^(?:[\s,;:.!?)–-]|\b(?:and|on)\b)+""", RegexOption.IGNORE_CASE)
 private val HELPING_VERB = Regex("""^(?:is|are|will be|will) """, RegexOption.IGNORE_CASE)
 

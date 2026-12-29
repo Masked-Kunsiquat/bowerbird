@@ -362,7 +362,7 @@ internal class EntrySuggestions(
                     val existing = memory.existingTexts(person.id).getOrThrow()
                     val worded = raw.filterNot { r -> sentences.getOrNull(r.sentenceIndex)?.let(::isOnlyTokens) == true }
                     val kept = ground(request.copy(readable = shown), worded, existing = existing, max = MAX_PER_PERSON)
-                    PersonSuggestions(person, kept, dates[i]).takeUnless { it.isEmpty }
+                    PersonSuggestions(person, kept, dates[i].map { it.copy(text = shown[it.sentenceIndex]) }).takeUnless { it.isEmpty }
                 }
                 if (found.isEmpty()) SuggestionCardState.Hidden else SuggestionCardState.Ready(found)
             } catch (e: CancellationException) {
@@ -405,7 +405,8 @@ internal class EntrySuggestions(
 
     /** Whether [found] is on the page already: the same day, or a birthday, of which there is one. */
     private fun PersonDate.covers(found: FoundDate): Boolean {
-        val sameDay = month == found.month && day == found.day && (repeatsYearly || year == found.year)
+        // A party on the birthday is a date of its own.
+        val sameDay = month == found.month && day == found.day && repeatsYearly == found.repeatsYearly && (repeatsYearly || year == found.year)
         return sameDay || (DateMath.isBirthday(label) && DateMath.isBirthday(found.label))
     }
 

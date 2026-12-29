@@ -192,7 +192,7 @@ private fun SuggestionRow(
 @Composable
 private fun DateRow(personId: Long, item: DateSuggestion, actions: SuggestionCardActions) {
     var editing by rememberSaveable(personId, item) { mutableStateOf(false) }
-    var problem by remember(item) { mutableStateOf<InputProblem?>(null) }
+    var problem by rememberSaveable(personId, item) { mutableStateOf<InputProblem?>(null) }
     val date = item.date
     val tag = "date-$personId-${item.sentenceIndex}-${date.month}-${date.day}"
     Column(Modifier.fillMaxWidth().testTag(tag), verticalArrangement = Arrangement.spacedBy(4.dp)) {

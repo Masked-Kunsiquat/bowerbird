@@ -2,6 +2,7 @@ package com.lattice.core.data.reminders
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
 
 class DatesInTextTest {
@@ -104,6 +105,75 @@ class DatesInTextTest {
             "March 3rd!",
             "",
         ).forEach { assertEquals(emptyList(), find(it), it) }
+    }
+
+    @Test fun aPossessiveDoesNotMakeAPastDayAhead() {
+        listOf(
+            "Mira's surgery was on the 2nd.",
+            "Mira's wedding was on July 5.",
+            "Mira came by on the 2nd.",
+            "Mira's birthday was on the 2nd.",
+            "Mira was born on the 2nd.",
+        )
+            .forEach { assertEquals(emptyList(), find(it), it) }
+    }
+
+    @Test fun itsAndTodaysOwnNoBirthday() {
+        listOf("It's her birthday on March 3rd.", "That's her birthday, March 3rd.", "Today's her birthday, March 3rd.")
+            .forEach { assertEquals(yearly("Birthday", 3, 3), find(it), it) }
+        assertEquals(yearly("Anniversary", 6, 20), find("It's our anniversary on June 20."))
+    }
+
+    @Test fun theWritersFamilyIsNotThePersons() {
+        assertEquals(once("Coming to my mom's birthday", 2027, 3, 3), find("Mira is coming to my mom's birthday on March 3rd."))
+        assertTrue(find("Mira is coming over, it's my birthday on March 3rd.").none { it.repeatsYearly })
+        assertEquals(emptyList(), find("I was born on March 3, just like Mira."))
+        assertEquals(emptyList(), find("My son was born on March 3, Mira came to see him."))
+    }
+
+    @Test fun eachDateHasItsOwnClause() {
+        val both = "Mira's birthday is March 3rd and Sam's birthday is April 5th."
+        assertEquals(yearly("Birthday", 3, 3), find(both, person = "Mira", others = listOf("Sam")))
+        assertEquals(yearly("Birthday", 4, 5), find(both, person = "Sam", others = listOf("Mira")))
+        assertEquals(yearly("Birthday", 3, 3) + yearly("Anniversary", 6, 20), find("Mira's birthday is March 3rd and her anniversary is June 20th."))
+        assertEquals(yearly("Birthday", 3, 3) + once("Party", 2027, 3, 8), find("March 3rd is Mira's birthday, party on March 8th."))
+        // The birth has no date here, and the trip is no birthday.
+        assertTrue(find("Mira was born in 1990, and her trip is on March 3.").none { it.repeatsYearly })
+    }
+
+    @Test fun namesOfEveryShapeOwnTheirBirthday() {
+        listOf("Anne-Marie", "O'Brien", "James", "Dr. Lee", "Sam Lee", "Zoë").forEach { name ->
+            val birthday = "$name's birthday is March 3rd."
+            assertEquals(yearly("Birthday", 3, 3), find(birthday, person = name), name)
+            assertEquals(emptyList(), find("Told Mira that $birthday", others = listOf(name)), name)
+            assertEquals(yearly("Birthday", 3, 3, 1990), find("$name was born on March 3, 1990.", person = name), name)
+        }
+        assertEquals(yearly("Birthday", 3, 3), find("James' birthday is March 3rd.", person = "James"))
+        assertEquals(yearly("Birthday", 3, 3), find("MIRA'S BIRTHDAY IS MARCH 3RD."))
+        val lees = "Told Sam Lee that Kim Lee's birthday is March 3rd."
+        assertEquals(emptyList(), find(lees, person = "Sam Lee", others = listOf("Kim Lee")))
+        assertEquals(yearly("Birthday", 3, 3), find(lees, person = "Kim Lee", others = listOf("Sam Lee")))
+    }
+
+    @Test fun aWordBeforeBornIsNotItsOwner() {
+        assertEquals(yearly("Birthday", 3, 3), find("Mira was also born on March 3."))
+        assertEquals(emptyList(), find("Mira was not born on March 3."))
+    }
+
+    @Test fun whatComesForABirthdayHappensOnce() {
+        assertEquals(once("Birthday gifts arrive", 2027, 3, 1), find("Mira's birthday gifts arrive on March 1st."))
+    }
+
+    @Test fun theEndOfARangeAndTheOtherChoiceAreNoDatesOfTheirOwn() {
+        assertEquals(once("In Lisbon", 2027, 3, 3), find("Mira is in Lisbon from March 3 to March 10."))
+        assertEquals(once("Staying", 2027, 3, 3), find("Mira is staying from March 3 until March 10."))
+        assertEquals(once("Exam", 2027, 3, 3), find("Mira's exam is on March 3rd or March 4th."))
+        assertEquals(once("Moves", 2027, 3, 3), find("Mira moves on March 3rd, not March 4th."))
+        assertEquals(once("Leaves", 2026, 12, 12), find("Mira leaves by the 12th."))
+    }
+
+    @Test fun aBirthdayThatNeverWasIsSkipped() {
+        assertEquals(emptyList(), find("Mira was born on February 29, 2025."))
     }
 
     @Test fun aLeapDayBirthdayIsKept() {
