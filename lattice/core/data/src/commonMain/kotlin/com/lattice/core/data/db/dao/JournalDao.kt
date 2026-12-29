@@ -22,6 +22,14 @@ data class DayEventRow(
     val value: Double?,
 )
 
+/** An entry's text and date, without its relations. */
+data class EntryTextRow(
+    val id: Long,
+    @ColumnInfo(name = "local_date") val localDate: String,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    val text: String,
+)
+
 /** A handle and its person's name, for showing tokens as names (#129). */
 data class HandleNameRow(val handle: String, val name: String)
 
@@ -129,6 +137,10 @@ interface JournalDao {
     @Transaction
     @Query("SELECT * FROM entries ORDER BY occurred_at DESC, id DESC")
     fun timeline(): Flow<List<EntryWithRelations>>
+
+    /** Every entry with a text, newest first. */
+    @Query("SELECT id, local_date, created_at, text FROM entries WHERE text != '' ORDER BY occurred_at DESC, id DESC")
+    fun entryTexts(): Flow<List<EntryTextRow>>
 
     /** Every handle (aliases too) with its person's name, archived people included. */
     @Query("SELECT h.handle AS handle, p.display_name AS name FROM person_handles h JOIN people p ON p.id = h.person_id")

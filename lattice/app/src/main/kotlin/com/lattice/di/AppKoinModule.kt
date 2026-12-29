@@ -16,6 +16,7 @@ import com.lattice.core.ai.SentenceDetailSuggester
 import com.lattice.core.data.di.dataModule
 import com.lattice.core.data.photos.PhotoMaintenance
 import com.lattice.core.data.settings.AppearanceSettings
+import com.lattice.core.data.settings.OldNamesSettings
 import com.lattice.core.data.settings.ReminderSettings
 import com.lattice.core.data.settings.SuggestionSettings
 import com.lattice.core.data.time.AppClock
@@ -32,6 +33,7 @@ import com.lattice.features.settings.PhoneBackup
 import com.lattice.features.settings.PhotoRecoveryStatus
 import com.lattice.features.settings.di.settingsModule
 import com.lattice.features.settings.licenses.LicenseSource
+import com.lattice.names.OldNamesStore
 import com.lattice.reminders.CheckInReminderWorker
 import com.lattice.reminders.DigestWorker
 import com.lattice.reminders.ReminderScheduler
@@ -72,6 +74,7 @@ val appModule = module {
     }
     // How the app looks (mood faces), read before the first draw: its own DataStore.
     single { AppearanceStore(androidContext()) } withOptions { bind<AppearanceSettings>() }
+    single { OldNamesStore(androidContext()) } withOptions { bind<OldNamesSettings>() }
     singleOf(::ReminderScheduler)
     workerOf(::DigestWorker)
     workerOf(::CheckInReminderWorker)

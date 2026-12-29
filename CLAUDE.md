@@ -13,7 +13,7 @@ The Gradle root is the repo root. Package root `com.lattice`; applicationId `com
 Lattice is in the folder `lattice/`: in this file and in `.claude/rules/`, `core/data` means `lattice/core/data`, and so on. `shared/nano/` is at the root.
 
 ```
-app/          Android start-up: LatticeApp (startKoin), MainActivity (reads the stored mood face style in the wait that opens the database and hands it to `App(initialMoodFaces)`), appearance/AppearanceStore (`AppearanceSettings`: the mood face style and the people sort, DataStore `appearance`, not exported), di/AppKoinModule (allModules; binds settings' optional `AppInfo` from `BuildConfig.VERSION_NAME`)
+app/          Android start-up: LatticeApp (startKoin), MainActivity (reads the stored mood face style in the wait that opens the database and hands it to `App(initialMoodFaces)`), appearance/AppearanceStore (`AppearanceSettings`: the mood face style and the people sort, DataStore `appearance`, not exported), names/OldNamesStore (`OldNamesSettings`, not exported), di/AppKoinModule (allModules; binds settings' optional `AppInfo` from `BuildConfig.VERSION_NAME`)
 shared/       KMP/CMP root: App()
 architecture/ JVM, tests only: the house rules as tests (HouseRulesTest); nothing of it ships
 core/ai/      KMP: DetailSuggester contract, DetailPrompt, grounding (no Compose, no Android APIs)

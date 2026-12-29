@@ -5,6 +5,35 @@
     <string name="suggestions_load_error">Couldn't read the suggestions setting.</string>
     <string name="suggestions_switch">Suggest details</string>
     <string name="suggestions_about">Finds likes, dates and other details in an entry, to save to a person's page. Dates work on every phone, the rest needs Gemini Nano. Nothing leaves your phone.</string>
+    <!-- Find people in old entries (#48) -->
+    <string name="old_names_title">Find people in old entries</string>
+    <string name="old_names_summary">Link names you wrote without an @</string>
+    <string name="old_names_about">These people are named in entries that aren't linked to them yet. Tap someone to check the entries.</string>
+    <string name="old_names_none">No names left to link. Names in new entries will show up here.</string>
+    <plurals name="old_names_count">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <string name="old_names_person_about">Tick the entries that mean %1$s. Linking puts an @ link in the entry's text. It counts as a mention, not as time together.</string>
+    <string name="old_names_person_none">No entries left to check for %1$s.</string>
+    <string name="old_names_link_none">Link</string>
+    <plurals name="old_names_link">
+        <item quantity="one">Link %1$d entry</item>
+        <item quantity="other">Link %1$d entries</item>
+    </plurals>
+    <string name="old_names_not_them">Not %1$s</string>
+    <plurals name="old_names_linked">
+        <item quantity="one">Linked %1$d entry</item>
+        <item quantity="other">Linked %1$d entries</item>
+    </plurals>
+    <plurals name="old_names_hidden">
+        <item quantity="one">%1$d entry won't be asked about again</item>
+        <item quantity="other">%1$d entries won't be asked about again</item>
+    </plurals>
+    <string name="old_names_nothing_linked">Nothing was linked: those entries have changed.</string>
+    <string name="old_names_undo_changed">Some entries have changed since, so they were left as they are.</string>
+    <string name="old_names_failed">That didn't work. Nothing was changed.</string>
+    <string name="old_names_read_failed">Couldn't read your entries.</string>
     <!-- Shared -->
     <string name="retry">Retry</string>
     <string name="try_again">Try again</string>
