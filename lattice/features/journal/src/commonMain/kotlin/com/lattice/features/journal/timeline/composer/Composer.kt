@@ -33,6 +33,7 @@ import com.lattice.core.ui.components.peopleMatching
 import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.theme.Spacing
+import com.lattice.features.journal.entry.NameLinks
 import com.lattice.features.journal.form.DRAFT_RESERVE
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.composer_open
@@ -81,6 +82,7 @@ internal fun Composer(
                     }
                 })
             }
+            if (!state.locked && at == null) NameLinks(textState, state.people, state.generation, fits = { composerTextCut(it) == it.length })
             MoodFaces(selected = state.face, onSelect = onFace, colored = true, enabled = !state.locked)
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.tight)) {
                 OutlinedTextField(

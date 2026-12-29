@@ -328,6 +328,28 @@ class EntryFormContentTest {
         onNodeWithText("Sam Lee  @sam").assertDoesNotExist()
     }
 
+    @Test fun aNameWrittenOutCanBeLinked() = runComposeUiTest {
+        show(everything.copy(everyone = listOf(sam)))
+        fieldNode().performTextReplacement("Lunch with Sam.")
+        waitForIdle()
+        scrollTo("Link Sam Lee?")
+        onNodeWithText("Link Sam Lee?").performClick()
+        waitForIdle()
+        onNodeWithTag("entry-text").assertFieldText("Lunch with @sam.")
+        assertEquals("Lunch with @sam.", state.text)
+        assertTrue(calls.none { it.startsWith("with") }, calls.toString())
+    }
+
+    @Test fun aLinkThatDoesNotFitIsNotMade() = runComposeUiTest {
+        show(everything.copy(everyone = listOf(PersonSummary(8, "Jo", "jo_from_the_choir", null)), textBudget = 14))
+        fieldNode().performTextReplacement("Lunch with Jo.")
+        waitForIdle()
+        scrollTo("Link Jo?")
+        onNodeWithText("Link Jo?").performClick()
+        waitForIdle()
+        onNodeWithTag("entry-text").assertFieldText("Lunch with Jo.")
+    }
+
     @Test fun aNameSuggestionMidWordKeepsTheRest() = runComposeUiTest {
         show(written.copy(text = "@sa and more", everyone = listOf(sam)))
         fieldNode().performTextInputSelection(TextRange(2))
