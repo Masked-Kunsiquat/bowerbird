@@ -3,7 +3,10 @@ package com.lattice.core.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorSpace
+import android.graphics.Paint
 import androidx.exifinterface.media.ExifInterface
 import androidx.test.core.app.ApplicationProvider
 import com.lattice.core.data.photos.BitmapPhotoProcessor
@@ -12,6 +15,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlin.random.Random
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -103,6 +107,53 @@ class BitmapPhotoProcessorTest {
             val orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
             assertTrue(orientation == ExifInterface.ORIENTATION_UNDEFINED || orientation == ExifInterface.ORIENTATION_NORMAL)
         }
+    }
+
+    /** #247: a photo from a backup is not encoded again, whatever its colors. */
+    @Test
+    fun aRestoredPhotoOfOursKeepsItsBytes() {
+        for (space in listOf(ColorSpace.Named.SRGB, ColorSpace.Named.DISPLAY_P3)) {
+            val bitmap = Bitmap.createBitmap(3000, 2000, Bitmap.Config.ARGB_8888, true, ColorSpace.get(space))
+            // Busy, so that encoding it again would change it.
+            val random = Random(7)
+            val paint = Paint()
+            val canvas = Canvas(bitmap)
+            repeat(400) {
+                paint.color = 0xFF000000.toInt() or random.nextInt(0x1000000)
+                canvas.drawCircle(random.nextInt(3000).toFloat(), random.nextInt(2000).toFloat(), 20f + random.nextInt(200), paint)
+            }
+            val source = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
+            bitmap.recycle()
+            val ours = assertNotNull(processor.process(source))
+            assertFalse(ours.full.contentEquals(assertNotNull(processor.process(ours.full)).full), "encoding again changes it")
+            val restored = assertNotNull(processor.processRestored(ours.full))
+            assertContentEquals(ours.full, restored.full, space.name)
+            assertEquals(size(ours.thumb), size(restored.thumb))
+            // Its thumbnail is made from the kept photo, so a second restore changes nothing at all.
+            assertContentEquals(restored.thumb, assertNotNull(processor.processRestored(restored.full)).thumb, space.name)
+            assertEquals(ours.width to ours.height, restored.width to restored.height)
+        }
+    }
+
+    @Test
+    fun aRestoredPhotoThatIsNotOursIsEncodedAgain() {
+        val tagged = withExif(jpeg(400, 200)) { it.setLatLong(48.85, 2.35) }
+        val restored = assertNotNull(processor.processRestored(tagged))
+        assertNull(ExifInterface(ByteArrayInputStream(restored.full)).getAttribute(ExifInterface.TAG_GPS_LATITUDE))
+        assertEquals(2048 to 1536, size(assertNotNull(processor.processRestored(jpeg(4000, 3000))).full))
+        // Exactly twice the limit: sampling alone brings it to 2048, with nothing left to scale.
+        val double = assertNotNull(processor.processRestored(jpeg(4096, 3072)))
+        assertEquals(2048 to 1536, size(double.full))
+        assertEquals(2048 to 1536, double.width to double.height)
+        assertNull(processor.processRestored(Random(1).nextBytes(5000)))
+    }
+
+    /** Text before the end mark still decodes; what is far larger than its pixels is encoded again, which drops it. */
+    @Test
+    fun aRestoredPhotoStuffedWithOtherBytesIsEncodedAgain() {
+        val plain = assertNotNull(processor.process(jpeg(400, 200))).full
+        val stuffed = plain.copyOf(plain.size - 2) + ByteArray(200_000) { 'x'.code.toByte() } + plain.copyOfRange(plain.size - 2, plain.size)
+        assertTrue(assertNotNull(processor.processRestored(stuffed)).full.size < 20_000)
     }
 
     @Test

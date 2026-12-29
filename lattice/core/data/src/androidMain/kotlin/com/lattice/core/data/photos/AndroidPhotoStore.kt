@@ -19,6 +19,9 @@ class ProcessedPhoto(val full: ByteArray, val thumb: ByteArray, val width: Int, 
 fun interface PhotoProcessor {
     fun process(source: ByteArray): ProcessedPhoto?
 
+    /** As [process], for a photo from a backup: one that is already as Lattice writes it keeps its bytes. */
+    fun processRestored(source: ByteArray): ProcessedPhoto? = process(source)
+
     /** As [process], but keeps only [crop] of the upright photo, at most 1024 px square. Null refuses the photo, as [process] does. */
     fun processSquare(source: ByteArray, crop: SquareCrop): ProcessedPhoto? = null
 

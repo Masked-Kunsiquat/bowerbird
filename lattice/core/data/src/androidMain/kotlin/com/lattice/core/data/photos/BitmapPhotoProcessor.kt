@@ -32,6 +32,13 @@ class BitmapPhotoProcessor : PhotoProcessor {
         null
     }
 
+    /** Encoding again would lose a little each time (#247), so a picture that [isPlainJpeg] says is ours already is only decoded for its thumbnail. */
+    override fun processRestored(source: ByteArray): ProcessedPhoto? = try {
+        decodeAndEncode(source, keepPlain = true)
+    } catch (e: Exception) {
+        null
+    }
+
     /**
      * The upright photo as [process] makes it (the same orientation code, so a [SquareCrop]'s
      * fractions mean the same photo), at most [FULL_EDGE] px, as JPEG bytes.
@@ -108,7 +115,8 @@ class BitmapPhotoProcessor : PhotoProcessor {
         }
     }
 
-    private fun decodeAndEncode(source: ByteArray): ProcessedPhoto? {
+    /** [keepPlain]: a plain JPEG that needs no shrinking keeps its bytes. */
+    private fun decodeAndEncode(source: ByteArray, keepPlain: Boolean = false): ProcessedPhoto? {
         if (source.isEmpty()) return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(source, 0, source.size, bounds)
@@ -131,7 +139,11 @@ class BitmapPhotoProcessor : PhotoProcessor {
             val oriented = next(flat, orient(flat, orientation(source)))
             val full = next(oriented, scaleToEdge(oriented, FULL_EDGE))
             val thumb = scaleToEdge(full, THUMB_EDGE).also { made += it }
-            return ProcessedPhoto(encode(full), encode(thumb), full.width, full.height)
+            // Sampled down while decoding, [decoded] is not the size of the picture in [source]. And a picture this large in
+            // bytes for its pixels is none of ours: something else is in it.
+            val keep = keepPlain && options.inSampleSize == 1 && full === decoded &&
+                source.size <= (full.width + 16L) * (full.height + 16) + MAX_EXTRA_BYTES && isPlainJpeg(source)
+            return ProcessedPhoto(if (keep) source else encode(full), encode(thumb), full.width, full.height)
         } finally {
             made.forEach { if (!it.isRecycled) it.recycle() }
         }
@@ -208,6 +220,9 @@ class BitmapPhotoProcessor : PhotoProcessor {
         const val FULL_EDGE = 2048
         const val THUMB_EDGE = 256
         const val JPEG_QUALITY = 85
+
+        /** Room for a JPEG's header, above a byte for each pixel. */
+        private const val MAX_EXTRA_BYTES = 4096
 
         /** The longest edge of a person's photo. */
         const val SQUARE_EDGE = 1024

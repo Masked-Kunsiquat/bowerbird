@@ -29,7 +29,7 @@ paths:
 - An export past the import's caps fails with `BackupTooLargeException`.
 
 ## Import, step 1: `prepareImport` changes nothing the app uses
-- It accepts only a zip (`PK`) and checks the document. Each listed image is processed again by `PhotoProcessor` (metadata stripped, thumbnails rebuilt) and encrypted into a `photos-import-<millis>` staging folder under a fresh random name, to which its row is rewritten.
+- It accepts only a zip (`PK`) and checks the document. Each listed image is processed again by `PhotoProcessor` (`processRestored`: metadata stripped, thumbnails rebuilt; an image that is already as Lattice writes it, `isPlainJpeg` and within 2048 px, keeps its bytes, #247) and encrypted into a `photos-import-<millis>` staging folder under a fresh random name, to which its row is rewritten.
 - **The photo key** is replaced only if `photo.key` is missing or its Keystore alias is gone, and never while this process holds a working key. That key is written back instead, and only when its file is definitely lost (missing, corrupt, alias gone or failing its GCM check), never after a possibly transient Keystore failure. A key that does not unlock is retried and then refused, with nothing renamed or deleted.
 - `discard` deletes a staging folder that was never committed: the confirmation's Cancel, a new pick, `DataViewModel.onCleared`.
 - **The confirmation** warns when the file lacks a kind of photo the journal has now: `ImportPreview.photoLoss` (`ALL`, `PEOPLE` for every format 1 file with photos, `ENTRIES`), with `photosRemoved` null when they could not be counted.
