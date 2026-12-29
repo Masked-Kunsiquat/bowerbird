@@ -6,7 +6,11 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ---
 
-## [Unreleased]
+## [0.6.0] — 2026-12-29
+
+**Lattice notices more in what you write.** It can link the names you type, find people in your older entries, and offer dates like birthdays for someone's page. Nothing is linked or saved until you tap it, and it all still happens on your phone.
+
+> **Export a backup before you update**, as before any update.
 
 ### Added
 - **Lattice has its own icon**: an L in a lattice. It also follows your wallpaper colors when your phone uses themed icons.

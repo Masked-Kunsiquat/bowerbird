@@ -66,4 +66,4 @@ A check-in: a face is enough
 3. [Set up a backup](guide/backups.md). Your journal is only on your phone, so nobody else can bring it back.
 
 !!! note
-    This guide describes version 0.5.0. The screenshots show an invented journal.
+    This guide describes version 0.6.0. The screenshots show an invented journal.
