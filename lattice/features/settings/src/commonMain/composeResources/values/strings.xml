@@ -4,7 +4,7 @@
     <string name="suggestions_title">Suggestions</string>
     <string name="suggestions_load_error">Couldn't read the suggestions setting.</string>
     <string name="suggestions_switch">Suggest details</string>
-    <string name="suggestions_about">Finds likes, dates and other details in an entry, to save to a person's page. It runs on this phone with Gemini Nano; nothing leaves it.</string>
+    <string name="suggestions_about">Finds likes, dates and other details in an entry, to save to a person's page. Dates work on every phone, the rest needs Gemini Nano. Nothing leaves your phone.</string>
     <!-- Shared -->
     <string name="retry">Retry</string>
     <string name="try_again">Try again</string>
@@ -457,7 +457,7 @@
     <string name="suggestions_checking">Checking…</string>
     <string name="suggestions_downloading">Downloading %1$d%</string>
     <string name="suggestions_ready">Ready</string>
-    <string name="suggestions_not_supported">Not available on this phone</string>
+    <string name="suggestions_not_supported">Dates only: this phone doesn't have Gemini Nano</string>
     <string name="suggestions_setup_failed">Couldn't set up suggestions: %1$s</string>
     <string name="suggestions_setup_failed_unknown">something went wrong. Try again later</string>
     <string name="suggestions_setup_unreachable">on-device AI couldn't be reached. Try again later</string>

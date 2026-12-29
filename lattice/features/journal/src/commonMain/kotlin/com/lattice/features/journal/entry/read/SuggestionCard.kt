@@ -33,18 +33,30 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.lattice.core.ai.GroundedSuggestion
+import com.lattice.core.data.model.PersonDate
+import com.lattice.core.data.reminders.DateMath
+import com.lattice.core.data.reminders.FoundDate
+import com.lattice.core.data.util.InputProblem
+import com.lattice.core.ui.components.DateDialog
 import com.lattice.core.ui.icons.LatticeIcons
+import com.lattice.core.ui.text.formatMonthDay
 import com.lattice.core.ui.text.text
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.edit
 import com.lattice.features.journal.resources.save
+import com.lattice.features.journal.resources.suggestion_date_once
+import com.lattice.features.journal.resources.suggestion_date_yearly
 import com.lattice.features.journal.resources.suggestion_dismiss
+import com.lattice.features.journal.resources.suggestion_no_reminder
 import com.lattice.features.journal.resources.suggestion_pick_category
+import com.lattice.features.journal.resources.suggestion_reminder_before
+import com.lattice.features.journal.resources.suggestion_reminder_same_day
 import com.lattice.features.journal.resources.suggestions_dismiss
 import com.lattice.features.journal.resources.suggestions_for
 import com.lattice.features.journal.resources.suggestions_loading
 import com.lattice.features.journal.resources.suggestions_title
 import com.lattice.features.journal.resources.try_again
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** What the card's buttons do; the read view passes the ViewModel's functions. */
@@ -53,6 +65,8 @@ internal class SuggestionCardActions(
     val onDismiss: (personId: Long, suggestion: GroundedSuggestion) -> Unit,
     val onDismissCard: () -> Unit,
     val onTryAgain: () -> Unit,
+    val onSaveDate: (personId: Long, suggestion: DateSuggestion, edited: DateSuggestion) -> Unit = { _, _, _ -> },
+    val onDismissDate: (personId: Long, suggestion: DateSuggestion) -> Unit = { _, _ -> },
 )
 
 /**
@@ -92,6 +106,9 @@ internal fun SuggestionCard(
                 is SuggestionCardState.Ready -> state.perPerson.forEach { group ->
                     key(group.person.id) {
                         Text(stringResource(Res.string.suggestions_for, group.person.displayName), style = MaterialTheme.typography.labelLarge)
+                        group.dates.forEach { date ->
+                            key(date) { DateRow(group.person.id, date, actions) }
+                        }
                         group.items.forEach { item ->
                             key(item.sentenceIndex, item.text) {
                                 SuggestionRow(group.person.id, item, state.chosen[group.person.id to item], targets, actions)
@@ -168,6 +185,65 @@ private fun SuggestionRow(
             }
         }
     }
+}
+
+/** A date found in the text. Edit opens the same form as the person page, and its Save saves the date. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DateRow(personId: Long, item: DateSuggestion, actions: SuggestionCardActions) {
+    var editing by rememberSaveable(personId, item) { mutableStateOf(false) }
+    var problem by remember(item) { mutableStateOf<InputProblem?>(null) }
+    val date = item.date
+    val tag = "date-$personId-${item.sentenceIndex}-${date.month}-${date.day}"
+    Column(Modifier.fillMaxWidth().testTag(tag), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(item.text, style = MaterialTheme.typography.bodyMedium)
+        Text(dateLine(date), style = MaterialTheme.typography.titleSmall)
+        Text(reminderLine(item.headsUpDays), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = {
+                actions.onSaveDate(personId, item, item)
+            }, modifier = Modifier.testTag("$tag-save")) { Text(stringResource(Res.string.save)) }
+            TextButton(onClick = { editing = true }, modifier = Modifier.testTag("$tag-edit")) { Text(stringResource(Res.string.edit)) }
+            val dismissOne = stringResource(Res.string.suggestion_dismiss)
+            IconButton(onClick = { actions.onDismissDate(personId, item) }, modifier = Modifier.testTag("$tag-dismiss")) {
+                Icon(LatticeIcons.Close, contentDescription = dismissOne)
+            }
+        }
+    }
+    if (editing) {
+        DateDialog(
+            initial = PersonDate(0, personId, date.label, date.month, date.day, date.year, date.repeatsYearly, item.headsUpDays),
+            defaultMonth = date.month,
+            error = problem?.text()?.text(),
+            onSave = { label, month, day, year, yearly, headsUp ->
+                problem = if (label.isBlank()) InputProblem.DATE_LABEL_BLANK else DateMath.dateProblem(month, day, year, yearly, headsUp)
+                if (problem == null) {
+                    editing = false
+                    actions.onSaveDate(personId, item, item.copy(date = FoundDate(label.trim(), month, day, year, yearly), headsUpDays = headsUp))
+                }
+            },
+            onDelete = null,
+            onDismiss = {
+                editing = false
+                problem = null
+            },
+        )
+    }
+}
+
+/** "Birthday · Mar 3 · every year". A one-time date always shows its year, which may be Lattice's own conclusion. */
+@Composable
+private fun dateLine(date: FoundDate): String {
+    val monthDay = formatMonthDay(date.month, date.day)
+    val day = date.year?.let { "$monthDay, $it" } ?: monthDay
+    return stringResource(if (date.repeatsYearly) Res.string.suggestion_date_yearly else Res.string.suggestion_date_once, date.label, day)
+}
+
+@Composable
+private fun reminderLine(headsUpDays: Int?): String = when (headsUpDays) {
+    null -> stringResource(Res.string.suggestion_no_reminder)
+    0 -> stringResource(Res.string.suggestion_reminder_same_day)
+    else -> pluralStringResource(Res.plurals.suggestion_reminder_before, headsUpDays, headsUpDays)
 }
 
 /** A [SaveTarget] as a saveable value: the category id (positive), or -1 for the gift target. */

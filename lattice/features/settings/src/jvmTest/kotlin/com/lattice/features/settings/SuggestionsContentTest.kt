@@ -52,7 +52,7 @@ class SuggestionsContentTest {
             Triple(NanoStatus.Checking, "Checking\u2026", "working"),
             Triple(NanoStatus.Downloading(40), "Downloading 40%", "working"),
             Triple(NanoStatus.Ready, "Ready", "good"),
-            Triple(NanoStatus.NotSupported, "Not available on this phone", "attention"),
+            Triple(NanoStatus.NotSupported, "Dates only: this phone doesn't have Gemini Nano", "attention"),
             Triple(NanoStatus.Failed(UiText.Raw("no space")), "Couldn't set up suggestions: no space", "problem"),
         )
         for ((nano, text, kind) in cases) {
@@ -70,7 +70,7 @@ class SuggestionsContentTest {
     @Test fun theSentenceShows() = runComposeUiTest {
         setContent { LatticeTheme { SuggestionsContent(SuggestionsUiState(loaded = true), Recorder(), {}) } }
         onNodeWithText(
-            "Finds likes, dates and other details in an entry, to save to a person's page. It runs on this phone with Gemini Nano; nothing leaves it.",
+            "Finds likes, dates and other details in an entry, to save to a person's page. Dates work on every phone, the rest needs Gemini Nano. Nothing leaves your phone.",
         ).assertExists()
         onNodeWithTag("suggestions-switch").assertIsOff()
     }
@@ -100,7 +100,7 @@ class SuggestionsContentTest {
         assertEquals("Checking\u2026", NanoStatus.Checking.text.english())
         assertEquals("Ready", NanoStatus.Ready.text.english())
         assertEquals("Downloading 40%", NanoStatus.Downloading(40).text.english())
-        assertEquals("Not available on this phone", NanoStatus.NotSupported.text.english())
+        assertEquals("Dates only: this phone doesn't have Gemini Nano", NanoStatus.NotSupported.text.english())
         assertEquals("Couldn't set up suggestions: x", NanoStatus.Failed(UiText.Raw("x")).text.english())
     }
 

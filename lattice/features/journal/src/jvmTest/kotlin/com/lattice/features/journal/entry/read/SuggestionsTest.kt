@@ -16,6 +16,7 @@ import com.lattice.core.data.db.testing.withWriterHeld
 import com.lattice.core.data.model.EntryDraft
 import com.lattice.core.data.model.WithPerson
 import com.lattice.core.data.mood.Mood
+import com.lattice.core.data.reminders.FoundDate
 import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.repository.PersonMemoryRepository
@@ -689,8 +690,115 @@ class SuggestionsTest {
         )
         assertEquals(NanoReadiness.UNAVAILABLE, unsupported.openReady(id).nano)
         unsupported.findDetails()
+        // It looks for dates only, and says that it found nothing.
+        assertEquals("No details found.", unsupported.until { it.message != null }.message.english())
         assertEquals(SuggestionCardState.Hidden, unsupported.state.value.card)
         assertEquals(0, suggester.requests.size)
+    }
+
+    // --- Dates (#59) ---
+
+    private val noNano = object : NanoInitializer {
+        override fun initNanoFlow() = flowOf(NanoInitResult.NotSupported)
+    }
+
+    private fun dates(personId: Long) = await { memory.memory(personId).first() }.dates.map { it.date }
+
+    @Test fun aDateIsOfferedAndSavedWithItsReminder() {
+        val sam = create("Sam", "sam")
+        val id = entry("@sam's birthday is March 3rd. @sam loves figs.")
+        // The model picks the birthday sentence too: it is offered once, as the date.
+        suggester.answer = { listOf(RawSuggestion(0, null, "Notes"), RawSuggestion(1, null, "Likes")) }
+        val vm = newVm()
+        vm.openReady(id)
+        vm.findDetails()
+        val group = vm.ready().perPerson.single()
+        assertEquals(listOf(1), group.items.map { it.sentenceIndex })
+        val row = group.dates.single()
+        assertEquals(DateSuggestion(0, "Sam's birthday is March 3rd.", FoundDate("Birthday", 3, 3, null, true), 3), row)
+        assertEquals(emptyList(), dates(sam))
+
+        vm.saveDate(sam, row, row)
+        vm.saveDate(sam, row, row) // a double tap
+        assertEquals("Added to Sam · Birthday", vm.until { it.message != null }.message.english())
+        val saved = dates(sam).single()
+        assertEquals(
+            listOf<Any?>("Birthday", 3, 3, null, true, 3),
+            listOf(saved.label, saved.month, saved.day, saved.year, saved.repeatsYearly, saved.headsUpDays),
+        )
+        assertEquals(emptyList(), vm.ready().perPerson.single().dates)
+    }
+
+    @Test fun aDateGoesToThePersonItIsAbout() {
+        val sam = create("Sam", "sam")
+        val zoe = create("Zoe", "zoe")
+        val id = entry("Told @sam that @zoe's birthday is March 3rd. @sam starts a new job on the 12th.")
+        val vm = newVm()
+        vm.openReady(id)
+        vm.findDetails()
+        assertEquals(
+            mapOf(sam to listOf("Starts a new job"), zoe to listOf("Birthday")),
+            vm.ready().perPerson.associate { g -> g.person.id to g.dates.map { it.date.label } },
+        )
+    }
+
+    @Test fun aDateOnThePageIsNotOfferedAgain() {
+        val sam = create("Sam", "sam")
+        ok(await { memory.addDate(sam, "birthday", 3, 4, null, true, null) })
+        ok(await { memory.addDate(sam, "Job", 12, 12, 2026, false, null) })
+        val id = entry("@sam's birthday is March 3rd. @sam starts a new job on the 12th. @sam moves on June 5.")
+        val vm = newVm()
+        vm.openReady(id)
+        vm.findDetails()
+        assertEquals(listOf("Moves"), vm.ready().perPerson.single().dates.map { it.date.label })
+    }
+
+    @Test fun aPhoneWithoutNanoOffersDates() {
+        create("Sam", "sam")
+        val vm = newVm(nano = noNano)
+        val s = vm.openReady(entry("@sam's birthday is March 3rd."), suggest = true)
+        assertTrue(s.canFindDetails)
+        assertEquals("Birthday", vm.ready().perPerson.single().dates.single().date.label)
+        assertEquals(0, suggester.requests.size)
+    }
+
+    @Test fun aPhoneWithoutNanoSaysNothingUnlessAsked() {
+        create("Sam", "sam")
+        val vm = newVm(nano = noNano)
+        vm.openReady(entry("@sam loves figs."), suggest = true)
+        vm.until { !it.suggest }
+        // Nothing marks the end of a silent search: give it time to say something it shouldn't.
+        await { delay(500) }
+        assertEquals(null, vm.state.value.message)
+
+        vm.findDetails()
+        assertEquals("No details found.", vm.until { it.message != null }.message.english())
+    }
+
+    @Test fun datesAreShownAlsoWhenTheModelFails() {
+        create("Sam", "sam")
+        suggester.answer = { throw OnDeviceAiException(OnDeviceAiException.Reason.BUSY) }
+        val vm = newVm()
+        vm.openReady(entry("@sam's birthday is March 3rd."))
+        vm.findDetails()
+        assertEquals("Birthday", vm.ready().perPerson.single().dates.single().date.label)
+        assertEquals("Suggestions are busy. Try again in a moment.", vm.until { it.message != null }.message.english())
+    }
+
+    @Test fun aDateThatCouldNotBeSavedComesBackAsEdited() {
+        val sam = create("Sam", "sam")
+        val vm = newVm()
+        vm.openReady(entry("@sam's birthday is March 3rd."))
+        vm.findDetails()
+        val row = vm.ready().perPerson.single().dates.single()
+        failInserts("person_dates")
+        val edited = row.copy(date = row.date.copy(day = 4), headsUpDays = 7)
+        vm.saveDate(sam, row, edited)
+        assertEquals("Couldn't save. Please try again.", vm.until { it.message != null }.message.english())
+        assertEquals(listOf(edited), vm.ready().perPerson.single().dates)
+
+        vm.dismissDate(sam, edited)
+        assertEquals(SuggestionCardState.Hidden, vm.state.value.card)
     }
 
     @Test fun turningSuggestionsOffStopsASearchAndClosesTheCard() {

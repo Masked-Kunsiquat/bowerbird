@@ -11,20 +11,26 @@ import com.lattice.core.ai.SuggestionRequest
 import com.lattice.core.ai.ground
 import com.lattice.core.ai.sentencesAbout
 import com.lattice.core.ai.splitSentences
+import com.lattice.core.data.model.PersonDate
 import com.lattice.core.data.model.PersonRef
 import com.lattice.core.data.model.PersonSummary
 import com.lattice.core.data.model.TimelineItem
+import com.lattice.core.data.reminders.DateMath
+import com.lattice.core.data.reminders.FoundDate
+import com.lattice.core.data.reminders.datesIn
 import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.repository.PersonMemoryRepository
 import com.lattice.core.data.settings.SuggestionSettings
 import com.lattice.core.data.tokens.TokenParser
 import com.lattice.core.data.tokens.renderTokens
+import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import com.lattice.core.data.util.getOrThrow
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.text.uiText
 import com.lattice.features.journal.resources.Res
+import com.lattice.features.journal.resources.message_date_added
 import com.lattice.features.journal.resources.message_nothing_found
 import com.lattice.features.journal.resources.message_pick_category
 import com.lattice.features.journal.text.text
@@ -39,12 +45,23 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.toLocalDateTime
 import shared.nano.NanoInitResult
 import shared.nano.NanoInitializer
 import shared.nano.OnDeviceAiException
 
-/** One person's grounded suggestions on the card. */
-data class PersonSuggestions(val person: PersonRef, val items: List<GroundedSuggestion>)
+/** A [date] found in the entry's sentence [text], with the reminder it would be saved with. */
+data class DateSuggestion(
+    val sentenceIndex: Int,
+    val text: String,
+    val date: FoundDate,
+    val headsUpDays: Int? = DateMath.defaultHeadsUp(date.label),
+)
+
+/** What the card offers for one person: grounded details, and dates. */
+data class PersonSuggestions(val person: PersonRef, val items: List<GroundedSuggestion>, val dates: List<DateSuggestion> = emptyList()) {
+    val isEmpty: Boolean get() = items.isEmpty() && dates.isEmpty()
+}
 
 /** The Find details card under the people rows. */
 sealed interface SuggestionCardState {
@@ -63,7 +80,16 @@ sealed interface SuggestionCardState {
 }
 
 /** Where the on-device model stands for this screen. */
-enum class NanoReadiness { UNKNOWN, CHECKING, READY, UNAVAILABLE }
+enum class NanoReadiness {
+    UNKNOWN,
+    CHECKING,
+    READY,
+    UNAVAILABLE,
+    ;
+
+    /** Whether there is a model has been settled: with one a search finds details and dates, without one dates. */
+    val isKnown: Boolean get() = this == READY || this == UNAVAILABLE
+}
 
 /** A line of tags, trackers or handles with no words of its own says nothing about anyone. */
 private fun isOnlyTokens(sentence: String): Boolean {
@@ -101,7 +127,7 @@ private data class EntryKey(val text: String, val with: List<Long>, val mentione
 // Ids sorted by id: the item lists people by name, so renaming someone must not count as a change.
 private fun TimelineItem.key() = EntryKey(text, withPeople.map { it.id }.sorted(), mentioned.map { it.id }.sorted())
 
-/** At most this many suggestions are kept per person. */
+/** At most this many details, and this many dates, are kept per person. */
 private const val MAX_PER_PERSON = 3
 
 /** Shown when a search ends with nothing to suggest (no people, or no grounded answer). */
@@ -111,7 +137,7 @@ internal val NOTHING_FOUND: UiText = uiText(Res.string.message_nothing_found)
  * Find details on the read view: when a search may run, the search itself, and the card with its rows.
  * [EntryViewModel] owns it and shares its [_state], because the order matters: a changed entry and the
  * end of its card, or a rename and the names on a card, must reach the screen in one step. [write] saves
- * a detail or a gift idea.
+ * a detail or a gift idea, and [writeDate] runs any other save.
  */
 internal class EntrySuggestions(
     private val _state: MutableStateFlow<EntryUiState>,
@@ -123,6 +149,7 @@ internal class EntrySuggestions(
     private val nano: NanoInitializer,
     private val savedState: SavedStateHandle,
     private val write: (request: SaveRequest, personId: Long, target: SaveTarget, text: String, onResult: (saved: Boolean) -> Unit) -> Unit,
+    private val writeDate: (request: SaveRequest, saved: UiText, onResult: (saved: Boolean) -> Unit, block: suspend () -> DataResult<*>) -> Unit,
 ) {
     private var findJob: Job? = null
     private var entryId: Long? = null
@@ -241,17 +268,17 @@ internal class EntrySuggestions(
 
     /**
      * Acts on a pending suggest flag once everything needed to decide is known and the read view
-     * is on screen: runs Find details when suggestions are on and Nano is ready; otherwise drops
-     * the flag (no card, no retry). Off screen the flag waits for [resume].
+     * is on screen: runs Find details when suggestions are on (without Nano for dates only, and silently); otherwise
+     * drops the flag (no card, no retry). Off screen the flag waits for [resume].
      */
     fun evaluate() {
         val s = _state.value
         if (!s.suggest || !s.loaded || s.entry == null) return
         if (!onScreen) return
         val enabled = s.suggestionsEnabled ?: return
-        if (enabled && (s.nano == NanoReadiness.UNKNOWN || s.nano == NanoReadiness.CHECKING)) return
+        if (enabled && !s.nano.isKnown) return
         suggestHandled()
-        if (enabled && s.nano == NanoReadiness.READY) findDetails()
+        if (enabled) search(quiet = s.nano != NanoReadiness.READY)
     }
 
     /** Asks for Find details again (after an edit was saved). */
@@ -270,19 +297,25 @@ internal class EntrySuggestions(
      * Asks the on-device model for details about the entry's people ("with" first, then
      * mentioned; at most [MAX_PEOPLE]), one person at a time, over the first [MAX_SENTENCES]
      * sentences. Every answer is grounded in those same sentences, minus what the person already
-     * has. Nothing is saved here. Leaving the screen cancels it.
+     * has. Dates are found without the model ([datesIn]), so a phone that has none still gets those.
+     * Nothing is saved here. Leaving the screen cancels it.
      */
-    fun findDetails() {
+    fun findDetails() = search(quiet = false)
+
+    /** [quiet]: nobody asked for this search, so one that finds nothing doesn't say so. */
+    private fun search(quiet: Boolean) {
         val id = entryId ?: return
         val s = _state.value
-        // Only while suggestions are on and Nano is ready (a stale Try again must not reach the model).
-        if (s.entry == null || s.suggestionsEnabled != true || s.nano != NanoReadiness.READY) return
+        // Only while suggestions are on and Nano is settled (a stale Try again must not reach the model).
+        if (s.entry == null || s.suggestionsEnabled != true || !s.nano.isKnown) return
+        val withModel = s.nano == NanoReadiness.READY
         // Never while the read view is off screen (paused): suggestions only run with Lattice on screen.
         if (!onScreen) return
         val categories = s.suggestionCategories
         findJob?.cancel()
         runKey = null
-        setCard(SuggestionCardState.Loading)
+        // Dates alone are found at once: no "Finding details…" flashing by.
+        setCard(if (withModel) SuggestionCardState.Loading else SuggestionCardState.Hidden)
         findJob = scope.launch {
             // Read the row afresh rather than trusting the state: after an edit save, the
             // observed flow may not have re-emitted the edited row yet. The save has committed
@@ -297,24 +330,39 @@ internal class EntrySuggestions(
             val sentences = splitSentences(entry.text).take(MAX_SENTENCES)
             val everyone = (entry.withPeople + entry.mentioned).distinctBy { it.id }
             val persons = everyone.take(MAX_PEOPLE)
+            // Why the model gave no details, when there are dates to show all the same.
+            var modelFailure: OnDeviceAiException.Reason? = null
             val card = try {
                 val asked = shownNow()
                 // Everyone counts for who a sentence is about, also those past the first few.
                 val about = sentencesAbout(entry.text, everyone.map { it.displayName }, asked)
+                val dates = persons.mapIndexed { i, person -> findDates(entry, sentences.map(asked), about[i], person, everyone - person) }
                 val answers = persons.mapIndexed { i, person ->
                     val mine = about[i].filterTo(HashSet()) { it < sentences.size && !isOnlyTokens(sentences[it]) }
                     val request = SuggestionRequest(sentences, person.displayName, categories, sentences.map(asked), mine, s.builtinCategories)
-                    request to suggester.suggest(request)
+                    val raw = if (!withModel || modelFailure != null) {
+                        emptyList()
+                    } else {
+                        try {
+                            suggester.suggest(request)
+                        } catch (e: OnDeviceAiException) {
+                            if (dates.all { it.isEmpty() }) throw e
+                            modelFailure = e.reason
+                            emptyList()
+                        }
+                    }
+                    // A sentence offered as a date is not offered as a detail as well.
+                    request to raw.filterNot { r -> dates[i].any { it.sentenceIndex == r.sentenceIndex } }
                 }
                 // Checked against the raw sentences, and shown (and saved) as the entry shows them: no raw
                 // token. The names are read after the model ran, so a handle added meanwhile renders too.
                 val shown = sentences.map(shownNow())
-                val found = persons.zip(answers).mapNotNull { (person, answer) ->
-                    val (request, raw) = answer
+                val found = persons.mapIndexedNotNull { i, person ->
+                    val (request, raw) = answers[i]
                     val existing = memory.existingTexts(person.id).getOrThrow()
                     val worded = raw.filterNot { r -> sentences.getOrNull(r.sentenceIndex)?.let(::isOnlyTokens) == true }
                     val kept = ground(request.copy(readable = shown), worded, existing = existing, max = MAX_PER_PERSON)
-                    if (kept.isEmpty()) null else PersonSuggestions(person, kept)
+                    PersonSuggestions(person, kept, dates[i]).takeUnless { it.isEmpty }
                 }
                 if (found.isEmpty()) SuggestionCardState.Hidden else SuggestionCardState.Ready(found)
             } catch (e: CancellationException) {
@@ -335,8 +383,30 @@ internal class EntrySuggestions(
             _state.update { s -> s.copy(card = if (stale) SuggestionCardState.Hidden else renamed(card)) }
             // The card showed "Finding details…": an empty answer must not just vanish.
             // A message still waiting (a failed save, say) matters more and is not replaced.
-            if (!stale && card == SuggestionCardState.Hidden) _state.update { it.copy(message = it.message ?: NOTHING_FOUND) }
+            modelFailure?.let { reason ->
+                log.w { "find details: dates only, $reason" }
+                if (!stale) _state.update { it.copy(message = it.message ?: reason.text()) }
+            }
+            if (!stale && !quiet && card == SuggestionCardState.Hidden) _state.update { it.copy(message = it.message ?: NOTHING_FOUND) }
         }
+    }
+
+    /** The dates in [about], [person]'s sentences of [shown], minus what is on their page already. */
+    private suspend fun findDates(entry: TimelineItem, shown: List<String>, about: Set<Int>, person: PersonRef, others: List<PersonRef>): List<DateSuggestion> {
+        val state = _state.value
+        val written = entry.occurredAt.toLocalDateTime(state.zone).date
+        val found = about.sorted().filter { it in shown.indices }.flatMap { i ->
+            datesIn(shown[i], person.displayName, others.map { it.displayName }, written, state.today).map { DateSuggestion(i, shown[i], it) }
+        }.distinctBy { it.date }
+        if (found.isEmpty()) return found
+        val known = memory.memory(person.id).first().dates.map { it.date }
+        return found.filterNot { suggestion -> known.any { it.covers(suggestion.date) } }.take(MAX_PER_PERSON)
+    }
+
+    /** Whether [found] is on the page already: the same day, or a birthday, of which there is one. */
+    private fun PersonDate.covers(found: FoundDate): Boolean {
+        val sameDay = month == found.month && day == found.day && (repeatsYearly || year == found.year)
+        return sameDay || (DateMath.isBirthday(label) && DateMath.isBirthday(found.label))
     }
 
     /** Turns a raw sentence into what the entry shows for it, with the names as they are now. */
@@ -378,6 +448,43 @@ internal class EntrySuggestions(
         write(request, personId, valid, text) { saved ->
             if (!saved && generation == cardGeneration) restoreRow(group.person, draft, valid)
         }
+    }
+
+    /**
+     * Saves [edited], what became of the row [suggestion], to [personId]'s dates and removes the row. If the write
+     * fails it comes back as edited, under the same rule as a detail's.
+     */
+    fun saveDate(personId: Long, suggestion: DateSuggestion, edited: DateSuggestion) {
+        val group = (_state.value.card as? SuggestionCardState.Ready)?.perPerson
+            ?.firstOrNull { it.person.id == personId && suggestion in it.dates } ?: return
+        val request = SaveRequest.Date(personId, suggestion)
+        if (request in _state.value.savesInFlight) return
+        removeDate(personId, suggestion)
+        val generation = cardGeneration
+        val date = edited.date
+        val done: (Boolean) -> Unit = { saved -> if (!saved && generation == cardGeneration) restoreDate(group.person, edited) }
+        writeDate(request, uiText(Res.string.message_date_added, current(group.person).displayName, date.label), done) {
+            memory.addDate(personId, date.label, date.month, date.day, date.year, date.repeatsYearly, edited.headsUpDays)
+        }
+    }
+
+    private fun restoreDate(saved: PersonRef, row: DateSuggestion) = _state.update { s ->
+        val person = current(saved)
+        val ready = s.card as? SuggestionCardState.Ready
+        val groups = ready?.perPerson.orEmpty()
+        val merged = if (groups.any { it.person.id == person.id }) {
+            groups.map { if (it.person.id == person.id && row !in it.dates) it.copy(dates = it.dates + row) else it }
+        } else {
+            groups + PersonSuggestions(person, emptyList(), listOf(row))
+        }
+        s.copy(card = SuggestionCardState.Ready(merged, ready?.chosen.orEmpty()))
+    }
+
+    /** Drops one date row from the card; nothing is saved. */
+    fun removeDate(personId: Long, suggestion: DateSuggestion) = _state.update { s ->
+        val card = s.card as? SuggestionCardState.Ready ?: return@update s
+        val left = card.perPerson.map { if (it.person.id == personId) it.copy(dates = it.dates - suggestion) else it }.filterNot { it.isEmpty }
+        s.copy(card = if (left.isEmpty()) SuggestionCardState.Hidden else card.copy(perPerson = left))
     }
 
     private fun restoreRow(saved: PersonRef, row: GroundedSuggestion, target: SaveTarget) = _state.update { s ->
@@ -443,7 +550,7 @@ internal class EntrySuggestions(
             if (p.person.id != personId) {
                 p
             } else {
-                p.copy(items = p.items - suggestion).takeIf { it.items.isNotEmpty() }
+                p.copy(items = p.items - suggestion).takeUnless { it.isEmpty }
             }
         }
         val chosen = card.chosen - (personId to suggestion)

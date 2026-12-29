@@ -88,4 +88,19 @@
     </plurals>
     <string name="tracker_added_that_day">Added that day</string>
     <string name="tracker_value_that_day">That day</string>
+    <!-- A person's date: the form (DateDialog) -->
+    <string name="date_delete_title">Delete this date?</string>
+    <string name="date_delete_text">“%1$s” and its reminder are removed.</string>
+    <string name="date_add">Add a date</string>
+    <string name="date_edit">Edit date</string>
+    <string name="date_day">Day</string>
+    <string name="date_year_optional">Year (optional)</string>
+    <string name="date_year">Year</string>
+    <string name="date_yearly">Yearly</string>
+    <string name="date_once">Once</string>
+    <string name="date_heads_up">Heads-up (days before)</string>
+    <string name="date_heads_up_hint">0 is the day itself; empty for no reminder.</string>
+    <string name="date_label">Label</string>
+    <string name="date_save">Save</string>
+    <string name="date_delete">Delete</string>
 </resources>

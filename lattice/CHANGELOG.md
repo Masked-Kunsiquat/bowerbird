@@ -10,6 +10,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ### Added
 - **Lattice has its own icon**: an L in a lattice. It also follows your wallpaper colors when your phone uses themed icons.
+- **"Find details" finds dates too** (#59). Write "Mira's birthday is March 3rd" and Lattice offers to put it on Mira's page, with a reminder. This works on every phone, also without Gemini Nano, once **Suggest details** is on in Settings.
 
 ### Changed
 - **"Find details" suggests your own sentences** (#154). Each suggestion is now a whole sentence from the entry, never a piece that could say the opposite of what you wrote (#23). On phones with the newest Gemini Nano, it also reads each sentence on its own, so it finds more lasting facts and picks fewer sentences about what just happened (#24).

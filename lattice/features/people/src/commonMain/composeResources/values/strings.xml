@@ -133,18 +133,6 @@
     <string name="date_placeholder">YYYY-MM-DD</string>
     <string name="date_optional_hint">Empty if you don't know.</string>
     <!-- Dates -->
-    <string name="date_delete_title">Delete this date?</string>
-    <string name="date_delete_text">“%1$s” and its reminder are removed.</string>
-    <string name="date_add">Add a date</string>
-    <string name="date_edit">Edit date</string>
-    <string name="label">Label</string>
-    <string name="date_day">Day</string>
-    <string name="date_year_optional">Year (optional)</string>
-    <string name="date_year">Year</string>
-    <string name="date_yearly">Yearly</string>
-    <string name="date_once">Once</string>
-    <string name="date_heads_up">Heads-up (days before)</string>
-    <string name="date_heads_up_hint">0 is the day itself; empty for no reminder.</string>
     <!-- Relationships -->
     <string name="link_title">Link %1$s to…</string>
     <string name="link_nobody">There is no one else to link yet.</string>

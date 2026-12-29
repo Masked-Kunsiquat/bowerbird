@@ -1,4 +1,4 @@
-package com.lattice.features.people.page
+package com.lattice.core.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,36 +29,35 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.lattice.core.data.model.PersonDate
 import com.lattice.core.data.reminders.DateMath
-import com.lattice.core.ui.components.ConfirmDialog
+import com.lattice.core.ui.resources.Res
+import com.lattice.core.ui.resources.cancel
+import com.lattice.core.ui.resources.date_add
+import com.lattice.core.ui.resources.date_day
+import com.lattice.core.ui.resources.date_delete
+import com.lattice.core.ui.resources.date_delete_text
+import com.lattice.core.ui.resources.date_delete_title
+import com.lattice.core.ui.resources.date_edit
+import com.lattice.core.ui.resources.date_heads_up
+import com.lattice.core.ui.resources.date_heads_up_hint
+import com.lattice.core.ui.resources.date_label
+import com.lattice.core.ui.resources.date_once
+import com.lattice.core.ui.resources.date_save
+import com.lattice.core.ui.resources.date_year
+import com.lattice.core.ui.resources.date_year_optional
+import com.lattice.core.ui.resources.date_yearly
 import com.lattice.core.ui.text.shortMonth
-import com.lattice.features.people.resources.Res
-import com.lattice.features.people.resources.cancel
-import com.lattice.features.people.resources.date_add
-import com.lattice.features.people.resources.date_day
-import com.lattice.features.people.resources.date_delete_text
-import com.lattice.features.people.resources.date_delete_title
-import com.lattice.features.people.resources.date_edit
-import com.lattice.features.people.resources.date_heads_up
-import com.lattice.features.people.resources.date_heads_up_hint
-import com.lattice.features.people.resources.date_once
-import com.lattice.features.people.resources.date_year
-import com.lattice.features.people.resources.date_year_optional
-import com.lattice.features.people.resources.date_yearly
-import com.lattice.features.people.resources.delete
-import com.lattice.features.people.resources.label
-import com.lattice.features.people.resources.save
 import org.jetbrains.compose.resources.stringResource
 
 private val LABEL_CHIPS = listOf("Birthday", "Anniversary")
 
 /**
- * Adds or edits a date. The heads-up follows [DateMath.defaultHeadsUp] of the label until the
+ * Adds or edits a date of a person: [initial] is the date being edited, or one found in an entry. The heads-up follows [DateMath.defaultHeadsUp] of the label until the
  * owner edits it; an empty heads-up means no reminder. The repository checks the values and its
  * message comes back as [error]; unreadable numbers are passed on as out-of-range ones so that
  * the same rules answer.
  */
 @Composable
-internal fun DateDialog(
+fun DateDialog(
     initial: PersonDate?,
     defaultMonth: Int,
     error: String?,
@@ -88,7 +87,7 @@ internal fun DateDialog(
         ConfirmDialog(
             title = stringResource(Res.string.date_delete_title),
             text = stringResource(Res.string.date_delete_text, initial?.label.orEmpty()),
-            confirmText = stringResource(Res.string.delete),
+            confirmText = stringResource(Res.string.date_delete),
             onConfirm = {
                 confirming = false
                 onDelete()
@@ -107,7 +106,7 @@ internal fun DateDialog(
                     readOnly = saving,
                     value = label,
                     onValueChange = ::setLabel,
-                    label = { Text(stringResource(Res.string.label)) },
+                    label = { Text(stringResource(Res.string.date_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("date-label"),
                 )
@@ -184,14 +183,14 @@ internal fun DateDialog(
                     yearly,
                     headsUp.takeIf { it.isNotBlank() }?.let { it.toIntOrNull() ?: -1 },
                 )
-            }) { Text(stringResource(Res.string.save)) }
+            }) { Text(stringResource(Res.string.date_save)) }
         },
         dismissButton = {
             Row {
                 if (onDelete != null) {
                     TextButton(onClick = {
                         confirming = true
-                    }, enabled = !saving, modifier = Modifier.testTag("date-delete")) { Text(stringResource(Res.string.delete)) }
+                    }, enabled = !saving, modifier = Modifier.testTag("date-delete")) { Text(stringResource(Res.string.date_delete)) }
                 }
                 TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
             }
