@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72">
+  <!-- The launcher icon, from lattice/app/src/main/res/drawable/ic_launcher_foreground.xml -->
+  <rect x="18" y="18" width="72" height="72" rx="16" fill="#2B1A08"/>
+  <g transform="translate(54 54) scale(0.9) translate(-54 -54)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M61 27V58M61 80V81M27 36H27.1M49 36H51.5M70.5 36H79M27 53H27.1M49 53H51.5M70.5 53H79" stroke="#CA9034" stroke-width="7"/>
+    <path d="M38 27V69H64" stroke="#FFF3E4" stroke-width="9"/>
+  </g>
+</svg>

@@ -1,11 +1,13 @@
 name: Docs
 
-# Builds Lattice's docs site (docs/site, zensical.toml) and keeps it as an artifact to preview.
-# It is published to GitHub Pages only with a Lattice release (a lattice-v* tag), so that it describes the app people
-# have, or by hand: Actions > Docs > Run workflow. A run on main is only a preview. Publishing also
-# needs the owner's switch:
-# Settings > Pages > Source: GitHub Actions, then the repository variable DOCS_PUBLISH = true. The
-# github-pages environment (Settings > Environments) has its own list of tags that may publish.
+# Builds the docs site (tools/build_site.py): the front page for both apps, Lattice's guide and Hangr's.
+# A pull request or a push to main builds this checkout's pages, as a check and a preview artifact.
+# When a release of either app is out, or by hand (Actions > Docs > Run workflow on main), it publishes to
+# GitHub Pages: the front page from main, and each guide from its app's latest release, so that it describes
+# the app people have. It waits for the release workflow, so a release that fails is never offered.
+# Publishing also needs the owner's switch: Settings > Pages > Source: GitHub Actions, then the repository
+# variable DOCS_PUBLISH = true. The github-pages environment (Settings > Environments) has its own list of
+# branches and tags that may publish; main is the one used here.
 on:
   pull_request:
     paths:
@@ -14,24 +16,30 @@ on:
       - 'zensical.toml'
       - 'hangr/docs/site/**'
       - 'hangr/zensical.toml'
+      - 'docs/home/**'
+      - 'tools/build_site.py'
       - '.github/workflows/docs.yml'
   push:
     branches:
       - main
-    tags:
-      - 'lattice-v*'
-    # Not looked at for a tag: a release always publishes.
     paths:
       - 'docs/site/**'
       - 'docs/requirements.txt'
       - 'zensical.toml'
       - 'hangr/docs/site/**'
       - 'hangr/zensical.toml'
+      - 'docs/home/**'
+      - 'tools/build_site.py'
       - '.github/workflows/docs.yml'
+  # The names of release.yml and hangr-release.yml.
+  workflow_run:
+    workflows: ['Release', 'hangr release']
+    types: [completed]
   workflow_dispatch:
 
+# Publishing runs wait for each other, so that an older one never goes online last.
 concurrency:
-  group: docs-${{ github.ref }}
+  group: docs-${{ (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch') && 'publish' || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -39,12 +47,16 @@ permissions:
 
 jobs:
   build:
+    # After a release: only one that worked, and not the release workflow's test builds.
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The release tags: the download buttons name them, and the published guides come from them.
+          fetch-depth: 0
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -52,23 +64,24 @@ jobs:
 
       - run: pip install -r docs/requirements.txt
 
-      # --strict: a warning (a broken link, say) fails the build.
-      - run: zensical build --clean --strict
-
-      # Hangr's guide is only checked here. Where it is published comes with the front page for both apps (#332).
-      - run: zensical build -f hangr/zensical.toml --clean --strict
+      # It builds with --strict: a warning (a broken link, say) fails the build.
+      - name: Build the site
+        env:
+          RELEASED: ${{ (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch') && '--released' || '' }}
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/build_site.py $RELEASED
 
       # The specs and plans are for GitHub, not the site.
       - name: No design documents in the site
-        run: test -z "$(find build/docs-site -path '*superpowers*')"
+        run: test -z "$(find build/site -path '*superpowers*')"
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: build/docs-site
+          path: build/site
 
   publish:
     needs: build
-    if: vars.DOCS_PUBLISH == 'true' && (startsWith(github.ref, 'refs/tags/lattice-v') || github.event_name == 'workflow_dispatch')
+    if: vars.DOCS_PUBLISH == 'true' && (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
