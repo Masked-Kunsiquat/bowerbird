@@ -80,7 +80,7 @@ Suggested outfits now come **straight from hangr, without AI**: they appear righ
 
 ## [0.10.0] — 2026-12-03
 
-Suggestions now settle **what today requires before ranking anything**: the occasion, shoes, enough warmth for the morning low, and rain gear when it's wet. When the wardrobe can't meet every rule, a short note says which one gave way and whether the clothes for it are in the wash, and a switch lets you include items in the wash. Items gain a warmth level and rain-readiness, which you can override. Colour tagging was rebuilt to measure how colours really look. Learned taste was added but is paused until it proves itself.
+Suggestions now settle **what today requires before ranking anything**: the occasion, shoes, enough warmth for the morning low, and rain gear when it's wet. When the wardrobe can't meet every rule, a short note says which one gave way and whether the clothes for it are in the wash, and a switch lets you include items in the wash. Items gain a warmth level and rain-readiness, which you can override. Color tagging was rebuilt to measure how colors really look. Learned taste was added but is paused until it proves itself.
 
 ### Added
 - **Outfits that suit the day** (issue #147):
@@ -89,18 +89,18 @@ Suggestions now settle **what today requires before ranking anything**: the occa
   - Sweaters and cardigans can be layered over a top, and a scarf or hat can be added on cold days.
   - The three outfits shown always differ in at least two pieces. Regenerate never quietly loosens the rules.
 - **A note when a rule had to give way**, for example "Not enough “Formal” outfits today. Showing other occasions." It says when the clothes that would meet the rule are in the wash.
-- **"Include items in the wash"** on the weather sheet. It is off by default and lasts until you start a new set of suggestions. An outfit containing a dirty item is labelled "Needs a quick wash".
+- **"Include items in the wash"** on the weather sheet. It is off by default and lasts until you start a new set of suggestions. An outfit containing a dirty item is labeled "Needs a quick wash".
 - **Warmth and rain-readiness for every item**, worked out from its category, subcategory and materials and refined by when you actually wear it. You can override both on the item form: Warmth runs from none to heavy, and Rain-ready is yes or no. Auto keeps the worked-out value.
 - **Weather fit for rarely worn items**: an item's material and subcategory give it a sensible temperature range until you have worn it enough for its own history to count.
-- **Re-detect colors**: re-measure an item's colours from its photo with a preview, or re-detect your whole wardrobe from Settings. Colours you set by hand, including clearing them, are never changed automatically.
+- **Re-detect colors**: re-measure an item's colors from its photo with a preview, or re-detect your whole wardrobe from Settings. Colors you set by hand, including clearing them, are never changed automatically.
 - **Learned taste** (issue #114): suggestions can weight their scoring by what you actually wear, trained on the phone from your wear log. It is currently paused (see Fixed).
 - **Two new learned taste signals** (intensity match, and light/dark contrast within a hue). They have no effect until they are learned, and learned taste is currently paused (see Fixed).
-- **Chat colour search understands basic colour words**: "blue" covers navy, royal, sky, denim and teal, and "grey" covers charcoal. Item results now include each colour's share of the item.
+- **Chat color search understands basic color words**: "blue" covers navy, royal, sky, denim and teal, and "gray" covers charcoal. Item results now include each color's share of the item.
 
 ### Changed
-- **Better automatic colour tags**: photos are analysed by how colours really look, with the background ignored, and each tag remembers its real shade and how much of the item it covers. Colours you set yourself are never overwritten.
-- **Clothing-realistic base colours**: ten base colour swatches were re-picked so they look like clothes (Brown is brown, Navy is navy), and Navy is no longer treated as a neutral.
-- **Outfit colour harmony uses each item's measured shade**: suggestions use the painter's colour wheel (complementary and analogous pairs get a small boost), neutrals sit out, and accent colours are weighted by their share of the item. Harmony is now a bonus only; there are no colour-clash penalties.
+- **Better automatic color tags**: photos are analyzed by how colors really look, with the background ignored, and each tag remembers its real shade and how much of the item it covers. Colors you set yourself are never overwritten.
+- **Clothing-realistic base colors**: ten base color swatches were re-picked so they look like clothes (Brown is brown, Navy is navy), and Navy is no longer treated as a neutral.
+- **Outfit color harmony uses each item's measured shade**: suggestions use the painter's color wheel (complementary and analogous pairs get a small boost), neutrals sit out, and accent colors are weighted by their share of the item. Harmony is now a bonus only; there are no color-clash penalties.
 - **Suggestions follow the rules first and taste second.** The old weather and shoe nudges are replaced by the requirements above. Within them, clothes that are out of season, dirty, or chosen only because a rule gave way are ranked slightly lower.
 
 ### Fixed
@@ -109,7 +109,7 @@ Suggestions now settle **what today requires before ranking anything**: the occa
 - **Stats: Wear by Category shows its category labels** (issue #80).
 - **Occasional crashes when the database closed right after saving an item**: saves now wait for the item's search description to be written (issue #140).
 - Learned taste no longer inverts the rules (suggestions without shoes); weights retrain once.
-- **Learned taste is paused**: suggestions use the built-in rules, which still favour outfits you wear together. On real wear histories, learned weights could make suggestions worse (for example, dropping shoes). The learner's checks were hardened (it is tested on outfits it hasn't seen, repeats aren't counted as extra evidence, and it needs 20 different outfits), but it stays off until a redesign proves itself on realistic histories.
+- **Learned taste is paused**: suggestions use the built-in rules, which still favor outfits you wear together. On real wear histories, learned weights could make suggestions worse (for example, dropping shoes). The learner's checks were hardened (it is tested on outfits it hasn't seen, repeats aren't counted as extra evidence, and it needs 20 different outfits), but it stays off until a redesign proves itself on realistic histories.
 
 ---
 
@@ -127,7 +127,7 @@ This release brings the complete **Recommendation Engine v2**: piece-by-piece as
 - **Richer demo wardrobe** (issue #102) — seeded with realistic prices, brands, materials, patterns, favorites, and 120 wear logs over 180 days for dev and entry testing.
 
 ### Changed
-- **The app's navigation and root screen are Kotlin Multiplatform** (KMP Phase 6): a shared `App()` in `:shared` with the bottom bar, navigation graph, and iOS framework export. The multiplatform migration is complete; Android behaviour is unchanged.
+- **The app's navigation and root screen are Kotlin Multiplatform** (KMP Phase 6): a shared `App()` in `:shared` with the bottom bar, navigation graph, and iOS framework export. The multiplatform migration is complete; Android behavior is unchanged.
 - **All feature modules are Kotlin Multiplatform** (KMP Phase 5): wardrobe, outfits, journal, recommendations, chat, settings, and stats screens are in `commonMain` using Compose resources and Material Symbols icons.
 - **targetSdk 35 → 36** — predictive back (the back-to-home preview) is on by default on Android 14+.
 - **`core/ui` is Kotlin Multiplatform / Compose Multiplatform** (KMP Phase 4): theme, shared components and preferences are in common code, and icons and strings use Compose resources. Dynamic color stays Android-only.
@@ -354,7 +354,7 @@ touching the RAG pipeline — faster, zero token cost, fully offline.
   1. "How many times have I worn [item]?" → `ClothingDao.getWearCountByName()`
   2. "What haven't I worn in [N] days?" → `ClothingDao.getItemsNotWornSince()`
   3. "What did I wear on [date]?" → `LogDao.getLogsForDateOnce()`
-  Unrecognised or ambiguous patterns return `Unrouted` and fall through to RAG.
+  Unrecognized or ambiguous patterns return `Unrouted` and fall through to RAG.
 - **ML Kit Language ID router guard** — `com.google.mlkit:language-id` (bundled,
   ~900 KB, no Play Services required) gates the router on English-only input.
   Non-English queries and low-confidence detections (< 0.7) skip pattern matching
@@ -520,7 +520,7 @@ Auto Backup wired up as a best-effort supplement.
   by `BackupViewModel`. Try-catch on both coroutine bodies so unexpected
   exceptions always surface as `BackupProgress.Error` rather than leaving
   the service stuck.
-- **`BackupManifest`** — serialised as `manifest.json` inside the ZIP;
+- **`BackupManifest`** — serialized as `manifest.json` inside the ZIP;
   carries `schemaVersion`, `appVersion`, `createdAt`, `imageCount`, and
   `apiKeysExcluded: true`.
 - **`BackupProgress`** sealed interface — `Idle | Running(step, done,
@@ -599,7 +599,7 @@ cosine-similarity retrieval + your choice of AI provider.
   from `AiPreferencesRepository` at call time.
 - **`ChatRepository`** — full RAG query pipeline: encode query → top-5 cosine
   search → fetch `ClothingItemDetail` for matched IDs → build context block
-  (name, category, colours, materials, sanitised description) → call active
+  (name, category, colors, materials, sanitized description) → call active
   provider; `CancellationException` propagates correctly through all `Result`
   unwrap points.
 - **Chat screen** (`features/chat`) — `ChatViewModel`, `ChatScreen`, and
@@ -677,9 +677,9 @@ future cosine-similarity search without a network call.
   BLOB (384 dims), `model_version`, `input_snapshot` (for staleness detection),
   and `embedded_at` timestamp.
 - **`EmbeddingWorker`** — periodic background worker (charging + idle) that
-  tokenises `semantic_description + image_caption` with a BERT WordPiece
+  tokenizes `semantic_description + image_caption` with a BERT WordPiece
   tokenizer, runs `snowflake-arctic-embed-xs` INT8 ONNX inference, mean-pools
-  the `last_hidden_state`, L2-normalises to a unit vector, and upserts into
+  the `last_hidden_state`, L2-normalizes to a unit vector, and upserts into
   `item_embeddings`. Reports `done / total / failed` progress via WorkManager.
 - **`WordPieceTokenizer`** — pure-Kotlin BERT WordPiece tokenizer reading
   `assets/models/vocab.txt`; pads/truncates to 128 tokens.
@@ -690,13 +690,13 @@ future cosine-similarity search without a network call.
   shown only in `BuildConfig.DEBUG` builds.
 
 ### Fixed
-- **Colour re-extraction after background removal** — `ClothingFormViewModel`
+- **Color re-extraction after background removal** — `ClothingFormViewModel`
   now re-runs Android Palette on the segmented PNG after `removeBackground()`
-  completes (transparent pixels are skipped so only subject colours are
-  sampled). The colour junction table and `semantic_description` are updated
+  completes (transparent pixels are skipped so only subject colors are
+  sampled). The color junction table and `semantic_description` are updated
   to reflect the post-segmentation state.
-- **`BatchSegmentationWorker` colour gap** — batch background removal now also
-  re-extracts colours from the in-memory masked bitmap, updates the junction
+- **`BatchSegmentationWorker` color gap** — batch background removal now also
+  re-extracts colors from the in-memory masked bitmap, updates the junction
   table, and calls `revectorizeItem` after each successful PNG save.
 - **`OnnxTensor` partial-creation leak** — tensors are now created inside
   nested `use {}` blocks so a failure during the second or third
@@ -718,17 +718,17 @@ Phase 1 of the RAG pipeline (semantic descriptions + image captions).
 
 ### Added
 - Full wardrobe CRUD (add / edit / delete clothing items with photos).
-- Category, subcategory, colour, material, season, occasion, and pattern
+- Category, subcategory, color, material, season, occasion, and pattern
   tagging with junction-table storage.
 - Outfit builder and OOTD logging with a partial-index uniqueness constraint.
-- Stats screen: wear counts, cost-per-wear, breakdowns by category / colour /
+- Stats screen: wear counts, cost-per-wear, breakdowns by category / color /
   occasion with Vico column charts.
 - **Subject segmentation** — ML Kit Subject Segmentation removes image
   backgrounds in-form and via `BatchSegmentationWorker` for existing items.
   Model readiness gate prevents silent per-item failures.
 - **Migration 3 → 4** — `semantic_description` and `image_caption` shadow
   columns on `clothing_items` for RAG input.
-- **`ItemVectorizer`** — deterministic prose generator that serialises a
+- **`ItemVectorizer`** — deterministic prose generator that serializes a
   `ClothingItemDetail` into a natural-language description; output written to
   `semantic_description` after every insert or update.
 - **`ImageCaptionRepository`** — wraps ML Kit Image Description API

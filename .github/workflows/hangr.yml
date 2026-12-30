@@ -1,7 +1,7 @@
 name: hangr
 
 # hangr's checks: unit tests, lint, debug builds of both
-# flavors, the clock rule and the iOS compile. The `hangr` job stands for all of them. They run
+# flavors, the house rules (hangr/architecture, with the unit tests) and the iOS compile. The `hangr` job stands for all of them. They run
 # when hangr changed (changes.yml); device tests stay manual (see hangr/CLAUDE.md).
 on:
   pull_request:
@@ -111,31 +111,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # "Now" and "today" are read through AppClock (hangr-112). Only the clock itself and the
-  # entity timestamp defaults may read the system clock directly.
-  clock-reads:
-    name: hangr clock-reads
-    needs: changes
-    if: needs.changes.outputs.hangr == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: No direct system-clock reads outside AppClock
-        working-directory: hangr
-        run: |
-          allowed='core/data/src/commonMain/kotlin/com/closet/core/data/(time/AppClock|model/ClothingItemEntity|model/OutfitEntities)\.kt'
-          hits=$(grep -rlE 'Clock\.System|currentSystemDefault\(\)|currentTimeZone\(\)|System\.currentTimeMillis\(\)' --include=*.kt \
-            core features shared platform app \
-            | grep -E '/src/(commonMain|androidMain|jvmMain|iosMain|main)/' \
-            | grep -vE "$allowed" || true)
-          if [ -n "$hits" ]; then
-            echo "::error::Read now/today through AppClock (com.closet.core.data.time), not the system clock:"
-            echo "$hits"
-            exit 1
-          fi
-
   # As in ios-compile.yml: Linux compiles for iOS with klib cross-compilation, and Gradle skips
   # those tasks without a word when it is off, so a skipped task fails the step.
   ios:
@@ -187,7 +162,7 @@ jobs:
   # Always reports, so it can be a required check: passes when all of the above did, or when
   # hangr didn't change.
   hangr:
-    needs: [changes, gradle, clock-reads, ios]
+    needs: [changes, gradle, ios]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -196,11 +171,11 @@ jobs:
         env:
           CHANGES: ${{ needs.changes.result }}
           NEEDED: ${{ needs.changes.outputs.hangr }}
-          RESULTS: ${{ needs.gradle.result }} ${{ needs.clock-reads.result }} ${{ needs.ios.result }}
+          RESULTS: ${{ needs.gradle.result }} ${{ needs.ios.result }}
         run: |
           if [ "$CHANGES" = success ] && [ "$NEEDED" = false ]; then
             echo "hangr didn't change."
-          elif [ "$RESULTS" != "success success success" ]; then
-            echo "::error::Changed apps: $CHANGES. Gradle, clock and iOS jobs: $RESULTS"
+          elif [ "$RESULTS" != "success success" ]; then
+            echo "::error::Changed apps: $CHANGES. Gradle and iOS jobs: $RESULTS"
             exit 1
           fi

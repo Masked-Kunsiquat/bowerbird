@@ -33,6 +33,7 @@ include(":lattice:features:settings")
 include(":lattice:shared")
 
 include(":hangr:app")
+include(":hangr:architecture")
 include(":hangr:core:data")
 include(":hangr:core:ui")
 include(":hangr:features:wardrobe")

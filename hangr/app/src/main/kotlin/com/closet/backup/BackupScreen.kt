@@ -35,7 +35,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.closet.R
-import java.time.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -147,8 +146,7 @@ fun BackupScreen(
                 supportingContent = { Text(stringResource(R.string.backup_export_summary)) },
                 modifier = if (isIdle) {
                     Modifier.clickable {
-                        val filename = "hangr-backup-${LocalDate.now()}.hangr"
-                        exportLauncher.launch(filename)
+                        exportLauncher.launch(viewModel.exportFileName())
                     }
                 } else {
                     Modifier

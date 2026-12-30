@@ -5,16 +5,21 @@ import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.closet.core.data.time.AppClock
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 
 class BackupViewModel(
     private val context: Context,
+    private val clock: AppClock,
 ) : ViewModel() {
 
     val progress: StateFlow<BackupProgress> = BackupForegroundService.progress
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BackupProgress.Idle)
+
+    /** The name the file picker offers for a new backup. */
+    fun exportFileName(): String = "hangr-backup-${clock.today()}.hangr"
 
     fun startExport(outputUri: Uri) {
         context.startForegroundService(
