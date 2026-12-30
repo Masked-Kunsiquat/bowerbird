@@ -1,7 +1,15 @@
 package com.closet.core.data.dao
 
-import androidx.room.*
-import com.closet.core.data.model.*
+import androidx.room.ColumnInfo
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import com.closet.core.data.model.OutfitLogEntity
+import com.closet.core.data.model.OutfitLogItemEntity
+import com.closet.core.data.model.WeatherCondition
 import kotlinx.coroutines.flow.Flow
 
 /**

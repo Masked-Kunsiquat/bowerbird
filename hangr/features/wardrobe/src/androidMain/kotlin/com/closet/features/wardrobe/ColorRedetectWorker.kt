@@ -166,7 +166,7 @@ class ColorRedetectWorker(
             .setContentTitle("Re-detecting colors")
             .setContentText("$processed of $total items")
             .setSmallIcon(android.R.drawable.ic_menu_gallery)
-            .setProgress(total, processed, /* indeterminate= */ false)
+            .setProgress(total, processed, false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .build()

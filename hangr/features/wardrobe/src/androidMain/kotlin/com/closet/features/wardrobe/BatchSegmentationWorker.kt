@@ -247,7 +247,7 @@ class BatchSegmentationWorker(
             .setContentTitle("Removing backgrounds")
             .setContentText("$done of $total items")
             .setSmallIcon(android.R.drawable.ic_menu_gallery)
-            .setProgress(total, done, /* indeterminate= */ false)
+            .setProgress(total, done, false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .build()

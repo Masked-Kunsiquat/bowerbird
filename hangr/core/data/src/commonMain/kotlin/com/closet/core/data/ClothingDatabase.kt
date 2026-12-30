@@ -13,12 +13,40 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
-import com.closet.core.data.dao.*
+import com.closet.core.data.dao.BrandDao
+import com.closet.core.data.dao.ClothingDao
+import com.closet.core.data.dao.EmbeddingDao
+import com.closet.core.data.dao.LogDao
+import com.closet.core.data.dao.LookupDao
+import com.closet.core.data.dao.OutfitDao
+import com.closet.core.data.dao.RecommendationDao
+import com.closet.core.data.dao.StatsDao
 import com.closet.core.data.migrations.MIGRATION_1_2
 import com.closet.core.data.migrations.MIGRATION_2_3
 import com.closet.core.data.migrations.MIGRATION_3_4
 import com.closet.core.data.migrations.MIGRATION_4_5
-import com.closet.core.data.model.*
+import com.closet.core.data.model.BrandEntity
+import com.closet.core.data.model.CategoryEntity
+import com.closet.core.data.model.ClothingItemColorEntity
+import com.closet.core.data.model.ClothingItemEntity
+import com.closet.core.data.model.ClothingItemMaterialEntity
+import com.closet.core.data.model.ClothingItemOccasionEntity
+import com.closet.core.data.model.ClothingItemPatternEntity
+import com.closet.core.data.model.ClothingItemSeasonEntity
+import com.closet.core.data.model.ColorEntity
+import com.closet.core.data.model.ColorShadeEntity
+import com.closet.core.data.model.ItemEmbeddingEntity
+import com.closet.core.data.model.MaterialEntity
+import com.closet.core.data.model.OccasionEntity
+import com.closet.core.data.model.OutfitEntity
+import com.closet.core.data.model.OutfitItemEntity
+import com.closet.core.data.model.OutfitLogEntity
+import com.closet.core.data.model.OutfitLogItemEntity
+import com.closet.core.data.model.PatternEntity
+import com.closet.core.data.model.SeasonEntity
+import com.closet.core.data.model.SizeSystemEntity
+import com.closet.core.data.model.SizeValueEntity
+import com.closet.core.data.model.SubcategoryEntity
 
 /**
  * Main Room database for the Closet application.

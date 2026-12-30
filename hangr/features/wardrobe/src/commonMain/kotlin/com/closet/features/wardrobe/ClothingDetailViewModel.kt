@@ -7,7 +7,15 @@ import androidx.navigation.toRoute
 import com.closet.core.data.BuildFlags
 import com.closet.core.data.color.ExtractedColor
 import com.closet.core.data.dao.ItemWearLog
-import com.closet.core.data.model.*
+import com.closet.core.data.model.ClothingItemDetail
+import com.closet.core.data.model.ClothingStatus
+import com.closet.core.data.model.ColorEntity
+import com.closet.core.data.model.MaterialEntity
+import com.closet.core.data.model.OccasionEntity
+import com.closet.core.data.model.PatternEntity
+import com.closet.core.data.model.SeasonEntity
+import com.closet.core.data.model.SizeSystemEntity
+import com.closet.core.data.model.WashStatus
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LogRepository
@@ -23,7 +31,16 @@ import com.closet.features.wardrobe.resources.wardrobe_redetect_none
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**

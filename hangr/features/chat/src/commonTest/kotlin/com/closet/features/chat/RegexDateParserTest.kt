@@ -120,8 +120,10 @@ class RegexDateParserTest {
     fun `a date that is only part of what is said returns null`() {
         for (text in listOf(
             "two days before yesterday", "the week before yesterday", "the day after april 4", "before april 4", "between april 4 and april 8",
-            "the day before 2026-04-04", "the friday before last", "a week and 3 days ago", "friday two weeks ago", "a month ago", "a day before the day before yesterday",
-            "what did i wear a week and a day before yesterday", "a week, a day before yesterday", "what did i wear on the second day before yesterday", "one month plus a day before yesterday",
+            "the day before 2026-04-04", "the friday before last", "a week and 3 days ago", "friday two weeks ago", "a month ago",
+            "a day before the day before yesterday",
+            "what did i wear a week and a day before yesterday", "a week, a day before yesterday",
+            "what did i wear on the second day before yesterday", "one month plus a day before yesterday",
         )) assertNull(regexParseDate(text, today), text)
     }
 

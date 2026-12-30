@@ -1,3 +1,6 @@
+// A table: one piece or outfit per line reads best.
+@file:Suppress("ktlint:standard:max-line-length")
+
 package com.closet.tools.demobackup
 
 import com.closet.tools.demobackup.Closet.Day.CASUAL

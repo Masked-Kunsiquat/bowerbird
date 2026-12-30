@@ -33,7 +33,7 @@ object Csv {
             next = buffered.read()
             if (first) {
                 first = false
-                if (c == '﻿') continue
+                if (c == '\uFEFF') continue
             }
             sawAnything = true
             if (inQuotes) {

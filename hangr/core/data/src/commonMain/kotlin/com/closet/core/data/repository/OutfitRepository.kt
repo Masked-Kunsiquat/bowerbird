@@ -4,7 +4,12 @@ import androidx.room.immediateTransaction
 import androidx.room.useWriterConnection
 import com.closet.core.data.ClothingDatabase
 import com.closet.core.data.dao.OutfitDao
-import com.closet.core.data.model.*
+import com.closet.core.data.model.ClothingItemEntity
+import com.closet.core.data.model.OutfitEntity
+import com.closet.core.data.model.OutfitItemEntity
+import com.closet.core.data.model.OutfitWithItems
+import com.closet.core.data.model.OutfitWithMeta
+import com.closet.core.data.model.toDomain
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.util.AppError
 import com.closet.core.data.util.DataResult

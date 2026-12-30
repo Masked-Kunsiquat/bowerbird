@@ -46,9 +46,11 @@ internal object ChatRouterPatterns {
     /** Words that narrow a question to some of the clothes. Singular; [KIND_PATTERN] allows the plural. */
     private const val GARMENTS =
         "top|t-?shirt|tee|tank|blouse|shirt|polo|sweater|jumper|hoodie|sweatshirt|cardigan|bodysuit|bottom|jean|trouser|pant|chino|short|skirt|" +
-            "legging|jogger|sweatpant|slack|dress|gown|jumpsuit|romper|outerwear|jacket|coat|raincoat|blazer|vest|parka|suit|footwear|shoe|sneaker|trainer|boot|heel|" +
+            "legging|jogger|sweatpant|slack|dress|gown|jumpsuit|romper|outerwear|jacket|coat|raincoat|blazer|vest|parka|suit|" +
+            "footwear|shoe|sneaker|trainer|boot|heel|" +
             "loafer|sandal|flat|flip-?flop|slipper|pump|accessory|accessories|belt|hat|cap|beanie|scarf|scarves|glove|sunglasses|watch|jewelry|necklace|" +
-            "earring|bracelet|ring|tie|cufflink|bag|handbag|purse|backpack|clutch|tote|activewear|sportswear|swimwear|swimsuit|bikini|one-piece|rash guard|underwear|bra|" +
+            "earring|bracelet|ring|tie|cufflink|bag|handbag|purse|backpack|clutch|tote|activewear|sportswear|swimwear|swimsuit|bikini|" +
+            "one-piece|rash guard|underwear|bra|" +
             "sock|tights|pajama|loungewear|overall|tunic|trunk|duffel|crossbody|bralette"
     private const val COLORS =
         "black|white|gr[ae]y|beige|brown|tan|cream|navy|blue|teal|green|olive|yellow|orange|red|burgundy|maroon|pink|purple|gold|silver|mint|charcoal"

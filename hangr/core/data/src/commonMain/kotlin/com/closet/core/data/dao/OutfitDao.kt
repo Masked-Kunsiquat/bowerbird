@@ -1,7 +1,16 @@
 package com.closet.core.data.dao
 
-import androidx.room.*
-import com.closet.core.data.model.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+import com.closet.core.data.model.OutfitEntity
+import com.closet.core.data.model.OutfitItemEntity
+import com.closet.core.data.model.OutfitWithItems
+import com.closet.core.data.model.OutfitWithMeta
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Instant
 

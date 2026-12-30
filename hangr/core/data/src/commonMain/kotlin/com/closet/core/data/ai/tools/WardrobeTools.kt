@@ -289,7 +289,8 @@ class SearchItemsTool(
 
     override val spec = ToolSpec(
         name = "search_items",
-        description = "Find items by text, color, category, season or occasion. Colors match tags or description text. Up to 20 items with id, name, category, colors, wash status, wear count.",
+        description = "Find items by text, color, category, season or occasion. Colors match tags or description text. " +
+            "Up to 20 items with id, name, category, colors, wash status, wear count.",
         params = listOf(
             ToolParam("query", ToolParamType.STRING, "Free text, e.g. 'warm wool sweater'. Ranks the results."),
             ToolParam("colors", ToolParamType.STRING_ARRAY, "Color names or basic terms; any match is kept. 'blue' covers Navy, Royal Blue, Sky Blue, Denim and Teal."),

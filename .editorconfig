@@ -16,3 +16,7 @@ ktlint_standard_function-expression-body = disabled
 # A file may hold several things, and keys and test values may be named as what they stand for.
 ktlint_standard_filename = disabled
 ktlint_standard_property-naming = disabled
+
+# Hangr keeps a private flow's underscore where it has no public twin.
+[hangr/**.kt]
+ktlint_standard_backing-property-naming = disabled

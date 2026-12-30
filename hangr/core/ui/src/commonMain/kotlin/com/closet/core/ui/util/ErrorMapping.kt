@@ -1,7 +1,13 @@
 package com.closet.core.ui.util
 
 import com.closet.core.data.util.AppError
-import com.closet.core.ui.resources.*
+import com.closet.core.ui.resources.Res
+import com.closet.core.ui.resources.error_database_constraint
+import com.closet.core.ui.resources.error_database_not_found
+import com.closet.core.ui.resources.error_database_query
+import com.closet.core.ui.resources.error_unexpected
+import com.closet.core.ui.resources.error_validation_invalid
+import com.closet.core.ui.resources.error_validation_missing
 import org.jetbrains.compose.resources.StringResource
 
 /** A localized message: a Compose string [res] plus the positional [args] for its placeholders. */

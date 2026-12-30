@@ -23,6 +23,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
+ * Controls the order of items displayed in the Closet grid.
+ * Sorting is applied in-memory after all active filters.
+ */
+enum class SortOrder { NEWEST, OLDEST, NAME_AZ, NAME_ZA, MOST_WORN, LEAST_WORN }
+
+/**
  * Snapshot of all state needed to render the Closet screen.
  *
  * Filter lookup lists ([colors], [seasons], [occasions], [sizeSystems]) are pre-loaded so the
@@ -32,12 +38,6 @@ import kotlinx.coroutines.launch
  * colors, seasons, occasions, favorites, sizes). Use this to drive the badge on the
  * filter icon button.
  */
-/**
- * Controls the order of items displayed in the Closet grid.
- * Sorting is applied in-memory after all active filters.
- */
-enum class SortOrder { NEWEST, OLDEST, NAME_AZ, NAME_ZA, MOST_WORN, LEAST_WORN }
-
 data class ClosetUiState(
     val items: List<ClothingItemDetail> = emptyList(),
     val categories: List<CategoryEntity> = emptyList(),

@@ -7,7 +7,15 @@ import com.closet.core.data.ClothingDatabase
 import com.closet.core.data.Converters
 import com.closet.core.data.color.ExtractedColor
 import com.closet.core.data.dao.ClothingDao
-import com.closet.core.data.model.*
+import com.closet.core.data.model.ClothingItemColorEntity
+import com.closet.core.data.model.ClothingItemDetail
+import com.closet.core.data.model.ClothingItemEntity
+import com.closet.core.data.model.ClothingItemWithMeta
+import com.closet.core.data.model.ClothingStatus
+import com.closet.core.data.model.ColorEntity
+import com.closet.core.data.model.ColorSource
+import com.closet.core.data.model.TaggedColor
+import com.closet.core.data.model.WashStatus
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.util.AppError
 import com.closet.core.data.util.DataResult

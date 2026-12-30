@@ -133,7 +133,8 @@ class OpenAiToolFormatTest {
 
     @Test
     fun `model_not_found with tools in the model name is not a tool rejection`() {
-        val body = """{"error":{"message":"The model `gpt-tools-preview` does not exist or you do not have access to it.","type":"invalid_request_error","param":null,"code":"model_not_found"}}"""
+        val body =
+            """{"error":{"message":"The model `gpt-tools-preview` does not exist or you do not have access to it.","type":"invalid_request_error","param":null,"code":"model_not_found"}}"""
         assertFalse(OpenAiToolFormat.isToolsUnsupported(404, body))
     }
 
@@ -158,7 +159,8 @@ class OpenAiToolFormatTest {
     fun `model_not_found does not cache a tool rejection`() = runTest {
         val base = kotlinx.coroutines.flow.MutableStateFlow("http://local")
         val provider = OpenAiChatProvider(mockk<AiHttpClient>(relaxed = true), prefs(base), json)
-        val body = """{"error":{"message":"The model `gpt-tools-preview` does not exist or you do not have access to it.","type":"invalid_request_error","param":null,"code":"model_not_found"}}"""
+        val body =
+            """{"error":{"message":"The model `gpt-tools-preview` does not exist or you do not have access to it.","type":"invalid_request_error","param":null,"code":"model_not_found"}}"""
         val result = provider.handleResponse(404, body, "m", OpenAiChatProvider.configKey("http://local", "m"))
         assertTrue(result.isFailure)
         assertFalse(result.exceptionOrNull() is ToolsUnsupportedException)
@@ -168,7 +170,8 @@ class OpenAiToolFormatTest {
 
     @Test
     fun `realistic OpenAI error bodies are classified correctly`() {
-        val contextLength = """{"error":{"message":"This model's maximum context length is 4096 tokens. However, your messages and tools resulted in 5000 tokens.","type":"invalid_request_error","param":"messages","code":"context_length_exceeded"}}"""
+        val contextLength =
+            """{"error":{"message":"This model's maximum context length is 4096 tokens. However, your messages and tools resulted in 5000 tokens.","type":"invalid_request_error","param":"messages","code":"context_length_exceeded"}}"""
         val unsupported = """{"error":{"message":"tools is not supported for this model","type":"invalid_request_error"}}"""
         assertFalse(OpenAiToolFormat.isToolsUnsupported(400, contextLength))
         assertTrue(OpenAiToolFormat.isToolsUnsupported(400, unsupported))
