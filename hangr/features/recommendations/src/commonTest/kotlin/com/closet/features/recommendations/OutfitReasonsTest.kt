@@ -11,9 +11,9 @@ import com.closet.features.recommendations.engine.EngineOccasion
 import com.closet.features.recommendations.engine.EngineWeather
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
 import com.closet.features.recommendations.model.outfitReasons
-import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.datetime.LocalDate
 
 class OutfitReasonsTest {
     private fun item(id: Long, role: String, warmth: WarmthLevel = WarmthLevel.NONE, rain: Boolean = false, vararg occasions: Long) = EngineItem(
@@ -45,14 +45,18 @@ class OutfitReasonsTest {
             weather = weather, today = LocalDate(2026, 12, 28), occasion = occasion, wornPairs = worn,
             coWear = CoWearStats(worn.mapValues { it.value.toDouble() }, timesWorn, total = 100.0),
         ),
-        OutfitRecommendationEngine(), unit,
+        OutfitRecommendationEngine(),
+        unit,
     )
 
     @Test
     fun warmEnoughIsSaidOnlyWhenItIs() {
         val cold = EngineWeather(-4.0, 3.0, isRaining = false, isWindy = false)
         assertEquals(listOf<OutfitReason>(OutfitReason.WarmEnough(-4, TemperatureUnit.Celsius)), reasons(sweater, jeans, shoes, coat, weather = cold))
-        assertEquals(listOf<OutfitReason>(OutfitReason.WarmEnough(25, TemperatureUnit.Fahrenheit)), reasons(sweater, jeans, shoes, coat, weather = cold, unit = TemperatureUnit.Fahrenheit))
+        assertEquals(
+            listOf<OutfitReason>(OutfitReason.WarmEnough(25, TemperatureUnit.Fahrenheit)),
+            reasons(sweater, jeans, shoes, coat, weather = cold, unit = TemperatureUnit.Fahrenheit),
+        )
         assertEquals(emptyList(), reasons(tee, jeans, shoes, weather = cold))
         assertEquals(emptyList(), reasons(sweater, jeans, shoes, coat))
     }

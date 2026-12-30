@@ -6,8 +6,8 @@ import com.closet.core.data.model.OutfitLogEntity
 import com.closet.core.data.model.SubcategoryEntity
 import com.closet.core.data.repository.OutfitRepository
 import com.closet.core.data.time.SystemAppClock
-import kotlinx.coroutines.flow.first
 import java.util.Random
+import kotlinx.coroutines.flow.first
 
 /** The seeded lookup rows, read back from the freshly created database. */
 internal class Lookups private constructor(

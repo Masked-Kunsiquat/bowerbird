@@ -5,10 +5,10 @@ import com.closet.features.recommendations.engine.EngineItem
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
 import com.closet.features.recommendations.engine.inColors
 import com.closet.features.recommendations.engine.item
+import kotlin.random.Random
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
-import kotlin.random.Random
 
 /**
  * A small coloured wardrobe and seeded wear-log generators for the learning-outcome tests (#135).

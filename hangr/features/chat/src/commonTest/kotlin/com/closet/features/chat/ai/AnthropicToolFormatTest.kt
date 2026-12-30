@@ -7,6 +7,10 @@ import com.closet.core.data.ai.tools.ToolParamType
 import com.closet.core.data.ai.tools.ToolSpec
 import com.closet.core.data.ai.tools.ToolStep
 import com.closet.core.data.ai.tools.ToolTurn
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -14,15 +18,12 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
-import kotlin.test.Test
 
 class AnthropicToolFormatTest {
     private val json = Json { ignoreUnknownKeys = true }
     private val spec = ToolSpec(
-        "find_items", "Find items",
+        "find_items",
+        "Find items",
         listOf(
             ToolParam("query", ToolParamType.STRING, "q", required = true),
             ToolParam("tags", ToolParamType.STRING_ARRAY, "t"),

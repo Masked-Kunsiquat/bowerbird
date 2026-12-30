@@ -5,11 +5,11 @@ import com.closet.core.data.util.UnavailableEmbeddingEncoder
 import com.closet.features.chat.resources.Res
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 /** What the classifier says on real questions was measured in Python (`tools/chat-intents`) and tried on a phone. */
 class EmbeddingChatIntentClassifierTest {

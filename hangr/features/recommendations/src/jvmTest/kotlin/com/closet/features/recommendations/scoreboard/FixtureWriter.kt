@@ -89,7 +89,7 @@ object FixtureWriter {
                             name = r.item.description,
                             categoryId = r.categoryId,
                             subcategoryId = r.subcategoryId,
-                        )
+                        ),
                     )
                     clothing.updateItemColors(itemId, r.colors)
                     clothing.updateItemSeasons(itemId, r.seasonIds)
@@ -102,7 +102,7 @@ object FixtureWriter {
                     outfitDao.insertOutfitItems(
                         outfit.itemKeys.mapIndexed { index, key ->
                             OutfitItemEntity(outfitId = outfitId, clothingItemId = itemIds.getValue(key), zIndex = index)
-                        }
+                        },
                     )
                     outfitIds[outfit.key] = outfitId
                 }

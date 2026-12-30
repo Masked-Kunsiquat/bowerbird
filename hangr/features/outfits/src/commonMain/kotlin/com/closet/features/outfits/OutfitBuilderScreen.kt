@@ -1,19 +1,5 @@
 package com.closet.features.outfits
 
-import com.closet.core.ui.resources.ic_symbol_arrow_back
-import com.closet.core.ui.resources.ic_symbol_add
-import org.jetbrains.compose.resources.painterResource
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.features.outfits.resources.Res
-import com.closet.features.outfits.resources.outfits_builder_add_items
-import com.closet.features.outfits.resources.outfits_builder_back
-import com.closet.features.outfits.resources.outfits_builder_name_hint
-import com.closet.features.outfits.resources.outfits_builder_save
-import com.closet.features.outfits.resources.outfits_builder_save_error
-import com.closet.features.outfits.resources.outfits_builder_title
-import com.closet.features.outfits.resources.outfits_builder_title_edit
-import com.closet.features.outfits.resources.outfits_builder_update
-import com.closet.features.outfits.resources.outfits_builder_update_error
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,9 +25,23 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.closet.core.ui.resources.Res as CoreRes
+import com.closet.core.ui.resources.ic_symbol_add
+import com.closet.core.ui.resources.ic_symbol_arrow_back
+import com.closet.features.outfits.resources.Res
+import com.closet.features.outfits.resources.outfits_builder_add_items
+import com.closet.features.outfits.resources.outfits_builder_back
+import com.closet.features.outfits.resources.outfits_builder_name_hint
+import com.closet.features.outfits.resources.outfits_builder_save
+import com.closet.features.outfits.resources.outfits_builder_save_error
+import com.closet.features.outfits.resources.outfits_builder_title
+import com.closet.features.outfits.resources.outfits_builder_title_edit
+import com.closet.features.outfits.resources.outfits_builder_update
+import com.closet.features.outfits.resources.outfits_builder_update_error
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -55,7 +55,7 @@ fun OutfitBuilderScreen(
     onBack: () -> Unit,
     onAddItems: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: OutfitBuilderViewModel = koinViewModel()
+    viewModel: OutfitBuilderViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -67,8 +67,9 @@ fun OutfitBuilderScreen(
         viewModel.events.collect { event ->
             when (event) {
                 OutfitBuilderEvent.SaveSuccess -> onBack()
+
                 OutfitBuilderEvent.SaveError -> snackbarHostState.showSnackbar(
-                    if (uiState.isEditing) updateErrorMessage else errorMessage
+                    if (uiState.isEditing) updateErrorMessage else errorMessage,
                 )
             }
         }
@@ -83,7 +84,7 @@ fun OutfitBuilderScreen(
         onAddItems = onAddItems,
         onRemoveMember = viewModel::removeMember,
         snackbarHostState = snackbarHostState,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -98,7 +99,7 @@ internal fun OutfitBuilderContent(
     onAddItems: () -> Unit,
     onRemoveMember: (Long) -> Unit,
     snackbarHostState: SnackbarHostState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -107,39 +108,45 @@ internal fun OutfitBuilderContent(
                 title = {
                     Text(
                         stringResource(
-                            if (uiState.isEditing) Res.string.outfits_builder_title_edit
-                            else Res.string.outfits_builder_title
-                        )
+                            if (uiState.isEditing) {
+                                Res.string.outfits_builder_title_edit
+                            } else {
+                                Res.string.outfits_builder_title
+                            },
+                        ),
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             painter = painterResource(CoreRes.drawable.ic_symbol_arrow_back),
-                            contentDescription = stringResource(Res.string.outfits_builder_back)
+                            contentDescription = stringResource(Res.string.outfits_builder_back),
                         )
                     }
                 },
                 actions = {
                     TextButton(
                         onClick = onSave,
-                        enabled = uiState.canSave
+                        enabled = uiState.canSave,
                     ) {
                         if (uiState.isSaving) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(16.dp),
-                                strokeWidth = 2.dp
+                                strokeWidth = 2.dp,
                             )
                         } else {
                             Text(
                                 stringResource(
-                                    if (uiState.isEditing) Res.string.outfits_builder_update
-                                    else Res.string.outfits_builder_save
-                                )
+                                    if (uiState.isEditing) {
+                                        Res.string.outfits_builder_update
+                                    } else {
+                                        Res.string.outfits_builder_save
+                                    },
+                                ),
                             )
                         }
                     }
-                }
+                },
             )
         },
         bottomBar = {
@@ -148,23 +155,23 @@ internal fun OutfitBuilderContent(
                     onClick = onAddItems,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                 ) {
                     Icon(
                         painter = painterResource(CoreRes.drawable.ic_symbol_add),
-                        contentDescription = null
+                        contentDescription = null,
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(Res.string.outfits_builder_add_items))
                 }
             }
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
-                .fillMaxSize()
+                .fillMaxSize(),
         ) {
             OutlinedTextField(
                 value = uiState.name,
@@ -173,7 +180,7 @@ internal fun OutfitBuilderContent(
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             )
 
             // SWAP POINT: replace OutfitComposition with OutfitCanvas for canvas layout.
@@ -181,7 +188,7 @@ internal fun OutfitBuilderContent(
                 members = uiState.members,
                 onRemoveMember = onRemoveMember,
                 resolveImagePath = resolveImagePath,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
         }
     }

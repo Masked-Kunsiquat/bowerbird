@@ -13,7 +13,7 @@ import org.jetbrains.compose.resources.StringResource
 /** A localized message: a Compose string [res] plus the positional [args] for its placeholders. */
 data class UserMessage(
     val res: StringResource,
-    val args: List<Any> = emptyList()
+    val args: List<Any> = emptyList(),
 )
 
 fun AppError.asUserMessage(): UserMessage {

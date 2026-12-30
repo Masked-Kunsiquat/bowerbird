@@ -8,8 +8,8 @@ class ColorWheelTest {
 
     @Test
     fun `anchor hues land exactly on their wheel positions`() {
-        assertEquals(0.0, ColorWheel.warp(29.0), 1e-9)    // red
-        assertEquals(60.0, ColorWheel.warp(71.0), 1e-9)   // orange
+        assertEquals(0.0, ColorWheel.warp(29.0), 1e-9) // red
+        assertEquals(60.0, ColorWheel.warp(71.0), 1e-9) // orange
         assertEquals(120.0, ColorWheel.warp(110.0), 1e-9) // yellow
         assertEquals(180.0, ColorWheel.warp(143.0), 1e-9) // green
         assertEquals(240.0, ColorWheel.warp(266.0), 1e-9) // blue

@@ -22,7 +22,7 @@ internal object OutfitQuestion {
 
     private val ASKS = Regex(
         """\boutfit\b|\b(?:what|which)(?: outfit)? (?:should|can|could|shall|would|do) i (?:wear|put on)\b|\bwhat to wear\b|""" +
-            """\b(?:$PICK)(?: me| us)?(?: out)? something\b|\bsomething to wear\b"""
+            """\b(?:$PICK)(?: me| us)?(?: out)? something\b|\bsomething to wear\b""",
     )
 
     /** "Show me my outfit for today" is about one that exists. "For my interview" is fine. */
@@ -57,7 +57,7 @@ internal object OutfitQuestion {
     private val FILLER = Regex(
         """\b(?:$PICK|a|an|the|me|us|i'm|i|am|it's|it|is|if|when|for|to|at|on|in|of|and|or|please|pls|plz|good|nice|great|some|any|something|""" +
             """weather|day|morning|afternoon|evening|night|this|there|be|will|going|go|out|outside|hey|hi|hello|hangr|just|so|ok|okay|""" +
-            """help|should|shall|do|can|could|would|you|like|what's|what|which|wear|put on|outfit|ideas?|need|want|have|really|kind|sort|maybe)\b"""
+            """help|should|shall|do|can|could|would|you|like|what's|what|which|wear|put on|outfit|ideas?|need|want|have|really|kind|sort|maybe)\b""",
     )
     private val SPACES = Regex("""\s+""")
 
@@ -90,7 +90,13 @@ internal object OutfitQuestion {
         val degrees = rest.take(DEGREES)?.let { found ->
             val said = found.groupValues[1].toDouble()
             val scale = found.groupValues[2]
-            val saidIn = if (scale.isEmpty()) unit else if (scale.startsWith("f")) TemperatureUnit.Fahrenheit else TemperatureUnit.Celsius
+            val saidIn = if (scale.isEmpty()) {
+                unit
+            } else if (scale.startsWith("f")) {
+                TemperatureUnit.Fahrenheit
+            } else {
+                TemperatureUnit.Celsius
+            }
             saidIn.toCelsius(said)
         }
         val snow = rest.take(SNOW) != null

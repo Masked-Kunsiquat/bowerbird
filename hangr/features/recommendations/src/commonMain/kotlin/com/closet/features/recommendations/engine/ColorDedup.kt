@@ -22,7 +22,9 @@ internal fun EngineItem.colorDedupKey(): String {
     val color = when {
         colorHexes.isNotEmpty() ->
             "h:" + colorHexes.map { (it.fallbackHex ?: it.hex).trim().uppercase() }.distinct().sorted().joinToString(",")
+
         colorFamilies.isNotEmpty() -> "f:" + colorFamilies.sorted().joinToString(",")
+
         else -> return "no-color-$id"
     }
     return "$color::$subcategoryId::$warmthLevel::$rainReady"

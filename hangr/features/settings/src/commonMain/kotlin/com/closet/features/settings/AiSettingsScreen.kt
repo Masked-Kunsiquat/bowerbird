@@ -184,11 +184,16 @@ fun AiSettingsScreen(
             val failed = info.failed
             val msg = if (failed > 0) {
                 getPluralString(
-                    Res.plurals.settings_wardrobe_batch_result_with_failures, done, done, failed,
+                    Res.plurals.settings_wardrobe_batch_result_with_failures,
+                    done,
+                    done,
+                    failed,
                 )
             } else {
                 getPluralString(
-                    Res.plurals.settings_wardrobe_batch_result, done, done,
+                    Res.plurals.settings_wardrobe_batch_result,
+                    done,
+                    done,
                 )
             }
             snackbarHostState.showSnackbar(msg)
@@ -225,11 +230,16 @@ fun AiSettingsScreen(
             stoppedReason
         } else if (result.failed > 0) {
             getPluralString(
-                Res.plurals.settings_wardrobe_caption_result_with_failures, result.done, result.done, result.failed,
+                Res.plurals.settings_wardrobe_caption_result_with_failures,
+                result.done,
+                result.done,
+                result.failed,
             )
         } else {
             getPluralString(
-                Res.plurals.settings_wardrobe_caption_result, result.done, result.done,
+                Res.plurals.settings_wardrobe_caption_result,
+                result.done,
+                result.done,
             )
         }
         viewModel.onCaptionResultHandled(result.resultId)
@@ -247,11 +257,18 @@ fun AiSettingsScreen(
             val failed = info.failed
             val msg = if (failed > 0) {
                 getPluralString(
-                    Res.plurals.settings_image_compress_result_with_failures, done, done, skipped, failed,
+                    Res.plurals.settings_image_compress_result_with_failures,
+                    done,
+                    done,
+                    skipped,
+                    failed,
                 )
             } else {
                 getPluralString(
-                    Res.plurals.settings_image_compress_result, done, done, skipped,
+                    Res.plurals.settings_image_compress_result,
+                    done,
+                    done,
+                    skipped,
                 )
             }
             snackbarHostState.showSnackbar(msg)
@@ -266,7 +283,8 @@ fun AiSettingsScreen(
 
     if (uiState.selectedAiProvider == AiProvider.Nano &&
         uiState.nanoStatus is NanoStatus.NotSupported &&
-        !nanoNotSupportedDismissed) {
+        !nanoNotSupportedDismissed
+    ) {
         NanoNotSupportedDialog(
             onSwitchToOpenAi = {
                 nanoNotSupportedDismissed = true
@@ -573,7 +591,9 @@ private fun AiProviderSection(
                             color = color,
                         )
                     }
-                } else null,
+                } else {
+                    null
+                },
                 trailingContent = {
                     androidx.compose.material3.RadioButton(
                         selected = provider == selectedProvider,
@@ -601,6 +621,7 @@ private fun AiProviderSection(
                             modelLabel = stringResource(Res.string.settings_ai_openai_model),
                         )
                     }
+
                     AiProvider.Anthropic -> {
                         ProviderSettings(
                             apiKey = anthropicKey,
@@ -613,6 +634,7 @@ private fun AiProviderSection(
                             modelLabel = stringResource(Res.string.settings_ai_anthropic_model),
                         )
                     }
+
                     AiProvider.Gemini -> {
                         ProviderSettings(
                             apiKey = geminiKey,
@@ -625,6 +647,7 @@ private fun AiProviderSection(
                             modelLabel = stringResource(Res.string.settings_ai_gemini_model),
                         )
                     }
+
                     AiProvider.Nano -> { /* No settings for Nano */ }
                 }
             }

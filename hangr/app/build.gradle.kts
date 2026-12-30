@@ -20,11 +20,11 @@ fun signingProp(envKey: String, propKey: String): String? =
     System.getenv(envKey)?.takeIf { it.isNotBlank() }
         ?: keystoreProperties.getProperty(propKey)?.takeIf { it.isNotBlank() }
 
-val signingStoreFile   = signingProp("KEYSTORE_FILE_PATH", "storeFile")
-val signingStorePass   = signingProp("KEYSTORE_PASSWORD",  "storePassword")
-val signingKeyAlias    = signingProp("KEY_ALIAS",          "keyAlias")
-val signingKeyPass     = signingProp("KEY_PASSWORD",       "keyPassword")
-val canSign            = listOf(signingStoreFile, signingStorePass, signingKeyAlias, signingKeyPass).all { it != null }
+val signingStoreFile = signingProp("KEYSTORE_FILE_PATH", "storeFile")
+val signingStorePass = signingProp("KEYSTORE_PASSWORD", "storePassword")
+val signingKeyAlias = signingProp("KEY_ALIAS", "keyAlias")
+val signingKeyPass = signingProp("KEY_PASSWORD", "keyPassword")
+val canSign = listOf(signingStoreFile, signingStorePass, signingKeyAlias, signingKeyPass).all { it != null }
 
 android {
     namespace = "com.closet"
@@ -83,7 +83,7 @@ android {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
             if (canSign) {
                 signingConfig = signingConfigs.getByName("release")
@@ -163,18 +163,18 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.activity.compose)
-    
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.compose.material.icons.extended)
-    
+
     // Navigation
     implementation(libs.jetbrains.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
-    
+
     // Required for Material 3 XML theme parent
     implementation(libs.google.material)
 

@@ -1,20 +1,19 @@
 package com.closet.features.chat
 
-import kotlin.test.assertTrue
-import com.closet.core.data.repository.LogRepository
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.dao.LogDao
 import com.closet.core.data.dao.OutfitLogWithMeta
+import com.closet.core.data.repository.LogRepository
 import com.closet.core.data.time.FixedAppClock
 import io.mockk.coEvery
-import io.mockk.confirmVerified
 import io.mockk.coVerify
+import io.mockk.confirmVerified
 import io.mockk.mockk
-import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlin.test.Test
+import kotlinx.coroutines.test.runTest
 
 private class FakeLanguageDetector(private val english: Boolean) : LanguageDetector {
     val seen = mutableListOf<String>()
@@ -91,9 +90,14 @@ class PatternChatRouterTest {
     @Test fun theWholeWardrobe_isStillCounted() = runTest {
         coEvery { clothingDao.getItemCount() } returns 3
         val questions = listOf(
-            "Can you count how many items I own?", "How many items from my closet do I own?",
-            "how many items do I own", "how many clothes do i have in total", "How many different pieces are in my closet?",
-            "how many pieces of clothing do I have", "how many articles of clothing do i own", "how many of my items are in here",
+            "Can you count how many items I own?",
+            "How many items from my closet do I own?",
+            "how many items do I own",
+            "how many clothes do i have in total",
+            "How many different pieces are in my closet?",
+            "how many pieces of clothing do I have",
+            "how many articles of clothing do i own",
+            "how many of my items are in here",
         )
         for (question in questions) assertTrue(router(ChatIntent.ITEM_COUNT).route(question) is ChatRouter.RouterResult.Routed, question)
     }

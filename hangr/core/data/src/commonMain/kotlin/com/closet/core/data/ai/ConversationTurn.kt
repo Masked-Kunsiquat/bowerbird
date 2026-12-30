@@ -6,7 +6,7 @@ package com.closet.core.data.ai
  *
  * Each provider maps [Role] to its own API terminology:
  * - Anthropic / OpenAI: [Role.User] → "user", [Role.Assistant] → "assistant"
- * - Gemini native:      [Role.User] → "user", [Role.Assistant] → "model"
+ * - Gemini native: [Role.User] → "user", [Role.Assistant] → "model"
  * - Nano:               flattened into a formatted text prefix (single-prompt API)
  */
 data class ConversationTurn(val role: Role, val text: String) {

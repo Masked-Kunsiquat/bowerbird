@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 sealed interface BrandManagementDialog {
     /** Confirmation prompt shown when the brand has zero clothing items. */
     data class ConfirmDelete(val brand: BrandEntity) : BrandManagementDialog
+
     /** Informational dialog shown when the brand is assigned to one or more items. */
     data class BlockedDelete(val brand: BrandEntity, val itemCount: Int) : BrandManagementDialog
 }
@@ -30,7 +31,7 @@ data class BrandManagementUiState(
     val brands: List<BrandEntity> = emptyList(),
     val dialog: BrandManagementDialog? = null,
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
 )
 
 /**
@@ -41,7 +42,7 @@ data class BrandManagementUiState(
  * [BrandRepository] and surface errors via [uiState].
  */
 class BrandManagementViewModel(
-    private val brandRepository: BrandRepository
+    private val brandRepository: BrandRepository,
 ) : ViewModel() {
 
     private val _brands = MutableStateFlow<List<BrandEntity>>(emptyList())
@@ -54,10 +55,12 @@ class BrandManagementViewModel(
             brandRepository.getAllBrands().collect { result ->
                 when (result) {
                     is DataResult.Loading -> _isLoading.value = true
+
                     is DataResult.Success -> {
                         _isLoading.value = false
                         _brands.value = result.data
                     }
+
                     is DataResult.Error -> {
                         _isLoading.value = false
                         _errorMessage.value = mapAppErrorToMessage(result.throwable)
@@ -71,18 +74,18 @@ class BrandManagementViewModel(
         _brands,
         _dialog,
         _isLoading,
-        _errorMessage
+        _errorMessage,
     ) { brands, dialog, loading, error ->
         BrandManagementUiState(
             brands = brands,
             dialog = dialog,
             isLoading = loading,
-            errorMessage = error
+            errorMessage = error,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = BrandManagementUiState()
+        initialValue = BrandManagementUiState(),
     )
 
     /**
@@ -100,7 +103,9 @@ class BrandManagementViewModel(
                         BrandManagementDialog.ConfirmDelete(brand)
                     }
                 }
+
                 is DataResult.Error -> _errorMessage.value = mapAppErrorToMessage(result.throwable)
+
                 else -> Unit
             }
         }
@@ -113,10 +118,12 @@ class BrandManagementViewModel(
             try {
                 when (val result = brandRepository.deleteBrand(id)) {
                     is DataResult.Success -> dismissDialog()
+
                     is DataResult.Error -> {
                         _errorMessage.value = mapAppErrorToMessage(result.throwable)
                         dismissDialog()
                     }
+
                     else -> Unit
                 }
             } finally {

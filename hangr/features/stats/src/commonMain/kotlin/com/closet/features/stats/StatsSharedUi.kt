@@ -31,6 +31,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import com.closet.core.data.dao.StatItem
+import com.closet.core.ui.resources.Res as CoreRes
+import com.closet.core.ui.resources.ic_symbol_checkroom
+import com.closet.core.ui.resources.ic_symbol_keyboard_arrow_down
+import com.closet.core.ui.resources.ic_symbol_keyboard_arrow_up
 import com.closet.features.stats.resources.Res
 import com.closet.features.stats.resources.stats_empty_no_items_subtitle
 import com.closet.features.stats.resources.stats_empty_no_items_title
@@ -40,22 +54,8 @@ import com.closet.features.stats.resources.stats_never_worn_expand
 import com.closet.features.stats.resources.stats_no_logs_subtitle
 import com.closet.features.stats.resources.stats_no_logs_title
 import com.closet.features.stats.resources.stats_section_never_worn_count
-import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
-import com.closet.core.data.dao.StatItem
-import com.closet.core.ui.resources.ic_symbol_checkroom
-import com.closet.core.ui.resources.ic_symbol_keyboard_arrow_down
-import com.closet.core.ui.resources.ic_symbol_keyboard_arrow_up
 import org.jetbrains.compose.resources.painterResource
-import com.closet.core.ui.resources.Res as CoreRes
+import org.jetbrains.compose.resources.stringResource
 
 // ─── Section header ───────────────────────────────────────────────────────────
 
@@ -65,7 +65,7 @@ internal fun SectionHeader(title: String, modifier: Modifier = Modifier) {
     Text(
         text = title,
         style = MaterialTheme.typography.titleLarge,
-        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp)
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp),
     )
 }
 
@@ -80,18 +80,18 @@ internal fun StatHeadlineCard(
     value: String,
     label: String,
     accessibilityLabel: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     ElevatedCard(
         modifier = modifier.semantics(mergeDescendants = true) {
             contentDescription = accessibilityLabel
-        }
+        },
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             var fontSize by remember(value) { mutableStateOf(24.sp) }
             Text(
@@ -100,12 +100,12 @@ internal fun StatHeadlineCard(
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 softWrap = false,
-                onTextLayout = { if (it.didOverflowWidth) fontSize = (fontSize.value * 0.85f).sp }
+                onTextLayout = { if (it.didOverflowWidth) fontSize = (fontSize.value * 0.85f).sp },
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -131,25 +131,25 @@ internal fun MultipleLinearProgressIndicator(
     primaryColor: Color = MaterialTheme.colorScheme.primary,
     secondaryColor: Color = MaterialTheme.colorScheme.primaryContainer,
     backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
-    clipShape: Shape = RoundedCornerShape(3.dp)
+    clipShape: Shape = RoundedCornerShape(3.dp),
 ) {
     Box(
         modifier = modifier
             .clip(clipShape)
             .background(backgroundColor)
-            .height(6.dp)
+            .height(6.dp),
     ) {
         Box(
             modifier = Modifier
                 .background(secondaryColor)
                 .fillMaxHeight()
-                .fillMaxWidth(secondaryProgress)
+                .fillMaxWidth(secondaryProgress),
         )
         Box(
             modifier = Modifier
                 .background(primaryColor)
                 .fillMaxHeight()
-                .fillMaxWidth(primaryProgress)
+                .fillMaxWidth(primaryProgress),
         )
     }
 }
@@ -161,7 +161,7 @@ internal fun MultipleLinearProgressIndicator(
 internal fun NeverWornSection(
     items: List<StatItem>,
     resolveImagePath: (String?) -> String?,
-    onItemClick: (Long) -> Unit
+    onItemClick: (Long) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -170,20 +170,20 @@ internal fun NeverWornSection(
             .fillMaxWidth()
             .clickable { expanded = !expanded }
             .padding(start = 16.dp, end = 8.dp, top = 20.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = stringResource(Res.string.stats_section_never_worn_count, items.size),
             style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
         Icon(
             painter = painterResource(
-                if (expanded) CoreRes.drawable.ic_symbol_keyboard_arrow_up else CoreRes.drawable.ic_symbol_keyboard_arrow_down
+                if (expanded) CoreRes.drawable.ic_symbol_keyboard_arrow_up else CoreRes.drawable.ic_symbol_keyboard_arrow_down,
             ),
             contentDescription = stringResource(
-                if (expanded) Res.string.stats_never_worn_collapse else Res.string.stats_never_worn_expand
-            )
+                if (expanded) Res.string.stats_never_worn_collapse else Res.string.stats_never_worn_expand,
+            ),
         )
     }
 
@@ -194,7 +194,7 @@ internal fun NeverWornSection(
                     text = stringResource(Res.string.stats_never_worn_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             } else {
                 items.forEach { item ->
@@ -210,26 +210,26 @@ internal fun NeverWornSection(
 private fun NeverWornRow(
     item: StatItem,
     resolveImagePath: (String?) -> String?,
-    onItemClick: (Long) -> Unit
+    onItemClick: (Long) -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onItemClick(item.id) }
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
                 .size(48.dp)
                 .clip(RoundedCornerShape(6.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
             AsyncImage(
                 model = resolveImagePath(item.imagePath),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
             )
         }
         Spacer(Modifier.width(12.dp))
@@ -238,7 +238,7 @@ private fun NeverWornRow(
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -252,27 +252,27 @@ internal fun StatsEmptyState(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 32.dp, vertical = 64.dp),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
                 painter = painterResource(CoreRes.drawable.ic_symbol_checkroom),
                 contentDescription = null,
                 modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
             )
             Spacer(Modifier.height(16.dp))
             Text(
                 text = stringResource(Res.string.stats_empty_no_items_title),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(Res.string.stats_empty_no_items_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
         }
     }
@@ -287,25 +287,25 @@ internal fun NoLogsInfoCard(modifier: Modifier = Modifier) {
     ElevatedCard(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = stringResource(Res.string.stats_no_logs_title),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = stringResource(Res.string.stats_no_logs_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
         }
     }

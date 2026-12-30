@@ -14,7 +14,7 @@ class MlKitLanguageDetector : LanguageDetector {
     private val languageIdentifier = LanguageIdentification.getClient(
         LanguageIdentificationOptions.Builder()
             .setConfidenceThreshold(LANGUAGE_CONFIDENCE_THRESHOLD)
-            .build()
+            .build(),
     )
 
     /**

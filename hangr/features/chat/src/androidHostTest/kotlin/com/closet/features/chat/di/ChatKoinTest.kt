@@ -2,19 +2,19 @@ package com.closet.features.chat.di
 
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
-import androidx.work.WorkerParameters
 import androidx.work.WorkManager
-import com.closet.core.data.ai.OutfitSuggester
+import androidx.work.WorkerParameters
 import com.closet.core.data.BuildFlags
 import com.closet.core.data.ClothingDatabase
+import com.closet.core.data.ai.OutfitSuggester
 import com.closet.core.data.di.AiHttpClient
 import com.closet.core.data.di.dataModule
 import com.closet.core.data.repository.SecretStore
 import com.closet.core.ui.di.uiModule
-import com.closet.features.chat.ai.AnthropicChatProvider
-import com.closet.features.chat.ai.GeminiChatProvider
 import com.closet.features.chat.ChatRouter
 import com.closet.features.chat.UnroutedChatRouter
+import com.closet.features.chat.ai.AnthropicChatProvider
+import com.closet.features.chat.ai.GeminiChatProvider
 import com.closet.features.chat.ai.OnDeviceChatProvider
 import com.closet.features.chat.ai.OpenAiChatProvider
 import com.closet.features.chat.ai.UnavailableOnDeviceChatProvider
@@ -88,7 +88,8 @@ class ChatKoinTest {
     }
 
     @OptIn(org.koin.core.annotation.KoinExperimentalAPI::class)
-    @Test fun graphVerifies() {
+    @Test
+    fun graphVerifies() {
         module { includes(dataModule, uiModule, chatModule, chatNoOpModule) }.verify(
             extraTypes = listOf(
                 Context::class,
@@ -98,7 +99,7 @@ class ChatKoinTest {
                 WorkerParameters::class,
                 HttpClientEngine::class,
                 HttpClientConfig::class,
-            )
+            ),
         )
     }
 }

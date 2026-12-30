@@ -10,8 +10,8 @@ import com.closet.core.data.ai.tools.ToolCallingChatProvider
 import com.closet.core.data.ai.tools.ToolSpec
 import com.closet.core.data.ai.tools.ToolStep
 import com.closet.core.data.ai.tools.ToolTurn
-import com.closet.core.data.repository.AiPreferencesRepository
 import com.closet.core.data.di.AiHttpClient
+import com.closet.core.data.repository.AiPreferencesRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.header
@@ -175,14 +175,14 @@ class GeminiChatProvider(
         append('"')
         for (c in this@asJsonString) {
             when (c) {
-                '"'      -> append("\\\"")
-                '\\'     -> append("\\\\")
-                '\n'     -> append("\\n")
-                '\r'     -> append("\\r")
-                '\t'     -> append("\\t")
-                '\b'     -> append("\\b")
+                '"' -> append("\\\"")
+                '\\' -> append("\\\\")
+                '\n' -> append("\\n")
+                '\r' -> append("\\r")
+                '\t' -> append("\\t")
+                '\b' -> append("\\b")
                 '\u000C' -> append("\\f")
-                else     -> if (c.code < 0x20) append("\\u").append(c.code.toString(16).padStart(4, '0')) else append(c)
+                else -> if (c.code < 0x20) append("\\u").append(c.code.toString(16).padStart(4, '0')) else append(c)
             }
         }
         append('"')

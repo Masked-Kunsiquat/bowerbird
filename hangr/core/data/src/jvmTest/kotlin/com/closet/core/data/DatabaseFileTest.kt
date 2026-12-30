@@ -22,7 +22,9 @@ class DatabaseFileTest {
     private fun write() {
         val connection = BundledSQLiteDriver().open(file.path)
         connection.execSQL("CREATE TABLE clothing_items (id INTEGER PRIMARY KEY, name TEXT)")
-        connection.execSQL("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 2000) INSERT INTO clothing_items SELECT i, 'thing ' || i FROM n")
+        connection.execSQL(
+            "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 2000) INSERT INTO clothing_items SELECT i, 'thing ' || i FROM n",
+        )
         connection.execSQL("PRAGMA user_version = 4")
         connection.close()
     }

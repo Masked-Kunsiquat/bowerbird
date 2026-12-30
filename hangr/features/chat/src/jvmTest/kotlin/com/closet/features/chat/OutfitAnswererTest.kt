@@ -11,12 +11,12 @@ import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.time.AppClock
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 
 class OutfitAnswererTest {
     private val clock = mockk<AppClock> { every { today() } returns LocalDate(2026, 12, 27) }

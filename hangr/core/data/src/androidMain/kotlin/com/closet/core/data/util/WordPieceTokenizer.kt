@@ -73,12 +73,15 @@ class WordPieceTokenizer(vocabLines: List<String>) {
 
         // Truncate to leave room for CLS and SEP
         val maxContent = maxLength - 2
-        val truncated = if (contentTokenIds.size > maxContent) contentTokenIds.take(maxContent)
-                        else contentTokenIds
+        val truncated = if (contentTokenIds.size > maxContent) {
+            contentTokenIds.take(maxContent)
+        } else {
+            contentTokenIds
+        }
 
-        val realLength = truncated.size + 2  // +CLS +SEP
+        val realLength = truncated.size + 2 // +CLS +SEP
 
-        val inputIds     = LongArray(maxLength) { padId.toLong() }
+        val inputIds = LongArray(maxLength) { padId.toLong() }
         val attentionMask = LongArray(maxLength) { 0L }
         val tokenTypeIds = LongArray(maxLength) { 0L }
 
@@ -144,7 +147,10 @@ class WordPieceTokenizer(vocabLines: List<String>) {
         val buf = StringBuilder()
         for (ch in word) {
             if (isPunctuation(ch)) {
-                if (buf.isNotEmpty()) { result.add(buf.toString()); buf.clear() }
+                if (buf.isNotEmpty()) {
+                    result.add(buf.toString())
+                    buf.clear()
+                }
                 result.add(ch.toString())
             } else {
                 buf.append(ch)
@@ -169,7 +175,9 @@ class WordPieceTokenizer(vocabLines: List<String>) {
             CharCategory.END_PUNCTUATION,
             CharCategory.INITIAL_QUOTE_PUNCTUATION,
             CharCategory.FINAL_QUOTE_PUNCTUATION,
-            CharCategory.OTHER_PUNCTUATION -> true
+            CharCategory.OTHER_PUNCTUATION,
+            -> true
+
             else -> false
         }
     }

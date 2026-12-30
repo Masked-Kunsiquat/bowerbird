@@ -11,7 +11,7 @@ data class StatsOverview(
     val totalItems: Int,
     val wornItems: Int,
     val neverWornItems: Int,
-    val totalValue: Double?
+    val totalValue: Double?,
 )
 
 /**
@@ -21,7 +21,7 @@ data class StatItem(
     val id: Long,
     val name: String,
     val imagePath: String?,
-    val wearCount: Int
+    val wearCount: Int,
 )
 
 /**
@@ -29,7 +29,7 @@ data class StatItem(
  */
 data class BreakdownRow(
     val label: String,
-    val count: Int
+    val count: Int,
 )
 
 /**
@@ -39,7 +39,7 @@ data class BreakdownRow(
 data class ColorBreakdownRow(
     val label: String,
     val hex: String?,
-    val count: Int
+    val count: Int,
 )
 
 /**
@@ -49,7 +49,7 @@ data class ColorBreakdownRow(
 data class CategorySubcategoryRow(
     val categoryLabel: String,
     val subcategoryLabel: String,
-    val count: Int
+    val count: Int,
 )
 
 /**
@@ -62,7 +62,7 @@ data class CostPerWearItem(
     val imagePath: String?,
     val purchasePrice: Double,
     val wearCount: Int,
-    val costPerWear: Double
+    val costPerWear: Double,
 )
 
 /**
@@ -79,7 +79,8 @@ interface StatsDao {
      * @param fromDate Optional start date to filter usage (YYYY-MM-DD).
      * @return A [Flow] emitting the [StatsOverview].
      */
-    @Query("""
+    @Query(
+        """
         SELECT
             COUNT(*) AS totalItems,
             COUNT(CASE WHEN EXISTS (
@@ -97,7 +98,8 @@ interface StatsDao {
             SUM(purchase_price) AS totalValue
         FROM clothing_items ci
         WHERE ci.status = 'Active'
-    """)
+    """,
+    )
     fun getStatsOverview(fromDate: String?): Flow<StatsOverview>
 
     /**
@@ -106,7 +108,8 @@ interface StatsDao {
      * @param limit The maximum number of items to return.
      * @return A [Flow] emitting a list of [StatItem] ordered by wear count.
      */
-    @Query("""
+    @Query(
+        """
         SELECT
             ci.id,
             ci.name,
@@ -120,7 +123,8 @@ interface StatsDao {
         GROUP BY ci.id
         ORDER BY wearCount DESC
         LIMIT :limit
-    """)
+    """,
+    )
     fun getMostWornItems(fromDate: String?, limit: Int): Flow<List<StatItem>>
 
     /**
@@ -129,7 +133,8 @@ interface StatsDao {
      * @param fromDate Optional start date (YYYY-MM-DD) to filter wear logs.
      * @return A [Flow] emitting a list of [CostPerWearItem] ordered ascending by cost-per-wear.
      */
-    @Query("""
+    @Query(
+        """
         SELECT
             ci.id,
             ci.name,
@@ -146,7 +151,8 @@ interface StatsDao {
         GROUP BY ci.id
         HAVING wearCount > 0
         ORDER BY costPerWear ASC
-    """)
+    """,
+    )
     fun getCostPerWear(fromDate: String?): Flow<List<CostPerWearItem>>
 
     /**
@@ -155,12 +161,14 @@ interface StatsDao {
      * @param fromDate Optional start date (YYYY-MM-DD) to restrict the count.
      * @return A [Flow] emitting the total count of logged outfits.
      */
-    @Query("""
+    @Query(
+        """
         SELECT COUNT(DISTINCT id)
         FROM outfit_logs
         WHERE outfit_id IS NOT NULL
           AND (:fromDate IS NULL OR date >= :fromDate)
-    """)
+    """,
+    )
     fun getTotalOutfitsLogged(fromDate: String?): Flow<Int>
 
     /**
@@ -170,7 +178,8 @@ interface StatsDao {
      * @param fromDate Optional start date (YYYY-MM-DD) to filter wear logs.
      * @return A [Flow] emitting a list of [BreakdownRow] ordered by wear count descending.
      */
-    @Query("""
+    @Query(
+        """
         SELECT COALESCE(c.name, 'Uncategorized') AS label, COUNT(*) AS count
         FROM clothing_items ci
         LEFT JOIN categories c ON c.id = ci.category_id
@@ -180,7 +189,8 @@ interface StatsDao {
           AND (:fromDate IS NULL OR ol.date >= :fromDate)
         GROUP BY label
         ORDER BY count DESC
-    """)
+    """,
+    )
     fun getWearFrequencyByCategory(fromDate: String?): Flow<List<BreakdownRow>>
 
     /**
@@ -188,7 +198,8 @@ interface StatsDao {
      * The [StatItem.wearCount] will always be 0 for every row returned.
      * @return A [Flow] emitting a list of [StatItem] ordered alphabetically by name.
      */
-    @Query("""
+    @Query(
+        """
         SELECT ci.id, ci.name, ci.image_path AS imagePath, 0 AS wearCount
         FROM clothing_items ci
         WHERE ci.status = 'Active'
@@ -197,7 +208,8 @@ interface StatsDao {
               WHERE oli.clothing_item_id = ci.id
           )
         ORDER BY ci.name ASC
-    """)
+    """,
+    )
     fun getNeverWornItems(): Flow<List<StatItem>>
 
     /**
@@ -206,7 +218,8 @@ interface StatsDao {
      * Results are ordered category alphabetically, then by count descending within each category.
      * @return A [Flow] emitting a list of [CategorySubcategoryRow].
      */
-    @Query("""
+    @Query(
+        """
         SELECT
             COALESCE(c.name, 'Uncategorized') AS categoryLabel,
             COALESCE(s.name, c.name, 'Uncategorized') AS subcategoryLabel,
@@ -217,14 +230,16 @@ interface StatsDao {
         WHERE ci.status = 'Active'
         GROUP BY c.id, s.id
         ORDER BY categoryLabel ASC, count DESC
-    """)
+    """,
+    )
     fun getCategorySubcategoryBreakdown(): Flow<List<CategorySubcategoryRow>>
 
     /**
      * Item count per color via the junction table. Carries the hex value for swatch rendering.
      * @return A [Flow] emitting a list of [ColorBreakdownRow] ordered by count descending.
      */
-    @Query("""
+    @Query(
+        """
         SELECT co.name AS label, co.hex, COUNT(DISTINCT ci.id) AS count
         FROM clothing_items ci
         JOIN clothing_item_colors cic ON cic.clothing_item_id = ci.id
@@ -232,14 +247,16 @@ interface StatsDao {
         WHERE ci.status = 'Active'
         GROUP BY co.id
         ORDER BY count DESC
-    """)
+    """,
+    )
     fun getBreakdownByColor(): Flow<List<ColorBreakdownRow>>
 
     /**
      * Item count per occasion via the junction table.
      * @return A [Flow] emitting a list of [BreakdownRow] ordered by count descending.
      */
-    @Query("""
+    @Query(
+        """
         SELECT o.name AS label, COUNT(DISTINCT ci.id) AS count
         FROM clothing_items ci
         JOIN clothing_item_occasions cio ON cio.clothing_item_id = ci.id
@@ -247,18 +264,21 @@ interface StatsDao {
         WHERE ci.status = 'Active'
         GROUP BY o.id
         ORDER BY count DESC
-    """)
+    """,
+    )
     fun getBreakdownByOccasion(): Flow<List<BreakdownRow>>
 
     /**
      * Clean vs Dirty count. Returns at most 2 rows with label = 'Clean' or 'Dirty'.
      * @return A [Flow] emitting a list of [BreakdownRow].
      */
-    @Query("""
+    @Query(
+        """
         SELECT wash_status AS label, COUNT(*) AS count
         FROM clothing_items
         WHERE status = 'Active'
         GROUP BY wash_status
-    """)
+    """,
+    )
     fun getWashStatusBreakdown(): Flow<List<BreakdownRow>>
 }

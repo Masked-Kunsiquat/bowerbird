@@ -21,7 +21,7 @@ class BackupViewModel(
             Intent(context, BackupForegroundService::class.java).apply {
                 action = BackupForegroundService.ACTION_EXPORT
                 putExtra(BackupForegroundService.EXTRA_OUTPUT_URI, outputUri.toString())
-            }
+            },
         )
     }
 
@@ -30,7 +30,7 @@ class BackupViewModel(
             Intent(context, BackupForegroundService::class.java).apply {
                 action = BackupForegroundService.ACTION_RESTORE
                 putExtra(BackupForegroundService.EXTRA_SOURCE_URI, sourceUri.toString())
-            }
+            },
         )
     }
 
@@ -38,7 +38,7 @@ class BackupViewModel(
         context.startService(
             Intent(context, BackupForegroundService::class.java).apply {
                 action = BackupForegroundService.ACTION_CANCEL
-            }
+            },
         )
     }
 

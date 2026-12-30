@@ -1,7 +1,5 @@
 package com.closet.core.data.worker
 
-import kotlin.math.roundToInt
-import com.closet.core.data.util.sampleSizeAtLeast
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -9,20 +7,22 @@ import android.os.Build
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import co.touchlab.kermit.Logger
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.repository.IMAGES_DIR_NAME
 import com.closet.core.data.repository.StorageRepository.Companion.JPEG_QUALITY
 import com.closet.core.data.repository.StorageRepository.Companion.MAX_DIMENSION
+import com.closet.core.data.util.sampleSizeAtLeast
 import com.closet.core.data.worker.ImageCompressionWork.KEY_DONE
 import com.closet.core.data.worker.ImageCompressionWork.KEY_FAILED
 import com.closet.core.data.worker.ImageCompressionWork.KEY_SKIPPED
 import com.closet.core.data.worker.ImageCompressionWork.KEY_TOTAL
+import java.io.File
+import java.io.IOException
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import co.touchlab.kermit.Logger
-import java.io.File
-import java.io.IOException
 
 /**
  * Background worker that re-encodes oversized images already stored in `closet_images/`.
@@ -90,8 +90,11 @@ class ImageCompressionWorker(
                     skipped++
                     continue
                 }
-                if (compressInPlace(file)) done++
-                else skipped++
+                if (compressInPlace(file)) {
+                    done++
+                } else {
+                    skipped++
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -136,7 +139,8 @@ class ImageCompressionWorker(
                 sampled,
                 (sampled.width * scale).roundToInt().coerceAtLeast(1),
                 (sampled.height * scale).roundToInt().coerceAtLeast(1),
-                /* filter= */ true,
+                /* filter= */
+                true,
             )
             sampled.recycle()
             scaled
@@ -184,7 +188,9 @@ class ImageCompressionWorker(
      */
     private fun formatFor(ext: String, hasAlpha: Boolean): Bitmap.CompressFormat? = when (ext) {
         "jpg", "jpeg" -> Bitmap.CompressFormat.JPEG
+
         "png" -> Bitmap.CompressFormat.PNG
+
         "webp" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             if (hasAlpha) {
                 @Suppress("NewApi")
@@ -196,6 +202,7 @@ class ImageCompressionWorker(
         } else {
             null
         }
+
         else -> null
     }
 }

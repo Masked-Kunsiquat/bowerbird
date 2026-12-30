@@ -6,18 +6,19 @@ import com.closet.core.data.di.jvmDataModule
 import com.closet.core.ui.preferences.PreferencesRepository
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
-import org.koin.dsl.koinApplication
-import org.koin.dsl.module
-import org.koin.test.verify.verify
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertNotNull
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
+import org.koin.test.verify.verify
 
 class JvmUiKoinModuleTest {
     private val tmp = Files.createTempDirectory("jvm-ui").toFile()
 
     @OptIn(org.koin.core.annotation.KoinExperimentalAPI::class)
-    @Test fun verifies() {
+    @Test
+    fun verifies() {
         module { includes(jvmDataModule(tmp), jvmUiModule(tmp)) }.verify(
             extraTypes = listOf(HttpClientEngine::class, HttpClientConfig::class),
         )

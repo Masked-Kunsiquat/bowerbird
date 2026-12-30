@@ -1,12 +1,12 @@
 package com.closet.features.recommendations.engine
 
 import com.closet.core.data.dao.ItemLastWorn
-import kotlinx.datetime.LocalDate
 import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
 
 /**
  * Engine v2 (#96) pair scoring: co-wear history blended with the taste rules, the formality gap
@@ -90,8 +90,8 @@ class EnginePairScoringTest {
         // formality gap.
         val items = listOf(
             item(id = 1, role = "Top", formalityLevel = 5.0),
-            item(id = 2, role = "Bottom", formalityLevel = 1.0),  // a gap of 4: rules give 0_85
-            item(id = 3, role = "Bottom"),                        // harmless, never worn
+            item(id = 2, role = "Bottom", formalityLevel = 1.0), // a gap of 4: rules give 0_85
+            item(id = 3, role = "Bottom"), // harmless, never worn
         )
         val cold = engine.recommend(engineInput(candidates = items))
         assertTrue(cold.rankOf(1, 3) < cold.rankOf(1, 2), "rules alone prefer the harmless bottom")
@@ -192,8 +192,8 @@ class EnginePairScoringTest {
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertEquals(setOf(1L, 3L), result.first().key())
-        assertEquals(1.05, result.scoreOf(1, 3), 1e-9)  // about 168 degrees: complementary
-        assertEquals(1.0, result.scoreOf(1, 2), 1e-9)   // about 110 degrees: no effect, no clash
+        assertEquals(1.05, result.scoreOf(1, 3), 1e-9) // about 168 degrees: complementary
+        assertEquals(1.0, result.scoreOf(1, 2), 1e-9) // about 110 degrees: no effect, no clash
     }
 
     @Test

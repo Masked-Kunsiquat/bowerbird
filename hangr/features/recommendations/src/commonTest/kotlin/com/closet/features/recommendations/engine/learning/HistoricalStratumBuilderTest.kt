@@ -10,9 +10,6 @@ import com.closet.features.recommendations.engine.inColors
 import com.closet.features.recommendations.engine.item
 import com.closet.features.recommendations.engine.warmthFit
 import com.closet.features.recommendations.engine.weather
-import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.plus
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.ln
@@ -21,6 +18,9 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 
 class HistoricalStratumBuilderTest {
 
@@ -302,10 +302,12 @@ class HistoricalStratumBuilderTest {
                 controlSum += exp(stratum.controlBaselineOffsets[k] + TasteWeights.DEFAULT.dot(f))
                 controlCount++
             }
-            for (t in tops) for (b in bottoms) {
-                if (t == worn[0] && b == worn[1]) continue
-                allSum += score(listOf(t, b))
-                allCount++
+            for (t in tops) {
+                for (b in bottoms) {
+                    if (t == worn[0] && b == worn[1]) continue
+                    allSum += score(listOf(t, b))
+                    allCount++
+                }
             }
         }
         val controlMean = controlSum / controlCount

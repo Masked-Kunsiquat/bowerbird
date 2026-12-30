@@ -31,7 +31,8 @@ class WardrobeKoinTest {
     @After fun tearDown() = stopKoin()
 
     @OptIn(org.koin.core.annotation.KoinExperimentalAPI::class)
-    @Test fun graphVerifies() {
+    @Test
+    fun graphVerifies() {
         module { includes(dataModule, uiModule, wardrobeModule, wardrobeNoOpModule) }.verify(
             extraTypes = listOf(
                 Context::class,
@@ -41,7 +42,7 @@ class WardrobeKoinTest {
                 HttpClientConfig::class,
                 // Bound by the app module from BuildConfig.DEBUG; this module can't depend on app.
                 BuildFlags::class,
-            )
+            ),
         )
     }
 

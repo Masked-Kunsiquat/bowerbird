@@ -19,7 +19,9 @@ class EngineWashReasonTest {
         item(id, "Top", subcategoryName = sub, occasionIds = occasions, isClean = isClean)
 
     private fun rainyWardrobe() = listOf(
-        top(1, "T-Shirt"), top(2, "Shirt"), top(3, "Polo"),
+        top(1, "T-Shirt"),
+        top(2, "Shirt"),
+        top(3, "Polo"),
         item(4, "Bottom", subcategoryName = "Jeans"),
         item(5, "Footwear", subcategoryName = "Sneakers"),
         item(6, "Outerwear", subcategoryName = "Raincoat", warmthLevel = WarmthLevel.MEDIUM, rainReady = true, isClean = false),
@@ -53,7 +55,9 @@ class EngineWashReasonTest {
     fun `open shoes on a cold day are not blamed on the wash`() {
         val input = engineInput(
             candidates = listOf(
-                top(1, "T-Shirt"), top(2, "Shirt"), top(3, "Polo"),
+                top(1, "T-Shirt"),
+                top(2, "Shirt"),
+                top(3, "Polo"),
                 item(4, "Bottom", subcategoryName = "Jeans"),
                 item(5, "Footwear", subcategoryName = "Sandals"),
                 item(6, "Outerwear", subcategoryName = "Coat", warmthLevel = WarmthLevel.WARM),
@@ -94,7 +98,9 @@ class EngineWashReasonTest {
         // outfit reach the need, but the rain gear itself is clean: the note must not say it's in the wash.
         val input = engineInput(
             candidates = listOf(
-                top(1, "T-Shirt"), top(2, "T-Shirt"), top(3, "T-Shirt"),
+                top(1, "T-Shirt"),
+                top(2, "T-Shirt"),
+                top(3, "T-Shirt"),
                 item(4, "Bottom", subcategoryName = "Jeans"),
                 item(5, "Footwear", subcategoryName = "Sneakers"),
                 item(6, "Outerwear", subcategoryName = "Coat", warmthLevel = WarmthLevel.WARM),
@@ -113,7 +119,9 @@ class EngineWashReasonTest {
         val formal = 3L
         fun input(withJeans: Boolean) = engineInput(
             candidates = listOf(
-                top(1, "Shirt", occasions = setOf(formal)), top(2, "Shirt", occasions = setOf(formal)), top(3, "Shirt", occasions = setOf(formal)),
+                top(1, "Shirt", occasions = setOf(formal)),
+                top(2, "Shirt", occasions = setOf(formal)),
+                top(3, "Shirt", occasions = setOf(formal)),
                 item(4, "Bottom", subcategoryName = "Shorts", occasionIds = setOf(1L)),
                 item(5, "Bottom", subcategoryName = "Shorts", occasionIds = setOf(formal), isClean = false),
             ) + if (withJeans) listOf(item(6, "Bottom", subcategoryName = "Jeans", occasionIds = setOf(1L), isClean = false)) else emptyList(),
@@ -151,7 +159,9 @@ class EngineWashReasonTest {
     fun `nothing relaxed means nothing blamed`() {
         val input = engineInput(
             candidates = listOf(
-                top(1, "T-Shirt"), top(2, "Shirt"), top(3, "Polo"),
+                top(1, "T-Shirt"),
+                top(2, "Shirt"),
+                top(3, "Polo"),
                 item(4, "Bottom", subcategoryName = "Jeans"),
                 item(5, "Footwear", subcategoryName = "Sneakers"),
             ),

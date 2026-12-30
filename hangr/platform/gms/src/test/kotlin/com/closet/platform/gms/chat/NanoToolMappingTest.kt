@@ -164,7 +164,10 @@ class NanoToolMappingTest {
     fun `trimming never splits a pair`() {
         val tail = listOf(user) + pair(1) + pair(2) + pair(3)
         val seen = mutableListOf<List<ToolTurn>>()
-        trimToolRounds(tail) { seen += it; it.size <= 5 }
+        trimToolRounds(tail) {
+            seen += it
+            it.size <= 5
+        }
         // Every candidate is the user turn plus whole pairs.
         seen.forEach { candidate ->
             assertEquals(user, candidate.first())
@@ -224,7 +227,10 @@ class NanoToolMappingTest {
 
     @Test
     fun `turns map to roles and part types`() {
-        val args = buildJsonObject { put("category", "Tops"); put("limit", 3) }
+        val args = buildJsonObject {
+            put("category", "Tops")
+            put("limit", 3)
+        }
         val turns = listOf(
             ToolTurn.User("earlier question"),
             ToolTurn.Assistant("earlier answer"),
@@ -314,7 +320,10 @@ class NanoToolMappingTest {
             put("ratio", 0.5)
             put("archived", false)
             put("note", JsonNull)
-            putJsonArray("ids") { add(JsonPrimitive(1)); add(JsonPrimitive(2)) }
+            putJsonArray("ids") {
+                add(JsonPrimitive(1))
+                add(JsonPrimitive(2))
+            }
             putJsonObject("nested") { put("k", "v") }
         }
         assertEquals(

@@ -1,5 +1,6 @@
 package com.closet.core.data.repository
 
+import co.touchlab.kermit.Logger
 import com.closet.core.data.location.LocationProvider
 import com.closet.core.data.model.CachedForecastEntry
 import com.closet.core.data.model.DailyForecast
@@ -16,10 +17,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import co.touchlab.kermit.Logger
 
 /** Cache is considered fresh for this many milliseconds after it was written. */
-private const val FORECAST_CACHE_TTL_MS = 3L * 60 * 60 * 1000   // 3 hours
+private const val FORECAST_CACHE_TTL_MS = 3L * 60 * 60 * 1000 // 3 hours
 
 /**
  * Orchestrates weather forecast retrieval with a 3-hour DataStore cache.
@@ -91,7 +91,7 @@ class WeatherRepository(
                 if (cachedLat != null && cachedLon != null) Pair(cachedLat, cachedLon) else null
             }
             ?: return DataResult.Error(
-                AppError.ValidationError.InvalidInput("No location available — grant location permission and try again.")
+                AppError.ValidationError.InvalidInput("No location available — grant location permission and try again."),
             )
 
         val (lat, lon) = location
@@ -102,7 +102,7 @@ class WeatherRepository(
             val key = weatherPrefsRepo.getGoogleApiKey().first()
             if (key.isBlank()) {
                 return DataResult.Error(
-                    AppError.ValidationError.InvalidInput("Google Weather API key is not set. Add it in Settings → Weather.")
+                    AppError.ValidationError.InvalidInput("Google Weather API key is not set. Add it in Settings → Weather."),
                 )
             }
         }
@@ -110,7 +110,9 @@ class WeatherRepository(
         // ── 3. Fetch ──────────────────────────────────────────────────────────
         val result = when (service) {
             WeatherService.OpenMeteo -> openMeteoClient.fetchDailyForecast(lat, lon)
+
             WeatherService.Nws -> nwsClient.fetchDailyForecast(lat, lon)
+
             WeatherService.Google -> {
                 val key = weatherPrefsRepo.getGoogleApiKey().first()
                 googleClient.fetchDailyForecast(lat, lon, key)
@@ -142,7 +144,7 @@ class WeatherRepository(
                     }
                 }
                 DataResult.Error(AppError.Unexpected(error))
-            }
+            },
         )
     }
 }

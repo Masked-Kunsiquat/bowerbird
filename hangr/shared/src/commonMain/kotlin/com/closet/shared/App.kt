@@ -25,6 +25,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.closet.core.ui.navigation.leave
 import com.closet.core.ui.preferences.PreferencesRepository
+import com.closet.core.ui.resources.Res as UiRes
 import com.closet.core.ui.resources.ic_icon_calendar_dots
 import com.closet.core.ui.resources.ic_icon_chart_bar
 import com.closet.core.ui.resources.ic_icon_chat_circle
@@ -77,7 +78,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import com.closet.core.ui.resources.Res as UiRes
 
 // ─── Bottom nav items ─────────────────────────────────────────────────────────
 
@@ -180,10 +180,10 @@ private fun AppContent(
                             launchSingleTop = true
                             restoreState = true
                         }
-                    }
+                    },
                 )
             }
-        }
+        },
     ) { innerPadding ->
         NavHost(
             navController = navController,
@@ -194,7 +194,7 @@ private fun AppContent(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
-                .imePadding()
+                .imePadding(),
         ) {
             composable<ClosetDestination> { backStackEntry ->
                 val route = runCatching { backStackEntry.toRoute<ClosetDestination>() }.getOrNull()
@@ -224,14 +224,14 @@ private fun AppContent(
             composable<AddClothingDestination> {
                 ClothingFormScreen(
                     onBackClick = { navController.leave<AddClothingDestination>() },
-                    onManageBrands = { navController.navigate(BrandManagementDestination) }
+                    onManageBrands = { navController.navigate(BrandManagementDestination) },
                 )
             }
 
             composable<EditClothingDestination> {
                 ClothingFormScreen(
                     onBackClick = { navController.leave<EditClothingDestination>() },
-                    onManageBrands = { navController.navigate(BrandManagementDestination) }
+                    onManageBrands = { navController.navigate(BrandManagementDestination) },
                 )
             }
 
@@ -252,7 +252,7 @@ private fun AppContent(
             journalScreen()
 
             statsScreen(
-                onItemClick = { itemId -> navController.navigate(ClothingDetailDestination(itemId)) }
+                onItemClick = { itemId -> navController.navigate(ClothingDetailDestination(itemId)) },
             )
 
             settingsScreen(
@@ -284,7 +284,7 @@ private fun AppContent(
 @Composable
 private fun ClosetBottomBar(
     currentDestination: NavDestination?,
-    onNavigate: (Any) -> Unit
+    onNavigate: (Any) -> Unit,
 ) {
     NavigationBar {
         topLevelRoutes.forEach { topLevel ->
@@ -295,10 +295,10 @@ private fun ClosetBottomBar(
                 icon = {
                     Icon(
                         painter = painterResource(topLevel.icon),
-                        contentDescription = stringResource(topLevel.label)
+                        contentDescription = stringResource(topLevel.label),
                     )
                 },
-                label = { Text(stringResource(topLevel.label)) }
+                label = { Text(stringResource(topLevel.label)) },
             )
         }
     }

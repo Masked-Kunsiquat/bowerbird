@@ -1,8 +1,8 @@
 package com.closet.core.data.repository
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.io.File
 
 /**
  * [androidPreferencesPath] must resolve to the file `preferencesDataStore(name)` used before the

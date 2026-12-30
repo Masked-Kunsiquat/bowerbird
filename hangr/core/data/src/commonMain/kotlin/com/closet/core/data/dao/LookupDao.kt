@@ -96,5 +96,4 @@ interface LookupDao {
      */
     @Query("SELECT * FROM size_values WHERE size_system_id = :systemId ORDER BY sort_order")
     fun getSizeValues(systemId: Long): Flow<List<SizeValueEntity>>
-
 }

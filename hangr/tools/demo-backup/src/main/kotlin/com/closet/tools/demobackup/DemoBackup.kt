@@ -12,10 +12,6 @@ import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.OutfitRepository
 import com.closet.core.data.time.SystemAppClock
 import com.closet.core.data.util.DataResult
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 import java.nio.file.Files
 import java.time.LocalDate
@@ -23,6 +19,10 @@ import java.util.Random
 import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 data class BackupOptions(
     val count: Int = 300,
@@ -225,7 +225,7 @@ object DemoBackup {
                                 outfitId = outfitIds.getValue(wear.outfit.name),
                                 date = wear.date.toString(),
                                 isOotd = if (wear.ootd) 1 else 0,
-                            )
+                            ),
                         )
                     }
                 }
@@ -271,7 +271,7 @@ object DemoBackup {
                 "createdAt" to JsonPrimitive(System.currentTimeMillis()),
                 "imageCount" to JsonPrimitive(images.size),
                 "apiKeysExcluded" to JsonPrimitive(true),
-            )
+            ),
         ).toString()
         out.absoluteFile.parentFile?.mkdirs()
         ZipOutputStream(out.outputStream().buffered()).use { zip ->

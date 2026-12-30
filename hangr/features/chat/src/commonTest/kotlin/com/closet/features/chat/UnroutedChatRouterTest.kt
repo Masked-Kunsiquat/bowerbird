@@ -1,8 +1,8 @@
 package com.closet.features.chat
 
-import kotlinx.coroutines.test.runTest
-import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 /**
  * Smoke test for [UnroutedChatRouter].

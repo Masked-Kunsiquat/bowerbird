@@ -130,8 +130,12 @@ class MlKitImageCaptioner(
         try {
             suspendCancellableCoroutine { cont ->
                 val future = describer.downloadFeature(object : DownloadCallback {
-                    override fun onDownloadCompleted() { cont.resume(Unit) }
-                    override fun onDownloadFailed(e: GenAiException) { cont.resumeWithException(e) }
+                    override fun onDownloadCompleted() {
+                        cont.resume(Unit)
+                    }
+                    override fun onDownloadFailed(e: GenAiException) {
+                        cont.resumeWithException(e)
+                    }
                     override fun onDownloadProgress(bytesDownloaded: Long) { /* progress ignored */ }
                     override fun onDownloadStarted(totalBytes: Long) { /* ignored */ }
                 })
@@ -221,7 +225,9 @@ private fun Throwable.stopReason(): OnDeviceAiException.Reason? {
     val genAi = (this as? GenAiException) ?: (cause as? GenAiException) ?: return null
     return when (val reason = mapGenAiErrorCode(genAi.errorCode)) {
         OnDeviceAiException.Reason.BACKGROUND_BLOCKED,
-        OnDeviceAiException.Reason.QUOTA_EXCEEDED -> reason
+        OnDeviceAiException.Reason.QUOTA_EXCEEDED,
+        -> reason
+
         else -> null
     }
 }

@@ -42,8 +42,11 @@ internal fun ToolSpec.toFunctionDeclaration(): FunctionDeclaration = FunctionDec
 
 private fun ToolParam.toSchema(): FunctionSchema = when (type) {
     ToolParamType.STRING -> FunctionSchema(FunctionType.STRING, description, null, null, enumValues)
+
     ToolParamType.INTEGER -> FunctionSchema(FunctionType.INTEGER, description, null, null, enumValues)
+
     ToolParamType.BOOLEAN -> FunctionSchema(FunctionType.BOOLEAN, description, null, null, enumValues)
+
     // Positional overload up to `items` (8th): type, description, properties, required, enum,
     // format, nullable, items. Enum values constrain the array's elements.
     ToolParamType.STRING_ARRAY -> FunctionSchema(
@@ -81,15 +84,22 @@ private fun FunctionArgValue.toJson(): JsonElement = when (this) {
 /** Reverse of [toJson], for replaying a [ToolCall] as a [FunctionCallPart]. Nulls are dropped. */
 private fun JsonElement.toArgValue(): FunctionArgValue? = when (this) {
     is JsonNull -> null
+
     is JsonObject -> FunctionArgValue.MapValue(toArgMap())
+
     is JsonArray -> FunctionArgValue.ListValue(mapNotNull { it.toArgValue() })
+
     is JsonPrimitive -> when {
         isString -> FunctionArgValue.StringValue(content)
+
         booleanOrNull != null -> FunctionArgValue.BoolValue(booleanOrNull!!)
+
         longOrNull != null -> longOrNull!!.let {
             if (it in Int.MIN_VALUE..Int.MAX_VALUE) FunctionArgValue.IntValue(it.toInt()) else FunctionArgValue.LongValue(it)
         }
+
         doubleOrNull != null -> FunctionArgValue.DoubleValue(doubleOrNull!!)
+
         else -> FunctionArgValue.StringValue(content)
     }
 }
@@ -105,7 +115,9 @@ private fun JsonObject.toArgMap(): Map<String, FunctionArgValue> =
 internal fun candidateStep(text: String?, functionCalls: List<FunctionCall>, round: Int = 0): ToolStep? = when {
     functionCalls.isNotEmpty() ->
         ToolStep.Calls(functionCalls.mapIndexed { i, call -> call.toToolCall(fallbackId = "call_${round}_$i") })
+
     !text.isNullOrBlank() -> ToolStep.Final(text)
+
     else -> null
 }
 
@@ -165,12 +177,14 @@ internal fun List<ToolTurn>.toContents(inlineSystemPrompt: String? = null): List
                 val text = if (i == firstUser && inlineSystemPrompt != null) "$inlineSystemPrompt\n\n${turn.text}" else turn.text
                 Content.Builder().role(Content.Role.USER).addPart(TextPart(text)).build()
             }
+
             is ToolTurn.Assistant -> Content.Builder().role(Content.Role.MODEL).apply {
                 turn.text?.takeIf { it.isNotBlank() }?.let { addPart(TextPart(it)) }
                 turn.calls.forEach { call ->
                     addPart(FunctionCallPart(FunctionCall(call.name, call.args.toArgMap(), call.id)))
                 }
             }.build()
+
             is ToolTurn.ToolResults -> Content.Builder().role(Content.Role.USER).apply {
                 turn.results.forEach { addPart(FunctionResponsePart(it.callId, it.name, it.result.toResponseMap())) }
             }.build()
@@ -192,17 +206,25 @@ internal fun List<ToolTurn>.toFlatContents(inlineSystemPrompt: String? = null): 
                 val text = if (i == firstUser && inlineSystemPrompt != null) "$inlineSystemPrompt\n\n${turn.text}" else turn.text
                 Content.Builder().role(Content.Role.USER).addPart(TextPart(text)).build()
             }
+
             is ToolTurn.Assistant -> {
                 val texts = listOfNotNull(turn.text?.takeIf { it.isNotBlank() }) +
                     turn.calls.map { "Called ${it.name} with ${it.args}" }
-                if (texts.isEmpty()) null
-                else Content.Builder().role(Content.Role.MODEL).apply { texts.forEach { addPart(TextPart(it)) } }.build()
+                if (texts.isEmpty()) {
+                    null
+                } else {
+                    Content.Builder().role(Content.Role.MODEL).apply { texts.forEach { addPart(TextPart(it)) } }.build()
+                }
             }
+
             is ToolTurn.ToolResults -> {
-                if (turn.results.isEmpty()) null
-                else Content.Builder().role(Content.Role.USER).apply {
-                    turn.results.forEach { addPart(TextPart("Result of ${it.name}: ${it.result}")) }
-                }.build()
+                if (turn.results.isEmpty()) {
+                    null
+                } else {
+                    Content.Builder().role(Content.Role.USER).apply {
+                        turn.results.forEach { addPart(TextPart("Result of ${it.name}: ${it.result}")) }
+                    }.build()
+                }
             }
         }
     }
@@ -223,8 +245,11 @@ private fun JsonObject.toPlainMap(): Map<String, Any> =
 
 private fun JsonElement.toPlain(): Any? = when (this) {
     is JsonNull -> null
+
     is JsonObject -> toPlainMap()
+
     is JsonArray -> mapNotNull { it.toPlain() }
+
     is JsonPrimitive -> when {
         isString -> content
         booleanOrNull != null -> booleanOrNull

@@ -11,8 +11,8 @@ import com.closet.core.data.ai.tools.ToolSpec
 import com.closet.core.data.ai.tools.ToolStep
 import com.closet.core.data.ai.tools.ToolTurn
 import com.closet.core.data.ai.tools.ToolsUnsupportedException
-import com.closet.core.data.repository.AiPreferencesRepository
 import com.closet.core.data.di.AiHttpClient
+import com.closet.core.data.repository.AiPreferencesRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.header
@@ -195,14 +195,14 @@ class OpenAiChatProvider(
         append('"')
         for (c in this@asJsonString) {
             when (c) {
-                '"'      -> append("\\\"")
-                '\\'     -> append("\\\\")
-                '\n'     -> append("\\n")
-                '\r'     -> append("\\r")
-                '\t'     -> append("\\t")
-                '\b'     -> append("\\b")
+                '"' -> append("\\\"")
+                '\\' -> append("\\\\")
+                '\n' -> append("\\n")
+                '\r' -> append("\\r")
+                '\t' -> append("\\t")
+                '\b' -> append("\\b")
                 '\u000C' -> append("\\f")
-                else     -> if (c.code < 0x20) append("\\u").append(c.code.toString(16).padStart(4, '0')) else append(c)
+                else -> if (c.code < 0x20) append("\\u").append(c.code.toString(16).padStart(4, '0')) else append(c)
             }
         }
         append('"')
@@ -221,7 +221,9 @@ private const val DEFAULT_BASE_URL = "https://api.openai.com"
  */
 internal fun buildCompletionsUrl(raw: String): String {
     val base = (if (raw.isBlank()) DEFAULT_BASE_URL else raw).trimEnd('/')
-    val path = try { Url(base).encodedPath } catch (e: Exception) {
+    val path = try {
+        Url(base).encodedPath
+    } catch (e: Exception) {
         throw IllegalArgumentException("Invalid OpenAI base URL — ${e.message}", e)
     }
     return if (path.isBlank() || path == "/") "$base/v1/chat/completions" else "$base/chat/completions"

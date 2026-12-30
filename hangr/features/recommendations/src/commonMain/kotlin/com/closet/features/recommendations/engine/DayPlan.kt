@@ -248,8 +248,10 @@ fun planDay(input: EngineInput): DayPlan {
         owned.any { it.outfitRole == "Bottom" && !Slots.isShorts(it) && (it.isClean || input.includeWash) }
 
     val need = Warmth.need(weather)
-    val plan = DayPlan(active, input.occasion, need, lowC, highC, coolRain = rainMatters && !indoors, noShorts = noShorts,
-        dry = weather != null && !weather.isRaining, coldLegs = !indoors && highC != null && highC < Warmth.COLD_LEGS_BELOW_HIGH_C)
+    val plan = DayPlan(
+        active, input.occasion, need, lowC, highC, coolRain = rainMatters && !indoors, noShorts = noShorts,
+        dry = weather != null && !weather.isRaining, coldLegs = !indoors && highC != null && highC < Warmth.COLD_LEGS_BELOW_HIGH_C,
+    )
     val wearable = owned.filterNot { plan.isOffOccasion(it) || plan.isTooBare(it) }
     if (weather != null && lowC != null) {
         active += Requirement.NOT_TOO_WARM

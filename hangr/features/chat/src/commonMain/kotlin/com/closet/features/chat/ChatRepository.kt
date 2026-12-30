@@ -67,7 +67,7 @@ class ChatRepository(
                 emptyList()
             } else {
                 val detailMap = clothingDao.getItemDetailsByIds(itemIds).associateBy { it.item.id }
-                itemIds.mapNotNull { detailMap[it] }   // restore cosine-similarity rank
+                itemIds.mapNotNull { detailMap[it] } // restore cosine-similarity rank
             }
             // Context is built once and injected into the provider's system message only.
             // History turns are passed separately — providers never re-inject context per turn.

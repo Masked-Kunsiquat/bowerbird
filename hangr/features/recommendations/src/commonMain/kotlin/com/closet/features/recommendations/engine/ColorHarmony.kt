@@ -117,11 +117,15 @@ internal object ColorHarmony {
         return when {
             a == OutfitRecommendationEngine.FAMILY_BRIGHT && b == OutfitRecommendationEngine.FAMILY_BRIGHT ->
                 OutfitRecommendationEngine.MULTIPLIER_BRIGHT_BRIGHT
+
             pair == setOf(OutfitRecommendationEngine.FAMILY_WARM, OutfitRecommendationEngine.FAMILY_COOL) ->
                 OutfitRecommendationEngine.MULTIPLIER_WARM_COOL
+
             pair == setOf(OutfitRecommendationEngine.FAMILY_EARTH, OutfitRecommendationEngine.FAMILY_WARM) ->
                 1.0 + OutfitRecommendationEngine.BONUS_EARTH_WARM
+
             a == b -> 1.0 + OutfitRecommendationEngine.BONUS_SAME_FAMILY
+
             else -> 1.0
         }
     }

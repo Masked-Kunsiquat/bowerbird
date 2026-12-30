@@ -1,19 +1,5 @@
 package com.closet.features.wardrobe
 
-import com.closet.features.wardrobe.resources.Res
-import org.jetbrains.compose.resources.painterResource
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_arrow_back
-import com.closet.features.wardrobe.resources.bulk_wash_apply_error
-import com.closet.features.wardrobe.resources.bulk_wash_deselect_all
-import com.closet.features.wardrobe.resources.bulk_wash_mark_clean
-import com.closet.features.wardrobe.resources.bulk_wash_mark_dirty
-import com.closet.features.wardrobe.resources.bulk_wash_select_all
-import com.closet.features.wardrobe.resources.bulk_wash_selected_count
-import com.closet.features.wardrobe.resources.bulk_wash_title
-import com.closet.features.wardrobe.resources.wardrobe_back
-import com.closet.features.wardrobe.resources.wardrobe_empty_closet
-import com.closet.features.wardrobe.resources.wardrobe_error_load_failed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,13 +36,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.closet.core.data.model.WashStatus
+import com.closet.core.ui.resources.Res as CoreRes
+import com.closet.core.ui.resources.ic_symbol_arrow_back
+import com.closet.features.wardrobe.resources.Res
+import com.closet.features.wardrobe.resources.bulk_wash_apply_error
+import com.closet.features.wardrobe.resources.bulk_wash_deselect_all
+import com.closet.features.wardrobe.resources.bulk_wash_mark_clean
+import com.closet.features.wardrobe.resources.bulk_wash_mark_dirty
+import com.closet.features.wardrobe.resources.bulk_wash_select_all
+import com.closet.features.wardrobe.resources.bulk_wash_selected_count
+import com.closet.features.wardrobe.resources.bulk_wash_title
+import com.closet.features.wardrobe.resources.wardrobe_back
+import com.closet.features.wardrobe.resources.wardrobe_empty_closet
+import com.closet.features.wardrobe.resources.wardrobe_error_load_failed
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -133,11 +133,14 @@ private fun BulkWashContent(
                     TextButton(
                         onClick = {
                             if (allSelected) onClearSelection() else onSelectAll(allIds)
-                        }
+                        },
                     ) {
                         Text(
-                            if (allSelected) stringResource(Res.string.bulk_wash_deselect_all)
-                            else stringResource(Res.string.bulk_wash_select_all)
+                            if (allSelected) {
+                                stringResource(Res.string.bulk_wash_deselect_all)
+                            } else {
+                                stringResource(Res.string.bulk_wash_select_all)
+                            },
                         )
                     }
                 },
@@ -274,10 +277,11 @@ private fun BulkWashItemRow(
             Text(
                 text = item.washStatus.label,
                 style = MaterialTheme.typography.labelSmall,
-                color = if (item.washStatus == WashStatus.Dirty)
+                color = if (item.washStatus == WashStatus.Dirty) {
                     MaterialTheme.colorScheme.error
-                else
-                    MaterialTheme.colorScheme.primary,
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
             )
         }
         Spacer(Modifier.width(8.dp))

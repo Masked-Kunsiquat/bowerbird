@@ -34,7 +34,7 @@ internal val previewDetailItem = ClothingItemDetail(
         status = ClothingStatus.Active,
         washStatus = WashStatus.Clean,
         isFavorite = 1,
-        notes = "Great for layering. Found at a thrift store in Brooklyn."
+        notes = "Great for layering. Found at a thrift store in Brooklyn.",
     ),
     wearCount = 12,
     category = CategoryEntity(id = 1L, name = "Tops", sortOrder = 1),
@@ -47,17 +47,17 @@ internal val previewDetailItem = ClothingItemDetail(
     ),
     materials = listOf(
         MaterialEntity(id = 1L, name = "Denim"),
-        MaterialEntity(id = 2L, name = "Cotton")
+        MaterialEntity(id = 2L, name = "Cotton"),
     ),
     seasons = listOf(
         SeasonEntity(id = 1L, name = "Spring", icon = "flower"),
-        SeasonEntity(id = 3L, name = "Fall", icon = "leaf")
+        SeasonEntity(id = 3L, name = "Fall", icon = "leaf"),
     ),
     occasions = listOf(
         OccasionEntity(id = 1L, name = "Casual", icon = "couch"),
-        OccasionEntity(id = 2L, name = "Weekend", icon = "coffee")
+        OccasionEntity(id = 2L, name = "Weekend", icon = "coffee"),
     ),
-    patterns = emptyList()
+    patterns = emptyList(),
 )
 
 internal val previewDetailItemMinimal = ClothingItemDetail(
@@ -66,7 +66,7 @@ internal val previewDetailItemMinimal = ClothingItemDetail(
         name = "Plain White Tee",
         status = ClothingStatus.Active,
         washStatus = WashStatus.Dirty,
-        isFavorite = 0
+        isFavorite = 0,
     ),
     wearCount = 0,
     category = CategoryEntity(id = 1L, name = "Tops", sortOrder = 1),
@@ -77,7 +77,7 @@ internal val previewDetailItemMinimal = ClothingItemDetail(
     materials = emptyList(),
     seasons = emptyList(),
     occasions = emptyList(),
-    patterns = emptyList()
+    patterns = emptyList(),
 )
 
 // ─── ClothingAttributes previews ─────────────────────────────────────────────
@@ -139,7 +139,7 @@ private fun AttributeChipTextOnlyPreview() {
         Surface {
             Row(
                 modifier = Modifier.padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 AttributeChip(label = "Casual", onClick = {})
                 AttributeChip(label = "Fall", onClick = {})
@@ -156,7 +156,7 @@ private fun AttributeChipWithColorPreview() {
         Surface {
             Row(
                 modifier = Modifier.padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 AttributeChip(label = "Blue", color = Color(0xFF3A6BAE), onClick = {})
                 AttributeChip(label = "White", color = Color(0xFFFFFFFF), onClick = {})

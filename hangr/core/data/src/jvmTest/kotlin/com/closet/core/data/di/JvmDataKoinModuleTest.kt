@@ -14,25 +14,25 @@ import com.closet.core.data.util.EmbeddingIndex
 import com.closet.core.data.util.UnavailableEmbeddingEncoder
 import com.closet.core.data.worker.BatchSegmentationScheduler
 import com.closet.core.data.worker.ColorRedetectScheduler
-import com.closet.core.data.worker.NoOpColorRedetectScheduler
 import com.closet.core.data.worker.EmbeddingScheduler
 import com.closet.core.data.worker.ImageCompressionScheduler
 import com.closet.core.data.worker.NoOpBatchSegmentationScheduler
+import com.closet.core.data.worker.NoOpColorRedetectScheduler
 import com.closet.core.data.worker.NoOpEmbeddingScheduler
 import com.closet.core.data.worker.NoOpImageCompressionScheduler
 import io.ktor.client.HttpClient
+import java.nio.file.Files
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotSame
+import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
-import java.nio.file.Files
-import kotlin.test.AfterTest
-import kotlin.test.Test
-import kotlin.test.assertIs
-import kotlin.test.assertFalse
-import kotlin.test.assertNotSame
-import kotlin.test.assertNull
-import kotlin.test.assertSame
 
 class JvmDataKoinModuleTest {
     private val app = koinApplication {

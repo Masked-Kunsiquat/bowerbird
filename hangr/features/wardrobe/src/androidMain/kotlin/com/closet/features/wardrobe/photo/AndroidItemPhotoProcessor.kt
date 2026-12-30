@@ -10,11 +10,11 @@ import com.closet.core.data.repository.StorageRepository
 import com.closet.core.data.util.BitmapUtils
 import com.closet.core.data.util.toArgbPixels
 import com.closet.features.wardrobe.repository.SubjectSegmenter
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 
 /**
  * Android [ItemPhotoProcessor]: app storage through [StorageRepository], background removal

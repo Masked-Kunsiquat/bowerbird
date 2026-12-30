@@ -1,21 +1,14 @@
 package com.closet.features.outfits
 
-import org.jetbrains.compose.resources.painterResource
-import com.closet.features.outfits.resources.Res
-import com.closet.features.outfits.resources.journal_forecast_empty
-import com.closet.features.outfits.resources.journal_forecast_sheet_title
-import com.closet.features.outfits.resources.journal_forecast_temp_range
-import com.closet.features.outfits.resources.journal_forecast_today
-import com.closet.features.outfits.resources.journal_forecast_tomorrow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -26,21 +19,30 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.closet.core.data.model.DailyForecast
+import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.ui.format.formatWeekdayDay
+import com.closet.features.outfits.resources.Res
+import com.closet.features.outfits.resources.journal_forecast_empty
+import com.closet.features.outfits.resources.journal_forecast_sheet_title
+import com.closet.features.outfits.resources.journal_forecast_temp_range
+import com.closet.features.outfits.resources.journal_forecast_today
+import com.closet.features.outfits.resources.journal_forecast_tomorrow
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
-import com.closet.core.data.model.TemperatureUnit
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 private fun LocalDate.toForecastLabelComposable(today: LocalDate): String = when (this) {
     today -> stringResource(Res.string.journal_forecast_today)
+
     today.plus(1, DateTimeUnit.DAY) -> stringResource(Res.string.journal_forecast_tomorrow)
+
     else -> {
         formatWeekdayDay(this)
     }
@@ -141,4 +143,3 @@ private fun DailyForecastRow(
         )
     }
 }
-

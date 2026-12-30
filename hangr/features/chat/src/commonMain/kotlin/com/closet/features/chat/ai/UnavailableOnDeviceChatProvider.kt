@@ -17,7 +17,7 @@ class UnavailableOnDeviceChatProvider : OnDeviceChatProvider {
         context: String,
         history: List<ConversationTurn>,
     ): Result<ChatResponse> = Result.failure(
-        UnsupportedOperationException("Gemini Nano is not available in the FOSS build")
+        UnsupportedOperationException("Gemini Nano is not available in the FOSS build"),
     )
 
     override suspend fun modelLabel(): String? = null

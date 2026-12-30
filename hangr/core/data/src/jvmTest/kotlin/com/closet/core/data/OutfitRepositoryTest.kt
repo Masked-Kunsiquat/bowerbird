@@ -4,11 +4,11 @@ import com.closet.core.data.repository.OutfitRepository
 import com.closet.core.data.time.SystemAppClock
 import com.closet.core.data.util.AppError
 import com.closet.core.data.util.DataResult
-import kotlinx.coroutines.runBlocking
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 
 /**
  * [OutfitRepository] error handling against a real database built with the production builder

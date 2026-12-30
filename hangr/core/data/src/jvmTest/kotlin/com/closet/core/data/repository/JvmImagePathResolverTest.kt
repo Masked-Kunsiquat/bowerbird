@@ -1,16 +1,16 @@
 package com.closet.core.data.repository
 
 import com.closet.core.data.BuildFlags
-import shared.nano.NanoInitializer
 import com.closet.core.data.di.commonDataModule
 import com.closet.core.data.di.jvmDataModule
-import org.koin.dsl.koinApplication
-import org.koin.dsl.module
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
+import shared.nano.NanoInitializer
 
 class JvmImagePathResolverTest {
     @Test fun resolvesAgainstTheImagesDirectory() {

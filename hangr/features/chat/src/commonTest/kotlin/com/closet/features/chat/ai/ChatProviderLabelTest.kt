@@ -1,8 +1,8 @@
 package com.closet.features.chat.ai
 
 import com.closet.core.data.model.AiProvider
-import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class ChatProviderLabelTest {
 

@@ -2,12 +2,12 @@ package com.closet.features.recommendations.engine
 
 import com.closet.core.data.dao.ItemLastWorn
 import com.closet.core.data.weather.WarmthLevel
-import kotlinx.datetime.LocalDate
 import kotlin.math.exp
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
 
 /** Engine v2 (#96) assembly: the per-core beam, exclusion inside the search, warmth fit placement. */
 class EngineBeamTest {
@@ -61,7 +61,10 @@ class EngineBeamTest {
     fun `excluding every core's whole beam still fills a page at the base beam size`() {
         val base = { exclude: Set<Set<Long>>, topN: Int ->
             engine.assemble(
-                manyShoesInput, topN = topN, exclude = exclude, random = null,
+                manyShoesInput,
+                topN = topN,
+                exclude = exclude,
+                random = null,
                 coreBeam = OutfitRecommendationEngine.CORE_BEAM,
                 beamPerCore = OutfitRecommendationEngine.BEAM_PER_CORE,
             )
@@ -205,8 +208,11 @@ class EngineBeamTest {
             item(id = 2, role = "Bottom", colorFamilies = setOf("Neutral"), subcategoryId = 2),
         ) + (3L..7L).map {
             item(
-                id = it, role = "Outerwear", warmthLevel = WarmthLevel.WARM,
-                isPatternSolid = !patterned, subcategoryId = it,
+                id = it,
+                role = "Outerwear",
+                warmthLevel = WarmthLevel.WARM,
+                isPatternSolid = !patterned,
+                subcategoryId = it,
             ).inColors(jacketColor)
         } + (8L..11L).map {
             item(id = it, role = "Footwear", colorFamilies = setOf("Neutral"), subcategoryId = it)

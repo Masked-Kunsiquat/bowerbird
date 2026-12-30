@@ -129,7 +129,7 @@ internal object PairScorer {
         if (direct.evidence <= 0.0) return NO_EVIDENCE
         return PairHistory(
             lift = direct.lift.coerceIn(PAIR_MIN, PAIR_MAX),
-            weight = min(W_MAX, direct.evidence / (direct.evidence + K))
+            weight = min(W_MAX, direct.evidence / (direct.evidence + K)),
         )
     }
 

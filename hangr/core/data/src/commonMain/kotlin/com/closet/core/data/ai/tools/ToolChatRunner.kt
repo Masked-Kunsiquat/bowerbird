@@ -52,6 +52,7 @@ class ToolChatRunner(private val registry: ToolRegistry, private val clock: AppC
                     final = step.text
                     break
                 }
+
                 is ToolStep.Calls -> {
                     if (!allowTools) break
                     val results = step.calls.map { call ->
@@ -94,19 +95,23 @@ class ToolChatRunner(private val registry: ToolRegistry, private val clock: AppC
                 response.copy(itemIds = ids, action = response.action?.takeIf { it.isValidFor(ids) })
             }
         }
+
         is ChatResponse.WithOutfit -> {
             val ids = response.itemIds.filter { it in seen }
             when {
                 ids.isEmpty() -> ChatResponse.Text(response.text)
+
                 // An outfit must keep at least 2 items (ChatResponseParser); one survivor is just an item.
                 ids.size < MIN_OUTFIT_ITEMS -> ChatResponse.WithItems(
                     text = response.text,
                     itemIds = ids,
                     action = response.action?.takeIf { it !is ChatAction.LogOutfit && it.isValidFor(ids) },
                 )
+
                 else -> response.copy(itemIds = ids, action = response.action?.takeIf { it.isValidFor(ids) })
             }
         }
+
         else -> response
     }
 

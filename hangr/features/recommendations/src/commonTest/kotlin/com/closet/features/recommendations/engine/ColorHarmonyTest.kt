@@ -37,7 +37,7 @@ class ColorHarmonyTest {
             "Red" to "Forest Green",
             "Yellow" to "Purple",
             "Orange" to "Royal Blue",
-            "Navy" to "Orange",  // Navy is Cool, not neutral
+            "Navy" to "Orange", // Navy is Cool, not neutral
         )) {
             val factors = pairOf(a, b)
             assertEquals(1.05, factors.combined, 1e-9, "$a + $b")

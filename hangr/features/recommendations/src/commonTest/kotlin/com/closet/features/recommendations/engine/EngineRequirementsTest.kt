@@ -2,7 +2,6 @@ package com.closet.features.recommendations.engine
 
 import com.closet.core.data.dao.ItemLastWorn
 import com.closet.core.data.weather.WarmthLevel
-import kotlinx.datetime.LocalDate
 import com.closet.features.recommendations.engine.Requirement.COAT
 import com.closet.features.recommendations.engine.Requirement.FOOTWEAR
 import com.closet.features.recommendations.engine.Requirement.NOT_TOO_WARM
@@ -14,6 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
 
 /** Two-stage engine (#147): the mid-layer and warmth-accessory slots, and the kept requirements as hard filters. */
 class EngineRequirementsTest {
@@ -117,7 +117,8 @@ class EngineRequirementsTest {
     fun `kept footwear always includes shoes`() {
         val input = engineInput(
             candidates = listOf(
-                top(1, "T-Shirt"), top(2, "Polo"),
+                top(1, "T-Shirt"),
+                top(2, "Polo"),
                 item(3, "Bottom"),
                 item(4, "Footwear", subcategoryName = "Sneakers"),
                 item(5, "Footwear", subcategoryName = "Loafers"),
@@ -134,7 +135,8 @@ class EngineRequirementsTest {
     fun `kept rain always includes rain gear`() {
         val input = engineInput(
             candidates = listOf(
-                top(1, "T-Shirt"), top(2, "Shirt"),
+                top(1, "T-Shirt"),
+                top(2, "Shirt"),
                 item(3, "Bottom"),
                 item(4, "Outerwear", subcategoryName = "Raincoat", warmthLevel = WarmthLevel.LIGHT, rainReady = true),
                 item(5, "Outerwear", subcategoryName = "Blazer", warmthLevel = WarmthLevel.LIGHT),
@@ -379,7 +381,8 @@ class EngineRequirementsTest {
     // =========================================================================
 
     private fun shoeWardrobe(vararg shoes: Pair<Long, String>) = listOf(
-        top(1, "T-Shirt"), top(2, "Shirt"),
+        top(1, "T-Shirt"),
+        top(2, "Shirt"),
         item(3, "Bottom", subcategoryName = "Jeans"),
         item(4, "Outerwear", subcategoryName = "Coat", warmthLevel = WarmthLevel.WARM),
     ) + shoes.map { (id, sub) -> item(id, "Footwear", subcategoryName = sub) }
@@ -446,7 +449,8 @@ class EngineRequirementsTest {
                 weather = weather(tempLow = 12.0, tempHigh = 18.0, isRaining = rain),
                 occasion = occasion,
             ),
-            topN = 20, shownPage = false,
+            topN = 20,
+            shownPage = false,
         )
         assertTrue(results(rain = false).hasSandals())
         assertFalse(results(rain = true).hasSandals())
@@ -563,7 +567,12 @@ class EngineRequirementsTest {
     fun `the right shoes are not dropped as a twin of the wrong ones`() {
         val gym = setOf(4L)
         fun sneakers(id: Long, occasions: Set<Long>) = item(
-            id, "Footwear", subcategoryName = "Sneakers", subcategoryId = 50, colorFamilies = setOf("Neutral"), occasionIds = occasions,
+            id,
+            "Footwear",
+            subcategoryName = "Sneakers",
+            subcategoryId = 50,
+            colorFamilies = setOf("Neutral"),
+            occasionIds = occasions,
         )
         val shoes = engine.recommend(
             engineInput(
@@ -580,7 +589,12 @@ class EngineRequirementsTest {
     fun `a skirt for the cold is not dropped as a twin of a summer one`() {
         val sweater = item(1, "Top", subcategoryName = "Sweater", warmthLevel = WarmthLevel.WARM)
         fun skirt(id: Long, season: String) = item(
-            id, "Bottom", subcategoryName = "Skirt", subcategoryId = 60, colorFamilies = setOf("Neutral"), seasonNames = setOf(season),
+            id,
+            "Bottom",
+            subcategoryName = "Skirt",
+            subcategoryId = 60,
+            colorFamilies = setOf("Neutral"),
+            seasonNames = setOf(season),
         )
         assertEquals(setOf(1L, 6L), first(0.0, 6.0, rain = false, null, sweater, skirt(5, "Summer"), skirt(6, "All Season")))
     }
@@ -591,7 +605,8 @@ class EngineRequirementsTest {
             weather = weather(tempLow = 8.0, tempHigh = 14.0),
             occasion = occasion,
         ),
-        topN = 20, shownPage = false,
+        topN = 20,
+        shownPage = false,
     ).also { assertTrue(it.isNotEmpty()) }.any { combo -> combo.items.any { it.id == accessory.id } }
 
     @Test
@@ -637,7 +652,10 @@ class EngineRequirementsTest {
     fun `with shirts a warm tie keeps the warmth`() {
         val input = engineInput(
             candidates = listOf(
-                top(1, "Shirt"), top(2, "Shirt"), top(3, "Shirt"), item(4, "Bottom", subcategoryName = "Jeans"),
+                top(1, "Shirt"),
+                top(2, "Shirt"),
+                top(3, "Shirt"),
+                item(4, "Bottom", subcategoryName = "Jeans"),
                 item(9, "Accessory", subcategoryName = "Tie", warmthLevel = WarmthLevel.LIGHT),
             ),
             weather = weather(tempLow = 12.0, tempHigh = 14.0),
@@ -697,8 +715,13 @@ class EngineRequirementsTest {
         // Two black boots of one subcategory; the rain-ready one was worn yesterday, so it sorts behind.
         val black = listOf(ColorHex("#000000", "Neutral", share = 1.0, wearsAsNeutral = true))
         fun boot(id: Long, rainReady: Boolean) = item(
-            id, "Footwear", subcategoryId = 9, subcategoryName = "Boots", colorHexes = black,
-            colorFamilies = setOf("Neutral"), rainReady = rainReady,
+            id,
+            "Footwear",
+            subcategoryId = 9,
+            subcategoryName = "Boots",
+            colorHexes = black,
+            colorFamilies = setOf("Neutral"),
+            rainReady = rainReady,
         )
         // Three shirts, so a page of cores is feasible with rain kept only when the rain-ready boot survives.
         val input = engineInput(
@@ -819,7 +842,9 @@ class EngineRequirementsTest {
     fun `outerwear stays off at home unless it is for lounging`() {
         val lounge = 1L
         val rainJacket = item(9, "Outerwear", subcategoryName = "Raincoat", warmthLevel = WarmthLevel.MEDIUM, rainReady = true)
-        fun page(jacket: EngineItem) = coldPage(9.0, 14.0, "Loungewear", listOf(item(1, "Top", subcategoryName = "T-Shirt"), item(2, "Bottom"), jacket), rain = true)
+        fun page(
+            jacket: EngineItem,
+        ) = coldPage(9.0, 14.0, "Loungewear", listOf(item(1, "Top", subcategoryName = "T-Shirt"), item(2, "Bottom"), jacket), rain = true)
         val without = page(rainJacket)
         assertEquals(emptySet<Requirement>(), without.relaxed)
         assertEquals(listOf(setOf(1L, 2L)), without.combos.map { combo -> combo.items.map { it.id }.toSet() })

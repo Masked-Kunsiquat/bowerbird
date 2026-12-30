@@ -22,7 +22,9 @@ class EngineRelaxationTest {
     fun `nothing is relaxed when the page can be filled`() {
         val input = engineInput(
             candidates = listOf(
-                top(1, "T-Shirt"), top(2, "Shirt"), top(3, "Polo"),
+                top(1, "T-Shirt"),
+                top(2, "Shirt"),
+                top(3, "Polo"),
                 item(4, "Bottom", subcategoryName = "Jeans"),
                 item(5, "Footwear", subcategoryName = "Sneakers"),
             ),
@@ -65,7 +67,9 @@ class EngineRelaxationTest {
         // light raincoat in the same slot, with no mid-layer to add.
         val input = engineInput(
             candidates = listOf(
-                top(1, "T-Shirt"), top(2, "Shirt"), top(3, "Polo"),
+                top(1, "T-Shirt"),
+                top(2, "Shirt"),
+                top(3, "Polo"),
                 item(4, "Bottom", subcategoryName = "Jeans"),
                 item(5, "Outerwear", subcategoryName = "Coat", warmthLevel = WarmthLevel.WARM),
                 item(6, "Outerwear", subcategoryName = "Raincoat", warmthLevel = WarmthLevel.LIGHT, rainReady = true),
@@ -86,7 +90,8 @@ class EngineRelaxationTest {
     fun `cold rain with only tops and bottoms still returns a page`() {
         val input = engineInput(
             candidates = listOf(
-                top(1, "T-Shirt"), top(2, "Shirt"),
+                top(1, "T-Shirt"),
+                top(2, "Shirt"),
                 item(3, "Bottom", subcategoryName = "Jeans"),
             ),
             weather = weather(tempLow = 2.0, tempHigh = 6.0, isRaining = true),
@@ -139,7 +144,9 @@ class EngineRelaxationTest {
     fun `dirty rain gear relaxes rain without the wash switch`() {
         val input = engineInput(
             candidates = listOf(
-                top(1, "T-Shirt"), top(2, "Shirt"), top(3, "Polo"),
+                top(1, "T-Shirt"),
+                top(2, "Shirt"),
+                top(3, "Polo"),
                 item(4, "Bottom", subcategoryName = "Jeans"),
                 item(5, "Outerwear", subcategoryName = "Raincoat", warmthLevel = WarmthLevel.LIGHT, rainReady = true, isClean = false),
                 item(6, "Outerwear", subcategoryName = "Jacket", warmthLevel = WarmthLevel.LIGHT),

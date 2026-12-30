@@ -15,7 +15,7 @@ class ErrorMappingTest {
     fun notFoundHasNoArgs() {
         assertEquals(
             UserMessage(Res.string.error_database_not_found),
-            AppError.DatabaseError.NotFound().asUserMessage()
+            AppError.DatabaseError.NotFound().asUserMessage(),
         )
     }
 
@@ -23,7 +23,7 @@ class ErrorMappingTest {
     fun constraintViolationPassesMessageAsArg() {
         assertEquals(
             UserMessage(Res.string.error_database_constraint, listOf("UNIQUE brand.name")),
-            AppError.DatabaseError.ConstraintViolation("UNIQUE brand.name").asUserMessage()
+            AppError.DatabaseError.ConstraintViolation("UNIQUE brand.name").asUserMessage(),
         )
     }
 
@@ -31,7 +31,7 @@ class ErrorMappingTest {
     fun missingFieldPassesFieldNameAsArg() {
         assertEquals(
             listOf("name"),
-            AppError.ValidationError.MissingField("name").asUserMessage().args
+            AppError.ValidationError.MissingField("name").asUserMessage().args,
         )
     }
 
@@ -39,7 +39,7 @@ class ErrorMappingTest {
     fun invalidInputPassesMessageAsArg() {
         assertEquals(
             UserMessage(Res.string.error_validation_invalid, listOf("bad value")),
-            AppError.ValidationError.InvalidInput("bad value").asUserMessage()
+            AppError.ValidationError.InvalidInput("bad value").asUserMessage(),
         )
     }
 
@@ -47,7 +47,7 @@ class ErrorMappingTest {
     fun unexpectedHasNoArgs() {
         assertEquals(
             UserMessage(Res.string.error_unexpected),
-            AppError.Unexpected(null).asUserMessage()
+            AppError.Unexpected(null).asUserMessage(),
         )
     }
 }

@@ -1,8 +1,8 @@
 package com.closet.features.chat.model
 
+import com.closet.core.data.ai.ChatAction
 import com.closet.core.data.ai.OutfitReason
 import kotlinx.datetime.LocalDate
-import com.closet.core.data.ai.ChatAction
 
 sealed interface ChatMessage {
     data class User(val text: String) : ChatMessage

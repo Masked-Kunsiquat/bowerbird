@@ -12,8 +12,8 @@ import com.closet.features.recommendations.engine.ItemNeighbor
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
 import com.closet.features.recommendations.engine.StageTwoContext
 import com.closet.features.recommendations.engine.Warmth
-import kotlinx.datetime.LocalDate
 import kotlin.random.Random
+import kotlinx.datetime.LocalDate
 
 /**
  * One historical wear log entry used to construct training choice strata.
@@ -351,12 +351,14 @@ internal object HistoricalStratumBuilder {
         val onePieceIndex = onePieces.withIndex().associate { (i, item) -> item.id to i }
         fun indexOf(core: Set<Long>): Long? = when (core.size) {
             1 -> onePieceIndex[core.first()]?.let { pairCount + it }
+
             2 -> {
                 val (a, b) = core.toList()
                 val t = topIndex[a] ?: topIndex[b]
                 val bt = bottomIndex[a] ?: bottomIndex[b]
                 if (t != null && bt != null) t.toLong() * bottoms.size + bt else null
             }
+
             else -> null
         }
         val excluded: Set<Long> = (sameDayWornCores + setOf(wornCore)).mapNotNullTo(HashSet()) { indexOf(it) }

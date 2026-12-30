@@ -76,7 +76,7 @@ private data class FilterSelections(
         seasonIds.isNotEmpty(),
         occIds.isNotEmpty(),
         sizeSystemIds.isNotEmpty(),
-        favOnly
+        favOnly,
     ).count { it }
 }
 
@@ -100,14 +100,20 @@ class ClosetViewModel(
     private val categoryShortcutPinner: CategoryShortcutPinner,
 ) : ViewModel() {
 
-    private val _selectedCategoryId    = MutableStateFlow(try { savedStateHandle.toRoute<ClosetDestination>().initialCategoryId } catch (_: Exception) { null })
-    private val _selectedColorIds      = MutableStateFlow<Set<Long>>(emptySet())
-    private val _selectedSeasonIds     = MutableStateFlow<Set<Long>>(emptySet())
-    private val _selectedOccasionIds   = MutableStateFlow<Set<Long>>(emptySet())
+    private val _selectedCategoryId = MutableStateFlow(
+        try {
+            savedStateHandle.toRoute<ClosetDestination>().initialCategoryId
+        } catch (_: Exception) {
+            null
+        },
+    )
+    private val _selectedColorIds = MutableStateFlow<Set<Long>>(emptySet())
+    private val _selectedSeasonIds = MutableStateFlow<Set<Long>>(emptySet())
+    private val _selectedOccasionIds = MutableStateFlow<Set<Long>>(emptySet())
     private val _selectedSizeSystemIds = MutableStateFlow<Set<Long>>(emptySet())
-    private val _favoritesOnly         = MutableStateFlow(false)
-    private val _showArchived          = MutableStateFlow(false)
-    private val _sortOrder             = MutableStateFlow(SortOrder.NEWEST)
+    private val _favoritesOnly = MutableStateFlow(false)
+    private val _showArchived = MutableStateFlow(false)
+    private val _sortOrder = MutableStateFlow(SortOrder.NEWEST)
 
     /**
      * Tracks the last `NavBackStackEntry` instance (by reference identity) whose
@@ -180,17 +186,17 @@ class ClosetViewModel(
             lookupRepository.getColors(),
             lookupRepository.getSeasons(),
             lookupRepository.getOccasions(),
-            lookupRepository.getSizeSystems()
-        ) { args: Array<Any> -> 
+            lookupRepository.getSizeSystems(),
+        ) { args: Array<Any> ->
             @Suppress("UNCHECKED_CAST")
             FilterLookups(
                 colors = args[0] as List<ColorEntity>,
                 seasons = args[1] as List<SeasonEntity>,
                 occasions = args[2] as List<OccasionEntity>,
-                sizeSystems = args[3] as List<SizeSystemEntity>
+                sizeSystems = args[3] as List<SizeSystemEntity>,
             )
         },
-        filterSelections
+        filterSelections,
     ) { allItems, categoryId, categories, lookups, fs ->
         val filtered = allItems
             .filter { fs.showArchived || it.item.status == ClothingStatus.Active }
@@ -210,7 +216,9 @@ class ClosetViewModel(
             allItems
                 .filter { categoryId == null || it.item.categoryId == categoryId }
                 .count { it.item.status != ClothingStatus.Active }
-        } else 0
+        } else {
+            0
+        }
 
         ClosetUiState(
             items = filtered,
@@ -233,14 +241,14 @@ class ClosetViewModel(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = ClosetUiState()
+        initialValue = ClosetUiState(),
     )
 
     private data class FilterLookups(
         val colors: List<ColorEntity>,
         val seasons: List<SeasonEntity>,
         val occasions: List<OccasionEntity>,
-        val sizeSystems: List<SizeSystemEntity>
+        val sizeSystems: List<SizeSystemEntity>,
     )
 
     /** Resolves a relative image path to an absolute path for UI display. */
@@ -321,10 +329,10 @@ class ClosetViewModel(
 private fun Set<Long>.toggle(id: Long): Set<Long> = if (id in this) this - id else this + id
 
 private fun SortOrder.comparator(): Comparator<ClothingItemDetail> = when (this) {
-    SortOrder.NEWEST    -> compareByDescending { it.item.createdAt }
-    SortOrder.OLDEST    -> compareBy { it.item.createdAt }
-    SortOrder.NAME_AZ   -> compareBy { it.item.name.lowercase() }
-    SortOrder.NAME_ZA   -> compareByDescending { it.item.name.lowercase() }
+    SortOrder.NEWEST -> compareByDescending { it.item.createdAt }
+    SortOrder.OLDEST -> compareBy { it.item.createdAt }
+    SortOrder.NAME_AZ -> compareBy { it.item.name.lowercase() }
+    SortOrder.NAME_ZA -> compareByDescending { it.item.name.lowercase() }
     SortOrder.MOST_WORN -> compareByDescending { it.wearCount }
     SortOrder.LEAST_WORN -> compareBy { it.wearCount }
 }

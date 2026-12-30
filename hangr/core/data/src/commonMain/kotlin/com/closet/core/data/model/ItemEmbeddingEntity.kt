@@ -29,7 +29,7 @@ import kotlin.time.Instant
             parentColumns = ["id"],
             childColumns = ["item_id"],
             onDelete = ForeignKey.CASCADE,
-        )
+        ),
     ],
     indices = [Index("item_id", unique = true)],
 )

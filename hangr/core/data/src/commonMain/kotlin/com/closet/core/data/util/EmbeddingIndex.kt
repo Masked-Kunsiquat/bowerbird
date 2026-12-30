@@ -1,13 +1,13 @@
 package com.closet.core.data.util
 
+import co.touchlab.kermit.Logger
 import com.closet.core.data.dao.EmbeddingDao
 import com.closet.core.data.model.ItemEmbeddingEntity
 import com.closet.core.data.worker.EmbeddingWork
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
-import co.touchlab.kermit.Logger
-import kotlin.concurrent.Volatile
 
 /**
  * In-memory cosine-similarity index over all stored item embeddings.
@@ -109,7 +109,7 @@ class EmbeddingIndex(
      * @param topK      Maximum number of results to return. Defaults to 5.
      */
     fun search(queryVec: FloatArray, topK: Int = 5): List<Long> {
-        val snapshot = index          // read volatile ref once; consistent for this call
+        val snapshot = index // read volatile ref once; consistent for this call
         if (snapshot.isEmpty()) return emptyList()
         return snapshot
             .map { (id, vec) -> id to dot(queryVec, vec) }

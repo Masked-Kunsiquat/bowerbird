@@ -14,11 +14,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.closet.features.stats.resources.Res
 import com.closet.features.stats.resources.stats_title
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -33,7 +33,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun StatsScreen(
     onItemClick: (Long) -> Unit = {},
-    viewModel: StatsViewModel = koinViewModel()
+    viewModel: StatsViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -41,7 +41,7 @@ fun StatsScreen(
         uiState = uiState,
         resolveImagePath = viewModel::resolveImagePath,
         onSelectPeriod = viewModel::selectPeriod,
-        onItemClick = onItemClick
+        onItemClick = onItemClick,
     )
 }
 
@@ -68,7 +68,7 @@ internal fun StatsContent(
     resolveImagePath: (String?) -> String?,
     onSelectPeriod: (StatPeriod) -> Unit,
     onItemClick: (Long) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
 
@@ -76,19 +76,19 @@ internal fun StatsContent(
         modifier = modifier.fillMaxSize(),
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(stringResource(Res.string.stats_title)) }
+                title = { Text(stringResource(Res.string.stats_title)) },
             )
-        }
+        },
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(scrollState)
+                .verticalScroll(scrollState),
         ) {
             PeriodSelectorRow(
                 selectedPeriod = uiState.selectedPeriod,
-                onSelectPeriod = onSelectPeriod
+                onSelectPeriod = onSelectPeriod,
             )
 
             if (uiState.overview.totalItems == 0) {
@@ -104,14 +104,14 @@ internal fun StatsContent(
                         MostWornSection(
                             items = uiState.mostWorn,
                             resolveImagePath = resolveImagePath,
-                            onItemClick = onItemClick
+                            onItemClick = onItemClick,
                         )
                     }
                     if (uiState.costPerWear.isNotEmpty()) {
                         CostPerWearSection(
                             items = uiState.costPerWear,
                             resolveImagePath = resolveImagePath,
-                            onItemClick = onItemClick
+                            onItemClick = onItemClick,
                         )
                     }
                     TotalLogsCallout(count = uiState.totalLogsCount)
@@ -128,7 +128,7 @@ internal fun StatsContent(
                 NeverWornSection(
                     items = uiState.neverWorn,
                     resolveImagePath = resolveImagePath,
-                    onItemClick = onItemClick
+                    onItemClick = onItemClick,
                 )
             }
 

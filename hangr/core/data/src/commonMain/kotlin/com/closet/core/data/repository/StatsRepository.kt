@@ -15,14 +15,14 @@ import kotlinx.coroutines.flow.Flow
  * Parity: This is the native equivalent of Stats section in hangr/db/queries.ts.
  */
 class StatsRepository(
-    private val statsDao: StatsDao
+    private val statsDao: StatsDao,
 ) {
     /**
      * Retrieves headline statistics (total items, worn/never-worn counts, and total value) for active items.
      * @param fromDate Optional start date (YYYY-MM-DD) to filter usage statistics.
      * @return A [Flow] emitting the [StatsOverview].
      */
-    fun getStatsOverview(fromDate: String? = null): Flow<StatsOverview> = 
+    fun getStatsOverview(fromDate: String? = null): Flow<StatsOverview> =
         statsDao.getStatsOverview(fromDate)
 
     /**
@@ -31,7 +31,7 @@ class StatsRepository(
      * @param limit The maximum number of items to retrieve (default is 15).
      * @return A [Flow] emitting a list of [StatItem] objects.
      */
-    fun getMostWornItems(fromDate: String? = null, limit: Int = 15): Flow<List<StatItem>> = 
+    fun getMostWornItems(fromDate: String? = null, limit: Int = 15): Flow<List<StatItem>> =
         statsDao.getMostWornItems(fromDate, limit)
 
     /**

@@ -43,7 +43,13 @@ class SaveImageOrientationTest {
         val pixels = IntArray(width * height) { i ->
             val left = i % width < width / 2
             val top = i / width < height / 2
-            (if (top) { if (left) Corner.RED else Corner.GREEN } else { if (left) Corner.BLUE else Corner.YELLOW }).color
+            (
+                if (top) {
+                    if (left) Corner.RED else Corner.GREEN
+                } else {
+                    if (left) Corner.BLUE else Corner.YELLOW
+                }
+                ).color
         }
         bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
         source.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 100, it) }

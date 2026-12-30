@@ -2,9 +2,6 @@ package com.closet.features.recommendations.engine.learning
 
 import com.closet.features.recommendations.engine.inColors
 import com.closet.features.recommendations.engine.item
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.plus
 import kotlin.math.ln
 import kotlin.random.Random
 import kotlin.test.Test
@@ -12,6 +9,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 
 class TasteWeightTrainerTest {
 

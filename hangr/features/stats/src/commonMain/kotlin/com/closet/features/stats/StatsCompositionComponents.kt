@@ -21,6 +21,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.closet.core.data.dao.BreakdownRow
+import com.closet.core.data.dao.CategorySubcategoryRow
+import com.closet.core.data.dao.ColorBreakdownRow
+import com.closet.core.data.model.WashStatus
+import com.closet.core.ui.format.parseHexColor
 import com.closet.features.stats.resources.Res
 import com.closet.features.stats.resources.stats_cd_wash_clean
 import com.closet.features.stats.resources.stats_cd_wash_dirty
@@ -31,13 +38,6 @@ import com.closet.features.stats.resources.stats_section_wash_status
 import com.closet.features.stats.resources.stats_wash_clean
 import com.closet.features.stats.resources.stats_wash_dirty
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import com.closet.core.data.dao.BreakdownRow
-import com.closet.core.data.dao.CategorySubcategoryRow
-import com.closet.core.data.dao.ColorBreakdownRow
-import com.closet.core.data.model.WashStatus
-import com.closet.core.ui.format.parseHexColor
 
 // ─── Wash status ──────────────────────────────────────────────────────────────
 
@@ -45,7 +45,7 @@ import com.closet.core.ui.format.parseHexColor
 @Composable
 internal fun WashStatusSection(
     rows: List<BreakdownRow>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val clean = rows.firstOrNull { it.label == WashStatus.Clean.label }?.count ?: 0
     val dirty = rows.firstOrNull { it.label == WashStatus.Dirty.label }?.count ?: 0
@@ -54,19 +54,19 @@ internal fun WashStatusSection(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         StatHeadlineCard(
             value = clean.toString(),
             label = stringResource(Res.string.stats_wash_clean),
             accessibilityLabel = stringResource(Res.string.stats_cd_wash_clean, clean),
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
         StatHeadlineCard(
             value = dirty.toString(),
             label = stringResource(Res.string.stats_wash_dirty),
             accessibilityLabel = stringResource(Res.string.stats_cd_wash_dirty, dirty),
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -82,7 +82,7 @@ internal fun WashStatusSection(
 @Composable
 internal fun CategorySubcategorySection(
     rows: List<CategorySubcategoryRow>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     if (rows.isEmpty()) return
     val otherColor = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
@@ -101,30 +101,30 @@ internal fun CategorySubcategorySection(
             segments.withOtherGroup(otherColor = otherColor)
         }
         Column(
-            modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             Text(
                 text = categoryLabel,
                 style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(bottom = 6.dp)
+                modifier = Modifier.padding(bottom = 6.dp),
             )
             SegmentedBar(
                 segments = visible,
                 hiddenSegments = hidden,
-                modifier = Modifier.padding(bottom = 8.dp)
+                modifier = Modifier.padding(bottom = 8.dp),
             )
             val legendFallback = MaterialTheme.colorScheme.outlineVariant
             subcategoryRows.chunked(2).forEachIndexed { chunkIdx, pair ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     pair.forEachIndexed { pairIdx, row ->
                         SubcategoryLegendRow(
                             label = row.subcategoryLabel,
                             count = row.count,
                             color = colors.getOrElse(chunkIdx * 2 + pairIdx) { legendFallback },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
                         )
                     }
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
@@ -139,30 +139,30 @@ private fun SubcategoryLegendRow(label: String, count: Int, color: Color, modifi
     Row(
         modifier = modifier.padding(vertical = 3.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
             modifier = Modifier.weight(1f).padding(end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Box(
                 modifier = Modifier
                     .size(10.dp)
                     .clip(CircleShape)
-                    .background(color)
+                    .background(color),
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Text(
             text = count.toString(),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -171,12 +171,12 @@ private fun SubcategoryLegendRow(label: String, count: Int, color: Color, modifi
 @Composable
 internal fun OccasionBreakdownSection(
     rows: List<BreakdownRow>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     BreakdownSection(
         title = stringResource(Res.string.stats_section_occasion),
         rows = rows,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -188,14 +188,14 @@ internal fun OccasionBreakdownSection(
 internal fun BreakdownSection(
     title: String,
     rows: List<BreakdownRow>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     if (rows.isEmpty()) return
     val maxCount = rows.maxOf { it.count }.takeIf { it > 0 } ?: 1
     SectionHeader(title)
     Column(
         modifier = modifier.padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         rows.forEach { row ->
             BreakdownBar(row = row, maxCount = maxCount)
@@ -210,13 +210,13 @@ private fun BreakdownBar(row: BreakdownRow, maxCount: Int) {
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(text = row.label, style = MaterialTheme.typography.bodyMedium)
             Text(
                 text = row.count.toString(),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Spacer(Modifier.height(4.dp))
@@ -225,7 +225,7 @@ private fun BreakdownBar(row: BreakdownRow, maxCount: Int) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(6.dp)
-                .clip(RoundedCornerShape(3.dp))
+                .clip(RoundedCornerShape(3.dp)),
         )
     }
 }
@@ -239,7 +239,7 @@ private fun BreakdownBar(row: BreakdownRow, maxCount: Int) {
 @Composable
 internal fun ColorBreakdownSection(
     rows: List<ColorBreakdownRow>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     if (rows.isEmpty()) return
     val otherColor = MaterialTheme.colorScheme.outlineVariant
@@ -248,7 +248,7 @@ internal fun ColorBreakdownSection(
             BarSegment(
                 label = row.label,
                 count = row.count,
-                color = parseHexColor(row.hex) ?: otherColor
+                color = parseHexColor(row.hex) ?: otherColor,
             )
         }
     }
@@ -260,13 +260,13 @@ internal fun ColorBreakdownSection(
         SegmentedBar(
             segments = visible,
             hiddenSegments = hidden,
-            modifier = Modifier.padding(bottom = 12.dp)
+            modifier = Modifier.padding(bottom = 12.dp),
         )
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             rows.chunked(2).forEach { pair ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     pair.forEach { row -> ColorLegendRow(row = row, modifier = Modifier.weight(1f)) }
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
@@ -291,30 +291,30 @@ private fun ColorLegendRow(row: ColorBreakdownRow, modifier: Modifier = Modifier
     Row(
         modifier = modifier.padding(vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
             modifier = Modifier.weight(1f).padding(end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Box(
                 modifier = Modifier
                     .size(12.dp)
                     .clip(CircleShape)
-                    .background(swatchColor)
+                    .background(swatchColor),
             )
             Text(
                 text = row.label,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Text(
             text = row.count.toString(),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

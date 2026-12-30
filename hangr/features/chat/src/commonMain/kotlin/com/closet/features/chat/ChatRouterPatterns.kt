@@ -10,7 +10,7 @@ internal object ChatRouterPatterns {
 
     val ITEM_NAME_PATTERN = Regex(
         """(?:how many times (?:have i |did i |i've )?(?:worn|wear|wore)|(?:wear count|wears)(?: for| on| of| does| do| has| have)?|worn|wear|wore|put on) """ +
-            """(?:my |the |that |this |those |these )?(.+?)(?:\?|$)"""
+            """(?:my |the |that |this |those |these )?(.+?)(?:\?|$)""",
     )
 
     internal const val COUNT_WORDS = "a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
@@ -29,11 +29,11 @@ internal object ChatRouterPatterns {
 
     private val PERIOD_PATTERN = Regex(
         """\b(?:days|(?:\d+|a|an|one|per|every|this|last) day|weeks?|weekend|fortnight|months?|years?|since|yesterday|ago|night|$WEEKDAYS)\b|""" +
-            """\b(?:in|on|during|last|this|since|over|for|of) (?:the )?(?:$MONTHS|$SEASONS)\b|\b(?:$MONTHS) \d|\d{4}-\d{2}|\b(?:19|20)\d{2}\b"""
+            """\b(?:in|on|during|last|this|since|over|for|of) (?:the )?(?:$MONTHS|$SEASONS)\b|\b(?:$MONTHS) \d|\d{4}-\d{2}|\b(?:19|20)\d{2}\b""",
     )
 
     private val UNCOUNTABLE_PERIOD_PATTERN = Regex(
-        """\bsince\b|\bthis (?:week|month|year)\b|\b(?:in|during|last|this|all|over) (?:the )?(?:$MONTHS|$SEASONS)\b|\b(?:19|20)\d{2}\b"""
+        """\bsince\b|\bthis (?:week|month|year)\b|\b(?:in|during|last|this|all|over) (?:the )?(?:$MONTHS|$SEASONS)\b|\b(?:19|20)\d{2}\b""",
     )
 
     private val NOT_WORN_PATTERN = Regex("""\b(?:haven'?t|have i not|not) (?:i )?worn\b|\bunworn\b""")
@@ -41,7 +41,8 @@ internal object ChatRouterPatterns {
     /** What can follow "most worn" when all pieces are meant: nothing, or a word for any piece. */
     private const val ANY_PIECE = "items?|things?|pieces?|garments?|articles?|clothes|clothing"
     private val MOST_WORN_OF_PATTERN = Regex("""\bmost[- ](?:frequently )?worn (?!(?:$ANY_PIECE|in|of|by)\b)[a-z]""")
-    private val WHICH_KIND_PATTERN = Regex("""\b(?:which|what) (?!(?:$ANY_PIECE|one|is|are|do|did|have|has|of|was|gets?)\b)[a-z]+(?: [a-z]+)? (?:do|did|have) i\b""")
+    private val WHICH_KIND_PATTERN =
+        Regex("""\b(?:which|what) (?!(?:$ANY_PIECE|one|is|are|do|did|have|has|of|was|gets?)\b)[a-z]+(?: [a-z]+)? (?:do|did|have) i\b""")
 
     /** Words that narrow a question to some of the clothes. Singular; [KIND_PATTERN] allows the plural. */
     private const val GARMENTS =
@@ -63,10 +64,11 @@ internal object ChatRouterPatterns {
     private const val CONTEXTS = "work|office|gym|sports?|workout|formal|casual|party|wedding|hiking|vacation|beach|date|$SEASONS"
     private val KIND_PATTERN = Regex(
         """\b(?:$GARMENTS)(?:s|es)?\b|\b(?:$COLORS)\b|\b(?:$MATERIALS|$PATTERNS)\b|""" +
-            """\b(?:$CONTEXTS) (?:$ANY_PIECE|wear|stuff|outfits?)\b|\b(?:for|to) (?:the |a )?(?:$CONTEXTS)\b"""
+            """\b(?:$CONTEXTS) (?:$ANY_PIECE|wear|stuff|outfits?)\b|\b(?:for|to) (?:the |a )?(?:$CONTEXTS)\b""",
     )
 
     private val ADVICE_PATTERN = Regex("""\bshould (?:i|you|one) (?:never |not )?(?:wear|do)\b|\bhow (?:often|many times)\b.*\bshould\b""")
+
     // Near the start: "what do i wear the most, and how many times?" is still about the most worn.
     private val HOW_OFTEN_PATTERN = Regex("""^.{0,16}\bhow (?:often|many times)\b""")
     private val PLAIN_WORN_ON_PATTERN = Regex("""^what (?:did i wear|was i wearing) [^,.;]{3,30}$""")
@@ -77,10 +79,11 @@ internal object ChatRouterPatterns {
     // The words before the noun never run over a second count phrase ("count how many items"), and "from my closet" is all of it.
     private val COUNT_OF_PATTERN = Regex(
         """\b(?:$COUNT_PHRASES)\b((?:(?!\b(?:$COUNT_PHRASES)\b)[^,.;?!]){0,40}?)\b(?:items?|clothes|clothing|garments?|pieces?|articles?|things)\b""" +
-            """( (?:from|by|made)\b(?! (?:my|the|our) (?:whole |entire )?(?:closet|wardrobe)\b))?"""
+            """( (?:from|by|made)\b(?! (?:my|the|our) (?:whole |entire )?(?:closet|wardrobe)\b))?""",
     )
     private val WORDS_FOR_ALL = "of|the|my|all|total|different|individual|separate|single|unique|actual|distinct|articles|pieces|items".split("|").toSet()
-    private val NEGATIVE_PATTERN = Regex("""n'?t\b|\b(?:not|no|never|none|nothing|without|zero|yet|unworn|unused|overdue|neglect\w*|ignor\w*|forg\w*|tags?)\b""")
+    private val NEGATIVE_PATTERN =
+        Regex("""n'?t\b|\b(?:not|no|never|none|nothing|without|zero|yet|unworn|unused|overdue|neglect\w*|ignor\w*|forg\w*|tags?)\b""")
 
     /** Words that point at something said before, or are no name. */
     private val NOT_A_NAME = Regex("""(?:it|this|that|them|these|those|one|ones|most|least|both|all|any|something|anything|everything|out|more|a lot)\b.*""")
@@ -94,7 +97,7 @@ internal object ChatRouterPatterns {
     // Matches explicit never-worn history phrasings. The trailing alternative handles
     // "never been worn" which doesn't fit the .{0,20} gap structure of the first branch.
     private val NEVER_WORN_PATTERN = Regex(
-        """\bnever\b.{0,20}\b(?:worn|wore|tried on)\b|\bnever been worn\b"""
+        """\bnever\b.{0,20}\b(?:worn|wore|tried on)\b|\bnever been worn\b""",
     )
 
     /**
@@ -178,5 +181,5 @@ internal object ChatRouterPatterns {
 
     fun matchesNotWornSince(lower: String): Boolean =
         NOT_WORN_PATTERN.containsMatchIn(lower) &&
-        (DAYS_PATTERN.containsMatchIn(lower) || "lately" in lower || "recently" in lower)
+            (DAYS_PATTERN.containsMatchIn(lower) || "lately" in lower || "recently" in lower)
 }

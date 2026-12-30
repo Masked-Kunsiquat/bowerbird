@@ -40,7 +40,10 @@ class SingletonParityTest {
             single<WorkManager> { mockk(relaxed = true) }
             single { BuildFlags(isDebug = false) }
         }
-        startKoin { allowOverride(true); modules(dataModule, overrides) }
+        startKoin {
+            allowOverride(true)
+            modules(dataModule, overrides)
+        }
     }
 
     @After fun tearDown() = stopKoin()

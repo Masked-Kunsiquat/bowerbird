@@ -39,7 +39,7 @@ import com.closet.core.data.model.OutfitItemWithClothing
 fun OutfitPreview(
     items: List<OutfitItemWithClothing>,
     resolveImagePath: (String?) -> String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val hasCanvasLayout = items.any { it.outfitItem.posX != null || it.outfitItem.posY != null }
     if (hasCanvasLayout) {
@@ -55,7 +55,7 @@ fun OutfitPreview(
 private fun OutfitGridLayout(
     items: List<OutfitItemWithClothing>,
     resolveImagePath: (String?) -> String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val display = items.take(4)
     val overflow = items.size - display.size
@@ -63,7 +63,7 @@ private fun OutfitGridLayout(
     Box(
         modifier = modifier
             .aspectRatio(1f)
-            .clip(MaterialTheme.shapes.medium)
+            .clip(MaterialTheme.shapes.medium),
     ) {
         when (display.size) {
             0 -> EmptyPreviewPlaceholder()
@@ -71,20 +71,20 @@ private fun OutfitGridLayout(
             1 -> PreviewImage(
                 path = display[0].clothingItem.imagePath,
                 resolveImagePath = resolveImagePath,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
             )
 
             2 -> Row(modifier = Modifier.fillMaxSize()) {
                 PreviewImage(
                     path = display[0].clothingItem.imagePath,
                     resolveImagePath = resolveImagePath,
-                    modifier = Modifier.weight(1f).fillMaxHeight()
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
                 Spacer(modifier = Modifier.width(1.dp))
                 PreviewImage(
                     path = display[1].clothingItem.imagePath,
                     resolveImagePath = resolveImagePath,
-                    modifier = Modifier.weight(1f).fillMaxHeight()
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
 
@@ -92,20 +92,20 @@ private fun OutfitGridLayout(
                 PreviewImage(
                     path = display[0].clothingItem.imagePath,
                     resolveImagePath = resolveImagePath,
-                    modifier = Modifier.weight(1f).fillMaxHeight()
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
                 Spacer(modifier = Modifier.width(1.dp))
                 Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
                     PreviewImage(
                         path = display[1].clothingItem.imagePath,
                         resolveImagePath = resolveImagePath,
-                        modifier = Modifier.weight(1f).fillMaxWidth()
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
                     )
                     Spacer(modifier = Modifier.height(1.dp))
                     PreviewImage(
                         path = display[2].clothingItem.imagePath,
                         resolveImagePath = resolveImagePath,
-                        modifier = Modifier.weight(1f).fillMaxWidth()
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
                     )
                 }
             }
@@ -115,13 +115,13 @@ private fun OutfitGridLayout(
                     PreviewImage(
                         path = display[0].clothingItem.imagePath,
                         resolveImagePath = resolveImagePath,
-                        modifier = Modifier.weight(1f).fillMaxHeight()
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                     Spacer(modifier = Modifier.width(1.dp))
                     PreviewImage(
                         path = display[1].clothingItem.imagePath,
                         resolveImagePath = resolveImagePath,
-                        modifier = Modifier.weight(1f).fillMaxHeight()
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
                 Spacer(modifier = Modifier.height(1.dp))
@@ -129,26 +129,26 @@ private fun OutfitGridLayout(
                     PreviewImage(
                         path = display[2].clothingItem.imagePath,
                         resolveImagePath = resolveImagePath,
-                        modifier = Modifier.weight(1f).fillMaxHeight()
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                     Spacer(modifier = Modifier.width(1.dp))
                     Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                         PreviewImage(
                             path = display[3].clothingItem.imagePath,
                             resolveImagePath = resolveImagePath,
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize(),
                         )
                         if (overflow > 0) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f)),
-                                contentAlignment = Alignment.Center
+                                contentAlignment = Alignment.Center,
                             ) {
                                 Text(
                                     text = "+$overflow",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onPrimary
+                                    color = MaterialTheme.colorScheme.onPrimary,
                                 )
                             }
                         }
@@ -165,7 +165,7 @@ private fun OutfitGridLayout(
 private fun OutfitCollageLayout(
     items: List<OutfitItemWithClothing>,
     resolveImagePath: (String?) -> String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     // Items sorted by zIndex so higher layers draw on top.
     val sorted = items.sortedBy { it.outfitItem.zIndex ?: 0 }
@@ -174,7 +174,7 @@ private fun OutfitCollageLayout(
     Box(
         modifier = modifier
             .aspectRatio(1f)
-            .clip(MaterialTheme.shapes.medium)
+            .clip(MaterialTheme.shapes.medium),
     ) {
         sorted.forEach { entry ->
             val posX = entry.outfitItem.posX ?: 0f
@@ -188,7 +188,7 @@ private fun OutfitCollageLayout(
                 modifier = Modifier
                     .size(itemSizeDp)
                     .absoluteOffset(x = posX.dp, y = posY.dp)
-                    .graphicsLayer(scaleX = scale, scaleY = scale)
+                    .graphicsLayer(scaleX = scale, scaleY = scale),
             )
         }
     }
@@ -200,13 +200,13 @@ private fun OutfitCollageLayout(
 private fun PreviewImage(
     path: String?,
     resolveImagePath: (String?) -> String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     AsyncImage(
         model = resolveImagePath(path),
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+        modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
     )
 }
 
@@ -215,6 +215,6 @@ private fun EmptyPreviewPlaceholder(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .background(MaterialTheme.colorScheme.surfaceVariant),
     )
 }

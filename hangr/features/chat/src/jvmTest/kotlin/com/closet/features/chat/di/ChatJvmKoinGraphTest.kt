@@ -7,11 +7,11 @@ import com.closet.core.data.di.jvmDataModule
 import com.closet.core.ui.di.jvmUiModule
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
-import org.koin.dsl.module
-import org.koin.test.verify.verify
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import org.koin.dsl.module
+import org.koin.test.verify.verify
 
 class ChatJvmKoinGraphTest {
     private val tmp = Files.createTempDirectory("chat-jvm").toFile()
@@ -21,7 +21,8 @@ class ChatJvmKoinGraphTest {
     }
 
     @OptIn(org.koin.core.annotation.KoinExperimentalAPI::class)
-    @Test fun verifies() {
+    @Test
+    fun verifies() {
         module {
             includes(
                 jvmDataModule(tmp),

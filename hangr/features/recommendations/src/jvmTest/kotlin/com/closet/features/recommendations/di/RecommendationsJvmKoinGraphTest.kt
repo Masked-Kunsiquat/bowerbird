@@ -6,11 +6,11 @@ import com.closet.core.data.di.jvmDataModule
 import com.closet.core.ui.di.jvmUiModule
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
-import org.koin.dsl.module
-import org.koin.test.verify.verify
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import org.koin.dsl.module
+import org.koin.test.verify.verify
 
 class RecommendationsJvmKoinGraphTest {
     private val tmp = Files.createTempDirectory("recommendations-jvm").toFile()
@@ -20,7 +20,8 @@ class RecommendationsJvmKoinGraphTest {
     }
 
     @OptIn(org.koin.core.annotation.KoinExperimentalAPI::class)
-    @Test fun verifies() {
+    @Test
+    fun verifies() {
         module {
             includes(
                 jvmDataModule(tmp),

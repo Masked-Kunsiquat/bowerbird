@@ -1,38 +1,13 @@
 package com.closet.features.wardrobe
 
-import com.closet.features.wardrobe.resources.Res
-import org.jetbrains.compose.resources.painterResource
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_add
-import com.closet.core.ui.resources.ic_symbol_calendar_month
-import com.closet.core.ui.resources.ic_symbol_check
-import com.closet.features.wardrobe.resources.wardrobe_brand_add
-import com.closet.features.wardrobe.resources.wardrobe_date_cancel
-import com.closet.features.wardrobe.resources.wardrobe_date_clear
-import com.closet.features.wardrobe.resources.wardrobe_date_confirm
-import com.closet.features.wardrobe.resources.wardrobe_field_brand
-import com.closet.features.wardrobe.resources.wardrobe_field_none
-import com.closet.features.wardrobe.resources.wardrobe_field_purchase_date
-import com.closet.features.wardrobe.resources.wardrobe_field_size_system
-import com.closet.features.wardrobe.resources.wardrobe_field_rain_ready
-import com.closet.features.wardrobe.resources.wardrobe_field_warmth
-import com.closet.features.wardrobe.resources.wardrobe_override_auto
-import com.closet.features.wardrobe.resources.wardrobe_rain_ready_no
-import com.closet.features.wardrobe.resources.wardrobe_rain_ready_yes
-import com.closet.features.wardrobe.resources.wardrobe_warmth_heavy
-import com.closet.features.wardrobe.resources.wardrobe_warmth_light
-import com.closet.features.wardrobe.resources.wardrobe_warmth_medium
-import com.closet.features.wardrobe.resources.wardrobe_warmth_none
-import com.closet.features.wardrobe.resources.wardrobe_warmth_warm
-import com.closet.core.data.weather.WarmthLevel
-import org.jetbrains.compose.resources.StringResource
-import com.closet.core.ui.format.parseHexColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -66,20 +41,45 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.closet.core.data.model.BrandEntity
 import com.closet.core.data.model.ColorEntity
 import com.closet.core.data.model.SizeSystemEntity
 import com.closet.core.data.model.SizeValueEntity
+import com.closet.core.data.weather.WarmthLevel
+import com.closet.core.ui.format.parseHexColor
+import com.closet.core.ui.resources.Res as CoreRes
+import com.closet.core.ui.resources.ic_symbol_add
+import com.closet.core.ui.resources.ic_symbol_calendar_month
+import com.closet.core.ui.resources.ic_symbol_check
+import com.closet.features.wardrobe.resources.Res
+import com.closet.features.wardrobe.resources.wardrobe_brand_add
+import com.closet.features.wardrobe.resources.wardrobe_date_cancel
+import com.closet.features.wardrobe.resources.wardrobe_date_clear
+import com.closet.features.wardrobe.resources.wardrobe_date_confirm
+import com.closet.features.wardrobe.resources.wardrobe_field_brand
+import com.closet.features.wardrobe.resources.wardrobe_field_none
+import com.closet.features.wardrobe.resources.wardrobe_field_purchase_date
+import com.closet.features.wardrobe.resources.wardrobe_field_rain_ready
+import com.closet.features.wardrobe.resources.wardrobe_field_size_system
+import com.closet.features.wardrobe.resources.wardrobe_field_warmth
+import com.closet.features.wardrobe.resources.wardrobe_override_auto
+import com.closet.features.wardrobe.resources.wardrobe_rain_ready_no
+import com.closet.features.wardrobe.resources.wardrobe_rain_ready_yes
+import com.closet.features.wardrobe.resources.wardrobe_warmth_heavy
+import com.closet.features.wardrobe.resources.wardrobe_warmth_light
+import com.closet.features.wardrobe.resources.wardrobe_warmth_medium
+import com.closet.features.wardrobe.resources.wardrobe_warmth_none
+import com.closet.features.wardrobe.resources.wardrobe_warmth_warm
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 // ─── DropdownSelector ────────────────────────────────────────────────────────
 
@@ -107,7 +107,7 @@ internal fun <T> DropdownSelector(
     itemLabel: (T) -> String,
     enabled: Boolean = true,
     error: String? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -124,28 +124,28 @@ internal fun <T> DropdownSelector(
             trailingIcon = {
                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
             },
-            colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
+            colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
         )
 
         if (enabled) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .clickable { expanded = true }
+                    .clickable { expanded = true },
             )
         }
 
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier.fillMaxWidth(0.9f)
+            modifier = Modifier.fillMaxWidth(0.9f),
         ) {
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.wardrobe_field_none)) },
                 onClick = {
                     onItemSelect(null)
                     expanded = false
-                }
+                },
             )
             items.forEach { item ->
                 DropdownMenuItem(
@@ -153,7 +153,7 @@ internal fun <T> DropdownSelector(
                     onClick = {
                         onItemSelect(item)
                         expanded = false
-                    }
+                    },
                 )
             }
         }
@@ -188,24 +188,24 @@ internal fun <T : Any> OverrideSelector(
             label = { Text(label) },
             modifier = Modifier.fillMaxWidth(),
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
+            colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
         )
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .clickable { expanded = true }
+                .clickable { expanded = true },
         )
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier.fillMaxWidth(0.9f)
+            modifier = Modifier.fillMaxWidth(0.9f),
         ) {
             DropdownMenuItem(
                 text = { Text(autoLabel) },
                 onClick = {
                     onSelect(null)
                     expanded = false
-                }
+                },
             )
             options.forEach { option ->
                 val text = optionLabel(option)
@@ -214,7 +214,7 @@ internal fun <T : Any> OverrideSelector(
                     onClick = {
                         onSelect(option)
                         expanded = false
-                    }
+                    },
                 )
             }
         }
@@ -276,11 +276,11 @@ private val WarmthLevel.labelRes: StringResource
 internal fun ColorSelectionGrid(
     selectedColors: List<ColorEntity>,
     allColors: List<ColorEntity>,
-    onColorToggle: (ColorEntity) -> Unit
+    onColorToggle: (ColorEntity) -> Unit,
 ) {
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 4.dp)
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 4.dp),
     ) {
         items(allColors) { color ->
             val isSelected = selectedColors.any { it.id == color.id }
@@ -296,7 +296,7 @@ internal fun ColorSelectionGrid(
                         role = Role.Checkbox
                     }
                     .clickable { onColorToggle(color) },
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 Box(
                     modifier = Modifier
@@ -305,18 +305,21 @@ internal fun ColorSelectionGrid(
                         .background(hexColor)
                         .border(
                             width = if (isSelected) 3.dp else 1.dp,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.outlineVariant,
-                            shape = CircleShape
+                            color = if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            },
+                            shape = CircleShape,
                         ),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     if (isSelected) {
                         Icon(
                             painter = painterResource(CoreRes.drawable.ic_symbol_check),
                             contentDescription = null,
                             tint = if (isColorDark(hexColor)) Color.White else Color.Black,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(24.dp),
                         )
                     }
                 }
@@ -340,7 +343,7 @@ internal fun SizeSection(
     selectedSizeValueId: Long?,
     onSizeSystemSelected: (Long?) -> Unit,
     onSizeValueSelected: (Long?) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         DropdownSelector(
@@ -348,7 +351,7 @@ internal fun SizeSection(
             items = sizeSystems,
             onItemSelect = { onSizeSystemSelected(it?.id) },
             label = stringResource(Res.string.wardrobe_field_size_system),
-            itemLabel = { it.name }
+            itemLabel = { it.name },
         )
         if (selectedSizeSystemId != null && sizeValues.isNotEmpty()) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -359,7 +362,7 @@ internal fun SizeSection(
                             val newId = if (sizeValue.id == selectedSizeValueId) null else sizeValue.id
                             onSizeValueSelected(newId)
                         },
-                        label = { Text(sizeValue.value) }
+                        label = { Text(sizeValue.value) },
                     )
                 }
             }
@@ -373,7 +376,7 @@ internal fun SizeSection(
 @Composable
 internal fun DatePickerField(
     selectedDate: LocalDate?,
-    onDateChange: (LocalDate?) -> Unit
+    onDateChange: (LocalDate?) -> Unit,
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
 
@@ -387,12 +390,12 @@ internal fun DatePickerField(
             IconButton(onClick = { showDatePicker = true }) {
                 Icon(painter = painterResource(CoreRes.drawable.ic_symbol_calendar_month), contentDescription = null)
             }
-        }
+        },
     )
 
     if (showDatePicker) {
         val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = selectedDate?.let(::localDateToUtcMillis)
+            initialSelectedDateMillis = selectedDate?.let(::localDateToUtcMillis),
         )
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
@@ -416,7 +419,7 @@ internal fun DatePickerField(
                         Text(stringResource(Res.string.wardrobe_date_cancel))
                     }
                 }
-            }
+            },
         ) {
             DatePicker(state = datePickerState)
         }
@@ -432,37 +435,43 @@ internal fun BrandAutocompleteField(
     allBrands: List<BrandEntity>,
     onQueryChange: (String) -> Unit,
     onBrandSelect: (BrandEntity) -> Unit,
-    onAddNewBrand: ((String) -> Unit)? = null
+    onAddNewBrand: ((String) -> Unit)? = null,
 ) {
     val filteredBrands = allBrands.filter { it.name.contains(query, ignoreCase = true) }
     val showAddOption = onAddNewBrand != null && query.isNotBlank() &&
-            filteredBrands.none { it.name.equals(query, ignoreCase = true) }
+        filteredBrands.none { it.name.equals(query, ignoreCase = true) }
 
     var expanded by remember { mutableStateOf(false) }
 
     ExposedDropdownMenuBox(
         expanded = expanded,
-        onExpandedChange = { expanded = it }
+        onExpandedChange = { expanded = it },
     ) {
         OutlinedTextField(
             value = query,
-            onValueChange = { onQueryChange(it); expanded = true },
+            onValueChange = {
+                onQueryChange(it)
+                expanded = true
+            },
             label = { Text(stringResource(Res.string.wardrobe_field_brand)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
         )
 
         ExposedDropdownMenu(
             expanded = expanded && (filteredBrands.isNotEmpty() || showAddOption),
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
         ) {
             filteredBrands.forEach { brand ->
                 DropdownMenuItem(
                     text = { Text(brand.name) },
-                    onClick = { onBrandSelect(brand); expanded = false }
+                    onClick = {
+                        onBrandSelect(brand)
+                        expanded = false
+                    },
                 )
             }
             if (showAddOption) {
@@ -470,7 +479,10 @@ internal fun BrandAutocompleteField(
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.wardrobe_brand_add, query)) },
                     leadingIcon = { Icon(painterResource(CoreRes.drawable.ic_symbol_add), contentDescription = null) },
-                    onClick = { onAddNewBrand(query); expanded = false }
+                    onClick = {
+                        onAddNewBrand(query)
+                        expanded = false
+                    },
                 )
             }
         }

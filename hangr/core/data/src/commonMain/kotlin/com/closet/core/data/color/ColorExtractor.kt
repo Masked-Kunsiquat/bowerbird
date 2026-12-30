@@ -91,7 +91,9 @@ class ColorExtractor(
             for (x in 0 until width) {
                 if (fullRow || x < bw || x >= width - bw) {
                     val lab = labOf(argb[y * width + x])
-                    borderL[r] = lab.l; borderA[r] = lab.a; borderB[r] = lab.b
+                    borderL[r] = lab.l
+                    borderA[r] = lab.a
+                    borderB[r] = lab.b
                     r++
                 }
             }
@@ -164,7 +166,9 @@ class ColorExtractor(
         val ca = DoubleArray(k)
         val cb = DoubleArray(k)
         val first = random.nextInt(n)
-        cl[0] = labL[first]; ca[0] = labA[first]; cb[0] = labB[first]
+        cl[0] = labL[first]
+        ca[0] = labA[first]
+        cb[0] = labB[first]
         val d2 = DoubleArray(n) { sq(labL[it] - cl[0], labA[it] - ca[0], labB[it] - cb[0]) }
         var chosen = 1
         while (chosen < k) {
@@ -179,7 +183,9 @@ class ColorExtractor(
                 pick = i
                 if (acc > target) break
             }
-            cl[chosen] = labL[pick]; ca[chosen] = labA[pick]; cb[chosen] = labB[pick]
+            cl[chosen] = labL[pick]
+            ca[chosen] = labA[pick]
+            cb[chosen] = labB[pick]
             for (i in 0 until n) {
                 val d = sq(labL[i] - cl[chosen], labA[i] - ca[chosen], labB[i] - cb[chosen])
                 if (d < d2[i]) d2[i] = d
@@ -214,12 +220,16 @@ class ColorExtractor(
             val count = IntArray(kk)
             for (i in 0 until n) {
                 val c = assignment[i]
-                sumL[c] += labL[i]; sumA[c] += labA[i]; sumB[c] += labB[i]
+                sumL[c] += labL[i]
+                sumA[c] += labA[i]
+                sumB[c] += labB[i]
                 count[c]++
             }
             for (c in 0 until kk) {
                 if (count[c] == 0) continue // keep an emptied centroid where it was
-                cl[c] = sumL[c] / count[c]; ca[c] = sumA[c] / count[c]; cb[c] = sumB[c] / count[c]
+                cl[c] = sumL[c] / count[c]
+                ca[c] = sumA[c] / count[c]
+                cb[c] = sumB[c] / count[c]
             }
         }
 
@@ -227,8 +237,14 @@ class ColorExtractor(
         for (i in 0 until n) buckets[assignment[i]] += i
         return buckets.mapNotNull { members ->
             if (members.isEmpty()) return@mapNotNull null
-            var l = 0.0; var a = 0.0; var b = 0.0
-            for (i in members) { l += labL[i]; a += labA[i]; b += labB[i] }
+            var l = 0.0
+            var a = 0.0
+            var b = 0.0
+            for (i in members) {
+                l += labL[i]
+                a += labA[i]
+                b += labB[i]
+            }
             val m = members.size.toDouble()
             Cluster(members.toIntArray(), l / m, a / m, b / m)
         }
@@ -248,7 +264,9 @@ class ColorExtractor(
                     val y = clusters[j]
                     val d = Oklab.deltaE(Lab(x.l, x.a, x.b), Lab(y.l, y.a, y.b))
                     if (d < bestD) {
-                        bestD = d; bi = i; bj = j
+                        bestD = d
+                        bi = i
+                        bj = j
                     }
                 }
             }
@@ -274,10 +292,14 @@ class ColorExtractor(
     private fun name(clusters: List<Cluster>, samples: IntArray, n: Int): List<ExtractedColor> {
         val named = ArrayList<Named>() // insertion-ordered; clusters arrive in CLUSTER_ORDER
         for (cluster in clusters) {
-            var r = 0.0; var g = 0.0; var b = 0.0
+            var r = 0.0
+            var g = 0.0
+            var b = 0.0
             for (i in cluster.members) {
                 val s = samples[i]
-                r += linR(s); g += linG(s); b += linB(s)
+                r += linR(s)
+                g += linG(s)
+                b += linB(s)
             }
             val m = cluster.size.toDouble()
             val hex = Oklab.hexFromLinear(r / m, g / m, b / m)
@@ -288,7 +310,10 @@ class ColorExtractor(
             if (existing == null) {
                 named += Named(colorId, r, g, b, cluster.size)
             } else {
-                existing.r += r; existing.g += g; existing.b += b; existing.count += cluster.size
+                existing.r += r
+                existing.g += g
+                existing.b += b
+                existing.count += cluster.size
             }
         }
         return named
@@ -316,6 +341,7 @@ class ColorExtractor(
         internal const val BG_DELTA_E = 0.05
         internal const val CENTER_FRACTION = 0.60
         internal const val COLOR_SEED = 0x5EED
+
         /** Salts [COLOR_SEED] for the sampler's offset stream, distinct from k-means++ seeding. */
         private const val SAMPLE_SEED_SALT = 0x5A5A
 

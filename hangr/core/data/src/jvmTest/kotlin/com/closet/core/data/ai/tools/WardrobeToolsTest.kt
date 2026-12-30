@@ -14,17 +14,6 @@ import com.closet.core.data.util.EmbeddingEncoder
 import com.closet.core.data.util.EmbeddingIndex
 import com.closet.core.data.util.toByteArrayLE
 import com.closet.core.data.worker.EmbeddingWork
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.int
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -36,6 +25,17 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 
 class WardrobeToolsTest {
 
@@ -407,7 +407,12 @@ class WardrobeToolsTest {
     fun fractionalLimitIsNotTruncated() {
         runBlocking { repeat(5) { insertItem("Extra yellow $it", "Tops", "T-Shirt", listOf("Yellow")) } }
         // 1.7 must not become 1; an invalid limit falls back to the default (10).
-        val r = search(buildJsonObject { put("colors", strings("yellow")); put("limit", 1.7) })
+        val r = search(
+            buildJsonObject {
+                put("colors", strings("yellow"))
+                put("limit", 1.7)
+            },
+        )
         assertEquals(6, r.itemIdsInJson().size)
     }
 
@@ -453,7 +458,12 @@ class WardrobeToolsTest {
 
     @Test
     fun aQueryFindsShoesAndPlurals() {
-        val r = search(buildJsonObject { put("query", "shoes"); put("colors", strings("yellow")) })
+        val r = search(
+            buildJsonObject {
+                put("query", "shoes")
+                put("colors", strings("yellow"))
+            },
+        )
         assertEquals(listOf(sneakersId), r.itemIdsInJson())
         assertEquals(1, r.obj()["match_every_word"]!!.jsonPrimitive.int)
         assertNull(r.note())
@@ -482,7 +492,13 @@ class WardrobeToolsTest {
             insertItem("Quilted wrap", "Accessories", "Belt", listOf("Red"))
             insertItem("Lined wrap", "Accessories", "Belt", listOf("Brown"), description = "A teal quilted lined wrap")
         }
-        val r = search(buildJsonObject { put("query", "quilted lined"); put("colors", strings("red", "teal")); put("limit", 1) })
+        val r = search(
+            buildJsonObject {
+                put("query", "quilted lined")
+                put("colors", strings("red", "teal"))
+                put("limit", 1)
+            },
+        )
         assertEquals(listOf(mentionedId), r.itemIdsInJson())
     }
 
@@ -618,9 +634,19 @@ class WardrobeToolsTest {
         archive(overcoatId)
         val default = search(buildJsonObject { put("colors", strings("grey")) })
         assertTrue(default.itemIdsInJson().isEmpty())
-        val explicitFalse = search(buildJsonObject { put("colors", strings("grey")); put("include_archived", false) })
+        val explicitFalse = search(
+            buildJsonObject {
+                put("colors", strings("grey"))
+                put("include_archived", false)
+            },
+        )
         assertTrue(explicitFalse.itemIdsInJson().isEmpty())
-        val included = search(buildJsonObject { put("colors", strings("grey")); put("include_archived", true) })
+        val included = search(
+            buildJsonObject {
+                put("colors", strings("grey"))
+                put("include_archived", true)
+            },
+        )
         assertEquals(listOf(overcoatId), included.itemIdsInJson())
     }
 
@@ -631,10 +657,20 @@ class WardrobeToolsTest {
         val default = search(buildJsonObject { put("colors", yellow) })
         assertEquals(10, default.itemIdsInJson().size)
         assertEquals(26, default.obj()["total_matches"]!!.jsonPrimitive.int)
-        val capped = search(buildJsonObject { put("colors", yellow); put("limit", 50) })
+        val capped = search(
+            buildJsonObject {
+                put("colors", yellow)
+                put("limit", 50)
+            },
+        )
         assertEquals(20, capped.itemIdsInJson().size)
         assertEquals(20, capped.itemIds.size)
-        val small = search(buildJsonObject { put("colors", yellow); put("limit", 3) })
+        val small = search(
+            buildJsonObject {
+                put("colors", yellow)
+                put("limit", 3)
+            },
+        )
         assertEquals(3, small.itemIdsInJson().size)
     }
 

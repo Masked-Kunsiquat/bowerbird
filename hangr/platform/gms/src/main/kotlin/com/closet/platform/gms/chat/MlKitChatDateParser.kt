@@ -9,13 +9,13 @@ import com.google.mlkit.nl.entityextraction.Entity
 import com.google.mlkit.nl.entityextraction.EntityExtraction
 import com.google.mlkit.nl.entityextraction.EntityExtractionParams
 import com.google.mlkit.nl.entityextraction.EntityExtractorOptions
-import kotlinx.coroutines.tasks.await
-import kotlinx.datetime.toJavaZoneId
-import timber.log.Timber
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.tasks.await
+import kotlinx.datetime.toJavaZoneId
+import timber.log.Timber
 
 /**
  * GMS (full-flavor) [ChatDateParser]: uses ML Kit Entity Extraction to handle the full range of
@@ -28,7 +28,7 @@ import java.util.Locale
 class MlKitChatDateParser(private val clock: AppClock) : ChatDateParser {
 
     private val extractor = EntityExtraction.getClient(
-        EntityExtractorOptions.Builder(EntityExtractorOptions.ENGLISH).build()
+        EntityExtractorOptions.Builder(EntityExtractorOptions.ENGLISH).build(),
     )
 
     init {
@@ -52,31 +52,31 @@ class MlKitChatDateParser(private val clock: AppClock) : ChatDateParser {
         val zone = clock.timeZone()
         RegexChatDateParser(FixedAppClock(now, zone)).parseDate(text)?.let { return it }
         return try {
-        val params = EntityExtractionParams.Builder(text)
-            .setEntityTypesFilter(setOf(Entity.TYPE_DATE_TIME))
-            .setPreferredLocale(Locale.US)
-            .setReferenceTime(now.toEpochMilliseconds())
-            .setReferenceTimeZone(zone.toJavaUtilTimeZone())
-            .build()
+            val params = EntityExtractionParams.Builder(text)
+                .setEntityTypesFilter(setOf(Entity.TYPE_DATE_TIME))
+                .setPreferredLocale(Locale.US)
+                .setReferenceTime(now.toEpochMilliseconds())
+                .setReferenceTimeZone(zone.toJavaUtilTimeZone())
+                .build()
 
-        val annotations = extractor.annotate(params).await()
+            val annotations = extractor.annotate(params).await()
 
-        annotations
-            .flatMap { it.entities }
-            .filterIsInstance<DateTimeEntity>()
-            .filter { it.dateTimeGranularity >= DateTimeEntity.GRANULARITY_DAY }
-            .firstOrNull()
-            ?.let { entity ->
-                Instant.ofEpochMilli(entity.timestampMillis)
-                    .atZone(ZoneOffset.UTC)
-                    .toLocalDate()
-                    .format(DateTimeFormatter.ISO_LOCAL_DATE)
-            }
-    } catch (e: Exception) {
-        if (e is kotlinx.coroutines.CancellationException) throw e
-        Timber.w(e, "ChatDateParser: ML Kit annotation failed")
-        null
-    }
+            annotations
+                .flatMap { it.entities }
+                .filterIsInstance<DateTimeEntity>()
+                .filter { it.dateTimeGranularity >= DateTimeEntity.GRANULARITY_DAY }
+                .firstOrNull()
+                ?.let { entity ->
+                    Instant.ofEpochMilli(entity.timestampMillis)
+                        .atZone(ZoneOffset.UTC)
+                        .toLocalDate()
+                        .format(DateTimeFormatter.ISO_LOCAL_DATE)
+                }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            Timber.w(e, "ChatDateParser: ML Kit annotation failed")
+            null
+        }
     }
 }
 

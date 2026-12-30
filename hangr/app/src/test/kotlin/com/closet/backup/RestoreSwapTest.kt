@@ -155,7 +155,11 @@ class RestoreSwapTest {
     fun `a second restore before the restart takes the place of the first, whole`() {
         val second = zip("closet.db" to "third wardrobe", "images/z.webp" to "z", "prefs/closet_prefs.pb" to "third prefs")
         val third = new - "files/closet_images/b.webp" - "files/closet_images/c.webp" +
-            mapOf("databases/closet.db" to "third wardrobe", "files/closet_images/z.webp" to "z", "files/datastore/closet_prefs.preferences_pb" to "third prefs")
+            mapOf(
+                "databases/closet.db" to "third wardrobe",
+                "files/closet_images/z.webp" to "z",
+                "files/datastore/closet_prefs.preferences_pb" to "third prefs",
+            )
         val results = mutableSetOf<Map<String, String>>()
         atEveryStep(
             before = ::prepared,
@@ -232,7 +236,14 @@ class RestoreSwapTest {
         for (missing in listOf("manifest.json", "closet.db", "images/c.webp")) {
             assertThrows(missing, Exception::class.java) { check { File(it, missing).delete() } }
         }
-        assertThrows(Exception::class.java) { check { File(it, "images").run { deleteRecursively(); writeText("a file") } } }
+        assertThrows(Exception::class.java) {
+            check {
+                File(it, "images").run {
+                    deleteRecursively()
+                    writeText("a file")
+                }
+            }
+        }
         assertThrows(Exception::class.java) { check { File(it, "prefs/ai_prefs.pb").mkdirs() } }
         assertThrows(Exception::class.java) { check(schemaInFile = 6) }
         assertThrows(Exception::class.java) { check(appSchema = 4) }

@@ -1,9 +1,7 @@
 package com.closet.features.recommendations
 
-import com.closet.core.data.ai.OutfitReason
-import com.closet.core.data.model.TemperatureUnit
-import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.ai.OutfitMiss
+import com.closet.core.data.ai.OutfitReason
 import com.closet.core.data.ai.OutfitRequest
 import com.closet.core.data.ai.OutfitWeather
 import com.closet.core.data.ai.SaidWeather
@@ -11,9 +9,11 @@ import com.closet.core.data.dao.CandidateItem
 import com.closet.core.data.dao.ItemOccasionName
 import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.OccasionEntity
+import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherCondition
 import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.repository.RecommendationRepository
+import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.repository.WeatherRepository
 import com.closet.core.data.util.AppError
 import com.closet.core.data.util.DataResult
@@ -21,22 +21,28 @@ import com.closet.features.recommendations.engine.OutfitRecommendationEngine
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EngineOutfitSuggesterTest {
     private val monday = LocalDate(2026, 12, 28)
 
     private fun candidate(id: Long, role: String, clean: Boolean = true) = CandidateItem(
-        id = id, name = "Item $id", imagePath = null, categoryId = null,
-        subcategoryId = id, outfitRole = role, warmthLayer = null, washStatus = if (clean) "Clean" else "Dirty",
+        id = id,
+        name = "Item $id",
+        imagePath = null,
+        categoryId = null,
+        subcategoryId = id,
+        outfitRole = role,
+        warmthLayer = null,
+        washStatus = if (clean) "Clean" else "Dirty",
     )
 
     private val wardrobe = listOf(candidate(1, "Top"), candidate(2, "Top"), candidate(3, "Bottom"), candidate(4, "Footwear"))
@@ -44,7 +50,9 @@ class EngineOutfitSuggesterTest {
     private fun suggester(
         clothes: List<CandidateItem> = wardrobe,
         forecast: DataResult<List<DailyForecast>> = DataResult.Success(
-            listOf(DailyForecast(monday, 3.0, 8.0, WeatherCondition.entries.first(), precipitationMm = 4.0, windSpeedKmh = 10.0, uvIndex = null, humidity = null)),
+            listOf(
+                DailyForecast(monday, 3.0, 8.0, WeatherCondition.entries.first(), precipitationMm = 4.0, windSpeedKmh = 10.0, uvIndex = null, humidity = null),
+            ),
         ),
     ): EngineOutfitSuggester {
         val repo = mockk<RecommendationRepository>()
@@ -119,7 +127,10 @@ class EngineOutfitSuggesterTest {
     fun `without a forecast it guesses only when rain or wind was asked for`() = runTest {
         val none = suggester(forecast = DataResult.Error(AppError.Unexpected(IllegalStateException())))
         assertEquals(null, none.suggest(OutfitRequest(monday)).weather)
-        assertEquals(OutfitWeather(10.0, 16.0, isRaining = true, guessed = true), none.suggest(OutfitRequest(monday, said = SaidWeather(isRaining = true))).weather)
+        assertEquals(
+            OutfitWeather(10.0, 16.0, isRaining = true, guessed = true),
+            none.suggest(OutfitRequest(monday, said = SaidWeather(isRaining = true))).weather,
+        )
         assertEquals(null, suggester().suggest(OutfitRequest(LocalDate(2027, 1, 1))).weather)
     }
 

@@ -15,7 +15,7 @@ internal actual fun rememberPhotoPicker(onPicked: (String?) -> Unit): () -> Unit
     val currentOnPicked by rememberUpdatedState(onPicked)
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
-        onResult = { uri -> currentOnPicked(uri?.toString()) }
+        onResult = { uri -> currentOnPicked(uri?.toString()) },
     )
     return {
         launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))

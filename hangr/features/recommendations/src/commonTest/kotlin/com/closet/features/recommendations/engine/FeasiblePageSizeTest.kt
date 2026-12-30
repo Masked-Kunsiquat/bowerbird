@@ -99,8 +99,19 @@ class FeasiblePageSizeTest {
     private fun Random.wardrobe() = List(nextInt(3, 13)) { i ->
         val (role, sub) = kinds.random(this)
         item(
-            i + 1L, role, subcategoryName = sub, warmthLevel = if (nextInt(4) > 0) WarmthLevel.NONE else WarmthLevel.entries.random(this), rainReady = nextInt(5) == 0,
-            isClean = nextInt(4) > 0, occasionIds = if (nextBoolean()) emptySet() else setOf(nextLong(1, 4)),
+            i + 1L,
+            role,
+            subcategoryName = sub,
+            warmthLevel = if (nextInt(4) >
+                0
+            ) {
+                WarmthLevel.NONE
+            } else {
+                WarmthLevel.entries.random(this)
+            },
+            rainReady = nextInt(5) == 0,
+            isClean = nextInt(4) > 0,
+            occasionIds = if (nextBoolean()) emptySet() else setOf(nextLong(1, 4)),
         )
     }
 
@@ -108,8 +119,10 @@ class FeasiblePageSizeTest {
         val low = nextInt(-5, 24).toDouble()
         val occasion = listOf(null, EngineOccasion(1, "Work"), EngineOccasion(2, "Athletic"), EngineOccasion(3, "Loungewear")).random(this)
         return engineInput(
-            wardrobe(), weather = weather(low, low + nextInt(10), isRaining = nextBoolean(), isWindy = nextBoolean()),
-            occasion = occasion, includeWash = nextBoolean(),
+            wardrobe(),
+            weather = weather(low, low + nextInt(10), isRaining = nextBoolean(), isWindy = nextBoolean()),
+            occasion = occasion,
+            includeWash = nextBoolean(),
         )
     }
 

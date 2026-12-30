@@ -1,46 +1,5 @@
 package com.closet.features.wardrobe
 
-import com.closet.features.wardrobe.resources.Res
-import com.closet.features.wardrobe.resources.wardrobe_back
-import com.closet.features.wardrobe.resources.wardrobe_edit
-import com.closet.features.wardrobe.resources.wardrobe_favorite
-import com.closet.core.ui.resources.ic_symbol_arrow_back
-import com.closet.core.ui.resources.ic_symbol_attach_money
-import com.closet.core.ui.resources.ic_symbol_check_circle_filled
-import com.closet.core.ui.resources.ic_symbol_delete
-import com.closet.core.ui.resources.ic_symbol_edit
-import com.closet.core.ui.resources.ic_symbol_favorite
-import com.closet.core.ui.resources.ic_symbol_favorite_filled
-import com.closet.core.ui.resources.ic_symbol_image
-import com.closet.core.ui.resources.ic_symbol_keyboard_arrow_right
-import com.closet.core.ui.resources.ic_symbol_numbers
-import com.closet.core.ui.resources.ic_symbol_savings
-import com.closet.core.ui.resources.ic_symbol_star_filled
-import com.closet.features.wardrobe.resources.wardrobe_cancel
-import com.closet.features.wardrobe.resources.wardrobe_change_status
-import com.closet.features.wardrobe.resources.wardrobe_colors
-import com.closet.features.wardrobe.resources.wardrobe_delete
-import com.closet.features.wardrobe.resources.wardrobe_delete_item_confirmation
-import com.closet.features.wardrobe.resources.wardrobe_delete_item_title
-import com.closet.features.wardrobe.resources.wardrobe_detail_from
-import com.closet.features.wardrobe.resources.wardrobe_detail_purchased
-import com.closet.features.wardrobe.resources.wardrobe_error_load_failed
-import com.closet.features.wardrobe.resources.wardrobe_log_wear
-import com.closet.features.wardrobe.resources.wardrobe_log_wear_success
-import com.closet.features.wardrobe.resources.wardrobe_materials
-import com.closet.features.wardrobe.resources.wardrobe_notes
-import com.closet.features.wardrobe.resources.wardrobe_occasions
-import com.closet.features.wardrobe.resources.wardrobe_patterns
-import com.closet.features.wardrobe.resources.wardrobe_seasons
-import com.closet.features.wardrobe.resources.wardrobe_stat_cpw
-import com.closet.features.wardrobe.resources.wardrobe_stat_cpw_na
-import com.closet.features.wardrobe.resources.wardrobe_stat_price
-import com.closet.features.wardrobe.resources.wardrobe_stat_wash
-import com.closet.features.wardrobe.resources.wardrobe_stat_wears
-import com.closet.features.wardrobe.resources.wardrobe_wear_history
-import com.closet.features.wardrobe.resources.wardrobe_wear_history_empty
-import com.closet.features.wardrobe.resources.wardrobe_wear_history_ootd
-import com.closet.features.wardrobe.resources.wardrobe_wear_history_untitled
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -85,27 +44,68 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import org.koin.compose.viewmodel.koinViewModel
-import com.closet.core.ui.format.formatCurrency
-import com.closet.core.ui.format.formatDateLong
-import com.closet.core.ui.format.formatMonthYear
-import kotlinx.datetime.YearMonth
-import kotlinx.datetime.LocalDate
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.closet.core.data.dao.ItemWearLog
 import com.closet.core.data.model.ClothingStatus
 import com.closet.core.data.model.WashStatus
+import com.closet.core.ui.components.UserMessageSnackbarEffect
+import com.closet.core.ui.format.formatCurrency
+import com.closet.core.ui.format.formatDateLong
+import com.closet.core.ui.format.formatMonthYear
 import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.core.ui.resources.ic_icon_washing_machine
-import com.closet.core.ui.components.UserMessageSnackbarEffect
+import com.closet.core.ui.resources.ic_symbol_arrow_back
+import com.closet.core.ui.resources.ic_symbol_attach_money
+import com.closet.core.ui.resources.ic_symbol_check_circle_filled
+import com.closet.core.ui.resources.ic_symbol_delete
+import com.closet.core.ui.resources.ic_symbol_edit
+import com.closet.core.ui.resources.ic_symbol_favorite
+import com.closet.core.ui.resources.ic_symbol_favorite_filled
+import com.closet.core.ui.resources.ic_symbol_image
+import com.closet.core.ui.resources.ic_symbol_keyboard_arrow_right
+import com.closet.core.ui.resources.ic_symbol_numbers
+import com.closet.core.ui.resources.ic_symbol_savings
+import com.closet.core.ui.resources.ic_symbol_star_filled
 import com.closet.core.ui.util.IconMapper
+import com.closet.features.wardrobe.resources.Res
+import com.closet.features.wardrobe.resources.wardrobe_back
+import com.closet.features.wardrobe.resources.wardrobe_cancel
+import com.closet.features.wardrobe.resources.wardrobe_change_status
+import com.closet.features.wardrobe.resources.wardrobe_colors
+import com.closet.features.wardrobe.resources.wardrobe_delete
+import com.closet.features.wardrobe.resources.wardrobe_delete_item_confirmation
+import com.closet.features.wardrobe.resources.wardrobe_delete_item_title
+import com.closet.features.wardrobe.resources.wardrobe_detail_from
+import com.closet.features.wardrobe.resources.wardrobe_detail_purchased
+import com.closet.features.wardrobe.resources.wardrobe_edit
+import com.closet.features.wardrobe.resources.wardrobe_error_load_failed
+import com.closet.features.wardrobe.resources.wardrobe_favorite
+import com.closet.features.wardrobe.resources.wardrobe_log_wear
+import com.closet.features.wardrobe.resources.wardrobe_log_wear_success
+import com.closet.features.wardrobe.resources.wardrobe_materials
+import com.closet.features.wardrobe.resources.wardrobe_notes
+import com.closet.features.wardrobe.resources.wardrobe_occasions
+import com.closet.features.wardrobe.resources.wardrobe_patterns
+import com.closet.features.wardrobe.resources.wardrobe_seasons
+import com.closet.features.wardrobe.resources.wardrobe_stat_cpw
+import com.closet.features.wardrobe.resources.wardrobe_stat_cpw_na
+import com.closet.features.wardrobe.resources.wardrobe_stat_price
+import com.closet.features.wardrobe.resources.wardrobe_stat_wash
+import com.closet.features.wardrobe.resources.wardrobe_stat_wears
+import com.closet.features.wardrobe.resources.wardrobe_wear_history
+import com.closet.features.wardrobe.resources.wardrobe_wear_history_empty
+import com.closet.features.wardrobe.resources.wardrobe_wear_history_ootd
+import com.closet.features.wardrobe.resources.wardrobe_wear_history_untitled
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 private enum class AttributePicker { SEASONS, OCCASIONS, COLORS, MATERIALS, PATTERNS }
 
@@ -126,7 +126,7 @@ fun ClothingDetailScreen(
     onBack: () -> Unit,
     onEdit: (Long) -> Unit,
     onNavigateToJournal: (date: String) -> Unit = {},
-    viewModel: ClothingDetailViewModel = koinViewModel()
+    viewModel: ClothingDetailViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val redetectState by viewModel.redetectState.collectAsStateWithLifecycle()
@@ -229,50 +229,54 @@ fun ClothingDetailScreen(
                             Icon(painterResource(CoreRes.drawable.ic_symbol_delete), contentDescription = stringResource(Res.string.wardrobe_delete))
                         }
                     }
-                }
+                },
             )
-        }
+        },
     ) { padding ->
         when (val state = uiState) {
             is ClothingDetailUiState.Loading -> {
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .padding(padding), contentAlignment = Alignment.Center
+                        .padding(padding),
+                    contentAlignment = Alignment.Center,
                 ) {
                     CircularProgressIndicator()
                 }
             }
+
             is ClothingDetailUiState.Error -> {
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .padding(padding), contentAlignment = Alignment.Center
+                        .padding(padding),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text(stringResource(Res.string.wardrobe_error_load_failed))
                 }
             }
+
             is ClothingDetailUiState.Success -> {
                 val detail = state.item
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
-                        .verticalScroll(scrollState)
+                        .verticalScroll(scrollState),
                 ) {
                     // Main Image
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(300.dp)
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
                     ) {
                         detail.item.imagePath?.let { path ->
                             AsyncImage(
                                 model = viewModel.resolveImagePath(path),
                                 contentDescription = detail.item.name,
                                 modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Fit
+                                contentScale = ContentScale.Fit,
                             )
                         } ?: run {
                             Icon(
@@ -281,7 +285,7 @@ fun ClothingDetailScreen(
                                 modifier = Modifier
                                     .size(64.dp)
                                     .align(Alignment.Center),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                             )
                         }
 
@@ -290,12 +294,18 @@ fun ClothingDetailScreen(
                             onClick = { viewModel.toggleFavorite() },
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
-                                .padding(16.dp)
+                                .padding(16.dp),
                         ) {
                             Icon(
-                                painter = if (detail.item.isFavorite == 1) painterResource(CoreRes.drawable.ic_symbol_favorite_filled) else painterResource(CoreRes.drawable.ic_symbol_favorite),
+                                painter = if (detail.item.isFavorite ==
+                                    1
+                                ) {
+                                    painterResource(CoreRes.drawable.ic_symbol_favorite_filled)
+                                } else {
+                                    painterResource(CoreRes.drawable.ic_symbol_favorite)
+                                },
                                 contentDescription = stringResource(Res.string.wardrobe_favorite),
-                                tint = if (detail.item.isFavorite == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = if (detail.item.isFavorite == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -305,19 +315,19 @@ fun ClothingDetailScreen(
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = detail.item.name,
                                     style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
                                 )
                                 detail.brand?.name?.let {
                                     Text(
                                         text = it,
                                         style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                             }
@@ -336,7 +346,7 @@ fun ClothingDetailScreen(
                         Text(
                             text = "${detail.category?.name ?: ""} • ${detail.subcategory?.name ?: ""}",
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.primary,
                         )
 
                         Spacer(modifier = Modifier.height(24.dp))
@@ -399,12 +409,12 @@ fun ClothingDetailScreen(
                                 Text(
                                     text = stringResource(Res.string.wardrobe_notes),
                                     style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     text = notes,
-                                    style = MaterialTheme.typography.bodyLarge
+                                    style = MaterialTheme.typography.bodyLarge,
                                 )
                             }
                         }
@@ -444,26 +454,34 @@ fun ClothingDetailScreen(
     activePicker?.let { picker ->
         val successState = uiState as? ClothingDetailUiState.Success
         val successItem = successState?.item
-        val title = stringResource(when (picker) {
-            AttributePicker.SEASONS   -> Res.string.wardrobe_seasons
-            AttributePicker.OCCASIONS -> Res.string.wardrobe_occasions
-            AttributePicker.COLORS    -> Res.string.wardrobe_colors
-            AttributePicker.MATERIALS -> Res.string.wardrobe_materials
-            AttributePicker.PATTERNS  -> Res.string.wardrobe_patterns
-        })
+        val title = stringResource(
+            when (picker) {
+                AttributePicker.SEASONS -> Res.string.wardrobe_seasons
+                AttributePicker.OCCASIONS -> Res.string.wardrobe_occasions
+                AttributePicker.COLORS -> Res.string.wardrobe_colors
+                AttributePicker.MATERIALS -> Res.string.wardrobe_materials
+                AttributePicker.PATTERNS -> Res.string.wardrobe_patterns
+            },
+        )
         val items = when (picker) {
-            AttributePicker.SEASONS   -> successState?.seasons.orEmpty().map { MultiSelectItem(it.id, it.name, it, icon = IconMapper.getIconResource(it.icon)) }
-            AttributePicker.OCCASIONS -> successState?.occasions.orEmpty().map { MultiSelectItem(it.id, it.name, it, icon = IconMapper.getIconResource(it.icon)) }
-            AttributePicker.COLORS    -> successState?.colors.orEmpty().map { MultiSelectItem(it.id, it.name, it, colorHex = it.hex) }
+            AttributePicker.SEASONS -> successState?.seasons.orEmpty().map { MultiSelectItem(it.id, it.name, it, icon = IconMapper.getIconResource(it.icon)) }
+
+            AttributePicker.OCCASIONS -> successState?.occasions.orEmpty().map {
+                MultiSelectItem(it.id, it.name, it, icon = IconMapper.getIconResource(it.icon))
+            }
+
+            AttributePicker.COLORS -> successState?.colors.orEmpty().map { MultiSelectItem(it.id, it.name, it, colorHex = it.hex) }
+
             AttributePicker.MATERIALS -> successState?.materials.orEmpty().map { MultiSelectItem(it.id, it.name, it) }
-            AttributePicker.PATTERNS  -> successState?.patterns.orEmpty().map { MultiSelectItem(it.id, it.name, it, icon = IconMapper.getIconResource(it.icon)) }
+
+            AttributePicker.PATTERNS -> successState?.patterns.orEmpty().map { MultiSelectItem(it.id, it.name, it, icon = IconMapper.getIconResource(it.icon)) }
         }
         val selectedIds = when (picker) {
-            AttributePicker.SEASONS   -> successItem?.seasons?.map { it.id }?.toSet()
+            AttributePicker.SEASONS -> successItem?.seasons?.map { it.id }?.toSet()
             AttributePicker.OCCASIONS -> successItem?.occasions?.map { it.id }?.toSet()
-            AttributePicker.COLORS    -> successItem?.colors?.map { it.id }?.toSet()
+            AttributePicker.COLORS -> successItem?.colors?.map { it.id }?.toSet()
             AttributePicker.MATERIALS -> successItem?.materials?.map { it.id }?.toSet()
-            AttributePicker.PATTERNS  -> successItem?.patterns?.map { it.id }?.toSet()
+            AttributePicker.PATTERNS -> successItem?.patterns?.map { it.id }?.toSet()
         } ?: emptySet()
 
         MultiSelectSheet(
@@ -473,14 +491,14 @@ fun ClothingDetailScreen(
             onDismiss = { activePicker = null },
             onConfirm = { selected ->
                 when (picker) {
-                    AttributePicker.SEASONS   -> viewModel.updateSeasons(selected)
+                    AttributePicker.SEASONS -> viewModel.updateSeasons(selected)
                     AttributePicker.OCCASIONS -> viewModel.updateOccasions(selected)
-                    AttributePicker.COLORS    -> viewModel.updateColors(selected)
+                    AttributePicker.COLORS -> viewModel.updateColors(selected)
                     AttributePicker.MATERIALS -> viewModel.updateMaterials(selected)
-                    AttributePicker.PATTERNS  -> viewModel.updatePatterns(selected)
+                    AttributePicker.PATTERNS -> viewModel.updatePatterns(selected)
                 }
                 activePicker = null
-            }
+            },
         )
     }
 }
@@ -503,10 +521,11 @@ internal fun DetailStatRow(
 ) {
     val naText = stringResource(Res.string.wardrobe_stat_cpw_na)
     val priceText = if (purchasePrice != null) formatCurrency(purchasePrice) else naText
-    val cpwText = if (purchasePrice != null && wearCount > 0)
+    val cpwText = if (purchasePrice != null && wearCount > 0) {
         formatCurrency(purchasePrice / wearCount)
-    else
+    } else {
         naText
+    }
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -527,10 +546,11 @@ internal fun DetailStatRow(
                 },
                 label = stringResource(Res.string.wardrobe_stat_wash),
                 value = washStatus.label,
-                valueColor = if (washStatus == WashStatus.Dirty)
+                valueColor = if (washStatus == WashStatus.Dirty) {
                     MaterialTheme.colorScheme.error
-                else
-                    MaterialTheme.colorScheme.primary,
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
                 onClick = onToggleWash,
                 modifier = Modifier.weight(1f).height(56.dp),
             )

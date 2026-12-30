@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.Flow
  * Parity: This provides the data for PickerSheets and FilterPanels.
  */
 class LookupRepository(
-    private val lookupDao: LookupDao
+    private val lookupDao: LookupDao,
 ) {
     /**
      * Retrieves all categories for the wardrobe.
@@ -35,7 +35,7 @@ class LookupRepository(
      * @param categoryId The ID of the parent category.
      * @return A [Flow] emitting a list of [SubcategoryEntity].
      */
-    fun getSubcategories(categoryId: Long): Flow<List<SubcategoryEntity>> = 
+    fun getSubcategories(categoryId: Long): Flow<List<SubcategoryEntity>> =
         lookupDao.getSubcategories(categoryId)
 
     /**
@@ -93,5 +93,4 @@ class LookupRepository(
         Logger.withTag("LookupRepository").e(e) { "Error fetching reference shades" }
         DataResult.Error(AppError.DatabaseError.QueryError(e))
     }
-
 }

@@ -36,8 +36,11 @@ fun OutfitReasons(reasons: List<OutfitReason>, modifier: Modifier = Modifier) {
 @Composable
 private fun OutfitReason.text(): String = when (this) {
     is OutfitReason.WarmEnough -> stringResource(Res.string.outfit_reason_warm_enough, "$low ${unit.label}".replace('-', '\u2212'))
+
     OutfitReason.ForRain -> stringResource(Res.string.outfit_reason_rain)
+
     OutfitReason.OftenWornTogether -> stringResource(Res.string.outfit_reason_often_together)
+
     is OutfitReason.NotWornLately -> {
         val weeks = days / 7
         if (weeks <= MAX_WEEKS) {
@@ -46,6 +49,7 @@ private fun OutfitReason.text(): String = when (this) {
             pluralStringResource(Res.plurals.outfit_reason_not_worn_months, days / 30, days / 30)
         }
     }
+
     is OutfitReason.MadeFor -> stringResource(Res.string.outfit_reason_made_for, occasion)
 }
 

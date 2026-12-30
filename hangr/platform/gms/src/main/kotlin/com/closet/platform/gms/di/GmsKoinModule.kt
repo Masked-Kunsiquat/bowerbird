@@ -1,6 +1,5 @@
 package com.closet.platform.gms.di
 
-import shared.nano.NanoInitializer
 import com.closet.core.data.repository.BatchCaptioner
 import com.closet.core.data.repository.CaptionEnrichmentProvider
 import com.closet.features.chat.ChatDateParser
@@ -18,6 +17,7 @@ import com.google.mlkit.genai.prompt.Generation
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import shared.nano.NanoInitializer
 import shared.nano.mlkit.MlKitNanoInitializer
 
 /**

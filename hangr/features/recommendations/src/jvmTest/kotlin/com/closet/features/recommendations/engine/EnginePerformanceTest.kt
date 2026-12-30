@@ -5,15 +5,15 @@ import com.closet.core.data.weather.WarmthLevel
 import com.closet.features.recommendations.engine.learning.HistoricalWearLog
 import com.closet.features.recommendations.engine.learning.TasteWeightTrainer
 import com.closet.features.recommendations.engine.learning.TasteWeights
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.plus
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTimedValue
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 
 /**
  * Smoke guard (not a benchmark): one large seeded recommend stays well under a second. The beam
@@ -127,9 +127,11 @@ class EnginePerformanceTest {
                 counts[id] = (counts[id] ?: 0.0) + 1.0
                 lastWorn[id] = ItemLastWorn(id, date.toString())
             }
-            for (i in ids.indices) for (j in i + 1 until ids.size) {
-                val key = ids[i] to ids[j]
-                pairs[key] = (pairs[key] ?: 0.0) + 1.0
+            for (i in ids.indices) {
+                for (j in i + 1 until ids.size) {
+                    val key = ids[i] to ids[j]
+                    pairs[key] = (pairs[key] ?: 0.0) + 1.0
+                }
             }
         }
         val input = engineInput(

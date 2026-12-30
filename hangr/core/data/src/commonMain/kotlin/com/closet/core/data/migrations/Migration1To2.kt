@@ -35,7 +35,7 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         connection.execSQL(
             "CREATE TABLE IF NOT EXISTS `color_shades` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
                 "`color_id` INTEGER NOT NULL, `hex` TEXT NOT NULL, FOREIGN KEY(`color_id`) REFERENCES `colors`(`id`) " +
-                "ON UPDATE NO ACTION ON DELETE CASCADE )"
+                "ON UPDATE NO ACTION ON DELETE CASCADE )",
         )
         connection.execSQL("CREATE INDEX IF NOT EXISTS `index_color_shades_color_id` ON `color_shades` (`color_id`)")
 
@@ -62,19 +62,19 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         // The 4 new colours (ids 19-22 on a v1 database seeded in order).
         connection.execSQL(
             "INSERT INTO colors (name, hex, color_family, basic_term, wears_as_neutral) " +
-                "SELECT 'Charcoal', '#36454F', 'Neutral', 'gray', 1 WHERE NOT EXISTS (SELECT 1 FROM colors WHERE name = 'Charcoal')"
+                "SELECT 'Charcoal', '#36454F', 'Neutral', 'gray', 1 WHERE NOT EXISTS (SELECT 1 FROM colors WHERE name = 'Charcoal')",
         )
         connection.execSQL(
             "INSERT INTO colors (name, hex, color_family, basic_term, wears_as_neutral) " +
-                "SELECT 'Cream', '#F3EBD3', 'Neutral', 'white', 1 WHERE NOT EXISTS (SELECT 1 FROM colors WHERE name = 'Cream')"
+                "SELECT 'Cream', '#F3EBD3', 'Neutral', 'white', 1 WHERE NOT EXISTS (SELECT 1 FROM colors WHERE name = 'Cream')",
         )
         connection.execSQL(
             "INSERT INTO colors (name, hex, color_family, basic_term, wears_as_neutral) " +
-                "SELECT 'Denim', '#4F6D8F', 'Neutral', 'blue', 1 WHERE NOT EXISTS (SELECT 1 FROM colors WHERE name = 'Denim')"
+                "SELECT 'Denim', '#4F6D8F', 'Neutral', 'blue', 1 WHERE NOT EXISTS (SELECT 1 FROM colors WHERE name = 'Denim')",
         )
         connection.execSQL(
             "INSERT INTO colors (name, hex, color_family, basic_term, wears_as_neutral) " +
-                "SELECT 'Teal', '#1F7A7A', 'Cool', 'blue', 0 WHERE NOT EXISTS (SELECT 1 FROM colors WHERE name = 'Teal')"
+                "SELECT 'Teal', '#1F7A7A', 'Cool', 'blue', 0 WHERE NOT EXISTS (SELECT 1 FROM colors WHERE name = 'Teal')",
         )
 
         // Reference shades. A colour's legacy hex is not automatically one of its shades.

@@ -293,7 +293,11 @@ class SearchItemsTool(
             "Up to 20 items with id, name, category, colors, wash status, wear count.",
         params = listOf(
             ToolParam("query", ToolParamType.STRING, "Free text, e.g. 'warm wool sweater'. Ranks the results."),
-            ToolParam("colors", ToolParamType.STRING_ARRAY, "Color names or basic terms; any match is kept. 'blue' covers Navy, Royal Blue, Sky Blue, Denim and Teal."),
+            ToolParam(
+                "colors",
+                ToolParamType.STRING_ARRAY,
+                "Color names or basic terms; any match is kept. 'blue' covers Navy, Royal Blue, Sky Blue, Denim and Teal.",
+            ),
             ToolParam("category", ToolParamType.STRING, "Category or subcategory name, e.g. 'Outerwear' or 'Jacket'."),
             ToolParam("season", ToolParamType.STRING, "Season name, e.g. 'Winter'."),
             ToolParam("occasion", ToolParamType.STRING, "Occasion name, e.g. 'Casual'."),
@@ -370,6 +374,7 @@ class SearchItemsTool(
             ordered.take(limit),
             when {
                 query == null -> mapOf("total_matches" to JsonPrimitive(ordered.size)) + notes(categoryNote)
+
                 // With a query the total would only say how many items were ranked.
                 else -> mapOf("match_every_word" to JsonPrimitive(everyWord.size)) + notes(
                     categoryNote,
@@ -384,8 +389,10 @@ class SearchItemsTool(
     private fun ClothingItemDetail.hasEveryWord(query: String): Boolean {
         val said = stems(query)
         val words = stems(
-            (listOfNotNull(item.name, category?.name, subcategory?.name, item.semanticDescription, item.imageCaption) +
-                colors.map { it.name } + materials.map { it.name }).joinToString(" "),
+            (
+                listOfNotNull(item.name, category?.name, subcategory?.name, item.semanticDescription, item.imageCaption) +
+                    colors.map { it.name } + materials.map { it.name }
+                ).joinToString(" "),
         ).toSet()
         return said.isNotEmpty() && said.all { it in words || namesCategoryOf(it) }
     }

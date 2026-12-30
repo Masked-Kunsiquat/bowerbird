@@ -2,26 +2,26 @@ package com.closet.features.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import shared.nano.NanoInitResult
-import shared.nano.NanoInitializer
+import co.touchlab.kermit.Logger
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.model.AiProvider
-import com.closet.core.data.repository.BatchCaptioner
-import com.closet.core.data.repository.ImageStorageStats
-import com.closet.core.data.util.EmbeddingIndex
-import com.closet.core.data.worker.EmbeddingScheduler
-import com.closet.core.data.worker.ImageCompressionScheduler
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherService
 import com.closet.core.data.repository.AiPreferencesRepository
+import com.closet.core.data.repository.BatchCaptioner
+import com.closet.core.data.repository.ImageStorageStats
 import com.closet.core.data.repository.ModelDiscoveryRepository
 import com.closet.core.data.repository.WeatherPreferencesRepository
+import com.closet.core.data.util.EmbeddingIndex
 import com.closet.core.data.worker.BatchSegmentationScheduler
 import com.closet.core.data.worker.ColorRedetectScheduler
+import com.closet.core.data.worker.EmbeddingScheduler
+import com.closet.core.data.worker.ImageCompressionScheduler
 import com.closet.core.data.worker.WorkState
 import com.closet.core.data.worker.WorkStatus
 import com.closet.core.ui.preferences.PreferencesRepository
 import com.closet.core.ui.theme.ClosetAccent
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -36,8 +36,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import co.touchlab.kermit.Logger
-import kotlin.uuid.Uuid
+import shared.nano.NanoInitResult
+import shared.nano.NanoInitializer
 
 // ---------------------------------------------------------------------------
 // Intermediate grouping types — private to this file

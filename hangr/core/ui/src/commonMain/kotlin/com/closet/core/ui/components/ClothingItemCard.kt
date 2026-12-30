@@ -17,7 +17,7 @@ import coil3.compose.AsyncImage
 /**
  * A reusable card for displaying clothing items.
  * Parity: This is the native equivalent of components/ClothingCard.tsx.
- * 
+ *
  * @param name The name of the clothing item.
  * @param imageModel The image model to load (String, Uri, File, etc.).
  * @param subtitle The subtitle text to display below the name.
@@ -30,13 +30,13 @@ fun ClothingItemCard(
     imageModel: Any?,
     subtitle: String,
     modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
         onClick = { onClick?.invoke() },
         enabled = onClick != null,
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column {
             AsyncImage(
@@ -45,18 +45,18 @@ fun ClothingItemCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f),
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
             )
             Column(modifier = Modifier.padding(8.dp)) {
                 Text(
                     text = name,
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1
+                    maxLines = 1,
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }

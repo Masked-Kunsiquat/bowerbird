@@ -1,18 +1,10 @@
 package com.closet.features.chat
 
-import com.closet.core.ui.components.OutfitReasons
-import com.closet.core.data.ai.OutfitReason
-import com.closet.core.data.repository.WearResult
-import kotlinx.datetime.LocalDate
-import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.Button
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -29,28 +21,32 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -71,17 +67,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import com.closet.core.data.ai.ChatAction
-import com.closet.features.chat.model.ChatItemSummary
-import com.closet.features.chat.model.ChatMessage
-import org.koin.compose.viewmodel.koinViewModel
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringArrayResource
-import org.jetbrains.compose.resources.stringResource
+import com.closet.core.data.ai.OutfitReason
+import com.closet.core.data.repository.WearResult
+import com.closet.core.ui.components.OutfitReasons
 import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.core.ui.resources.ic_symbol_auto_awesome
 import com.closet.core.ui.resources.ic_symbol_checkroom
 import com.closet.core.ui.resources.ic_symbol_edit
 import com.closet.core.ui.resources.ic_symbol_error
+import com.closet.features.chat.model.ChatItemSummary
+import com.closet.features.chat.model.ChatMessage
 import com.closet.features.chat.resources.Res
 import com.closet.features.chat.resources.chat_action_alternatives
 import com.closet.features.chat.resources.chat_action_chip_explore_outfits
@@ -90,9 +85,7 @@ import com.closet.features.chat.resources.chat_action_chip_view_item
 import com.closet.features.chat.resources.chat_action_save
 import com.closet.features.chat.resources.chat_action_wear_today
 import com.closet.features.chat.resources.chat_action_worn_today
-import com.closet.features.chat.resources.chat_worn_confirmation
-import com.closet.features.chat.resources.chat_worn_failed
-import com.closet.features.chat.resources.chat_worn_undo
+import com.closet.features.chat.resources.chat_ai_off
 import com.closet.features.chat.resources.chat_clear_dialog_cancel
 import com.closet.features.chat.resources.chat_clear_dialog_confirm
 import com.closet.features.chat.resources.chat_clear_dialog_message
@@ -100,14 +93,21 @@ import com.closet.features.chat.resources.chat_clear_dialog_title
 import com.closet.features.chat.resources.chat_index_building_notice
 import com.closet.features.chat.resources.chat_input_placeholder
 import com.closet.features.chat.resources.chat_new_chat
-import com.closet.features.chat.resources.chat_ai_off
 import com.closet.features.chat.resources.chat_powered_by
 import com.closet.features.chat.resources.chat_send_button_description
 import com.closet.features.chat.resources.chat_title
 import com.closet.features.chat.resources.chat_welcome_subtitle_not_ready
 import com.closet.features.chat.resources.chat_welcome_subtitle_ready
-import com.closet.features.chat.resources.chat_welcome_title
 import com.closet.features.chat.resources.chat_welcome_suggestions
+import com.closet.features.chat.resources.chat_welcome_title
+import com.closet.features.chat.resources.chat_worn_confirmation
+import com.closet.features.chat.resources.chat_worn_failed
+import com.closet.features.chat.resources.chat_worn_undo
+import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 // ─── Entry point ───────────────────────────────────────────────────────────────
 
@@ -133,6 +133,7 @@ fun ChatScreen(
                     val tapped = snackbarHostState.showSnackbar(wornMessage, undo.takeIf { result.logId != null }, duration = SnackbarDuration.Long)
                     if (tapped == SnackbarResult.ActionPerformed) viewModel.wears.undo(result)
                 }
+
                 WearResult.Failed -> snackbarHostState.showSnackbar(failed)
             }
         }
@@ -319,8 +320,11 @@ private fun WelcomeContent(
         Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(
-                if (isIndexReady) Res.string.chat_welcome_subtitle_ready
-                else Res.string.chat_welcome_subtitle_not_ready
+                if (isIndexReady) {
+                    Res.string.chat_welcome_subtitle_ready
+                } else {
+                    Res.string.chat_welcome_subtitle_not_ready
+                },
             ),
             style = MaterialTheme.typography.bodySmall,
             textAlign = TextAlign.Center,
@@ -402,7 +406,9 @@ private fun MessageList(
         itemsIndexed(messages) { _, msg ->
             when (msg) {
                 is ChatMessage.User -> UserBubble(msg.text)
+
                 is ChatMessage.Assistant.Text -> AssistantBubble(msg.text)
+
                 is ChatMessage.Assistant.WithItems -> AssistantBubbleWithItems(
                     text = msg.text,
                     items = msg.items,
@@ -411,6 +417,7 @@ private fun MessageList(
                     onNavigateToLog = onNavigateToLog,
                     onNavigateToRecommendations = onNavigateToRecommendations,
                 )
+
                 is ChatMessage.Assistant.WithOutfit -> AssistantBubbleWithOutfit(
                     text = msg.text,
                     items = msg.items,
@@ -424,6 +431,7 @@ private fun MessageList(
                     action = msg.action,
                     onNavigateToLog = onNavigateToLog,
                 )
+
                 is ChatMessage.Assistant.WithStat -> StatBubble(
                     text = msg.text,
                     label = msg.label,
@@ -431,7 +439,9 @@ private fun MessageList(
                     items = msg.items,
                     onItemTapped = onNavigateToItem,
                 )
+
                 is ChatMessage.Assistant.Thinking -> ThinkingBubble()
+
                 is ChatMessage.Assistant.Error -> ErrorBubble(msg.text)
             }
         }
@@ -451,9 +461,11 @@ private fun UserBubble(text: String) {
                 .widthIn(max = 280.dp)
                 .clip(
                     RoundedCornerShape(
-                        topStart = 16.dp, topEnd = 16.dp,
-                        bottomStart = 16.dp, bottomEnd = 4.dp,
-                    )
+                        topStart = 16.dp,
+                        topEnd = 16.dp,
+                        bottomStart = 16.dp,
+                        bottomEnd = 4.dp,
+                    ),
                 )
                 .background(MaterialTheme.colorScheme.primaryContainer)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -480,9 +492,11 @@ private fun AssistantBubble(text: String, modifier: Modifier = Modifier) {
                 .widthIn(max = 280.dp)
                 .clip(
                     RoundedCornerShape(
-                        topStart = 4.dp, topEnd = 16.dp,
-                        bottomStart = 16.dp, bottomEnd = 16.dp,
-                    )
+                        topStart = 4.dp,
+                        topEnd = 16.dp,
+                        bottomStart = 16.dp,
+                        bottomEnd = 16.dp,
+                    ),
                 )
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -665,21 +679,23 @@ private fun OutfitMiniCard(
             OutfitReasons(reasons)
 
             // An AI's reason, with the AutoAwesome prefix
-            if (reason.isNotEmpty()) Row(
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Icon(
-                    painter = painterResource(CoreRes.drawable.ic_symbol_auto_awesome),
-                    contentDescription = null,
-                    modifier = Modifier.size(12.dp).padding(top = 2.dp),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-                Text(
-                    text = reason,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            if (reason.isNotEmpty()) {
+                Row(
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(CoreRes.drawable.ic_symbol_auto_awesome),
+                        contentDescription = null,
+                        modifier = Modifier.size(12.dp).padding(top = 2.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = reason,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -819,11 +835,13 @@ private fun ActionChipRow(
             CoreRes.drawable.ic_symbol_checkroom,
             { onNavigateToLog?.invoke(action.itemIds) ?: Unit },
         )
+
         is ChatAction.OpenItem -> Triple(
             stringResource(Res.string.chat_action_chip_view_item),
             CoreRes.drawable.ic_symbol_checkroom,
             { onNavigateToItem(action.itemId) },
         )
+
         is ChatAction.OpenRecommendations -> Triple(
             stringResource(Res.string.chat_action_chip_explore_outfits),
             CoreRes.drawable.ic_symbol_auto_awesome,
@@ -916,9 +934,11 @@ private fun ThinkingBubble() {
             modifier = Modifier
                 .clip(
                     RoundedCornerShape(
-                        topStart = 4.dp, topEnd = 16.dp,
-                        bottomStart = 16.dp, bottomEnd = 16.dp,
-                    )
+                        topStart = 4.dp,
+                        topEnd = 16.dp,
+                        bottomStart = 16.dp,
+                        bottomEnd = 16.dp,
+                    ),
                 )
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -938,8 +958,8 @@ private fun ThinkingBubble() {
                                         0 -> 0.9f
                                         1 -> 0.55f
                                         else -> 0.25f
-                                    }
-                                )
+                                    },
+                                ),
                             ),
                     )
                 }

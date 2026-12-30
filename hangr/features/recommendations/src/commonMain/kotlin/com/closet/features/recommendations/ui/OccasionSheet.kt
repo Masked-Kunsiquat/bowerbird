@@ -27,12 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.closet.core.data.model.OccasionEntity
-import org.jetbrains.compose.resources.stringResource
 import com.closet.features.recommendations.resources.Res
 import com.closet.features.recommendations.resources.recs_occasion_sheet_empty
 import com.closet.features.recommendations.resources.recs_occasion_sheet_prompt
 import com.closet.features.recommendations.resources.recs_occasion_sheet_title
 import com.closet.features.recommendations.resources.recs_sheet_skip
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Single-select bottom sheet that asks the user to pick an occasion for the

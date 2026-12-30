@@ -1,15 +1,15 @@
 package com.closet.core.data.weather
 
+import co.touchlab.kermit.Logger
 import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.WeatherCondition
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import co.touchlab.kermit.Logger
-import kotlinx.datetime.LocalDate
 
 private const val BASE_URL = "https://api.open-meteo.com/v1/forecast"
 

@@ -51,6 +51,7 @@ class SuggestionWears(
         scope.launch {
             when (val result = wearer.wear(itemIds.toList(), today)) {
                 is DataResult.Success -> _results.send(WearResult.Worn(itemIds, today, result.data.id.takeIf { result.data.isNew }))
+
                 else -> {
                     forget(itemIds, today)
                     _results.send(WearResult.Failed)

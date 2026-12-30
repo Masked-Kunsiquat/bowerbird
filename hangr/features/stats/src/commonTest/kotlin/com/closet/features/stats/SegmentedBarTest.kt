@@ -34,10 +34,10 @@ class SegmentedBarTest {
     fun withOtherGroupListExceedingLimitCollapsesTailIntoOtherSegment() {
         val segs = (1..10).map { BarSegment("Item$it", it, red) }
         val (visible, hidden) = segs.withOtherGroup(maxVisible = 8, otherColor = gray)
-        assertEquals(8, visible.size)          // 7 named + 1 Other
+        assertEquals(8, visible.size) // 7 named + 1 Other
         assertEquals("Other", visible.last().label)
         assertEquals(gray, visible.last().color)
-        assertEquals(3, hidden.size)           // 10 items − 7 kept = 3 hidden
+        assertEquals(3, hidden.size) // 10 items − 7 kept = 3 hidden
     }
 
     @Test

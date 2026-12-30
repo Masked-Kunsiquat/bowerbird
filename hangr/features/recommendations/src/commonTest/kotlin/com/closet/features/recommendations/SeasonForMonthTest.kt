@@ -1,8 +1,8 @@
 package com.closet.features.recommendations
 
-import kotlinx.datetime.Month
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.datetime.Month
 
 class SeasonForMonthTest {
     @Test fun mapsEveryMonthToItsSeason() {

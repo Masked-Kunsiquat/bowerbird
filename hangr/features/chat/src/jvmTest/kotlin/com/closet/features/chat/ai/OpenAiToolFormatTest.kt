@@ -12,6 +12,11 @@ import com.closet.core.data.di.AiHttpClient
 import com.closet.core.data.repository.AiPreferencesRepository
 import io.mockk.every
 import io.mockk.mockk
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -20,17 +25,13 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
-import kotlin.test.Test
 
 class OpenAiToolFormatTest {
     private val json = Json { ignoreUnknownKeys = true }
 
     private val spec = ToolSpec(
-        "find_items", "Find items",
+        "find_items",
+        "Find items",
         listOf(
             ToolParam("query", ToolParamType.STRING, "q", required = true),
             ToolParam("limit", ToolParamType.INTEGER, "n"),
@@ -114,7 +115,8 @@ class OpenAiToolFormatTest {
     @Test
     fun `response with content parses to Final`() {
         val step = OpenAiToolFormat.parseResponse(
-            """{"choices":[{"message":{"role":"assistant","content":"{\"type\":\"text\"}"}}]}""", json,
+            """{"choices":[{"message":{"role":"assistant","content":"{\"type\":\"text\"}"}}]}""",
+            json,
         )
         assertEquals(ToolStep.Final("""{"type":"text"}"""), step)
     }

@@ -6,8 +6,6 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.closet.core.data.BuildFlags
 import com.closet.core.data.ClothingDatabase
-import shared.nano.NanoInitializer
-import shared.nano.mlkit.MlKitNanoInitializer
 import com.closet.core.data.di.dataModule
 import com.closet.core.data.repository.SecretStore
 import com.closet.core.ui.di.uiModule
@@ -28,6 +26,8 @@ import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 import org.koin.test.verify.verify
+import shared.nano.NanoInitializer
+import shared.nano.mlkit.MlKitNanoInitializer
 
 /**
  * Verifies [gmsModule] against the feature modules it binds for.
@@ -70,7 +70,8 @@ class GmsKoinTest {
     }
 
     @OptIn(org.koin.core.annotation.KoinExperimentalAPI::class)
-    @Test fun graphVerifies() {
+    @Test
+    fun graphVerifies() {
         module { includes(dataModule, uiModule, chatModule, recommendationsModule, wardrobeModule, gmsModule) }.verify(
             extraTypes = listOf(
                 Context::class,
@@ -80,7 +81,7 @@ class GmsKoinTest {
                 HttpClientConfig::class,
                 // Bound by the app module from BuildConfig.DEBUG; platform/gms can't depend on app.
                 BuildFlags::class,
-            )
+            ),
         )
     }
 }

@@ -2,9 +2,9 @@ package com.closet.core.data.worker
 
 import androidx.work.WorkInfo
 import androidx.work.workDataOf
+import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.util.UUID
 
 class WorkStatusMappingTest {
     private val id = UUID.randomUUID()

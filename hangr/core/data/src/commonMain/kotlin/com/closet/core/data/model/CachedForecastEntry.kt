@@ -1,7 +1,7 @@
 package com.closet.core.data.model
 
-import kotlinx.serialization.Serializable
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.Serializable
 
 /**
  * Serializable DTO used to persist a [DailyForecast] in the DataStore cache.
@@ -12,10 +12,10 @@ import kotlinx.datetime.LocalDate
  */
 @Serializable
 data class CachedForecastEntry(
-    val dateStr: String,          // "YYYY-MM-DD"
+    val dateStr: String, // "YYYY-MM-DD"
     val tempLowC: Double,
     val tempHighC: Double,
-    val conditionName: String,    // WeatherCondition.name
+    val conditionName: String, // WeatherCondition.name
     val precipitationMm: Double?,
     val windSpeedKmh: Double,
     val uvIndex: Int?,

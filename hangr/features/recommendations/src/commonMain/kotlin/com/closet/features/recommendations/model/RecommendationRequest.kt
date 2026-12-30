@@ -16,5 +16,5 @@ package com.closet.features.recommendations.model
  */
 data class RecommendationRequest(
     val occasionId: Long?,
-    val weather: WeatherConditions?
+    val weather: WeatherConditions?,
 )

@@ -1,7 +1,7 @@
 package com.closet.core.data.di
 
-import com.closet.core.data.repository.SuggestionWearer
 import com.closet.core.data.BuildFlags
+import com.closet.core.data.ClothingDatabase
 import com.closet.core.data.ai.tools.GetItemsTool
 import com.closet.core.data.ai.tools.ItemsNotWornSinceTool
 import com.closet.core.data.ai.tools.LaundryListTool
@@ -13,7 +13,6 @@ import com.closet.core.data.ai.tools.ToolRegistry
 import com.closet.core.data.ai.tools.WardrobeSummaryTool
 import com.closet.core.data.ai.tools.WardrobeTool
 import com.closet.core.data.ai.tools.WearHistoryTool
-import com.closet.core.data.ClothingDatabase
 import com.closet.core.data.repository.AI_PREFS_NAME
 import com.closet.core.data.repository.AiPreferencesRepository
 import com.closet.core.data.repository.BrandRepository
@@ -24,6 +23,7 @@ import com.closet.core.data.repository.ModelDiscoveryRepository
 import com.closet.core.data.repository.OutfitRepository
 import com.closet.core.data.repository.RecommendationRepository
 import com.closet.core.data.repository.StatsRepository
+import com.closet.core.data.repository.SuggestionWearer
 import com.closet.core.data.repository.WEATHER_CACHE_NAME
 import com.closet.core.data.repository.WEATHER_PREFS_NAME
 import com.closet.core.data.repository.WeatherPreferencesRepository

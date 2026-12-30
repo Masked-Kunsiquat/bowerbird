@@ -1,16 +1,5 @@
 package com.closet.features.wardrobe
 
-import com.closet.features.wardrobe.resources.Res
-import org.jetbrains.compose.resources.painterResource
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_check
-import com.closet.core.ui.resources.ic_symbol_close
-import com.closet.core.ui.resources.ic_symbol_delete
-import com.closet.core.ui.resources.ic_symbol_edit
-import com.closet.features.wardrobe.resources.wardrobe_cancel
-import com.closet.features.wardrobe.resources.wardrobe_delete
-import com.closet.features.wardrobe.resources.wardrobe_edit
-import com.closet.features.wardrobe.resources.wardrobe_save
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,10 +19,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.closet.core.data.model.BrandEntity
+import com.closet.core.ui.resources.Res as CoreRes
+import com.closet.core.ui.resources.ic_symbol_check
+import com.closet.core.ui.resources.ic_symbol_close
+import com.closet.core.ui.resources.ic_symbol_delete
+import com.closet.core.ui.resources.ic_symbol_edit
+import com.closet.features.wardrobe.resources.Res
+import com.closet.features.wardrobe.resources.wardrobe_cancel
+import com.closet.features.wardrobe.resources.wardrobe_delete
+import com.closet.features.wardrobe.resources.wardrobe_edit
+import com.closet.features.wardrobe.resources.wardrobe_save
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 // ─── Editor state ─────────────────────────────────────────────────────────────
 
@@ -49,7 +49,7 @@ internal sealed class BrandEditorState {
 internal fun BrandRow(
     brand: BrandEntity,
     onEditClick: () -> Unit,
-    onDeleteClick: () -> Unit
+    onDeleteClick: () -> Unit,
 ) {
     ListItem(
         headlineContent = { Text(brand.name) },
@@ -62,11 +62,11 @@ internal fun BrandRow(
                     Icon(
                         painterResource(CoreRes.drawable.ic_symbol_delete),
                         contentDescription = stringResource(Res.string.wardrobe_delete),
-                        tint = MaterialTheme.colorScheme.error
+                        tint = MaterialTheme.colorScheme.error,
                     )
                 }
             }
-        }
+        },
     )
 }
 
@@ -79,7 +79,7 @@ internal fun BrandInputRow(
     onTextChange: (String) -> Unit,
     isSaving: Boolean = false,
     onConfirm: () -> Unit,
-    onCancel: () -> Unit
+    onCancel: () -> Unit,
 ) {
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -89,7 +89,7 @@ internal fun BrandInputRow(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         OutlinedTextField(
             value = text,
@@ -100,7 +100,7 @@ internal fun BrandInputRow(
             label = { Text(label) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { if (text.isNotBlank() && !isSaving) onConfirm() })
+            keyboardActions = KeyboardActions(onDone = { if (text.isNotBlank() && !isSaving) onConfirm() }),
         )
         IconButton(onClick = onConfirm, enabled = text.isNotBlank() && !isSaving) {
             Icon(painterResource(CoreRes.drawable.ic_symbol_check), contentDescription = stringResource(Res.string.wardrobe_save))

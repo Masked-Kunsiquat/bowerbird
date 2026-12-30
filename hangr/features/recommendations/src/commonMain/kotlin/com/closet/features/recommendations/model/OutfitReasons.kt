@@ -28,7 +28,13 @@ internal fun outfitReasons(
     val low = plan.lowC
     val weather = when {
         keeps(Requirement.RAIN) -> OutfitReason.ForRain
-        low != null && keeps(Requirement.WARMTH, Requirement.COAT, Requirement.NOT_TOO_WARM) -> OutfitReason.WarmEnough(unit.fromCelsius(low).roundToInt(), unit)
+
+        low != null && keeps(
+            Requirement.WARMTH,
+            Requirement.COAT,
+            Requirement.NOT_TOO_WARM,
+        ) -> OutfitReason.WarmEnough(unit.fromCelsius(low).roundToInt(), unit)
+
         else -> null
     }
     return listOfNotNull(

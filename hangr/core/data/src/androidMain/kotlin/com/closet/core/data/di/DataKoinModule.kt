@@ -17,14 +17,14 @@ import com.closet.core.data.repository.AI_PREFS_NAME
 import com.closet.core.data.repository.EncryptedKeyStore
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.ImageStorageStats
-import com.closet.core.data.shortcuts.AndroidShortcutUsageReporter
-import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.repository.SecretStore
 import com.closet.core.data.repository.StorageRepository
 import com.closet.core.data.repository.WEATHER_CACHE_NAME
 import com.closet.core.data.repository.WEATHER_PREFS_NAME
 import com.closet.core.data.repository.androidPreferencesPath
 import com.closet.core.data.repository.createPreferencesDataStore
+import com.closet.core.data.shortcuts.AndroidShortcutUsageReporter
+import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.util.EmbeddingEncoder
 import com.closet.core.data.util.OnnxEmbeddingEncoder
 import com.closet.core.data.worker.EmbeddingScheduler
@@ -37,6 +37,7 @@ import com.closet.core.data.worker.WorkStatus
 import com.closet.core.data.worker.toWorkStatus
 import io.ktor.client.engine.HttpClientEngineFactory
 import io.ktor.client.engine.okhttp.OkHttp
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.koin.android.ext.koin.androidContext
@@ -45,7 +46,6 @@ import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
-import java.util.concurrent.TimeUnit
 
 /**
  * Android-only data-layer definitions: everything that needs a `Context`, WorkManager, the
@@ -55,7 +55,6 @@ import java.util.concurrent.TimeUnit
 val androidDataModule = module {
     single<ClothingDatabase> { ClothingDatabase.getDatabase(androidContext()) }
     single<WorkManager> { WorkManager.getInstance(androidContext()) }
-
 
     single<EmbeddingScheduler> {
         val workManager = get<WorkManager>()

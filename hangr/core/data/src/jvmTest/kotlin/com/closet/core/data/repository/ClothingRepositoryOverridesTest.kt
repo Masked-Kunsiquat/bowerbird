@@ -4,9 +4,6 @@ import com.closet.core.data.TestDatabase
 import com.closet.core.data.model.ClothingItemEntity
 import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.DataResult
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.TimeZone
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -14,6 +11,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
 
 /** The item warmth and rain-ready overrides (#147) through the repository save path and the candidate query. */
 class ClothingRepositoryOverridesTest {
@@ -29,7 +29,9 @@ class ClothingRepositoryOverridesTest {
         )
     }
 
-    @AfterTest fun tearDown() { testDb.close() }
+    @AfterTest fun tearDown() {
+        testDb.close()
+    }
 
     private fun allSeasonId(): Long = runBlocking {
         testDb.db.lookupDao().getSeasons().first().first { it.name == "All Season" }.id
@@ -65,16 +67,22 @@ class ClothingRepositoryOverridesTest {
         val coat = assertIs<DataResult.Success<Long>>(
             repo.insertItemWithAttributes(
                 ClothingItemEntity(name = "Wool coat", warmthOverride = 4, rainReadyOverride = true),
-                colors = emptyList(), seasonIds = seasons, occasionIds = emptyList(),
-                materialIds = emptyList(), patternIds = emptyList(),
-            )
+                colors = emptyList(),
+                seasonIds = seasons,
+                occasionIds = emptyList(),
+                materialIds = emptyList(),
+                patternIds = emptyList(),
+            ),
         ).data
         val tee = assertIs<DataResult.Success<Long>>(
             repo.insertItemWithAttributes(
                 ClothingItemEntity(name = "Tee"),
-                colors = emptyList(), seasonIds = seasons, occasionIds = emptyList(),
-                materialIds = emptyList(), patternIds = emptyList(),
-            )
+                colors = emptyList(),
+                seasonIds = seasons,
+                occasionIds = emptyList(),
+                materialIds = emptyList(),
+                patternIds = emptyList(),
+            ),
         ).data
 
         val candidates = testDb.db.recommendationDao()

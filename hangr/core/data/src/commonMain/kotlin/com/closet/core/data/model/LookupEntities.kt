@@ -9,12 +9,12 @@ import androidx.room.PrimaryKey
 /** Clothing brand (e.g. Nike, Zara). Name must be unique. User-created; not seeded. */
 @Entity(
     tableName = "brands",
-    indices = [Index(value = ["normalized_name"], unique = true)]
+    indices = [Index(value = ["normalized_name"], unique = true)],
 )
 data class BrandEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
-    @ColumnInfo(name = "normalized_name") val normalizedName: String = name.lowercase()
+    @ColumnInfo(name = "normalized_name") val normalizedName: String = name.lowercase(),
 )
 
 /** Top-level clothing category (e.g. Tops, Bottoms). Seeded with a Phosphor icon name and display order. */
@@ -42,16 +42,16 @@ data class CategoryEntity(
             entity = CategoryEntity::class,
             parentColumns = ["id"],
             childColumns = ["category_id"],
-            onDelete = ForeignKey.CASCADE
-        )
+            onDelete = ForeignKey.CASCADE,
+        ),
     ],
-    indices = [Index(value = ["category_id"])]
+    indices = [Index(value = ["category_id"])],
 )
 data class SubcategoryEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     @ColumnInfo(name = "category_id") val categoryId: Long,
     val name: String,
-    @ColumnInfo(name = "sort_order") val sortOrder: Int
+    @ColumnInfo(name = "sort_order") val sortOrder: Int,
 )
 
 /** Season lookup value (e.g. Spring, Winter). Stored with a Phosphor icon name for display. */
@@ -71,7 +71,7 @@ data class SeasonEntity(
 data class OccasionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
-    val icon: String? = null
+    val icon: String? = null,
 )
 
 /** Color lookup value (e.g. Navy, Beige) with an optional hex code for color-matching. */
@@ -107,10 +107,10 @@ data class ColorEntity(
             entity = ColorEntity::class,
             parentColumns = ["id"],
             childColumns = ["color_id"],
-            onDelete = ForeignKey.CASCADE
-        )
+            onDelete = ForeignKey.CASCADE,
+        ),
     ],
-    indices = [Index("color_id")]
+    indices = [Index("color_id")],
 )
 data class ColorShadeEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -122,7 +122,7 @@ data class ColorShadeEntity(
 @Entity(tableName = "materials")
 data class MaterialEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val name: String
+    val name: String,
 )
 
 /** Visual pattern lookup value (e.g. Solid, Striped, Floral). Stored with a Phosphor icon name for display. */
@@ -130,14 +130,14 @@ data class MaterialEntity(
 data class PatternEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
-    val icon: String? = null
+    val icon: String? = null,
 )
 
 /** A named sizing system (e.g. Letter, Women's Numeric, Shoes (US Men's)). */
 @Entity(tableName = "size_systems")
 data class SizeSystemEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val name: String
+    val name: String,
 )
 
 /** A single size value (e.g. "M", "8", "10.5") within a [SizeSystemEntity]. */
@@ -148,14 +148,14 @@ data class SizeSystemEntity(
             entity = SizeSystemEntity::class,
             parentColumns = ["id"],
             childColumns = ["size_system_id"],
-            onDelete = ForeignKey.CASCADE
-        )
+            onDelete = ForeignKey.CASCADE,
+        ),
     ],
-    indices = [Index(value = ["size_system_id"])]
+    indices = [Index(value = ["size_system_id"])],
 )
 data class SizeValueEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     @ColumnInfo(name = "size_system_id") val sizeSystemId: Long,
     val value: String,
-    @ColumnInfo(name = "sort_order") val sortOrder: Int
+    @ColumnInfo(name = "sort_order") val sortOrder: Int,
 )

@@ -25,7 +25,10 @@ class NanoChatPromptTest {
     @Test
     fun `trimOldest returns empty when even zero turns do not fit`() {
         var calls = 0
-        val result = trimOldest(listOf(1, 2, 3)) { calls++; false }
+        val result = trimOldest(listOf(1, 2, 3)) {
+            calls++
+            false
+        }
         assertTrue(result.isEmpty())
         // 3, 2, 1 turns tried; zero turns is sent without asking again.
         assertEquals(3, calls)

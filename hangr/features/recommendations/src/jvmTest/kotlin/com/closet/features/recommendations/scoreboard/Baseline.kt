@@ -33,8 +33,12 @@ object Baseline {
      */
     val byPersona: Map<String, PersonaResult> = mapOf(
         "office-commuter-menswear" to PersonaResult(
-            persona = "office-commuter-menswear", evaluatedDays = 68, hitsAt10 = 47,
-            noResultDays = 0, layeredCoreDays = 18, unreachableCoreDays = 0,
+            persona = "office-commuter-menswear",
+            evaluatedDays = 68,
+            hitsAt10 = 47,
+            noResultDays = 0,
+            layeredCoreDays = 18,
+            unreachableCoreDays = 0,
             savedShare = 0.32,
             checks = mapOf(
                 CheckId.COMPLETE to CheckRate(0, 204),
@@ -49,8 +53,12 @@ object Baseline {
             ),
         ),
         "office-commuter-womenswear" to PersonaResult(
-            persona = "office-commuter-womenswear", evaluatedDays = 71, hitsAt10 = 51,
-            noResultDays = 0, layeredCoreDays = 17, unreachableCoreDays = 0,
+            persona = "office-commuter-womenswear",
+            evaluatedDays = 71,
+            hitsAt10 = 51,
+            noResultDays = 0,
+            layeredCoreDays = 17,
+            unreachableCoreDays = 0,
             savedShare = 0.30434782608695654,
             checks = mapOf(
                 CheckId.COMPLETE to CheckRate(0, 213),
@@ -65,8 +73,12 @@ object Baseline {
             ),
         ),
         "creature-of-habit-menswear" to PersonaResult(
-            persona = "creature-of-habit-menswear", evaluatedDays = 64, hitsAt10 = 59,
-            noResultDays = 0, layeredCoreDays = 25, unreachableCoreDays = 0,
+            persona = "creature-of-habit-menswear",
+            evaluatedDays = 64,
+            hitsAt10 = 59,
+            noResultDays = 0,
+            layeredCoreDays = 25,
+            unreachableCoreDays = 0,
             savedShare = 0.9090909090909091,
             checks = mapOf(
                 CheckId.COMPLETE to CheckRate(0, 192),
@@ -81,8 +93,12 @@ object Baseline {
             ),
         ),
         "mix-and-matcher-womenswear" to PersonaResult(
-            persona = "mix-and-matcher-womenswear", evaluatedDays = 73, hitsAt10 = 43,
-            noResultDays = 0, layeredCoreDays = 2, unreachableCoreDays = 0,
+            persona = "mix-and-matcher-womenswear",
+            evaluatedDays = 73,
+            hitsAt10 = 43,
+            noResultDays = 0,
+            layeredCoreDays = 2,
+            unreachableCoreDays = 0,
             savedShare = 0.06896551724137931,
             checks = mapOf(
                 CheckId.COMPLETE to CheckRate(0, 219),
@@ -97,8 +113,12 @@ object Baseline {
             ),
         ),
         "active-student" to PersonaResult(
-            persona = "active-student", evaluatedDays = 69, hitsAt10 = 51,
-            noResultDays = 0, layeredCoreDays = 13, unreachableCoreDays = 7,
+            persona = "active-student",
+            evaluatedDays = 69,
+            hitsAt10 = 51,
+            noResultDays = 0,
+            layeredCoreDays = 13,
+            unreachableCoreDays = 7,
             savedShare = 0.25,
             checks = mapOf(
                 CheckId.COMPLETE to CheckRate(0, 207),

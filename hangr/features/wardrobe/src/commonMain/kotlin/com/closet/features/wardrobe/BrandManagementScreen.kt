@@ -1,22 +1,5 @@
 package com.closet.features.wardrobe
 
-import com.closet.features.wardrobe.resources.Res
-import org.jetbrains.compose.resources.painterResource
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_add
-import com.closet.core.ui.resources.ic_symbol_arrow_back
-import com.closet.features.wardrobe.resources.brand_management_add_brand
-import com.closet.features.wardrobe.resources.brand_management_confirm_delete
-import com.closet.features.wardrobe.resources.brand_management_delete_blocked_message
-import com.closet.features.wardrobe.resources.brand_management_delete_blocked_title
-import com.closet.features.wardrobe.resources.brand_management_delete_confirm_message
-import com.closet.features.wardrobe.resources.brand_management_delete_confirm_title
-import com.closet.features.wardrobe.resources.brand_management_edit_hint
-import com.closet.features.wardrobe.resources.brand_management_empty
-import com.closet.features.wardrobe.resources.brand_management_new_brand_hint
-import com.closet.features.wardrobe.resources.brand_management_title
-import com.closet.features.wardrobe.resources.wardrobe_back
-import com.closet.features.wardrobe.resources.wardrobe_cancel
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -25,10 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,19 +30,36 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.closet.core.data.model.BrandEntity
 import com.closet.core.ui.components.StringErrorSnackbarEffect
+import com.closet.core.ui.resources.Res as CoreRes
+import com.closet.core.ui.resources.ic_symbol_add
+import com.closet.core.ui.resources.ic_symbol_arrow_back
 import com.closet.core.ui.theme.ClosetTheme
+import com.closet.features.wardrobe.resources.Res
+import com.closet.features.wardrobe.resources.brand_management_add_brand
+import com.closet.features.wardrobe.resources.brand_management_confirm_delete
+import com.closet.features.wardrobe.resources.brand_management_delete_blocked_message
+import com.closet.features.wardrobe.resources.brand_management_delete_blocked_title
+import com.closet.features.wardrobe.resources.brand_management_delete_confirm_message
+import com.closet.features.wardrobe.resources.brand_management_delete_confirm_title
+import com.closet.features.wardrobe.resources.brand_management_edit_hint
+import com.closet.features.wardrobe.resources.brand_management_empty
+import com.closet.features.wardrobe.resources.brand_management_new_brand_hint
+import com.closet.features.wardrobe.resources.brand_management_title
+import com.closet.features.wardrobe.resources.wardrobe_back
+import com.closet.features.wardrobe.resources.wardrobe_cancel
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun BrandManagementScreen(
     onBack: () -> Unit,
-    viewModel: BrandManagementViewModel = koinViewModel()
+    viewModel: BrandManagementViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     BrandManagementContent(
@@ -69,7 +69,7 @@ fun BrandManagementScreen(
         onRequestDelete = viewModel::requestDelete,
         onConfirmDelete = viewModel::confirmDelete,
         onDismissDialog = viewModel::dismissDialog,
-        onErrorConsumed = viewModel::onErrorConsumed
+        onErrorConsumed = viewModel::onErrorConsumed,
     )
 }
 
@@ -82,7 +82,7 @@ internal fun BrandManagementContent(
     onRequestDelete: (BrandEntity) -> Unit,
     onConfirmDelete: (Long) -> Unit,
     onDismissDialog: () -> Unit,
-    onErrorConsumed: () -> Unit
+    onErrorConsumed: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var editorState by remember { mutableStateOf<BrandEditorState>(BrandEditorState.Idle) }
@@ -121,7 +121,7 @@ internal fun BrandManagementContent(
                     IconButton(onClick = onBack) {
                         Icon(painterResource(CoreRes.drawable.ic_symbol_arrow_back), contentDescription = stringResource(Res.string.wardrobe_back))
                     }
-                }
+                },
             )
         },
         floatingActionButton = {
@@ -132,13 +132,13 @@ internal fun BrandManagementContent(
                     Icon(painterResource(CoreRes.drawable.ic_symbol_add), contentDescription = stringResource(Res.string.brand_management_add_brand))
                 }
             }
-        }
+        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(bottom = 88.dp)
+            contentPadding = PaddingValues(bottom = 88.dp),
         ) {
             if (editorState is BrandEditorState.Adding) {
                 val addState = editorState as BrandEditorState.Adding
@@ -154,7 +154,7 @@ internal fun BrandManagementContent(
                                 onSaveBrand(null, addState.text)
                             }
                         },
-                        onCancel = { editorState = BrandEditorState.Idle }
+                        onCancel = { editorState = BrandEditorState.Idle },
                     )
                     HorizontalDivider()
                 }
@@ -166,12 +166,12 @@ internal fun BrandManagementContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(32.dp),
-                        contentAlignment = Alignment.Center
+                        contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             text = stringResource(Res.string.brand_management_empty),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -191,7 +191,7 @@ internal fun BrandManagementContent(
                                 onSaveBrand(brand.id, editState.text)
                             }
                         },
-                        onCancel = { editorState = BrandEditorState.Idle }
+                        onCancel = { editorState = BrandEditorState.Idle },
                     )
                 } else {
                     BrandRow(
@@ -199,7 +199,7 @@ internal fun BrandManagementContent(
                         onEditClick = {
                             editorState = BrandEditorState.Editing(brandId = brand.id, text = brand.name)
                         },
-                        onDeleteClick = { onRequestDelete(brand) }
+                        onDeleteClick = { onRequestDelete(brand) },
                     )
                 }
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
@@ -218,7 +218,7 @@ internal fun BrandManagementContent(
                 confirmButton = {
                     TextButton(
                         onClick = { onConfirmDelete(dialog.brand.id) },
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     ) {
                         Text(stringResource(Res.string.brand_management_confirm_delete))
                     }
@@ -227,9 +227,10 @@ internal fun BrandManagementContent(
                     TextButton(onClick = onDismissDialog) {
                         Text(stringResource(Res.string.wardrobe_cancel))
                     }
-                }
+                },
             )
         }
+
         is BrandManagementDialog.BlockedDelete -> {
             AlertDialog(
                 onDismissRequest = onDismissDialog,
@@ -240,17 +241,18 @@ internal fun BrandManagementContent(
                             Res.plurals.brand_management_delete_blocked_message,
                             dialog.itemCount,
                             dialog.brand.name,
-                            dialog.itemCount
-                        )
+                            dialog.itemCount,
+                        ),
                     )
                 },
                 confirmButton = {
                     TextButton(onClick = onDismissDialog) {
                         Text(stringResource(Res.string.wardrobe_cancel))
                     }
-                }
+                },
             )
         }
+
         null -> Unit
     }
 }

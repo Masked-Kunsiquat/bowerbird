@@ -39,32 +39,56 @@ internal object OpenAiToolFormat {
     }
 
     private fun buildMessages(system: String, turns: List<ToolTurn>): JsonArray = buildJsonArray {
-        add(buildJsonObject { put("role", "system"); put("content", system) })
+        add(
+            buildJsonObject {
+                put("role", "system")
+                put("content", system)
+            },
+        )
         for (turn in turns) {
             when (turn) {
-                is ToolTurn.User -> add(buildJsonObject { put("role", "user"); put("content", turn.text) })
-                is ToolTurn.Assistant -> add(buildJsonObject {
-                    put("role", "assistant")
-                    if (turn.text != null) put("content", turn.text) else put("content", JsonNull)
-                    if (turn.calls.isNotEmpty()) {
-                        put("tool_calls", JsonArray(turn.calls.map { call ->
-                            buildJsonObject {
-                                put("id", call.id)
-                                put("type", "function")
-                                put("function", buildJsonObject {
-                                    put("name", call.name)
-                                    put("arguments", call.args.toString())
-                                })
-                            }
-                        }))
-                    }
-                })
+                is ToolTurn.User -> add(
+                    buildJsonObject {
+                        put("role", "user")
+                        put("content", turn.text)
+                    },
+                )
+
+                is ToolTurn.Assistant -> add(
+                    buildJsonObject {
+                        put("role", "assistant")
+                        if (turn.text != null) put("content", turn.text) else put("content", JsonNull)
+                        if (turn.calls.isNotEmpty()) {
+                            put(
+                                "tool_calls",
+                                JsonArray(
+                                    turn.calls.map { call ->
+                                        buildJsonObject {
+                                            put("id", call.id)
+                                            put("type", "function")
+                                            put(
+                                                "function",
+                                                buildJsonObject {
+                                                    put("name", call.name)
+                                                    put("arguments", call.args.toString())
+                                                },
+                                            )
+                                        }
+                                    },
+                                ),
+                            )
+                        }
+                    },
+                )
+
                 is ToolTurn.ToolResults -> turn.results.forEach { r ->
-                    add(buildJsonObject {
-                        put("role", "tool")
-                        put("tool_call_id", r.callId)
-                        put("content", r.result.toString())
-                    })
+                    add(
+                        buildJsonObject {
+                            put("role", "tool")
+                            put("tool_call_id", r.callId)
+                            put("content", r.result.toString())
+                        },
+                    )
                 }
             }
         }
@@ -72,18 +96,24 @@ internal object OpenAiToolFormat {
 
     fun toolJson(spec: ToolSpec): JsonObject = buildJsonObject {
         put("type", "function")
-        put("function", buildJsonObject {
-            put("name", spec.name)
-            put("description", spec.description)
-            put("parameters", schema(spec.params))
-        })
+        put(
+            "function",
+            buildJsonObject {
+                put("name", spec.name)
+                put("description", spec.description)
+                put("parameters", schema(spec.params))
+            },
+        )
     }
 
     private fun schema(params: List<ToolParam>): JsonObject = buildJsonObject {
         put("type", "object")
-        put("properties", buildJsonObject {
-            params.forEach { p -> put(p.name, paramSchema(p)) }
-        })
+        put(
+            "properties",
+            buildJsonObject {
+                params.forEach { p -> put(p.name, paramSchema(p)) }
+            },
+        )
         val required = params.filter { it.required }
         if (required.isNotEmpty()) put("required", JsonArray(required.map { JsonPrimitive(it.name) }))
     }
@@ -91,8 +121,11 @@ internal object OpenAiToolFormat {
     private fun paramSchema(p: ToolParam): JsonObject = buildJsonObject {
         when (p.type) {
             ToolParamType.STRING -> put("type", "string")
+
             ToolParamType.INTEGER -> put("type", "integer")
+
             ToolParamType.BOOLEAN -> put("type", "boolean")
+
             ToolParamType.STRING_ARRAY -> {
                 put("type", "array")
                 put("items", buildJsonObject { put("type", "string") })
@@ -155,9 +188,11 @@ internal object OpenAiToolFormat {
         val code = (error?.get("code") as? JsonPrimitive)?.contentOrNull
         if (code != null && code in NON_TOOL_CODES) return false
         // Judge the human-readable message when the body has one, else the raw body.
-        val text = ((error?.get("message") as? JsonPrimitive)?.contentOrNull
-            ?: (errorElement as? JsonPrimitive)?.contentOrNull
-            ?: body).lowercase()
+        val text = (
+            (error?.get("message") as? JsonPrimitive)?.contentOrNull
+                ?: (errorElement as? JsonPrimitive)?.contentOrNull
+                ?: body
+            ).lowercase()
         return TOOL_WORDS.findAll(text).any { tool ->
             val from = maxOf(0, tool.range.first - WINDOW)
             val to = minOf(text.length, tool.range.last + 1 + WINDOW)
@@ -171,13 +206,22 @@ internal object OpenAiToolFormat {
 
     /** Error codes that are never about tool support, even if the message mentions a tool-ish word. */
     private val NON_TOOL_CODES = setOf(
-        "model_not_found", "context_length_exceeded", "invalid_api_key", "insufficient_quota",
+        "model_not_found",
+        "context_length_exceeded",
+        "invalid_api_key",
+        "insufficient_quota",
         "rate_limit_exceeded",
     )
 
     private val SIGNALS = listOf(
-        "not support", "unsupported", "unknown parameter", "unknown field", "unrecognized",
-        "not allowed", "extra fields not permitted", "invalid tool",
+        "not support",
+        "unsupported",
+        "unknown parameter",
+        "unknown field",
+        "unrecognized",
+        "not allowed",
+        "extra fields not permitted",
+        "invalid tool",
     )
 
     private val UNSUPPORTED_STATUSES = setOf(400, 404, 422)

@@ -3,11 +3,11 @@ package com.closet.core.data
 import com.closet.core.data.repository.BrandRepository
 import com.closet.core.data.util.AppError
 import com.closet.core.data.util.DataResult
-import kotlinx.coroutines.runBlocking
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 
 /**
  * Duplicate brand names must map to [AppError.DatabaseError.ConstraintViolation] now that the

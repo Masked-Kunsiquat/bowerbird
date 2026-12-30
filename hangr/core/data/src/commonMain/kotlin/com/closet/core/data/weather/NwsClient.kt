@@ -1,5 +1,6 @@
 package com.closet.core.data.weather
 
+import co.touchlab.kermit.Logger
 import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.WeatherCondition
 import io.ktor.client.HttpClient
@@ -7,10 +8,9 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import kotlinx.coroutines.CancellationException
-import kotlinx.serialization.Serializable
-import co.touchlab.kermit.Logger
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.DateTimeComponents
+import kotlinx.serialization.Serializable
 
 private const val POINTS_URL = "https://api.weather.gov/points"
 
@@ -170,7 +170,7 @@ class NwsClient(
     private data class NwsPeriod(
         val isDaytime: Boolean,
         val temperature: Double,
-        val temperatureUnit: String,  // "F" or "C"
+        val temperatureUnit: String, // "F" or "C"
         val windSpeed: String,
         val shortForecast: String,
         val startTime: String,

@@ -3,9 +3,9 @@ package com.closet.features.outfits
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.closet.core.data.model.OutfitWithItems
+import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LogRepository
 import com.closet.core.data.repository.OutfitRepository
-import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.util.DataResult
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,10 +22,13 @@ import kotlinx.coroutines.launch
 sealed interface OutfitsEvent {
     /** Emitted when the outfit was successfully logged as worn today. */
     data object WearSuccess : OutfitsEvent
+
     /** Emitted when the wear-log operation failed. */
     data object WearError : OutfitsEvent
+
     /** Emitted when the outfit was successfully deleted. */
     data object DeleteSuccess : OutfitsEvent
+
     /** Emitted when the delete operation failed. */
     data object DeleteError : OutfitsEvent
 }
@@ -40,7 +43,7 @@ sealed interface OutfitsEvent {
 class OutfitsViewModel(
     private val outfitRepository: OutfitRepository,
     private val logRepository: LogRepository,
-    private val imagePathResolver: ImagePathResolver
+    private val imagePathResolver: ImagePathResolver,
 ) : ViewModel() {
 
     /** Live list of all saved outfits with their member items. */
@@ -48,16 +51,18 @@ class OutfitsViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = emptyList()
+            initialValue = emptyList(),
         )
 
     // ID of the outfit currently being logged; null when idle.
     // Drives per-card button loading/disabled state.
     private val _wearingOutfitId = MutableStateFlow<Long?>(null)
+
     /** ID of the outfit currently being logged as worn; null when idle. Drives per-card loading state. */
     val wearingOutfitId: StateFlow<Long?> = _wearingOutfitId.asStateFlow()
 
     private val _events = Channel<OutfitsEvent>(Channel.BUFFERED)
+
     /** One-time [OutfitsEvent] emissions for the screen to collect. */
     val events = _events.receiveAsFlow()
 

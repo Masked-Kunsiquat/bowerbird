@@ -10,7 +10,7 @@ data class LayoutMetadata(
     val posX: Float = 0f,
     val posY: Float = 0f,
     val scale: Float = 1f,
-    val zIndex: Int = 0
+    val zIndex: Int = 0,
 )
 
 /**
@@ -19,5 +19,5 @@ data class LayoutMetadata(
  */
 data class OutfitMember(
     val item: ClothingItemDetail,
-    val layout: LayoutMetadata?
+    val layout: LayoutMetadata?,
 )

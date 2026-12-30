@@ -47,7 +47,8 @@ interface ClothingDao {
      * Items are ordered by creation date in descending order (newest first).
      * @return A [Flow] emitting a list of [ClothingItemWithMeta].
      */
-    @Query("""
+    @Query(
+        """
         SELECT
             ci.id, ci.name, b.name AS brand, ci.image_path, ci.purchase_price, ci.status, ci.is_favorite, ci.wash_status,
             c.name  AS category_name,
@@ -58,7 +59,8 @@ interface ClothingDao {
         LEFT JOIN subcategories sc ON ci.subcategory_id = sc.id
         LEFT JOIN brands        b  ON ci.brand_id       = b.id
         ORDER BY ci.created_at DESC
-    """)
+    """,
+    )
     fun getAllClothingItems(): Flow<List<ClothingItemWithMeta>>
 
     /**
@@ -66,7 +68,8 @@ interface ClothingDao {
      * @param id The ID of the clothing item to retrieve.
      * @return The [ClothingItemWithMeta] if found, null otherwise.
      */
-    @Query("""
+    @Query(
+        """
         SELECT
             ci.id, ci.name, b.name AS brand, ci.image_path, ci.purchase_price, ci.status, ci.is_favorite, ci.wash_status,
             c.name  AS category_name,
@@ -77,7 +80,8 @@ interface ClothingDao {
         LEFT JOIN subcategories sc ON ci.subcategory_id = sc.id
         LEFT JOIN brands        b  ON ci.brand_id       = b.id
         WHERE ci.id = :id
-    """)
+    """,
+    )
     suspend fun getClothingItemById(id: Long): ClothingItemWithMeta?
 
     /**
@@ -85,10 +89,12 @@ interface ClothingDao {
      * @return A [Flow] emitting a list of [ClothingItemDetail].
      */
     @Transaction
-    @Query("SELECT ci.*, " + WEAR_COUNT_SUBQUERY + """
+    @Query(
+        "SELECT ci.*, " + WEAR_COUNT_SUBQUERY + """
         FROM clothing_items ci
         ORDER BY ci.created_at DESC
-    """)
+    """,
+    )
     fun getAllClothingItemDetails(): Flow<List<ClothingItemDetail>>
 
     /**
@@ -97,10 +103,12 @@ interface ClothingDao {
      * @return A [Flow] emitting the [ClothingItemDetail] if found.
      */
     @Transaction
-    @Query("SELECT ci.*, " + WEAR_COUNT_SUBQUERY + """
+    @Query(
+        "SELECT ci.*, " + WEAR_COUNT_SUBQUERY + """
         FROM clothing_items ci
         WHERE ci.id = :id
-    """)
+    """,
+    )
     fun getClothingItemDetail(id: Long): Flow<ClothingItemDetail?>
 
     /**
@@ -114,11 +122,13 @@ interface ClothingDao {
     /**
      * Retrieves the colors associated with a clothing item.
      */
-    @Query("""
+    @Query(
+        """
         SELECT c.* FROM colors c
         JOIN clothing_item_colors cic ON c.id = cic.color_id
         WHERE cic.clothing_item_id = :itemId
-    """)
+    """,
+    )
     fun getItemColors(itemId: Long): Flow<List<ColorEntity>>
 
     /**
@@ -142,7 +152,7 @@ interface ClothingDao {
      */
     @Query("DELETE FROM clothing_items WHERE id = :id")
     suspend fun deleteClothingItem(id: Long)
-    
+
     /**
      * Updates the wash status and modification timestamp for a specific clothing item.
      */
@@ -180,7 +190,7 @@ interface ClothingDao {
     /** Raw colour rows for every item in [itemIds], grouped by item and ordered like [getItemColorRows]. */
     @Query(
         "SELECT * FROM clothing_item_colors WHERE clothing_item_id IN (:itemIds) " +
-            "ORDER BY clothing_item_id, share IS NULL, share DESC, color_id"
+            "ORDER BY clothing_item_id, share IS NULL, share DESC, color_id",
     )
     suspend fun getItemColorRowsForItems(itemIds: List<Long>): List<ClothingItemColorEntity>
 
@@ -337,7 +347,8 @@ interface ClothingDao {
      * Returns all items that have never been worn (no entry in [outfit_log_items] at all).
      * Used by [com.closet.features.chat.ChatRouter] for "what have I never worn?" queries.
      */
-    @Query("""
+    @Query(
+        """
         SELECT ci.id, ci.name, ci.image_path
         FROM clothing_items ci
         WHERE NOT EXISTS (
@@ -346,31 +357,36 @@ interface ClothingDao {
             WHERE oli.clothing_item_id = ci.id
         )
         ORDER BY ci.name ASC
-    """)
+    """,
+    )
     suspend fun getItemsNeverWorn(): List<NotWornItem>
 
     /**
      * Returns all items currently marked as dirty (wash_status = 'Dirty').
      * Used by [com.closet.features.chat.ChatRouter] for "what's in my laundry?" queries.
      */
-    @Query("""
+    @Query(
+        """
         SELECT ci.id, ci.name, ci.image_path
         FROM clothing_items ci
         WHERE ci.wash_status = 'Dirty'
         ORDER BY ci.name ASC
-    """)
+    """,
+    )
     suspend fun getItemsNeedingWash(): List<NotWornItem>
 
     /**
      * Returns the single most-worn item across all time, or null if nothing has been worn.
      * Used by [com.closet.features.chat.ChatRouter] for "what's my most worn item?" queries.
      */
-    @Query("""
+    @Query(
+        """
         SELECT ci.id, ci.name, ci.image_path, $WEAR_COUNT_SUBQUERY
         FROM clothing_items ci
         ORDER BY wear_count DESC
         LIMIT 1
-    """)
+    """,
+    )
     suspend fun getMostWornItem(): WearCountResult?
 
     /**
@@ -378,13 +394,15 @@ interface ClothingDao {
      * along with its wear count. Returns null if no item matches.
      * Used by [com.closet.features.chat.ChatRouter] for wear-count pattern queries.
      */
-    @Query("""
+    @Query(
+        """
         SELECT ci.id, ci.name, ci.image_path, $WEAR_COUNT_SUBQUERY
         FROM clothing_items ci
         WHERE ci.name LIKE '%' || :query || '%'
         ORDER BY length(ci.name) ASC
         LIMIT 1
-    """)
+    """,
+    )
     suspend fun getWearCountByName(query: String): WearCountResult?
 
     /**
@@ -395,7 +413,8 @@ interface ClothingDao {
      * Items with no wear history at all are also included.
      * Used by [com.closet.features.chat.ChatRouter] for "haven't worn in N days" queries.
      */
-    @Query("""
+    @Query(
+        """
         SELECT ci.id, ci.name, ci.image_path
         FROM clothing_items ci
         WHERE NOT EXISTS (
@@ -406,7 +425,8 @@ interface ClothingDao {
             AND ol.date > :cutoffDate
         )
         ORDER BY ci.name ASC
-    """)
+    """,
+    )
     suspend fun getItemsNotWornSince(cutoffDate: String): List<NotWornItem>
 }
 

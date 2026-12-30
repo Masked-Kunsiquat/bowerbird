@@ -2,6 +2,11 @@ package com.closet.core.data
 
 import androidx.room.useWriterConnection
 import androidx.sqlite.SQLiteStatement
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -9,11 +14,6 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
  * Fresh-install schema test for the newest schema version ([LATEST_VERSION]), on the JVM.
@@ -78,7 +78,10 @@ class FreshInstallSchemaTest {
 
     @Test
     fun freshInstall_enforcesForeignKeys() {
-        val enabled = query("PRAGMA foreign_keys") { it.step(); it.getInt(0) }
+        val enabled = query("PRAGMA foreign_keys") {
+            it.step()
+            it.getInt(0)
+        }
         assertEquals(1, enabled)
     }
 
@@ -127,7 +130,10 @@ class FreshInstallSchemaTest {
     }
 
     private fun count(table: String): Int =
-        query("SELECT COUNT(*) FROM `$table`") { it.step(); it.getInt(0) }
+        query("SELECT COUNT(*) FROM `$table`") {
+            it.step()
+            it.getInt(0)
+        }
 
     private fun sqliteObjectExists(type: String, name: String): Boolean =
         query("SELECT 1 FROM sqlite_master WHERE type = ? AND name = ?") {

@@ -15,8 +15,14 @@ class BeamSelectTest {
     private val T = OutfitRecommendationEngine.TEMPERATURE
 
     private val pool = listOf(
-        Cand("a", 0.70), Cand("b", 1.00), Cand("c", 0.90), Cand("d", 0.95), Cand("e", 0.40),
-        Cand("f", 0.85), Cand("g", 0.99), Cand("h", 0.60),
+        Cand("a", 0.70),
+        Cand("b", 1.00),
+        Cand("c", 0.90),
+        Cand("d", 0.95),
+        Cand("e", 0.40),
+        Cand("f", 0.85),
+        Cand("g", 0.99),
+        Cand("h", 0.60),
     )
 
     @Test

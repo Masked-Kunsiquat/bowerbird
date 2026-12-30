@@ -1,24 +1,5 @@
 package com.closet.features.wardrobe
 
-import com.closet.features.wardrobe.resources.Res
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_add
-import com.closet.core.ui.resources.ic_symbol_straighten
-import com.closet.features.wardrobe.resources.wardrobe_cancel
-import com.closet.features.wardrobe.resources.wardrobe_colors
-import com.closet.features.wardrobe.resources.wardrobe_edit_with_section
-import com.closet.features.wardrobe.resources.wardrobe_materials
-import com.closet.features.wardrobe.resources.wardrobe_none_selected
-import com.closet.features.wardrobe.resources.wardrobe_occasions
-import com.closet.features.wardrobe.resources.wardrobe_patterns
-import com.closet.features.wardrobe.resources.wardrobe_redetect_apply
-import com.closet.features.wardrobe.resources.wardrobe_redetect_colors
-import com.closet.features.wardrobe.resources.wardrobe_redetect_current
-import com.closet.features.wardrobe.resources.wardrobe_redetect_proposed
-import com.closet.features.wardrobe.resources.wardrobe_redetect_share
-import com.closet.features.wardrobe.resources.wardrobe_seasons
-import com.closet.features.wardrobe.resources.wardrobe_size
-import com.closet.core.ui.format.parseHexColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -33,9 +14,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -53,16 +34,35 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.closet.core.data.model.ClothingItemDetail
 import com.closet.core.data.model.ColorEntity
 import com.closet.core.data.model.SizeSystemEntity
+import com.closet.core.ui.format.parseHexColor
+import com.closet.core.ui.resources.Res as CoreRes
+import com.closet.core.ui.resources.ic_symbol_add
+import com.closet.core.ui.resources.ic_symbol_straighten
 import com.closet.core.ui.util.IconMapper
+import com.closet.features.wardrobe.resources.Res
+import com.closet.features.wardrobe.resources.wardrobe_cancel
+import com.closet.features.wardrobe.resources.wardrobe_colors
+import com.closet.features.wardrobe.resources.wardrobe_edit_with_section
+import com.closet.features.wardrobe.resources.wardrobe_materials
+import com.closet.features.wardrobe.resources.wardrobe_none_selected
+import com.closet.features.wardrobe.resources.wardrobe_occasions
+import com.closet.features.wardrobe.resources.wardrobe_patterns
+import com.closet.features.wardrobe.resources.wardrobe_redetect_apply
+import com.closet.features.wardrobe.resources.wardrobe_redetect_colors
+import com.closet.features.wardrobe.resources.wardrobe_redetect_current
+import com.closet.features.wardrobe.resources.wardrobe_redetect_proposed
+import com.closet.features.wardrobe.resources.wardrobe_redetect_share
+import com.closet.features.wardrobe.resources.wardrobe_seasons
+import com.closet.features.wardrobe.resources.wardrobe_size
 import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 // ─── ClothingAttributes ───────────────────────────────────────────────────────
 
@@ -102,7 +102,7 @@ internal fun ClothingAttributes(
         if (item.sizeValue != null) {
             AttributeSection(
                 title = stringResource(Res.string.wardrobe_size),
-                onEditClick = onEditSize
+                onEditClick = onEditSize,
             ) {
                 val systemName = sizeSystems.find { it.id == item.sizeValue?.sizeSystemId }?.name
                 val label = when {
@@ -110,18 +110,18 @@ internal fun ClothingAttributes(
                     systemName != null -> "${item.sizeValue?.value}  ·  $systemName"
                     else -> item.sizeValue?.value ?: ""
                 }
-                
+
                 AttributeChip(
                     label = label,
                     iconRes = CoreRes.drawable.ic_symbol_straighten,
-                    onClick = onEditSize
+                    onClick = onEditSize,
                 )
             }
         }
 
         AttributeSection(
             title = stringResource(Res.string.wardrobe_seasons),
-            onEditClick = onEditSeasons
+            onEditClick = onEditSeasons,
         ) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (item.seasons.isEmpty()) {
@@ -131,7 +131,7 @@ internal fun ClothingAttributes(
                         AttributeChip(
                             label = season.name,
                             iconRes = IconMapper.getIconResource(season.icon),
-                            onClick = onEditSeasons
+                            onClick = onEditSeasons,
                         )
                     }
                 }
@@ -153,7 +153,7 @@ internal fun ClothingAttributes(
                         AttributeChip(
                             label = color.name,
                             color = parseHexColor(color.hex),
-                            onClick = onEditColors
+                            onClick = onEditColors,
                         )
                     }
                 }
@@ -162,7 +162,7 @@ internal fun ClothingAttributes(
 
         AttributeSection(
             title = stringResource(Res.string.wardrobe_materials),
-            onEditClick = onEditMaterials
+            onEditClick = onEditMaterials,
         ) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (item.materials.isEmpty()) {
@@ -177,7 +177,7 @@ internal fun ClothingAttributes(
 
         AttributeSection(
             title = stringResource(Res.string.wardrobe_patterns),
-            onEditClick = onEditPatterns
+            onEditClick = onEditPatterns,
         ) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (item.patterns.isEmpty()) {
@@ -187,7 +187,7 @@ internal fun ClothingAttributes(
                         AttributeChip(
                             label = pattern.name,
                             iconRes = IconMapper.getIconResource(pattern.icon),
-                            onClick = onEditPatterns
+                            onClick = onEditPatterns,
                         )
                     }
                 }
@@ -196,7 +196,7 @@ internal fun ClothingAttributes(
 
         AttributeSection(
             title = stringResource(Res.string.wardrobe_occasions),
-            onEditClick = onEditOccasions
+            onEditClick = onEditOccasions,
         ) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (item.occasions.isEmpty()) {
@@ -206,7 +206,7 @@ internal fun ClothingAttributes(
                         AttributeChip(
                             label = occasion.name,
                             iconRes = IconMapper.getIconResource(occasion.icon),
-                            onClick = onEditOccasions
+                            onClick = onEditOccasions,
                         )
                     }
                 }
@@ -232,18 +232,18 @@ internal fun AttributeSection(
     title: String,
     onEditClick: () -> Unit,
     headerAction: (@Composable () -> Unit)? = null,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 headerAction?.invoke()
@@ -251,7 +251,7 @@ internal fun AttributeSection(
                     Icon(
                         painter = painterResource(CoreRes.drawable.ic_symbol_add),
                         contentDescription = stringResource(Res.string.wardrobe_edit_with_section, title),
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
@@ -279,31 +279,31 @@ internal fun AttributeChip(
     label: String,
     iconRes: DrawableResource? = null,
     color: Color? = null,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant
+        color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (color != null) {
                 Box(
                     modifier = Modifier
                         .size(16.dp)
                         .clip(CircleShape)
-                        .background(color)
+                        .background(color),
                 )
             } else if (iconRes != null) {
                 Icon(
                     painter = painterResource(iconRes),
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
             Text(text = label, style = MaterialTheme.typography.labelLarge)
@@ -321,7 +321,7 @@ private fun AttributeEmptyHint() {
     Text(
         text = stringResource(Res.string.wardrobe_none_selected),
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
@@ -443,7 +443,7 @@ private fun RedetectColorChip(name: String, hex: String?, share: String? = null)
                     .size(16.dp)
                     .clip(CircleShape)
                     .background(parseHexColor(hex) ?: MaterialTheme.colorScheme.outlineVariant)
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
             )
             Text(text = name, style = MaterialTheme.typography.labelLarge)
             if (share != null) {

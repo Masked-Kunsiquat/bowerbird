@@ -12,7 +12,8 @@ import org.koin.test.verify.verify
 
 class UiKoinModuleTest {
     @OptIn(org.koin.core.annotation.KoinExperimentalAPI::class)
-    @Test fun uiModuleVerifies() {
+    @Test
+    fun uiModuleVerifies() {
         module { includes(dataModule, uiModule) }.verify(
             extraTypes = listOf(
                 Context::class,
@@ -20,7 +21,7 @@ class UiKoinModuleTest {
                 WorkerParameters::class,
                 HttpClientEngine::class,
                 HttpClientConfig::class,
-            )
+            ),
         )
     }
 }

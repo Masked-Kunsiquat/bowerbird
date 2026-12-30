@@ -38,7 +38,7 @@ data class BarSegment(
     val count: Int,
     val color: Color,
     /** True only for the synthetic "Other" segment created by [List.withOtherGroup]. */
-    val isSyntheticOther: Boolean = false
+    val isSyntheticOther: Boolean = false,
 )
 
 /** Content shown in a tap tooltip over a [SegmentedBar] segment. */
@@ -50,7 +50,7 @@ sealed interface TooltipContent {
     data class OtherDetail(
         val totalPercent: Int,
         val topItems: List<BarSegment>,
-        val remaining: Int
+        val remaining: Int,
     ) : TooltipContent
 }
 
@@ -64,7 +64,7 @@ sealed interface TooltipContent {
  */
 internal fun List<BarSegment>.withOtherGroup(
     maxVisible: Int = 8,
-    otherColor: Color
+    otherColor: Color,
 ): Pair<List<BarSegment>, List<BarSegment>> {
     require(maxVisible > 0) { "maxVisible must be > 0, was $maxVisible" }
     if (size <= maxVisible) return this to emptyList()
@@ -75,7 +75,7 @@ internal fun List<BarSegment>.withOtherGroup(
         label = "Other",
         count = hidden.sumOf { it.count },
         color = otherColor,
-        isSyntheticOther = true
+        isSyntheticOther = true,
     )
     return visible to hidden
 }
@@ -95,7 +95,7 @@ internal fun resolveTooltip(
     barWidthPx: Int,
     segments: List<BarSegment>,
     hiddenSegments: List<BarSegment>,
-    totalCount: Int
+    totalCount: Int,
 ): TooltipContent? {
     if (barWidthPx == 0 || totalCount == 0) return null
     val fraction = tapX / barWidthPx
@@ -107,12 +107,12 @@ internal fun resolveTooltip(
                 TooltipContent.OtherDetail(
                     totalPercent = seg.count * 100 / totalCount,
                     topItems = hiddenSegments.take(3),
-                    remaining = (hiddenSegments.size - 3).coerceAtLeast(0)
+                    remaining = (hiddenSegments.size - 3).coerceAtLeast(0),
                 )
             } else {
                 TooltipContent.SingleSegment(
                     label = seg.label,
-                    percent = seg.count * 100 / totalCount
+                    percent = seg.count * 100 / totalCount,
                 )
             }
         }
@@ -137,7 +137,7 @@ internal fun SegmentedBar(
     hiddenSegments: List<BarSegment> = emptyList(),
     modifier: Modifier = Modifier,
     barHeight: Dp = 20.dp,
-    cornerRadius: Dp = 4.dp
+    cornerRadius: Dp = 4.dp,
 ) {
     val positiveSegments = segments.filter { it.count > 0 }
     if (positiveSegments.isEmpty()) return
@@ -159,17 +159,17 @@ internal fun SegmentedBar(
                             barWidthPx = barWidthPx,
                             segments = positiveSegments,
                             hiddenSegments = hiddenSegments,
-                            totalCount = totalCount
+                            totalCount = totalCount,
                         )
                     }
-                }
+                },
         ) {
             positiveSegments.forEach { seg ->
                 Box(
                     modifier = Modifier
                         .weight(seg.count.toFloat())
                         .fillMaxHeight()
-                        .background(seg.color)
+                        .background(seg.color),
                 )
             }
         }
@@ -178,7 +178,7 @@ internal fun SegmentedBar(
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .pointerInput(Unit) { detectTapGestures { activeTooltip = null } }
+                    .pointerInput(Unit) { detectTapGestures { activeTooltip = null } },
             )
         }
     }
@@ -195,35 +195,36 @@ private fun SegmentTooltip(tooltip: TooltipContent, onDismiss: () -> Unit) {
             shape = RoundedCornerShape(8.dp),
             tonalElevation = 4.dp,
             shadowElevation = 4.dp,
-            modifier = Modifier.padding(horizontal = 24.dp)
+            modifier = Modifier.padding(horizontal = 24.dp),
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 when (tooltip) {
                     is TooltipContent.SingleSegment -> {
                         Text(
                             text = "${tooltip.label} · ${tooltip.percent}%",
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyMedium,
                         )
                     }
+
                     is TooltipContent.OtherDetail -> {
                         Text(
                             text = "Other · ${tooltip.totalPercent}%",
                             style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
                         )
                         Spacer(Modifier.height(4.dp))
                         tooltip.topItems.forEach { item ->
                             Text(
                                 text = "• ${item.label}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         if (tooltip.remaining > 0) {
                             Text(
                                 text = "+ ${tooltip.remaining} more",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }

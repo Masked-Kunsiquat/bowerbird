@@ -20,7 +20,7 @@ import org.jetbrains.compose.resources.getString
 @Composable
 fun UserMessageSnackbarEffect(
     messages: Flow<UserMessage>,
-    snackbarHostState: SnackbarHostState
+    snackbarHostState: SnackbarHostState,
 ) {
     LaunchedEffect(messages) {
         messages.collect { message ->
@@ -38,7 +38,7 @@ fun UserMessageSnackbarEffect(
 fun StringErrorSnackbarEffect(
     errorMessage: String?,
     snackbarHostState: SnackbarHostState,
-    onErrorConsumed: () -> Unit
+    onErrorConsumed: () -> Unit,
 ) {
     LaunchedEffect(errorMessage) {
         if (errorMessage != null) {

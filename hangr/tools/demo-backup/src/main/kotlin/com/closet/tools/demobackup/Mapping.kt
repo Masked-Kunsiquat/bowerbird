@@ -16,8 +16,12 @@ object Mapping {
     private val articleTypes: Map<String, Target> =
         targets(
             "Tops",
-            "Tshirts" to "T-Shirt", "Shirts" to "Shirt", "Tops" to "Blouse", "Tunics" to "Blouse",
-            "Sweatshirts" to "Sweatshirt", "Sweaters" to "Sweater",
+            "Tshirts" to "T-Shirt",
+            "Shirts" to "Shirt",
+            "Tops" to "Blouse",
+            "Tunics" to "Blouse",
+            "Sweatshirts" to "Sweatshirt",
+            "Sweaters" to "Sweater",
         ) + targets(
             "Bottoms",
             "Jeans" to "Jeans", "Trousers" to "Trousers/Slacks", "Capris" to "Trousers/Slacks",
@@ -25,10 +29,15 @@ object Mapping {
             "Track Pants" to "Joggers/Sweatpants",
         ) + targets(
             "Outerwear",
-            "Jackets" to "Jacket", "Rain Jacket" to "Raincoat", "Blazers" to "Blazer", "Waistcoat" to "Vest",
+            "Jackets" to "Jacket",
+            "Rain Jacket" to "Raincoat",
+            "Blazers" to "Blazer",
+            "Waistcoat" to "Vest",
         ) + targets(
             "Dresses & Jumpsuits",
-            "Dresses" to "Dress", "Jumpsuit" to "Jumpsuit", "Rompers" to "Romper",
+            "Dresses" to "Dress",
+            "Jumpsuit" to "Jumpsuit",
+            "Rompers" to "Romper",
         ) + targets(
             "Footwear",
             "Casual Shoes" to "Sneakers", "Sports Shoes" to "Sneakers",
@@ -43,12 +52,21 @@ object Mapping {
             "Ties" to "Tie", "Cufflinks" to "Cufflinks",
         ) + targets(
             "Bags",
-            "Backpacks" to "Backpack", "Rucksacks" to "Backpack", "Handbags" to "Tote",
-            "Clutches" to "Crossbody", "Messenger Bag" to "Crossbody", "Duffel Bag" to "Duffel",
+            "Backpacks" to "Backpack",
+            "Rucksacks" to "Backpack",
+            "Handbags" to "Tote",
+            "Clutches" to "Crossbody",
+            "Messenger Bag" to "Crossbody",
+            "Duffel Bag" to "Duffel",
         ) + targets(
             "Underwear & Intimates",
-            "Briefs" to "Underwear", "Trunk" to "Underwear", "Boxers" to "Underwear",
-            "Bra" to "Bra/Bralette", "Socks" to "Socks", "Stockings" to "Tights", "Tights" to "Tights",
+            "Briefs" to "Underwear",
+            "Trunk" to "Underwear",
+            "Boxers" to "Underwear",
+            "Bra" to "Bra/Bralette",
+            "Socks" to "Socks",
+            "Stockings" to "Tights",
+            "Tights" to "Tights",
         ) + targets(
             "Swimwear",
             "Swimwear" to "Bikini/Trunks",

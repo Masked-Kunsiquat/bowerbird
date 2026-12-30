@@ -1,15 +1,16 @@
 package com.closet.core.data.repository
 
+import co.touchlab.kermit.Logger
 import com.closet.core.data.dao.CandidateItem
 import com.closet.core.data.dao.ItemColorFamily
 import com.closet.core.data.dao.ItemColorHex
 import com.closet.core.data.dao.ItemCount
-import com.closet.core.data.dao.ItemOccasionName
-import com.closet.core.data.dao.ItemSeasonName
-import com.closet.core.data.dao.ItemPair
 import com.closet.core.data.dao.ItemLastWorn
+import com.closet.core.data.dao.ItemOccasionName
+import com.closet.core.data.dao.ItemPair
 import com.closet.core.data.dao.ItemPatternName
 import com.closet.core.data.dao.ItemRainSuitability
+import com.closet.core.data.dao.ItemSeasonName
 import com.closet.core.data.dao.ItemTempPercentiles
 import com.closet.core.data.dao.ItemWindSuitability
 import com.closet.core.data.dao.RecommendationDao
@@ -21,7 +22,6 @@ import com.closet.core.data.util.DataResult
 import com.closet.core.data.util.toFloatArrayLE
 import com.closet.core.data.worker.EmbeddingWork
 import kotlinx.coroutines.CancellationException
-import co.touchlab.kermit.Logger
 
 /**
  * Repository for the outfit recommendation data layer.
@@ -34,7 +34,7 @@ import co.touchlab.kermit.Logger
  * responsible for resolving weather data and passing it in as plain parameters.
  */
 class RecommendationRepository(
-    private val recommendationDao: RecommendationDao
+    private val recommendationDao: RecommendationDao,
 ) {
 
     /** Returns every Active clothing item; the engine applies the season, occasion and wash filters. */
@@ -62,7 +62,7 @@ class RecommendationRepository(
      * @param itemIds Candidate item IDs from [getCandidates].
      */
     suspend fun getTempPercentiles(
-        itemIds: List<Long>
+        itemIds: List<Long>,
     ): DataResult<List<ItemTempPercentiles>> {
         if (itemIds.isEmpty()) return DataResult.Success(emptyList())
         return runCatching {
@@ -81,7 +81,7 @@ class RecommendationRepository(
                     clothingItemId = itemId,
                     p10TempLow = p10TempLow,
                     p90TempHigh = p90TempHigh,
-                    logCount = count
+                    logCount = count,
                 )
             }
         }.toDataResult("getTempPercentiles")
@@ -94,7 +94,7 @@ class RecommendationRepository(
      * @param itemIds Candidate item IDs from [getCandidates].
      */
     suspend fun getRainSuitability(
-        itemIds: List<Long>
+        itemIds: List<Long>,
     ): DataResult<List<ItemRainSuitability>> {
         if (itemIds.isEmpty()) return DataResult.Success(emptyList())
         return runCatching {
@@ -109,7 +109,7 @@ class RecommendationRepository(
      * @param itemIds Candidate item IDs from [getCandidates].
      */
     suspend fun getWindSuitability(
-        itemIds: List<Long>
+        itemIds: List<Long>,
     ): DataResult<List<ItemWindSuitability>> {
         if (itemIds.isEmpty()) return DataResult.Success(emptyList())
         return runCatching {
@@ -126,7 +126,7 @@ class RecommendationRepository(
      * @param itemIds Candidate item IDs from [getCandidates].
      */
     suspend fun getLastWornDates(
-        itemIds: List<Long>
+        itemIds: List<Long>,
     ): DataResult<List<ItemLastWorn>> {
         if (itemIds.isEmpty()) return DataResult.Success(emptyList())
         return runCatching {
@@ -144,7 +144,7 @@ class RecommendationRepository(
      * @param itemIds Candidate item IDs from [getCandidates].
      */
     suspend fun getItemColorFamilies(
-        itemIds: List<Long>
+        itemIds: List<Long>,
     ): DataResult<List<ItemColorFamily>> {
         if (itemIds.isEmpty()) return DataResult.Success(emptyList())
         return runCatching {
@@ -163,7 +163,7 @@ class RecommendationRepository(
      * @param itemIds Candidate item IDs from [getCandidates].
      */
     suspend fun getItemPatternNames(
-        itemIds: List<Long>
+        itemIds: List<Long>,
     ): DataResult<List<ItemPatternName>> {
         if (itemIds.isEmpty()) return DataResult.Success(emptyList())
         return runCatching {
@@ -203,7 +203,7 @@ class RecommendationRepository(
     // Compatibility signals (engine v2): co-wear, saved outfits, occasions, hex.
 
     suspend fun getCoWearPairs(
-        itemIds: List<Long>
+        itemIds: List<Long>,
     ): DataResult<List<ItemPair>> {
         if (itemIds.isEmpty()) return DataResult.Success(emptyList())
         return runCatching {
@@ -212,7 +212,7 @@ class RecommendationRepository(
     }
 
     suspend fun getItemLogCounts(
-        itemIds: List<Long>
+        itemIds: List<Long>,
     ): DataResult<List<ItemCount>> {
         if (itemIds.isEmpty()) return DataResult.Success(emptyList())
         return runCatching {
@@ -224,7 +224,7 @@ class RecommendationRepository(
         runCatching { recommendationDao.getTotalLogCount() }.toDataResult("getTotalLogCount")
 
     suspend fun getSavedOutfitPairs(
-        itemIds: List<Long>
+        itemIds: List<Long>,
     ): DataResult<List<ItemPair>> {
         if (itemIds.isEmpty()) return DataResult.Success(emptyList())
         return runCatching {
@@ -233,7 +233,7 @@ class RecommendationRepository(
     }
 
     suspend fun getSavedItemCounts(
-        itemIds: List<Long>
+        itemIds: List<Long>,
     ): DataResult<List<ItemCount>> {
         if (itemIds.isEmpty()) return DataResult.Success(emptyList())
         return runCatching {
@@ -245,7 +245,7 @@ class RecommendationRepository(
         runCatching { recommendationDao.getSavedOutfitCount() }.toDataResult("getSavedOutfitCount")
 
     suspend fun getItemOccasionNames(
-        itemIds: List<Long>
+        itemIds: List<Long>,
     ): DataResult<List<ItemOccasionName>> {
         if (itemIds.isEmpty()) return DataResult.Success(emptyList())
         return runCatching {
@@ -254,7 +254,7 @@ class RecommendationRepository(
     }
 
     suspend fun getItemSeasonNames(
-        itemIds: List<Long>
+        itemIds: List<Long>,
     ): DataResult<List<ItemSeasonName>> {
         if (itemIds.isEmpty()) return DataResult.Success(emptyList())
         return runCatching {
@@ -267,7 +267,7 @@ class RecommendationRepository(
         runCatching { recommendationDao.getOccasionName(id) }.toDataResult("getOccasionName")
 
     suspend fun getItemColorHexes(
-        itemIds: List<Long>
+        itemIds: List<Long>,
     ): DataResult<List<ItemColorHex>> {
         if (itemIds.isEmpty()) return DataResult.Success(emptyList())
         return runCatching {
@@ -329,6 +329,6 @@ class RecommendationRepository(
                 if (e is CancellationException) throw e
                 Logger.withTag("RecommendationRepository").e(e) { "RecommendationRepository.$operationName failed" }
                 DataResult.Error(AppError.DatabaseError.QueryError(e))
-            }
+            },
         )
 }

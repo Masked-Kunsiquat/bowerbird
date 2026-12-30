@@ -3,10 +3,10 @@ package com.closet.features.recommendations.engine.learning
 import com.closet.features.recommendations.engine.EngineItem
 import com.closet.features.recommendations.engine.ItemNeighbor
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
-import kotlinx.datetime.LocalDate
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
+import kotlinx.datetime.LocalDate
 
 /** Which stage of the two-stage gate (#142, D3c) the result's weights come from. */
 enum class TasteTrainingStage {
@@ -173,7 +173,9 @@ internal object TasteWeightTrainer {
         val (winner, mask, stage) = when {
             passesImprovementGate(full.meanDelta, full.standardError) ->
                 Triple(full, null, TasteTrainingStage.FULL)
+
             habitAccepted -> Triple(habit, HABIT_ONLY, TasteTrainingStage.HABIT)
+
             else -> return fallback.copy(
                 meanLogLikDelta = full.meanDelta,
                 meanLogLikDeltaStandardError = full.standardError,

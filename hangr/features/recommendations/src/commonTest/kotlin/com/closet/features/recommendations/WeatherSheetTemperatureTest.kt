@@ -1,15 +1,15 @@
 package com.closet.features.recommendations
 
-import com.closet.features.recommendations.ui.isTempSoFar
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 import com.closet.core.data.model.TemperatureUnit.Celsius
 import com.closet.core.data.model.TemperatureUnit.Fahrenheit
 import com.closet.features.recommendations.ui.enteredTemp
+import com.closet.features.recommendations.ui.isTempSoFar
 import com.closet.features.recommendations.ui.shownTemp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class WeatherSheetTemperatureTest {
     @Test

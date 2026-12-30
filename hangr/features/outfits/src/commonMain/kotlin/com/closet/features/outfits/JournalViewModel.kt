@@ -3,30 +3,24 @@ package com.closet.features.outfits
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import co.touchlab.kermit.Logger
 import com.closet.core.data.dao.CalendarDay
 import com.closet.core.data.dao.OutfitLogWithMeta
 import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.OutfitWithItems
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherCondition
-import co.touchlab.kermit.Logger
 import com.closet.core.data.repository.ImagePathResolver
-import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.repository.LogRepository
 import com.closet.core.data.repository.OutfitRepository
 import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.repository.WeatherRepository
+import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.util.AppError
 import com.closet.core.data.util.DataResult
 import com.closet.core.ui.util.UserMessage
 import com.closet.core.ui.util.asUserMessage
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.YearMonth
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
-import kotlinx.datetime.yearMonth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
@@ -44,6 +38,12 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.yearMonth
 
 private val logger = Logger.withTag("JournalViewModel")
 
@@ -105,13 +105,16 @@ class JournalViewModel(
     // Emits emptyList() immediately so combine() is not blocked while the fetch is in-flight.
     private val forecastDays: Flow<List<DailyForecast>> =
         weatherPrefsRepo.getWeatherEnabled().flatMapLatest { enabled ->
-            if (!enabled) flowOf(emptyList())
-            else flow {
-                emit(emptyList())
-                when (val result = weatherRepository.getForecast()) {
-                    is DataResult.Success -> emit(result.data)
-                    is DataResult.Error -> logger.w(result.throwable) { "forecast unavailable" }
-                    DataResult.Loading -> Unit
+            if (!enabled) {
+                flowOf(emptyList())
+            } else {
+                flow {
+                    emit(emptyList())
+                    when (val result = weatherRepository.getForecast()) {
+                        is DataResult.Success -> emit(result.data)
+                        is DataResult.Error -> logger.w(result.throwable) { "forecast unavailable" }
+                        DataResult.Loading -> Unit
+                    }
                 }
             }
         }
@@ -121,8 +124,9 @@ class JournalViewModel(
     private val _actionError = MutableSharedFlow<UserMessage>(
         replay = 0,
         extraBufferCapacity = 1,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
+
     /** One-shot error events emitted when a quick action (toggleOotd, deleteLog) fails. */
     val actionError: SharedFlow<UserMessage> = _actionError.asSharedFlow()
 
@@ -133,8 +137,11 @@ class JournalViewModel(
     // Switches to the selected date's log list; emits empty list when nothing is selected.
     private val logsForSelectedDate = _selectedDate
         .flatMapLatest { date ->
-            if (date != null) logRepository.getLogsByDate(date)
-            else flowOf(emptyList())
+            if (date != null) {
+                logRepository.getLogsByDate(date)
+            } else {
+                flowOf(emptyList())
+            }
         }
 
     val uiState: StateFlow<JournalUiState> = combine(
@@ -229,8 +236,11 @@ class JournalViewModel(
         viewModelScope.launch {
             try {
                 val date = _selectedDate.value ?: return@launch
-                if (currentIsOotd) logRepository.clearOotd(date)
-                else logRepository.setOotd(logId, date)
+                if (currentIsOotd) {
+                    logRepository.clearOotd(date)
+                } else {
+                    logRepository.setOotd(logId, date)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -307,30 +317,38 @@ class JournalViewModel(
             val parsedDate = parseIsoDateOrNull(date) ?: return@launch
             if (parsedDate > clock.today()) return@launch
             val forecast = uiState.value.forecastDays.find { it.date == parsedDate }
-            when (val result = logRepository.wearOutfitOnDate(
-                outfitId = outfitId,
-                date = date,
-                temperatureLow = forecast?.tempLow,
-                temperatureHigh = forecast?.tempHigh,
-                weatherCondition = forecast?.condition,
-                precipitationMm = forecast?.precipitationMm,
-                windSpeedKmh = forecast?.windSpeedKmh,
-            )) {
+            when (
+                val result = logRepository.wearOutfitOnDate(
+                    outfitId = outfitId,
+                    date = date,
+                    temperatureLow = forecast?.tempLow,
+                    temperatureHigh = forecast?.tempHigh,
+                    weatherCondition = forecast?.condition,
+                    precipitationMm = forecast?.precipitationMm,
+                    windSpeedKmh = forecast?.windSpeedKmh,
+                )
+            ) {
                 is DataResult.Success -> {
                     shortcutUsageReporter.reportUsed("log_fit")
                     _showOutfitPicker.value = false
                 }
+
                 is DataResult.Error -> {
                     logger.e(result.throwable) { "logOutfitOnDate: failed to log outfit $outfitId on $date" }
                     handleActionError(result.throwable)
                 }
+
                 DataResult.Loading -> Unit
             }
         }
     }
 
-    fun openForecastSheet() { _showForecastSheet.value = true }
-    fun closeForecastSheet() { _showForecastSheet.value = false }
+    fun openForecastSheet() {
+        _showForecastSheet.value = true
+    }
+    fun closeForecastSheet() {
+        _showForecastSheet.value = false
+    }
 
     /** Resolves a relative image path to an absolute path for Coil. */
     fun resolveImagePath(path: String?): String? = path?.let { imagePathResolver.absolutePath(it) }

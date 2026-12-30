@@ -1,17 +1,17 @@
 package com.closet.core.data.repository
 
+import androidx.sqlite.SQLiteException
+import co.touchlab.kermit.Logger
 import com.closet.core.data.dao.BrandDao
 import com.closet.core.data.model.BrandEntity
 import com.closet.core.data.util.AppError
 import com.closet.core.data.util.DataResult
 import com.closet.core.data.util.isConstraintViolation
-import androidx.sqlite.SQLiteException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
-import co.touchlab.kermit.Logger
 
 /**
  * Repository for brand CRUD operations.
@@ -20,7 +20,7 @@ import co.touchlab.kermit.Logger
  * so callers never need to handle raw exceptions.
  */
 class BrandRepository(
-    private val brandDao: BrandDao
+    private val brandDao: BrandDao,
 ) {
 
     /** Returns all brands ordered alphabetically as a live [DataResult] [Flow]. */
@@ -63,8 +63,11 @@ class BrandRepository(
      */
     suspend fun updateBrand(id: Long, name: String): DataResult<Unit> = try {
         val updated = brandDao.updateBrand(BrandEntity(id = id, name = name, normalizedName = name.lowercase()))
-        if (updated > 0) DataResult.Success(Unit)
-        else DataResult.Error(AppError.DatabaseError.NotFound())
+        if (updated > 0) {
+            DataResult.Success(Unit)
+        } else {
+            DataResult.Error(AppError.DatabaseError.NotFound())
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: SQLiteException) {

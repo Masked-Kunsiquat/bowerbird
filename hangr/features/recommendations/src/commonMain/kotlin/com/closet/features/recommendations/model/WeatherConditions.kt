@@ -19,7 +19,7 @@ data class WeatherConditions(
     val tempLowC: Double?,
     val tempHighC: Double?,
     val isRaining: Boolean,
-    val isWindy: Boolean
+    val isWindy: Boolean,
 )
 
 private val WET = setOf(WeatherCondition.Rainy, WeatherCondition.Drizzle, WeatherCondition.Thunderstorm, WeatherCondition.Sleet)

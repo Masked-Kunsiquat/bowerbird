@@ -2,10 +2,10 @@ package com.closet.features.recommendations.engine.replay
 
 import com.closet.features.recommendations.engine.EngineItem
 import com.closet.features.recommendations.engine.item
+import kotlin.random.Random
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
-import kotlin.random.Random
 
 /** One worn outfit: the date and the ids worn (core ids are the Top + Bottom ids). */
 internal data class WearLog(val date: LocalDate, val itemIds: List<Long>, val coreIds: Set<Long>)
@@ -27,7 +27,7 @@ internal class PlantedTasteFixture(
 ) {
     companion object {
         private val COLORS = listOf(
-            "Black", "White", "Navy", "Gray", "Beige", "Red", "Green", "Blue", "Brown", "Pink"
+            "Black", "White", "Navy", "Gray", "Beige", "Red", "Green", "Blue", "Brown", "Pink",
         )
         private const val TOPS = 20
         private const val BOTTOMS = 15
@@ -47,8 +47,11 @@ internal class PlantedTasteFixture(
                     setOf(COLORS[rnd.nextInt(COLORS.size)])
                 }
                 item(
-                    id = nextId++, role = role, warmthLayer = warmth,
-                    colorFamilies = colors, isPatternSolid = rnd.nextInt(4) != 0
+                    id = nextId++,
+                    role = role,
+                    warmthLayer = warmth,
+                    colorFamilies = colors,
+                    isPatternSolid = rnd.nextInt(4) != 0,
                 )
             }
             val tops = make("Top", TOPS, "Base")

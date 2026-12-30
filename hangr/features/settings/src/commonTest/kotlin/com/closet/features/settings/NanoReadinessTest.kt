@@ -1,10 +1,10 @@
 package com.closet.features.settings
 
 import com.closet.core.data.ai.NanoAvailability
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import shared.nano.NanoInitResult
 import shared.nano.NanoSetupProblem
-import kotlin.test.assertEquals
-import kotlin.test.Test
 
 class NanoReadinessTest {
     @Test fun `each init result maps to its availability`() {

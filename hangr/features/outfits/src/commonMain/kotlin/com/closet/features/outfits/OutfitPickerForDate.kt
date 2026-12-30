@@ -1,14 +1,5 @@
 package com.closet.features.outfits
 
-import com.closet.core.ui.resources.ic_symbol_arrow_back
-import org.jetbrains.compose.resources.painterResource
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.features.outfits.resources.Res
-import com.closet.features.outfits.resources.journal_picker_back
-import com.closet.features.outfits.resources.journal_picker_empty
-import com.closet.features.outfits.resources.journal_picker_title
-import com.closet.features.outfits.resources.outfits_gallery_item_count
-import com.closet.features.outfits.resources.outfits_gallery_untitled
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,11 +22,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.closet.core.data.model.OutfitWithItems
 import com.closet.core.ui.format.formatMonthDay
+import com.closet.core.ui.resources.Res as CoreRes
+import com.closet.core.ui.resources.ic_symbol_arrow_back
+import com.closet.features.outfits.resources.Res
+import com.closet.features.outfits.resources.journal_picker_back
+import com.closet.features.outfits.resources.journal_picker_empty
+import com.closet.features.outfits.resources.journal_picker_title
+import com.closet.features.outfits.resources.outfits_gallery_item_count
+import com.closet.features.outfits.resources.outfits_gallery_untitled
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Bottom sheet that lets the user pick a saved outfit to log on [date].

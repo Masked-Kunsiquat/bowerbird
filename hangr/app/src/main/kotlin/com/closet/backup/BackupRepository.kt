@@ -3,20 +3,20 @@ package com.closet.backup
 import android.content.Context
 import android.net.Uri
 import com.closet.BuildConfig
+import com.closet.core.data.ClothingDatabase
 import com.closet.core.data.repository.WEATHER_PREFS_NAME
 import com.closet.core.data.repository.WeatherPreferencesRepository
-import com.closet.core.data.ClothingDatabase
 import com.closet.core.data.time.AppClock
+import java.io.File
+import java.io.FileOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import timber.log.Timber
-import java.io.File
-import java.io.FileOutputStream
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 
 /**
  * Handles the backup export operation.

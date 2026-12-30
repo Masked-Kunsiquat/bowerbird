@@ -2,6 +2,7 @@ package com.closet.core.data.repository
 
 import androidx.room.immediateTransaction
 import androidx.room.useWriterConnection
+import co.touchlab.kermit.Logger
 import com.closet.core.data.ClothingDatabase
 import com.closet.core.data.dao.OutfitDao
 import com.closet.core.data.model.ClothingItemEntity
@@ -16,7 +17,6 @@ import com.closet.core.data.util.DataResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import co.touchlab.kermit.Logger
 
 /**
  * Domain model for an Outfit with its constituent items and layout metadata.
@@ -25,7 +25,7 @@ data class Outfit(
     val id: Long,
     val name: String?,
     val notes: String?,
-    val items: List<OutfitItem>
+    val items: List<OutfitItem>,
 )
 
 /**
@@ -36,7 +36,7 @@ data class OutfitItem(
     val posX: Float?,
     val posY: Float?,
     val scale: Float?,
-    val zIndex: Int?
+    val zIndex: Int?,
 )
 
 /**
@@ -76,14 +76,16 @@ class OutfitRepository(
      * @return The unique ID of the newly created outfit wrapped in [DataResult].
      */
     suspend fun createOutfit(name: String?, notes: String?, itemIds: List<Long>): DataResult<Long> = try {
-        val outfitId = database.useWriterConnection { connection -> connection.immediateTransaction {
-            val id = outfitDao.insertOutfit(OutfitEntity(name = name, notes = notes))
-            val outfitItems = itemIds.mapIndexed { index, itemId ->
-                OutfitItemEntity(outfitId = id, clothingItemId = itemId, zIndex = index)
+        val outfitId = database.useWriterConnection { connection ->
+            connection.immediateTransaction {
+                val id = outfitDao.insertOutfit(OutfitEntity(name = name, notes = notes))
+                val outfitItems = itemIds.mapIndexed { index, itemId ->
+                    OutfitItemEntity(outfitId = id, clothingItemId = itemId, zIndex = index)
+                }
+                outfitDao.insertOutfitItems(outfitItems)
+                id
             }
-            outfitDao.insertOutfitItems(outfitItems)
-            id
-        } }
+        }
         DataResult.Success(outfitId)
     } catch (e: Exception) {
         if (e is CancellationException) throw e
@@ -103,33 +105,35 @@ class OutfitRepository(
         outfitId: Long,
         name: String?,
         notes: String?,
-        items: List<OutfitItem>
+        items: List<OutfitItem>,
     ): DataResult<Unit> = try {
-        database.useWriterConnection { connection -> connection.immediateTransaction {
-            val updatedRows = outfitDao.updateOutfitFields(
-                id = outfitId,
-                name = name,
-                notes = notes,
-                updatedAt = clock.now()
-            )
-            
-            if (updatedRows == 0) {
-                throw AppError.DatabaseError.NotFound()
-            }
-
-            outfitDao.deleteItemsForOutfit(outfitId)
-            val outfitItems = items.map { 
-                OutfitItemEntity(
-                    outfitId = outfitId,
-                    clothingItemId = it.clothingItem.id,
-                    posX = it.posX,
-                    posY = it.posY,
-                    scale = it.scale,
-                    zIndex = it.zIndex
+        database.useWriterConnection { connection ->
+            connection.immediateTransaction {
+                val updatedRows = outfitDao.updateOutfitFields(
+                    id = outfitId,
+                    name = name,
+                    notes = notes,
+                    updatedAt = clock.now(),
                 )
+
+                if (updatedRows == 0) {
+                    throw AppError.DatabaseError.NotFound()
+                }
+
+                outfitDao.deleteItemsForOutfit(outfitId)
+                val outfitItems = items.map {
+                    OutfitItemEntity(
+                        outfitId = outfitId,
+                        clothingItemId = it.clothingItem.id,
+                        posX = it.posX,
+                        posY = it.posY,
+                        scale = it.scale,
+                        zIndex = it.zIndex,
+                    )
+                }
+                outfitDao.insertOutfitItems(outfitItems)
             }
-            outfitDao.insertOutfitItems(outfitItems)
-        } }
+        }
         DataResult.Success(Unit)
     } catch (e: AppError) {
         // AppError extends Throwable, not Exception, so it needs its own catch clause.
@@ -159,7 +163,7 @@ class OutfitRepository(
      * @param itemId The ID of the clothing item.
      * @return A [Flow] emitting a list of [OutfitWithMeta].
      */
-    fun getOutfitsForItem(itemId: Long): Flow<List<OutfitWithMeta>> = 
+    fun getOutfitsForItem(itemId: Long): Flow<List<OutfitWithMeta>> =
         outfitDao.getOutfitsForItem(itemId)
 }
 
@@ -174,8 +178,8 @@ private fun OutfitWithItems.toDomain(): Outfit {
                 posX = it.outfitItem.posX,
                 posY = it.outfitItem.posY,
                 scale = it.outfitItem.scale,
-                zIndex = it.outfitItem.zIndex
+                zIndex = it.outfitItem.zIndex,
             )
-        }
+        },
     )
 }

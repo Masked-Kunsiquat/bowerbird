@@ -53,7 +53,7 @@ data class CandidateItem(
 data class ItemTempLog(
     @ColumnInfo(name = "clothing_item_id") val clothingItemId: Long,
     @ColumnInfo(name = "temperature_low") val temperatureLow: Double,
-    @ColumnInfo(name = "temperature_high") val temperatureHigh: Double
+    @ColumnInfo(name = "temperature_high") val temperatureHigh: Double,
 )
 
 /**
@@ -69,7 +69,7 @@ data class ItemTempPercentiles(
     val clothingItemId: Long,
     val p10TempLow: Double,
     val p90TempHigh: Double,
-    val logCount: Int
+    val logCount: Int,
 )
 
 /**
@@ -84,7 +84,7 @@ data class ItemTempPercentiles(
 data class ItemRainSuitability(
     @ColumnInfo(name = "clothing_item_id") val clothingItemId: Long,
     @ColumnInfo(name = "rain_pct") val rainPct: Double,
-    @ColumnInfo(name = "rain_log_count") val rainLogCount: Int
+    @ColumnInfo(name = "rain_log_count") val rainLogCount: Int,
 )
 
 /**
@@ -99,7 +99,7 @@ data class ItemRainSuitability(
 data class ItemWindSuitability(
     @ColumnInfo(name = "clothing_item_id") val clothingItemId: Long,
     @ColumnInfo(name = "wind_pct") val windPct: Double,
-    @ColumnInfo(name = "wind_log_count") val windLogCount: Int
+    @ColumnInfo(name = "wind_log_count") val windLogCount: Int,
 )
 
 /**
@@ -112,7 +112,7 @@ data class ItemWindSuitability(
  */
 data class ItemLastWorn(
     @ColumnInfo(name = "clothing_item_id") val clothingItemId: Long,
-    @ColumnInfo(name = "last_worn_date") val lastWornDate: String?
+    @ColumnInfo(name = "last_worn_date") val lastWornDate: String?,
 )
 
 /**
@@ -126,7 +126,7 @@ data class ItemLastWorn(
  */
 data class ItemColorFamily(
     @ColumnInfo(name = "clothing_item_id") val clothingItemId: Long,
-    @ColumnInfo(name = "color_family") val colorFamily: String
+    @ColumnInfo(name = "color_family") val colorFamily: String,
 )
 
 /**
@@ -141,7 +141,7 @@ data class ItemColorFamily(
  */
 data class ItemPatternName(
     @ColumnInfo(name = "clothing_item_id") val clothingItemId: Long,
-    @ColumnInfo(name = "pattern_name") val patternName: String
+    @ColumnInfo(name = "pattern_name") val patternName: String,
 )
 
 /**
@@ -178,18 +178,17 @@ data class ItemMaterialHint(
 // DAO
 // ---------------------------------------------------------------------------
 
-
 /** An unordered item pair ([aId] < [bId]) with the number of distinct logs or saved outfits containing both. */
 data class ItemPair(
     @ColumnInfo(name = "a_id") val aId: Long,
     @ColumnInfo(name = "b_id") val bId: Long,
-    @ColumnInfo(name = "pair_count") val count: Int
+    @ColumnInfo(name = "pair_count") val count: Int,
 )
 
 /** Number of distinct logs or saved outfits an item appears in. */
 data class ItemCount(
     @ColumnInfo(name = "clothing_item_id") val clothingItemId: Long,
-    @ColumnInfo(name = "item_count") val count: Int
+    @ColumnInfo(name = "item_count") val count: Int,
 )
 
 /** One occasion tagged on an item, by name and id. */
@@ -280,7 +279,6 @@ data class TrainingWearLogItemRow(
     @ColumnInfo(name = "clothing_item_id") val clothingItemId: Long,
 )
 
-
 /**
  * DAO for the outfit recommendation pipeline.
  *
@@ -297,7 +295,8 @@ interface RecommendationDao {
      * Returns every Active clothing item, with no season, occasion or wash filter. The engine
      * filters on wash status, occasion and season itself.
      */
-    @Query("""
+    @Query(
+        """
         SELECT
             ci.id,
             ci.name,
@@ -312,7 +311,8 @@ interface RecommendationDao {
         FROM clothing_items ci
         LEFT JOIN categories cat ON ci.category_id = cat.id
         WHERE ci.status = 'Active'
-    """)
+    """,
+    )
     suspend fun getCandidates(): List<CandidateItem>
 
     /**
@@ -330,7 +330,8 @@ interface RecommendationDao {
      * The engine enforces the sparse-data guard (< 5 logs → skip signal) using
      * the count of rows returned for each item.
      */
-    @Query("""
+    @Query(
+        """
         SELECT
             oli.clothing_item_id,
             ol.temperature_low,
@@ -341,7 +342,8 @@ interface RecommendationDao {
           AND ol.temperature_low  IS NOT NULL
           AND ol.temperature_high IS NOT NULL
         ORDER BY oli.clothing_item_id ASC, ol.temperature_low ASC
-    """)
+    """,
+    )
     suspend fun getTempLogs(itemIds: List<Long>): List<ItemTempLog>
 
     /**
@@ -351,7 +353,8 @@ interface RecommendationDao {
      * Items with no logs at all are not returned — the engine treats missing rows
      * as "no data" and skips the rain signal for those items.
      */
-    @Query("""
+    @Query(
+        """
         SELECT
             oli.clothing_item_id,
             CAST(SUM(CASE WHEN ol.precipitation_mm > 1.0 THEN 1 ELSE 0 END) AS REAL)
@@ -361,7 +364,8 @@ interface RecommendationDao {
         JOIN outfit_logs ol ON oli.outfit_log_id = ol.id
         WHERE oli.clothing_item_id IN (:itemIds)
         GROUP BY oli.clothing_item_id
-    """)
+    """,
+    )
     suspend fun getRainSuitability(itemIds: List<Long>): List<ItemRainSuitability>
 
     /**
@@ -371,7 +375,8 @@ interface RecommendationDao {
      * Items with no logs at all are not returned — the engine treats missing rows
      * as "no data" and skips the wind signal for those items.
      */
-    @Query("""
+    @Query(
+        """
         SELECT
             oli.clothing_item_id,
             CAST(SUM(CASE WHEN ol.wind_speed_kmh > 30 THEN 1 ELSE 0 END) AS REAL)
@@ -381,7 +386,8 @@ interface RecommendationDao {
         JOIN outfit_logs ol ON oli.outfit_log_id = ol.id
         WHERE oli.clothing_item_id IN (:itemIds)
         GROUP BY oli.clothing_item_id
-    """)
+    """,
+    )
     suspend fun getWindSuitability(itemIds: List<Long>): List<ItemWindSuitability>
 
     /**
@@ -393,7 +399,8 @@ interface RecommendationDao {
      * Used by the ViewModel to build the [com.closet.features.recommendations.engine.EngineItem]
      * colorFamilies set before invoking the engine.
      */
-    @Query("""
+    @Query(
+        """
         SELECT DISTINCT
             cic.clothing_item_id,
             co.color_family
@@ -401,7 +408,8 @@ interface RecommendationDao {
         JOIN colors co ON cic.color_id = co.id
         WHERE cic.clothing_item_id IN (:itemIds)
         ORDER BY cic.clothing_item_id ASC
-    """)
+    """,
+    )
     suspend fun getItemColorFamilies(itemIds: List<Long>): List<ItemColorFamily>
 
     /**
@@ -413,7 +421,8 @@ interface RecommendationDao {
      * Used to derive [com.closet.features.recommendations.engine.EngineItem.isPatternSolid]:
      * an item is solid when it has no patterns, or every pattern name equals "Solid".
      */
-    @Query("""
+    @Query(
+        """
         SELECT
             cip.clothing_item_id,
             p.name AS pattern_name
@@ -421,7 +430,8 @@ interface RecommendationDao {
         JOIN patterns p ON cip.pattern_id = p.id
         WHERE cip.clothing_item_id IN (:itemIds)
         ORDER BY cip.clothing_item_id ASC
-    """)
+    """,
+    )
     suspend fun getItemPatternNames(itemIds: List<Long>): List<ItemPatternName>
 
     /**
@@ -433,7 +443,8 @@ interface RecommendationDao {
      *
      * outfit_log_items links item → outfit_log; date lives on outfit_logs.
      */
-    @Query("""
+    @Query(
+        """
         SELECT
             oli.clothing_item_id,
             MAX(ol.date) AS last_worn_date
@@ -441,7 +452,8 @@ interface RecommendationDao {
         JOIN outfit_logs ol ON oli.outfit_log_id = ol.id
         WHERE oli.clothing_item_id IN (:itemIds)
         GROUP BY oli.clothing_item_id
-    """)
+    """,
+    )
     suspend fun getLastWornDates(itemIds: List<Long>): List<ItemLastWorn>
 
     /**
@@ -452,13 +464,15 @@ interface RecommendationDao {
      *
      * Used exclusively for AI prompt enrichment — not consumed by the scoring engine.
      */
-    @Query("""
+    @Query(
+        """
         SELECT ci.id AS clothing_item_id, sc.name AS subcategory_name
         FROM clothing_items ci
         JOIN subcategories sc ON ci.subcategory_id = sc.id
         WHERE ci.id IN (:itemIds)
         ORDER BY ci.id ASC
-    """)
+    """,
+    )
     suspend fun getItemSubcategoryHints(itemIds: List<Long>): List<ItemSubcategoryHint>
 
     /**
@@ -469,17 +483,20 @@ interface RecommendationDao {
      *
      * Used exclusively for AI prompt enrichment — not consumed by the scoring engine.
      */
-    @Query("""
+    @Query(
+        """
         SELECT cim.clothing_item_id, m.name AS material_name
         FROM clothing_item_materials cim
         JOIN materials m ON cim.material_id = m.id
         WHERE cim.clothing_item_id IN (:itemIds)
         ORDER BY cim.clothing_item_id ASC
-    """)
+    """,
+    )
     suspend fun getItemMaterialHints(itemIds: List<Long>): List<ItemMaterialHint>
 
     /** Pairs of [itemIds] worn together; each log counts once per pair; a < b. */
-    @Query("""
+    @Query(
+        """
         SELECT a.clothing_item_id AS a_id, b.clothing_item_id AS b_id,
                COUNT(DISTINCT a.outfit_log_id) AS pair_count
         FROM outfit_log_items a
@@ -487,23 +504,27 @@ interface RecommendationDao {
           ON a.outfit_log_id = b.outfit_log_id AND a.clothing_item_id < b.clothing_item_id
         WHERE a.clothing_item_id IN (:itemIds) AND b.clothing_item_id IN (:itemIds)
         GROUP BY a.clothing_item_id, b.clothing_item_id
-    """)
+    """,
+    )
     suspend fun getCoWearPairs(itemIds: List<Long>): List<ItemPair>
 
     /** Distinct logs each of [itemIds] appears in. */
-    @Query("""
+    @Query(
+        """
         SELECT clothing_item_id, COUNT(DISTINCT outfit_log_id) AS item_count
         FROM outfit_log_items
         WHERE clothing_item_id IN (:itemIds)
         GROUP BY clothing_item_id
-    """)
+    """,
+    )
     suspend fun getItemLogCounts(itemIds: List<Long>): List<ItemCount>
 
     @Query("SELECT COUNT(*) FROM outfit_logs")
     suspend fun getTotalLogCount(): Int
 
     /** Pairs of [itemIds] saved together in an outfit; each outfit counts once per pair; a < b. */
-    @Query("""
+    @Query(
+        """
         SELECT a.clothing_item_id AS a_id, b.clothing_item_id AS b_id,
                COUNT(DISTINCT a.outfit_id) AS pair_count
         FROM outfit_items a
@@ -511,39 +532,46 @@ interface RecommendationDao {
           ON a.outfit_id = b.outfit_id AND a.clothing_item_id < b.clothing_item_id
         WHERE a.clothing_item_id IN (:itemIds) AND b.clothing_item_id IN (:itemIds)
         GROUP BY a.clothing_item_id, b.clothing_item_id
-    """)
+    """,
+    )
     suspend fun getSavedOutfitPairs(itemIds: List<Long>): List<ItemPair>
 
     /** Saved outfits each of [itemIds] belongs to. */
-    @Query("""
+    @Query(
+        """
         SELECT clothing_item_id, COUNT(DISTINCT outfit_id) AS item_count
         FROM outfit_items
         WHERE clothing_item_id IN (:itemIds)
         GROUP BY clothing_item_id
-    """)
+    """,
+    )
     suspend fun getSavedItemCounts(itemIds: List<Long>): List<ItemCount>
 
     @Query("SELECT COUNT(*) FROM outfits")
     suspend fun getSavedOutfitCount(): Int
 
     /** Occasions (name and id) tagged on [itemIds]; names derive formality, ids drive the occasion filter. */
-    @Query("""
+    @Query(
+        """
         SELECT cio.clothing_item_id, o.name AS occasion_name, o.id AS occasion_id
         FROM clothing_item_occasions cio
         JOIN occasions o ON cio.occasion_id = o.id
         WHERE cio.clothing_item_id IN (:itemIds)
         ORDER BY cio.clothing_item_id ASC
-    """)
+    """,
+    )
     suspend fun getItemOccasionNames(itemIds: List<Long>): List<ItemOccasionName>
 
     /** Season names tagged on [itemIds]. */
-    @Query("""
+    @Query(
+        """
         SELECT cis.clothing_item_id, s.name AS season_name
         FROM clothing_item_seasons cis
         JOIN seasons s ON cis.season_id = s.id
         WHERE cis.clothing_item_id IN (:itemIds)
         ORDER BY cis.clothing_item_id ASC
-    """)
+    """,
+    )
     suspend fun getItemSeasonNames(itemIds: List<Long>): List<ItemSeasonName>
 
     /** The name of occasion [id], or null when there is no such occasion. */
@@ -551,26 +579,31 @@ interface RecommendationDao {
     suspend fun getOccasionName(id: Long): String?
 
     /** Non-null color hexes tagged on [itemIds] with family, measured hex, share and neutrality, in a stable order. */
-    @Query("""
+    @Query(
+        """
         SELECT cic.clothing_item_id, co.hex AS hex, cic.hex AS measured_hex, cic.share AS share,
                co.color_family AS color_family, co.wears_as_neutral AS wears_as_neutral
         FROM clothing_item_colors cic
         JOIN colors co ON cic.color_id = co.id
         WHERE cic.clothing_item_id IN (:itemIds) AND co.hex IS NOT NULL
         ORDER BY cic.clothing_item_id ASC, cic.color_id ASC
-    """)
+    """,
+    )
     suspend fun getItemColorHexes(itemIds: List<Long>): List<ItemColorHex>
 
     /** Embeddings for [itemIds] produced by [modelVersion]. */
-    @Query("""
+    @Query(
+        """
         SELECT item_id, embedding_blob
         FROM item_embeddings
         WHERE item_id IN (:itemIds) AND model_version = :modelVersion
-    """)
+    """,
+    )
     suspend fun getItemEmbeddings(itemIds: List<Long>, modelVersion: String): List<ItemEmbeddingBlob>
 
     /** Pairs of subcategories worn together in outfit logs; each log counts once per pair; a < b. */
-    @Query("""
+    @Query(
+        """
         SELECT ca.subcategory_id AS a_id, cb.subcategory_id AS b_id,
                COUNT(DISTINCT a.outfit_log_id) AS pair_count
         FROM outfit_log_items a
@@ -582,11 +615,13 @@ interface RecommendationDao {
           AND cb.subcategory_id IS NOT NULL
           AND ca.subcategory_id < cb.subcategory_id
         GROUP BY ca.subcategory_id, cb.subcategory_id
-    """)
+    """,
+    )
     suspend fun getSubcategoryCoWearPairs(): List<ItemPair>
 
     /** Pairs of subcategories saved together in outfits; each outfit counts once per pair; a < b. */
-    @Query("""
+    @Query(
+        """
         SELECT ca.subcategory_id AS a_id, cb.subcategory_id AS b_id,
                COUNT(DISTINCT a.outfit_id) AS pair_count
         FROM outfit_items a
@@ -598,27 +633,32 @@ interface RecommendationDao {
           AND cb.subcategory_id IS NOT NULL
           AND ca.subcategory_id < cb.subcategory_id
         GROUP BY ca.subcategory_id, cb.subcategory_id
-    """)
+    """,
+    )
     suspend fun getSubcategorySavedOutfitPairs(): List<ItemPair>
 
     /** Distinct logs each subcategory appears in. */
-    @Query("""
+    @Query(
+        """
         SELECT ci.subcategory_id AS clothing_item_id, COUNT(DISTINCT oli.outfit_log_id) AS item_count
         FROM outfit_log_items oli
         JOIN clothing_items ci ON oli.clothing_item_id = ci.id
         WHERE ci.subcategory_id IS NOT NULL
         GROUP BY ci.subcategory_id
-    """)
+    """,
+    )
     suspend fun getSubcategoryLogCounts(): List<ItemCount>
 
     /** Distinct saved outfits each subcategory appears in. */
-    @Query("""
+    @Query(
+        """
         SELECT ci.subcategory_id AS clothing_item_id, COUNT(DISTINCT oi.outfit_id) AS item_count
         FROM outfit_items oi
         JOIN clothing_items ci ON oi.clothing_item_id = ci.id
         WHERE ci.subcategory_id IS NOT NULL
         GROUP BY ci.subcategory_id
-    """)
+    """,
+    )
     suspend fun getSubcategorySavedItemCounts(): List<ItemCount>
 
     // -------------------------------------------------------------------------
@@ -630,7 +670,8 @@ interface RecommendationDao {
     suspend fun getMaxLogId(): Long?
 
     /** All active wardrobe items (regardless of current wash status) for historical stratum reconstruction. */
-    @Query("""
+    @Query(
+        """
         SELECT
             ci.id,
             ci.name,
@@ -646,11 +687,13 @@ interface RecommendationDao {
         LEFT JOIN categories cat ON ci.category_id = cat.id
         WHERE ci.status = 'Active'
         ORDER BY ci.id ASC
-    """)
+    """,
+    )
     suspend fun getTrainingItems(): List<TrainingItemRow>
 
     /** All historical wear logs in chronological order for taste-weight training. */
-    @Query("""
+    @Query(
+        """
         SELECT
             id,
             date,
@@ -660,16 +703,19 @@ interface RecommendationDao {
             wind_speed_kmh
         FROM outfit_logs
         ORDER BY date ASC, id ASC
-    """)
+    """,
+    )
     suspend fun getTrainingWearLogs(): List<TrainingWearLogRow>
 
     /** All snapshot (outfit_log_id, clothing_item_id) rows from `outfit_log_items`. */
-    @Query("""
+    @Query(
+        """
         SELECT
             outfit_log_id,
             clothing_item_id
         FROM outfit_log_items
         ORDER BY outfit_log_id ASC, clothing_item_id ASC
-    """)
+    """,
+    )
     suspend fun getTrainingWearLogItems(): List<TrainingWearLogItemRow>
 }

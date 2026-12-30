@@ -1,6 +1,5 @@
 package com.closet.features.recommendations.ui
 
-import com.closet.core.ui.components.OutfitReasons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,8 +9,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -36,19 +35,20 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.closet.features.recommendations.engine.EngineItem
-import com.closet.features.recommendations.engine.OutfitCombo
-import org.jetbrains.compose.resources.stringResource
-import com.closet.features.recommendations.resources.Res
-import com.closet.features.recommendations.resources.recs_action_wear_today
-import com.closet.features.recommendations.resources.recs_action_worn_today
-import com.closet.features.recommendations.resources.recs_action_regenerate
-import com.closet.features.recommendations.resources.recs_action_save
-import com.closet.features.recommendations.resources.recs_combo_item_image_description
-import com.closet.features.recommendations.resources.recs_needs_wash_label
+import com.closet.core.ui.components.OutfitReasons
 import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.core.ui.resources.ic_symbol_checkroom
+import com.closet.features.recommendations.engine.EngineItem
+import com.closet.features.recommendations.engine.OutfitCombo
+import com.closet.features.recommendations.resources.Res
+import com.closet.features.recommendations.resources.recs_action_regenerate
+import com.closet.features.recommendations.resources.recs_action_save
+import com.closet.features.recommendations.resources.recs_action_wear_today
+import com.closet.features.recommendations.resources.recs_action_worn_today
+import com.closet.features.recommendations.resources.recs_combo_item_image_description
+import com.closet.features.recommendations.resources.recs_needs_wash_label
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A card representing one recommended outfit combination in the carousel.

@@ -5,15 +5,11 @@ import com.closet.core.data.ai.ChatPromptPrefix
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.ai.ChatResponseParser
 import com.closet.core.data.ai.ConversationTurn
-import shared.nano.OnDeviceAiException
 import com.closet.core.data.ai.tools.ToolCallingChatProvider
 import com.closet.core.data.ai.tools.ToolSpec
 import com.closet.core.data.ai.tools.ToolStep
 import com.closet.core.data.ai.tools.ToolTurn
 import com.closet.features.chat.ai.OnDeviceChatProvider
-import shared.nano.mlkit.shouldFallBackToPlainText
-import shared.nano.mlkit.toOnDeviceAiException
-import shared.nano.mlkit.typedResponseOrNull
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Content
 import com.google.mlkit.genai.prompt.Feature
@@ -25,6 +21,10 @@ import com.google.mlkit.genai.prompt.generateTypedContentRequest
 import com.google.mlkit.genai.schema.tools.FunctionDeclaration
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
+import shared.nano.OnDeviceAiException
+import shared.nano.mlkit.shouldFallBackToPlainText
+import shared.nano.mlkit.toOnDeviceAiException
+import shared.nano.mlkit.typedResponseOrNull
 import timber.log.Timber
 
 /**
@@ -60,7 +60,9 @@ class NanoChatProvider(
 
     // Cached per client. Volatile only for visibility; a racing duplicate lookup is harmless.
     @Volatile private var cachedTokenLimit: Int? = null
+
     @Volatile private var cachedModelLabel: String? = null
+
     @Volatile private var cachedSupportsTools: Boolean? = null
 
     companion object {

@@ -1,8 +1,8 @@
 package com.closet.core.data.repository
 
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /** Sums the files under [imagesDir]. */
 class JvmImageStorageStats(private val imagesDir: File) : ImageStorageStats {

@@ -1,8 +1,8 @@
 package com.closet.features.chat
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.Test
 import kotlinx.datetime.LocalDate
 
 class RegexDateParserTest {
@@ -124,7 +124,9 @@ class RegexDateParserTest {
             "a day before the day before yesterday",
             "what did i wear a week and a day before yesterday", "a week, a day before yesterday",
             "what did i wear on the second day before yesterday", "one month plus a day before yesterday",
-        )) assertNull(regexParseDate(text, today), text)
+        )) {
+            assertNull(regexParseDate(text, today), text)
+        }
     }
 
     // ─── Relative days ────────────────────────────────────────────────────────

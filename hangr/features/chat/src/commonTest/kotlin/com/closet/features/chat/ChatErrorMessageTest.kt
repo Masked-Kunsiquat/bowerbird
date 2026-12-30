@@ -1,10 +1,10 @@
 package com.closet.features.chat
 
 import com.closet.core.data.ai.ChatResponseParseException
-import shared.nano.OnDeviceAiException
 import com.closet.core.data.ai.ProviderNotConfiguredException
-import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import shared.nano.OnDeviceAiException
 
 class ChatErrorMessageTest {
 

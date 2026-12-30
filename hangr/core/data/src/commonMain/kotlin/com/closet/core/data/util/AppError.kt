@@ -5,7 +5,7 @@ package com.closet.core.data.util
  * Replaces raw strings/throwables with domain-specific error objects.
  */
 sealed class AppError : Throwable() {
-    
+
     sealed class DatabaseError : AppError() {
         class NotFound : DatabaseError()
         data class ConstraintViolation(override val message: String) : DatabaseError()

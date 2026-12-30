@@ -52,11 +52,13 @@ object MeasureColors {
 
     private fun quote(s: String): String = buildString {
         append('"')
-        for (ch in s) when {
-            ch == '"' -> append("\\\"")
-            ch == '\\' -> append("\\\\")
-            ch < ' ' -> append("\\u%04x".format(ch.code))
-            else -> append(ch)
+        for (ch in s) {
+            when {
+                ch == '"' -> append("\\\"")
+                ch == '\\' -> append("\\\\")
+                ch < ' ' -> append("\\u%04x".format(ch.code))
+                else -> append(ch)
+            }
         }
         append('"')
     }

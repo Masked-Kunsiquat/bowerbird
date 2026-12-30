@@ -8,7 +8,9 @@ class HeaderRedactionTest {
     @Test fun redactsEverySecretHeaderCaseInsensitively() {
         val msg = "REQUEST\nAuthorization: Bearer sk-123\nx-api-key: abc\nX-Goog-Api-Key: g-1\nAccept: application/json"
         val out = redactSensitiveHeaders(msg)
-        assertFalse(out.contains("sk-123")); assertFalse(out.contains("abc")); assertFalse(out.contains("g-1"))
+        assertFalse(out.contains("sk-123"))
+        assertFalse(out.contains("abc"))
+        assertFalse(out.contains("g-1"))
         assertTrue(out.contains("Accept: application/json"))
         assertTrue(out.contains("Authorization: <REDACTED>"))
     }
@@ -26,7 +28,9 @@ class HeaderRedactionTest {
             "-> x-api-key: abc",
         ).joinToString("\n")
         val out = redactSensitiveHeaders(msg)
-        assertFalse(out.contains("sk-123")); assertFalse(out.contains("abc")); assertFalse(out.contains("g-1"))
+        assertFalse(out.contains("sk-123"))
+        assertFalse(out.contains("abc"))
+        assertFalse(out.contains("g-1"))
         assertTrue(out.contains("-> Accept: application/json"))
         assertTrue(out.contains("-> Authorization: <REDACTED>"))
         assertTrue(out.contains("-> X-Goog-Api-Key: <REDACTED>"))
@@ -35,7 +39,8 @@ class HeaderRedactionTest {
 
     @Test fun redactsResponseHeaderPrefixAndLeadingWhitespace() {
         val out = redactSensitiveHeaders("<- Authorization: Bearer sk-1\n   -> x-api-key: abc")
-        assertFalse(out.contains("sk-1")); assertFalse(out.contains("abc"))
+        assertFalse(out.contains("sk-1"))
+        assertFalse(out.contains("abc"))
         assertTrue(out.contains("<- Authorization: <REDACTED>"))
         assertTrue(out.contains("   -> x-api-key: <REDACTED>"))
     }

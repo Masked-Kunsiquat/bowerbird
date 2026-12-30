@@ -4,11 +4,6 @@ import com.closet.core.data.ai.ChatAction
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.ai.ConversationTurn
 import com.closet.core.data.time.FixedAppClock
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -17,6 +12,11 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 class ToolChatRunnerTest {
 
@@ -238,7 +238,8 @@ class ToolChatRunnerTest {
         val bad = ToolStep.Calls(
             listOf(
                 ToolCall(
-                    "c1", "search_items",
+                    "c1",
+                    "search_items",
                     buildJsonObject { put(ARGS_PARSE_ERROR_KEY, "arguments were not valid JSON") },
                 ),
             ),
