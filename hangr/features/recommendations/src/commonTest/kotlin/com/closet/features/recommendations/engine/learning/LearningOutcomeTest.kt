@@ -9,12 +9,12 @@ import com.closet.features.recommendations.engine.learning.LearningFixtures.oute
 import com.closet.features.recommendations.engine.learning.LearningFixtures.randomCoreWithShoes
 import com.closet.features.recommendations.engine.learning.LearningFixtures.shoes
 import com.closet.features.recommendations.engine.learning.LearningFixtures.tops
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.plus
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
 
 /**
  * What taste learning learns from whole wear histories, through the real entry point
@@ -49,8 +49,12 @@ class LearningOutcomeTest {
         // throughout, and these logs carry no weather, so the layering feature is 0 too. Whether
         // the page then shows shoes is the footwear requirement's job, not taste's.
         val favourites = listOf(
-            tops[0] to bottoms[1], tops[3] to bottoms[5], tops[6] to bottoms[2],
-            tops[2] to bottoms[7], tops[5] to bottoms[0], tops[7] to bottoms[3],
+            tops[0] to bottoms[1],
+            tops[3] to bottoms[5],
+            tops[6] to bottoms[2],
+            tops[2] to bottoms[7],
+            tops[5] to bottoms[0],
+            tops[7] to bottoms[3],
         )
         val logs = shoeLessLogs(favourites)
         assertEquals(24, logs.count { log -> log.itemIds.none { id -> shoes.any { it.id == id } } })
@@ -174,6 +178,7 @@ class LearningOutcomeTest {
             val w = result.weights.toDoubleArray()
             when (result.acceptedStage) {
                 TasteTrainingStage.FULL -> fullAccepted += seed to result.weights
+
                 else -> for (j in w.indices) {
                     if (j == TasteWeights.IDX_HISTORY_LIFT) continue
                     assertEquals(beta0[j], w[j], 0.0, "seed $seed (${result.acceptedStage}) weight $j moved: ${result.weights}")

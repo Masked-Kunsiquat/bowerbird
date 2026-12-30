@@ -29,8 +29,10 @@ class ColorRedetector(
     sealed interface Proposal {
         /** The measured colours; never empty. */
         data class Found(val colors: List<ExtractedColor>) : Proposal
+
         /** Nothing to propose: no image, or the photo was measured and no colour was detected. */
         data object Empty : Proposal
+
         /** The measurement could not run: the reference shades failed to load, or the photo could not be measured. */
         data class Failed(val cause: Throwable?) : Proposal
     }
@@ -85,10 +87,12 @@ class ColorRedetector(
         cachedShades?.let { return@withLock ShadesResult.Loaded(it) }
         when (val result = lookupRepository.getReferenceShades()) {
             is DataResult.Success -> ShadesResult.Loaded(result.data.also { cachedShades = it })
+
             is DataResult.Error -> {
                 log.w(result.throwable) { "reference shades failed to load; colour re-detection skipped" }
                 ShadesResult.Unavailable(result.throwable)
             }
+
             DataResult.Loading -> {
                 log.w { "reference shades not loaded; colour re-detection skipped" }
                 ShadesResult.Unavailable(null)

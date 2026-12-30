@@ -74,12 +74,18 @@ class Closet(val pieces: List<Piece>, val outfits: List<Outfit>, val dirty: Set<
             val onTrip = date.monthValue == 7 && date.dayOfMonth in 10..16
             when {
                 onTrip -> wear(Day.TRIP, pick, ootd = true)
+
                 // Some days are never logged.
                 main >= 85 -> Unit
+
                 weekend && main < 3 -> wear(Day.OCCASION, pick, ootd = true)
+
                 weekend && main < 18 -> wear(Day.HIKE, pick, ootd = true)
+
                 weekend && main < 30 -> wear(Day.HOME, pick, ootd = true)
+
                 weekend || main < 10 -> wear(Day.CASUAL, pick, ootd = true)
+
                 else -> wear(Day.WORK, pick, ootd = true)
             }
             val dateNight = date.dayOfWeek == DayOfWeek.FRIDAY || date.dayOfWeek == DayOfWeek.SATURDAY

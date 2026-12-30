@@ -60,7 +60,8 @@ interface EmbeddingDao {
      *
      * @param modelVersion the current model identifier (e.g. [EmbeddingWork.MODEL_VERSION])
      */
-    @Query("""
+    @Query(
+        """
         SELECT ci.id FROM clothing_items ci
         LEFT JOIN item_embeddings ie ON ci.id = ie.item_id
         WHERE ci.semantic_description IS NOT NULL
@@ -70,7 +71,8 @@ interface EmbeddingDao {
             OR ie.input_snapshot IS NULL
             OR ie.input_snapshot != (ci.semantic_description || COALESCE(' ' || ci.image_caption, ''))
           )
-    """)
+    """,
+    )
     suspend fun getItemIdsNeedingEmbedding(modelVersion: String): List<Long>
 
     /**
@@ -78,10 +80,12 @@ interface EmbeddingDao {
      * Only returns rows where `semantic_description IS NOT NULL` — the caller can pass
      * any list of IDs and null-description rows are silently excluded.
      */
-    @Query("""
+    @Query(
+        """
         SELECT id, semantic_description, image_caption
         FROM clothing_items
         WHERE id IN (:ids) AND semantic_description IS NOT NULL
-    """)
+    """,
+    )
     suspend fun getTextsForEmbedding(ids: List<Long>): List<ItemTextForEmbedding>
 }

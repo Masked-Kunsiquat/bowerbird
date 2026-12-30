@@ -49,7 +49,10 @@ class TasteWeightsScoringTest {
 
     @Test
     fun `default weights give the new features no effect`() {
-        val x = DoubleArray(TasteWeights.FEATURE_COUNT).apply { this[8] = 3.0; this[9] = 2.0 }
+        val x = DoubleArray(TasteWeights.FEATURE_COUNT).apply {
+            this[8] = 3.0
+            this[9] = 2.0
+        }
         assertEquals(0.0, TasteWeights.DEFAULT.deltaDot(x), 0.0)
         assertFalse(TasteWeights(chromaMatch = 1.5).isDefault)
         assertTrue(TasteWeights(chromaMatch = 1.5).deltaDot(x) > 0.0)
@@ -140,7 +143,10 @@ class TasteWeightsScoringTest {
             coWear = CoWearStats.EMPTY,
         )
         // The learned-only features (8, 9) are outside the legacy blend; the offset in baselineOffset absorbs them.
-        val legacyFeatures = features.copyOf().also { it[TasteWeights.IDX_CHROMA_MATCH] = 0.0; it[TasteWeights.IDX_LIGHTNESS_SPREAD] = 0.0 }
+        val legacyFeatures = features.copyOf().also {
+            it[TasteWeights.IDX_CHROMA_MATCH] = 0.0
+            it[TasteWeights.IDX_LIGHTNESS_SPREAD] = 0.0
+        }
         val logLinearScore = exp(TasteWeights.DEFAULT.dot(legacyFeatures))
         val legacyScore = engine.scoreCombo(
             items = items,

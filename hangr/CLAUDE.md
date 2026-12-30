@@ -27,6 +27,7 @@ Hangr has shared a repository with Lattice since 2026-12-26, and one Gradle buil
 ./gradlew -p hangr installFullDebug       # Install full flavor on connected device/emulator
 ./gradlew -p hangr installFossDebug       # Install FOSS flavor on connected device/emulator
 ./gradlew -p hangr clean build            # Full clean rebuild
+./gradlew spotlessApply                   # Format all Kotlin (ktlint, both apps); run before committing
 ./gradlew -p hangr lint                   # Lint all modules
 ./gradlew :hangr:app:lint              # Lint specific module
 ./gradlew :hangr:features:wardrobe:lint

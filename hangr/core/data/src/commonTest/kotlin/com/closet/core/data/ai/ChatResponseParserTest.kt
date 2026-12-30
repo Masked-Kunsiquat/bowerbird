@@ -1,10 +1,10 @@
 package com.closet.core.data.ai
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.test.Test
 
 class ChatResponseParserTest {
 
@@ -62,7 +62,7 @@ class ChatResponseParserTest {
     @Test
     fun `items type returns ChatResponse WithItems with correct ids and text`() {
         val result = ChatResponseParser.parse(
-            """{"type":"items","text":"check these out","item_ids":[1,2,3]}"""
+            """{"type":"items","text":"check these out","item_ids":[1,2,3]}""",
         )
         val response = result.getOrNull() as? ChatResponse.WithItems
         assertNotNull(response)
@@ -73,21 +73,21 @@ class ChatResponseParserTest {
     @Test
     fun `items type with missing item_ids returns failure`() {
         assertTrue(
-            ChatResponseParser.parse("""{"type":"items","text":"here"}""").isFailure
+            ChatResponseParser.parse("""{"type":"items","text":"here"}""").isFailure,
         )
     }
 
     @Test
     fun `items type with empty item_ids returns failure`() {
         assertTrue(
-            ChatResponseParser.parse("""{"type":"items","text":"here","item_ids":[]}""").isFailure
+            ChatResponseParser.parse("""{"type":"items","text":"here","item_ids":[]}""").isFailure,
         )
     }
 
     @Test
     fun `items type with non-long in item_ids returns failure`() {
         assertTrue(
-            ChatResponseParser.parse("""{"type":"items","text":"here","item_ids":[1,"bad",3]}""").isFailure
+            ChatResponseParser.parse("""{"type":"items","text":"here","item_ids":[1,"bad",3]}""").isFailure,
         )
     }
 
@@ -96,7 +96,7 @@ class ChatResponseParserTest {
     @Test
     fun `outfit type returns ChatResponse WithOutfit with correct fields`() {
         val result = ChatResponseParser.parse(
-            """{"type":"outfit","text":"nice look","item_ids":[10,20,30],"reason":"great combo"}"""
+            """{"type":"outfit","text":"nice look","item_ids":[10,20,30],"reason":"great combo"}""",
         )
         val response = result.getOrNull() as? ChatResponse.WithOutfit
         assertNotNull(response)
@@ -108,7 +108,7 @@ class ChatResponseParserTest {
     @Test
     fun `outfit type with 2 ids is valid lower bound`() {
         val result = ChatResponseParser.parse(
-            """{"type":"outfit","text":"ok","item_ids":[1,2],"reason":"minimal"}"""
+            """{"type":"outfit","text":"ok","item_ids":[1,2],"reason":"minimal"}""",
         )
         assertTrue(result.isSuccess)
     }
@@ -116,7 +116,7 @@ class ChatResponseParserTest {
     @Test
     fun `outfit type with 4 ids is valid upper bound`() {
         val result = ChatResponseParser.parse(
-            """{"type":"outfit","text":"ok","item_ids":[1,2,3,4],"reason":"full look"}"""
+            """{"type":"outfit","text":"ok","item_ids":[1,2,3,4],"reason":"full look"}""",
         )
         assertTrue(result.isSuccess)
     }
@@ -125,15 +125,15 @@ class ChatResponseParserTest {
     fun `outfit type with 1 id returns failure`() {
         assertTrue(
             ChatResponseParser.parse(
-                """{"type":"outfit","text":"ok","item_ids":[1],"reason":"solo"}"""
-            ).isFailure
+                """{"type":"outfit","text":"ok","item_ids":[1],"reason":"solo"}""",
+            ).isFailure,
         )
     }
 
     @Test
     fun `an outfit has at most seven pieces and can be logged whole`() {
         fun parse(ids: String) = ChatResponseParser.parse(
-            """{"type":"outfit","text":"ok","item_ids":[$ids],"reason":"r","action":{"type":"log_outfit","item_ids":[$ids]}}"""
+            """{"type":"outfit","text":"ok","item_ids":[$ids],"reason":"r","action":{"type":"log_outfit","item_ids":[$ids]}}""",
         )
         val seven = parse("1,2,3,4,5,6,7").getOrThrow() as ChatResponse.WithOutfit
         assertEquals(7, seven.itemIds.size)
@@ -145,8 +145,8 @@ class ChatResponseParserTest {
     fun `outfit type with missing reason returns failure`() {
         assertTrue(
             ChatResponseParser.parse(
-                """{"type":"outfit","text":"ok","item_ids":[1,2]}"""
-            ).isFailure
+                """{"type":"outfit","text":"ok","item_ids":[1,2]}""",
+            ).isFailure,
         )
     }
 
@@ -154,8 +154,8 @@ class ChatResponseParserTest {
     fun `outfit type with blank reason returns failure`() {
         assertTrue(
             ChatResponseParser.parse(
-                """{"type":"outfit","text":"ok","item_ids":[1,2],"reason":"   "}"""
-            ).isFailure
+                """{"type":"outfit","text":"ok","item_ids":[1,2],"reason":"   "}""",
+            ).isFailure,
         )
     }
 
@@ -163,8 +163,8 @@ class ChatResponseParserTest {
     fun `outfit type with missing item_ids returns failure`() {
         assertTrue(
             ChatResponseParser.parse(
-                """{"type":"outfit","text":"ok","reason":"good"}"""
-            ).isFailure
+                """{"type":"outfit","text":"ok","reason":"good"}""",
+            ).isFailure,
         )
     }
 
@@ -182,7 +182,7 @@ class ChatResponseParserTest {
     fun `log_outfit action on outfit parent with matching ids produces LogOutfit`() {
         val result = ChatResponseParser.parse(
             """{"type":"outfit","text":"nice","item_ids":[1,2],"reason":"go",
-               "action":{"type":"log_outfit","item_ids":[1,2]}}"""
+               "action":{"type":"log_outfit","item_ids":[1,2]}}""",
         )
         val response = result.getOrNull() as? ChatResponse.WithOutfit
         assertEquals(ChatAction.LogOutfit(listOf(1L, 2L)), response?.action)
@@ -192,7 +192,7 @@ class ChatResponseParserTest {
     fun `log_outfit action on items parent returns null action and parent still succeeds`() {
         val result = ChatResponseParser.parse(
             """{"type":"items","text":"here","item_ids":[1,2,3],
-               "action":{"type":"log_outfit","item_ids":[1,2]}}"""
+               "action":{"type":"log_outfit","item_ids":[1,2]}}""",
         )
         val response = result.getOrNull() as? ChatResponse.WithItems
         assertNotNull(response)
@@ -203,7 +203,7 @@ class ChatResponseParserTest {
     fun `log_outfit action with 1 id returns null action`() {
         val result = ChatResponseParser.parse(
             """{"type":"outfit","text":"ok","item_ids":[1,2],"reason":"go",
-               "action":{"type":"log_outfit","item_ids":[1]}}"""
+               "action":{"type":"log_outfit","item_ids":[1]}}""",
         )
         assertNull((result.getOrNull() as? ChatResponse.WithOutfit)?.action)
     }
@@ -212,7 +212,7 @@ class ChatResponseParserTest {
     fun `log_outfit action with more ids than its outfit returns null action`() {
         val result = ChatResponseParser.parse(
             """{"type":"outfit","text":"ok","item_ids":[1,2,3,4],"reason":"go",
-               "action":{"type":"log_outfit","item_ids":[1,2,3,4,5]}}"""
+               "action":{"type":"log_outfit","item_ids":[1,2,3,4,5]}}""",
         )
         assertTrue(result.isSuccess)
         assertNull((result.getOrNull() as? ChatResponse.WithOutfit)?.action)
@@ -223,7 +223,7 @@ class ChatResponseParserTest {
         // Action ID 99 is not present in the parent outfit's item_ids.
         val result = ChatResponseParser.parse(
             """{"type":"outfit","text":"ok","item_ids":[1,2,3],"reason":"go",
-               "action":{"type":"log_outfit","item_ids":[1,2,99]}}"""
+               "action":{"type":"log_outfit","item_ids":[1,2,99]}}""",
         )
         assertNull((result.getOrNull() as? ChatResponse.WithOutfit)?.action)
     }
@@ -232,7 +232,7 @@ class ChatResponseParserTest {
     fun `log_outfit action with non-long in item_ids returns null action`() {
         val result = ChatResponseParser.parse(
             """{"type":"outfit","text":"ok","item_ids":[1,2],"reason":"go",
-               "action":{"type":"log_outfit","item_ids":[1,"bad"]}}"""
+               "action":{"type":"log_outfit","item_ids":[1,"bad"]}}""",
         )
         assertNull((result.getOrNull() as? ChatResponse.WithOutfit)?.action)
     }
@@ -241,7 +241,7 @@ class ChatResponseParserTest {
     fun `log_outfit action with non-positive id returns null action`() {
         val result = ChatResponseParser.parse(
             """{"type":"outfit","text":"ok","item_ids":[1,2],"reason":"go",
-               "action":{"type":"log_outfit","item_ids":[1,0]}}"""
+               "action":{"type":"log_outfit","item_ids":[1,0]}}""",
         )
         assertNull((result.getOrNull() as? ChatResponse.WithOutfit)?.action)
     }
@@ -250,7 +250,7 @@ class ChatResponseParserTest {
     fun `log_outfit action with missing item_ids returns null action`() {
         val result = ChatResponseParser.parse(
             """{"type":"outfit","text":"ok","item_ids":[1,2],"reason":"go",
-               "action":{"type":"log_outfit"}}"""
+               "action":{"type":"log_outfit"}}""",
         )
         assertNull((result.getOrNull() as? ChatResponse.WithOutfit)?.action)
     }
@@ -261,11 +261,11 @@ class ChatResponseParserTest {
     fun `open_item action with valid id in parent produces OpenItem`() {
         val result = ChatResponseParser.parse(
             """{"type":"items","text":"here","item_ids":[1,2,3],
-               "action":{"type":"open_item","item_id":2}}"""
+               "action":{"type":"open_item","item_id":2}}""",
         )
         assertEquals(
             ChatAction.OpenItem(2L),
-            (result.getOrNull() as? ChatResponse.WithItems)?.action
+            (result.getOrNull() as? ChatResponse.WithItems)?.action,
         )
     }
 
@@ -273,11 +273,11 @@ class ChatResponseParserTest {
     fun `open_item action on outfit parent with valid id produces OpenItem`() {
         val result = ChatResponseParser.parse(
             """{"type":"outfit","text":"ok","item_ids":[1,2],"reason":"go",
-               "action":{"type":"open_item","item_id":1}}"""
+               "action":{"type":"open_item","item_id":1}}""",
         )
         assertEquals(
             ChatAction.OpenItem(1L),
-            (result.getOrNull() as? ChatResponse.WithOutfit)?.action
+            (result.getOrNull() as? ChatResponse.WithOutfit)?.action,
         )
     }
 
@@ -285,7 +285,7 @@ class ChatResponseParserTest {
     fun `open_item action with missing item_id returns null action`() {
         val result = ChatResponseParser.parse(
             """{"type":"items","text":"here","item_ids":[1,2,3],
-               "action":{"type":"open_item"}}"""
+               "action":{"type":"open_item"}}""",
         )
         assertNull((result.getOrNull() as? ChatResponse.WithItems)?.action)
     }
@@ -294,7 +294,7 @@ class ChatResponseParserTest {
     fun `open_item action with id not in parent returns null action`() {
         val result = ChatResponseParser.parse(
             """{"type":"items","text":"here","item_ids":[1,2,3],
-               "action":{"type":"open_item","item_id":99}}"""
+               "action":{"type":"open_item","item_id":99}}""",
         )
         assertNull((result.getOrNull() as? ChatResponse.WithItems)?.action)
     }
@@ -303,7 +303,7 @@ class ChatResponseParserTest {
     fun `open_item action with non-positive id returns null action`() {
         val result = ChatResponseParser.parse(
             """{"type":"items","text":"here","item_ids":[1,2,3],
-               "action":{"type":"open_item","item_id":0}}"""
+               "action":{"type":"open_item","item_id":0}}""",
         )
         assertNull((result.getOrNull() as? ChatResponse.WithItems)?.action)
     }
@@ -314,11 +314,11 @@ class ChatResponseParserTest {
     fun `open_recommendations action on items parent produces OpenRecommendations`() {
         val result = ChatResponseParser.parse(
             """{"type":"items","text":"here","item_ids":[1,2],
-               "action":{"type":"open_recommendations"}}"""
+               "action":{"type":"open_recommendations"}}""",
         )
         assertEquals(
             ChatAction.OpenRecommendations,
-            (result.getOrNull() as? ChatResponse.WithItems)?.action
+            (result.getOrNull() as? ChatResponse.WithItems)?.action,
         )
     }
 
@@ -326,11 +326,11 @@ class ChatResponseParserTest {
     fun `open_recommendations action on outfit parent produces OpenRecommendations`() {
         val result = ChatResponseParser.parse(
             """{"type":"outfit","text":"ok","item_ids":[1,2],"reason":"go",
-               "action":{"type":"open_recommendations"}}"""
+               "action":{"type":"open_recommendations"}}""",
         )
         assertEquals(
             ChatAction.OpenRecommendations,
-            (result.getOrNull() as? ChatResponse.WithOutfit)?.action
+            (result.getOrNull() as? ChatResponse.WithOutfit)?.action,
         )
     }
 
@@ -340,7 +340,7 @@ class ChatResponseParserTest {
     fun `unknown action type returns null action and parent succeeds`() {
         val result = ChatResponseParser.parse(
             """{"type":"items","text":"here","item_ids":[1],
-               "action":{"type":"teleport_item"}}"""
+               "action":{"type":"teleport_item"}}""",
         )
         assertTrue(result.isSuccess)
         assertNull((result.getOrNull() as? ChatResponse.WithItems)?.action)
@@ -349,7 +349,7 @@ class ChatResponseParserTest {
     @Test
     fun `missing action field returns null action`() {
         val result = ChatResponseParser.parse(
-            """{"type":"items","text":"here","item_ids":[1]}"""
+            """{"type":"items","text":"here","item_ids":[1]}""",
         )
         assertNull((result.getOrNull() as? ChatResponse.WithItems)?.action)
     }
@@ -358,7 +358,7 @@ class ChatResponseParserTest {
     fun `malformed action block returns null action and parent succeeds`() {
         val result = ChatResponseParser.parse(
             """{"type":"items","text":"here","item_ids":[1],
-               "action":{"foo":"bar"}}"""
+               "action":{"foo":"bar"}}""",
         )
         assertTrue(result.isSuccess)
         assertNull((result.getOrNull() as? ChatResponse.WithItems)?.action)

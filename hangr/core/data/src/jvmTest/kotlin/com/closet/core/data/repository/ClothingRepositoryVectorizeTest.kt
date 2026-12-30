@@ -4,14 +4,14 @@ import com.closet.core.data.TestDatabase
 import com.closet.core.data.model.ClothingItemEntity
 import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.DataResult
-import kotlinx.coroutines.runBlocking
-import kotlin.time.Instant
-import kotlinx.datetime.TimeZone
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.time.Instant
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
 
 /**
  * #140: the semantic description is written before a save returns. No vectorize work may outlive
@@ -31,7 +31,9 @@ class ClothingRepositoryVectorizeTest {
         )
     }
 
-    @AfterTest fun tearDown() { testDb.close() }
+    @AfterTest fun tearDown() {
+        testDb.close()
+    }
 
     private suspend fun description(id: Long): String? =
         assertIs<DataResult.Success<ClothingItemEntity>>(repo.getItemEntityById(id)).data.semanticDescription

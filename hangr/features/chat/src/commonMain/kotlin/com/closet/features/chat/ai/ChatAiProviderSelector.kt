@@ -41,6 +41,7 @@ class ChatAiProviderSelector(
                         Result.success(nanoProvider)
                     }
                 }
+
                 AiProvider.OpenAi -> {
                     val key = aiPreferencesRepository.getOpenAiApiKey().first()
                     if (key.isBlank()) {
@@ -49,6 +50,7 @@ class ChatAiProviderSelector(
                         Result.success(openAiProvider)
                     }
                 }
+
                 AiProvider.Anthropic -> {
                     val key = aiPreferencesRepository.getAnthropicApiKey().first()
                     if (key.isBlank()) {
@@ -57,6 +59,7 @@ class ChatAiProviderSelector(
                         Result.success(anthropicProvider)
                     }
                 }
+
                 AiProvider.Gemini -> {
                     val key = aiPreferencesRepository.getGeminiApiKey().first()
                     if (key.isBlank()) {
@@ -90,11 +93,14 @@ class AiSwitchedOffException : Exception("AI is switched off")
 /** Why the on-device provider can't be used for [availability], or null when it is ready. */
 internal fun nanoUnavailableMessage(availability: NanoAvailability): String? = when (availability) {
     NanoAvailability.READY -> null
+
     NanoAvailability.NOT_SUPPORTED ->
         "On-device AI isn't supported on this phone. Choose another provider in Settings → AI."
+
     // Only Settings runs the Nano init, so a stale DOWNLOADING also points there.
     NanoAvailability.DOWNLOADING ->
         "The on-device model is still downloading. Try again in a few minutes, or open Settings → AI."
+
     NanoAvailability.FAILED, NanoAvailability.UNKNOWN -> "On-device AI isn't ready. Open Settings → AI to check it."
 }
 

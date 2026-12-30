@@ -33,7 +33,7 @@ Every module but `app`, `architecture`, `shared/nano/mlkit` and `shared/nano/lab
 
 ## Hangr
 
-Hangr, the wardrobe app, lives in `hangr/` since 2026-12-26 (#234), with its own application id, data, version and `CLAUDE.md`. Both apps are in one Gradle build with one version catalog (#322): Lattice's modules are `:lattice:…` (`:lattice:core:data` is the folder `lattice/core/data`), Hangr's are `:hangr:…`, and `./gradlew -p lattice test` or `-p hangr test` runs one app's, with `shared/nano/`. The rest of this file doesn't apply there (it uses the internet), and Lattice's formatter and house rules leave it out. `shared/` is for code in both apps, today `shared/nano/` (#289): it knows neither, and a change there, or to the shared build files, runs both apps' checks. Its checks are `hangr.yml`; its releases are `hangr-v*` tags (`hangr-release.yml`), never marked as the latest release, because the README, the guide and the download button link to that one for Lattice.
+Hangr, the wardrobe app, lives in `hangr/` since 2026-12-26 (#234), with its own application id, data, version and `CLAUDE.md`. Both apps are in one Gradle build with one version catalog (#322): Lattice's modules are `:lattice:…` (`:lattice:core:data` is the folder `lattice/core/data`), Hangr's are `:hangr:…`, and `./gradlew -p lattice test` or `-p hangr test` runs one app's, with `shared/nano/`. The rest of this file doesn't apply there (it uses the internet), and Lattice's house rules leave it out; the formatter is for both (#324). `shared/` is for code in both apps, today `shared/nano/` (#289): it knows neither, and a change there, or to the shared build files, runs both apps' checks. Its checks are `hangr.yml`; its releases are `hangr-v*` tags (`hangr-release.yml`), never marked as the latest release, because the README, the guide and the download button link to that one for Lattice.
 
 ## Where the details are
 
@@ -86,7 +86,7 @@ Then check that the debug APK requests no network permission (no output and exit
 
 Gradle's build cache and configuration cache are on (`gradle.properties`, #87): unchanged tasks come back `FROM-CACHE`, even after a clean or a branch switch. Build logic must stay configuration-cache safe: read project state at configuration time and hand tasks providers, never `project` at execution time; a run that reports configuration cache problems is a failure to fix, not to suppress. Locally, Gradle runs with `--max-workers=2` and Android Studio closed (the machine has 16 GB). `gradle.properties` limits it to 2 GB for the same reason; the workflows raise that to 4 GB (`GRADLE_OPTS`).
 
-**Formatting:** ktlint through Spotless (#152, rules in `.editorconfig`, lines up to 160 characters). Run `./gradlew spotlessApply` before committing Kotlin; CI's `lint` job fails on `spotlessCheck`.
+**Formatting:** ktlint through Spotless (#152, rules in `.editorconfig`, lines up to 160 characters). Run `./gradlew spotlessApply` before committing Kotlin; both apps' `lint` jobs fail on `spotlessCheck`. ktlint deletes a byte order mark even inside a character literal: write `'\uFEFF'`.
 
 Test rules and anything that could lose or expose data thoroughly. For a screen, test what it must do (what it saves, what it asks before deleting, what a screen reader hears), not how it looks: such tests only break at the next redesign. What several modules' tests need lives in `jvmMain` `testing` packages, left out of the coverage report: core/data (`await`, in-memory stores), core/ui (`TestViewModels`, `english()`).
 

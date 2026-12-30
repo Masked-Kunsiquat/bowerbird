@@ -1,12 +1,8 @@
 package com.closet.features.wardrobe
 
 import android.content.res.Configuration
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_straighten
-import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,7 +25,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -41,8 +36,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.runtime.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,14 +48,20 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.closet.core.data.model.*
 import com.closet.core.data.model.BrandEntity
+import com.closet.core.data.model.CategoryEntity
+import com.closet.core.data.model.ClothingItemDetail
+import com.closet.core.data.model.ClothingItemEntity
+import com.closet.core.data.model.ClothingStatus
 import com.closet.core.data.model.ColorEntity
 import com.closet.core.data.model.OccasionEntity
 import com.closet.core.data.model.SeasonEntity
 import com.closet.core.data.model.SizeSystemEntity
+import com.closet.core.data.model.WashStatus
 import com.closet.core.ui.components.ClothingItemCard
 import com.closet.core.ui.components.StringErrorSnackbarEffect
+import com.closet.core.ui.resources.Res as CoreRes
+import com.closet.core.ui.resources.ic_symbol_straighten
 import com.closet.core.ui.theme.ClosetTheme
 import com.closet.features.wardrobe.resources.Res
 import com.closet.features.wardrobe.resources.brand_management_add_brand
@@ -130,7 +131,7 @@ private fun BrandManagementContentPreview() {
                 onRequestDelete = {},
                 onConfirmDelete = {},
                 onDismissDialog = {},
-                onErrorConsumed = {}
+                onErrorConsumed = {},
             )
         }
     }
@@ -148,7 +149,7 @@ private fun BrandManagementEmptyPreview() {
                 onRequestDelete = {},
                 onConfirmDelete = {},
                 onDismissDialog = {},
-                onErrorConsumed = {}
+                onErrorConsumed = {},
             )
         }
     }
@@ -162,14 +163,14 @@ private fun BrandManagementConfirmDeletePreview() {
             BrandManagementContent(
                 uiState = BrandManagementUiState(
                     brands = previewBrandsList,
-                    dialog = BrandManagementDialog.ConfirmDelete(previewBrandsList[0])
+                    dialog = BrandManagementDialog.ConfirmDelete(previewBrandsList[0]),
                 ),
                 onBack = {},
                 onSaveBrand = { _, _ -> },
                 onRequestDelete = {},
                 onConfirmDelete = {},
                 onDismissDialog = {},
-                onErrorConsumed = {}
+                onErrorConsumed = {},
             )
         }
     }
@@ -183,14 +184,14 @@ private fun BrandManagementBlockedDeletePreview() {
             BrandManagementContent(
                 uiState = BrandManagementUiState(
                     brands = previewBrandsList,
-                    dialog = BrandManagementDialog.BlockedDelete(previewBrandsList[1], itemCount = 7)
+                    dialog = BrandManagementDialog.BlockedDelete(previewBrandsList[1], itemCount = 7),
                 ),
                 onBack = {},
                 onSaveBrand = { _, _ -> },
                 onRequestDelete = {},
                 onConfirmDelete = {},
                 onDismissDialog = {},
-                onErrorConsumed = {}
+                onErrorConsumed = {},
             )
         }
     }
@@ -212,7 +213,7 @@ private fun ClosetScreenPreview() {
                             categoryId = 1,
                             status = ClothingStatus.Active,
                             isFavorite = 1,
-                            washStatus = WashStatus.Clean
+                            washStatus = WashStatus.Clean,
                         ),
                         wearCount = 12,
                         brand = com.closet.core.data.model.BrandEntity(id = 1, name = "Levi's", normalizedName = "levi's"),
@@ -223,13 +224,13 @@ private fun ClosetScreenPreview() {
                         materials = emptyList(),
                         seasons = emptyList(),
                         occasions = emptyList(),
-                        patterns = emptyList()
-                    )
+                        patterns = emptyList(),
+                    ),
                 ),
                 categories = listOf(
                     CategoryEntity(id = 1, name = "Tops", sortOrder = 1),
                     CategoryEntity(id = 2, name = "Pants", sortOrder = 2),
-                    CategoryEntity(id = 3, name = "Outerwear", sortOrder = 3)
+                    CategoryEntity(id = 3, name = "Outerwear", sortOrder = 3),
                 ),
                 selectedCategoryId = null,
                 favoritesOnly = false,
@@ -256,7 +257,7 @@ private fun ClosetScreenPreview() {
                 onClearAllFilters = {},
                 resolveImagePath = { null },
                 onAddItemClick = {},
-                onItemClick = {}
+                onItemClick = {},
             )
         }
     }
@@ -295,7 +296,7 @@ private fun ClosetScreenEmptyPreview() {
                 onClearAllFilters = {},
                 resolveImagePath = { null },
                 onAddItemClick = {},
-                onItemClick = {}
+                onItemClick = {},
             )
         }
     }
@@ -347,9 +348,9 @@ private fun FilterPanelContentPreview(
     selectedSizeSystemIds: Set<Long> = emptySet(),
 ) {
     val anyActive = selectedColorIds.isNotEmpty() ||
-            selectedSeasonIds.isNotEmpty() ||
-            selectedOccasionIds.isNotEmpty() ||
-            selectedSizeSystemIds.isNotEmpty()
+        selectedSeasonIds.isNotEmpty() ||
+        selectedOccasionIds.isNotEmpty() ||
+        selectedSizeSystemIds.isNotEmpty()
 
     Surface(color = MaterialTheme.colorScheme.surface) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -358,12 +359,12 @@ private fun FilterPanelContentPreview(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(Res.string.wardrobe_filter_title),
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
                 )
                 TextButton(onClick = {}, enabled = anyActive) {
                     Text(stringResource(Res.string.wardrobe_filter_clear_all))
@@ -387,9 +388,9 @@ private fun FilterPanelContentPreview(
                                 modifier = Modifier
                                     .size(12.dp)
                                     .clip(CircleShape)
-                                    .background(swatchColor)
+                                    .background(swatchColor),
                             )
-                        }
+                        },
                     )
                 }
             }
@@ -403,9 +404,9 @@ private fun FilterPanelContentPreview(
                             Icon(
                                 painter = painterResource(CoreRes.drawable.ic_symbol_straighten),
                                 contentDescription = null,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(16.dp),
                             )
-                        }
+                        },
                     )
                 }
             }
@@ -414,7 +415,7 @@ private fun FilterPanelContentPreview(
                     FilterChip(
                         selected = season.id in selectedSeasonIds,
                         onClick = {},
-                        label = { Text(season.name) }
+                        label = { Text(season.name) },
                     )
                 }
             }
@@ -423,7 +424,7 @@ private fun FilterPanelContentPreview(
                     FilterChip(
                         selected = occasion.id in selectedOccasionIds,
                         onClick = {},
-                        label = { Text(occasion.name) }
+                        label = { Text(occasion.name) },
                     )
                 }
             }
@@ -471,7 +472,7 @@ private val previewLabelItems = listOf(
 private fun MultiSelectSheetContentPreview(
     title: String,
     items: List<MultiSelectItem<Unit>>,
-    selectedIds: Set<Long>
+    selectedIds: Set<Long>,
 ) {
     // Render the inner sheet content directly (ModalBottomSheet not renderable in preview)
     Surface(color = MaterialTheme.colorScheme.surface) {
@@ -481,7 +482,7 @@ private fun MultiSelectSheetContentPreview(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 TextButton(onClick = {}) { Text("Save") }
@@ -493,7 +494,7 @@ private fun MultiSelectSheetContentPreview(
                     colorHex = item.colorHex,
                     icon = item.icon,
                     isSelected = item.id in selectedIds,
-                    onToggle = {}
+                    onToggle = {},
                 )
             }
         }
@@ -508,7 +509,7 @@ private fun MultiSelectSheetColorsPreview() {
         MultiSelectSheetContentPreview(
             title = "Colors",
             items = previewColorItems,
-            selectedIds = setOf(1L, 3L)
+            selectedIds = setOf(1L, 3L),
         )
     }
 }
@@ -520,7 +521,7 @@ private fun MultiSelectSheetLabelsPreview() {
         MultiSelectSheetContentPreview(
             title = "Seasons",
             items = previewLabelItems,
-            selectedIds = setOf(2L)
+            selectedIds = setOf(2L),
         )
     }
 }
@@ -532,7 +533,7 @@ private fun MultiSelectSheetEmptyPreview() {
         MultiSelectSheetContentPreview(
             title = "Materials",
             items = emptyList(),
-            selectedIds = emptySet()
+            selectedIds = emptySet(),
         )
     }
 }

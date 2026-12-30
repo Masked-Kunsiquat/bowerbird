@@ -49,43 +49,74 @@ internal object AnthropicToolFormat {
     private fun buildMessages(turns: List<ToolTurn>): JsonArray = buildJsonArray {
         for (turn in turns) {
             when (turn) {
-                is ToolTurn.User -> add(buildJsonObject { put("role", "user"); put("content", turn.text) })
+                is ToolTurn.User -> add(
+                    buildJsonObject {
+                        put("role", "user")
+                        put("content", turn.text)
+                    },
+                )
+
                 is ToolTurn.Assistant -> {
                     if (turn.calls.isEmpty()) {
                         if (!turn.text.isNullOrBlank()) {
-                            add(buildJsonObject { put("role", "assistant"); put("content", turn.text) })
+                            add(
+                                buildJsonObject {
+                                    put("role", "assistant")
+                                    put("content", turn.text)
+                                },
+                            )
                         }
                     } else {
-                        add(buildJsonObject {
-                            put("role", "assistant")
-                            put("content", buildJsonArray {
-                                if (!turn.text.isNullOrBlank()) {
-                                    add(buildJsonObject { put("type", "text"); put("text", turn.text) })
-                                }
-                                turn.calls.forEach { c ->
-                                    add(buildJsonObject {
-                                        put("type", "tool_use")
-                                        put("id", c.id)
-                                        put("name", c.name)
-                                        put("input", c.args)
-                                    })
-                                }
-                            })
-                        })
+                        add(
+                            buildJsonObject {
+                                put("role", "assistant")
+                                put(
+                                    "content",
+                                    buildJsonArray {
+                                        if (!turn.text.isNullOrBlank()) {
+                                            add(
+                                                buildJsonObject {
+                                                    put("type", "text")
+                                                    put("text", turn.text)
+                                                },
+                                            )
+                                        }
+                                        turn.calls.forEach { c ->
+                                            add(
+                                                buildJsonObject {
+                                                    put("type", "tool_use")
+                                                    put("id", c.id)
+                                                    put("name", c.name)
+                                                    put("input", c.args)
+                                                },
+                                            )
+                                        }
+                                    },
+                                )
+                            },
+                        )
                     }
                 }
-                is ToolTurn.ToolResults -> add(buildJsonObject {
-                    put("role", "user")
-                    put("content", buildJsonArray {
-                        turn.results.forEach { r ->
-                            add(buildJsonObject {
-                                put("type", "tool_result")
-                                put("tool_use_id", r.callId)
-                                put("content", r.result.toString())
-                            })
-                        }
-                    })
-                })
+
+                is ToolTurn.ToolResults -> add(
+                    buildJsonObject {
+                        put("role", "user")
+                        put(
+                            "content",
+                            buildJsonArray {
+                                turn.results.forEach { r ->
+                                    add(
+                                        buildJsonObject {
+                                            put("type", "tool_result")
+                                            put("tool_use_id", r.callId)
+                                            put("content", r.result.toString())
+                                        },
+                                    )
+                                }
+                            },
+                        )
+                    },
+                )
             }
         }
     }
@@ -106,8 +137,11 @@ internal object AnthropicToolFormat {
     private fun paramSchema(p: ToolParam): JsonObject = buildJsonObject {
         when (p.type) {
             ToolParamType.STRING -> put("type", "string")
+
             ToolParamType.INTEGER -> put("type", "integer")
+
             ToolParamType.BOOLEAN -> put("type", "boolean")
+
             ToolParamType.STRING_ARRAY -> {
                 put("type", "array")
                 put("items", buildJsonObject { put("type", "string") })

@@ -56,21 +56,21 @@ object DatabaseSeeder {
     private fun seedCategories(db: SQLiteConnection) {
         // name, icon, sort_order, warmth_layer, outfit_role
         val categories = listOf(
-            listOf("Tops",                  "t-shirt",               1, "None",  "Top"),
-            listOf("Bottoms",               "pants",                 2, "None",  "Bottom"),
-            listOf("Outerwear",             "hoodie",                3, "Outer", "Outerwear"),
-            listOf("Dresses & Jumpsuits",   "dress",                 4, "None",  "OnePiece"),
-            listOf("Footwear",              "sneaker",               5, "None",  "Footwear"),
-            listOf("Accessories",           "watch",                 6, "None",  "Accessory"),
-            listOf("Bags",                  "handbag",               7, "None",  "Other"),
-            listOf("Activewear",            "person-simple-running", 8, "None",  "Other"),
-            listOf("Underwear & Intimates", "sock",                  9, "Base",  "Other"),
-            listOf("Swimwear",              "goggles",               10, "None", "Other"),
+            listOf("Tops", "t-shirt", 1, "None", "Top"),
+            listOf("Bottoms", "pants", 2, "None", "Bottom"),
+            listOf("Outerwear", "hoodie", 3, "Outer", "Outerwear"),
+            listOf("Dresses & Jumpsuits", "dress", 4, "None", "OnePiece"),
+            listOf("Footwear", "sneaker", 5, "None", "Footwear"),
+            listOf("Accessories", "watch", 6, "None", "Accessory"),
+            listOf("Bags", "handbag", 7, "None", "Other"),
+            listOf("Activewear", "person-simple-running", 8, "None", "Other"),
+            listOf("Underwear & Intimates", "sock", 9, "Base", "Other"),
+            listOf("Swimwear", "goggles", 10, "None", "Other"),
         )
         categories.forEachIndexed { index, row ->
             db.execSQL(
                 "INSERT OR IGNORE INTO categories (id, name, icon, sort_order, warmth_layer, outfit_role) VALUES (?, ?, ?, ?, ?, ?)",
-                arrayOf<Any>(index + 1, row[0], row[1], row[2], row[3], row[4])
+                arrayOf<Any>(index + 1, row[0], row[1], row[2], row[3], row[4]),
             )
         }
     }
@@ -87,13 +87,13 @@ object DatabaseSeeder {
             7L to listOf("Backpack", "Tote", "Crossbody", "Duffel"),
             8L to listOf("Sports Bra", "Athletic Shorts", "Track Jacket"),
             9L to listOf("Underwear", "Bra/Bralette", "Socks", "Tights"),
-            10L to listOf("One-Piece", "Bikini/Trunks", "Rash Guard")
+            10L to listOf("One-Piece", "Bikini/Trunks", "Rash Guard"),
         )
         mapping.forEach { (catId, subs) ->
             subs.forEachIndexed { index, name ->
                 db.execSQL(
                     "INSERT OR IGNORE INTO subcategories (category_id, name, sort_order) VALUES (?, ?, ?)",
-                    arrayOf<Any>(catId, name, index + 1)
+                    arrayOf<Any>(catId, name, index + 1),
                 )
             }
         }
@@ -103,16 +103,16 @@ object DatabaseSeeder {
     private fun seedSeasons(db: SQLiteConnection) {
         // name, icon, temp_low_c, temp_high_c — All Season intentionally null (always applicable)
         val seasons = listOf(
-            listOf<Any?>("Spring",     "flower",      10.0,  20.0),
-            listOf<Any?>("Summer",     "sun",         22.0,  35.0),
-            listOf<Any?>("Fall",       "leaf",         5.0,  18.0),
-            listOf<Any?>("Winter",     "snowflake",  -10.0,   5.0),
-            listOf<Any?>("All Season", "thermometer",  null,  null),
+            listOf<Any?>("Spring", "flower", 10.0, 20.0),
+            listOf<Any?>("Summer", "sun", 22.0, 35.0),
+            listOf<Any?>("Fall", "leaf", 5.0, 18.0),
+            listOf<Any?>("Winter", "snowflake", -10.0, 5.0),
+            listOf<Any?>("All Season", "thermometer", null, null),
         )
         seasons.forEach { row ->
             db.execSQL(
                 "INSERT OR IGNORE INTO seasons (name, icon, temp_low_c, temp_high_c) VALUES (?, ?, ?, ?)",
-                arrayOf<Any?>(row[0], row[1], row[2], row[3])
+                arrayOf<Any?>(row[0], row[1], row[2], row[3]),
             )
         }
     }
@@ -128,12 +128,12 @@ object DatabaseSeeder {
             "Date Night" to "heart",
             "Vacation" to "island",
             "Outdoor/Hiking" to "mountains",
-            "Special Occasion" to "cheers"
+            "Special Occasion" to "cheers",
         )
         occasions.forEach { (name, icon) ->
             db.execSQL(
                 "INSERT OR IGNORE INTO occasions (name, icon) VALUES (?, ?)",
-                arrayOf<Any>(name, icon)
+                arrayOf<Any>(name, icon),
             )
         }
     }
@@ -149,7 +149,7 @@ object DatabaseSeeder {
         SEEDED_COLORS.forEach { c ->
             db.execSQL(
                 "INSERT OR IGNORE INTO colors (name, hex, color_family, basic_term, wears_as_neutral) VALUES (?, ?, ?, ?, ?)",
-                arrayOf<Any>(c.name, c.hex, c.family, c.basicTerm, if (c.wearsAsNeutral) 1 else 0)
+                arrayOf<Any>(c.name, c.hex, c.family, c.basicTerm, if (c.wearsAsNeutral) 1 else 0),
             )
         }
         SEEDED_COLORS.forEach { c ->
@@ -157,7 +157,7 @@ object DatabaseSeeder {
                 db.execSQL(
                     "INSERT INTO color_shades (color_id, hex) SELECT id, ? FROM colors WHERE name = ? " +
                         "AND NOT EXISTS (SELECT 1 FROM color_shades s WHERE s.color_id = colors.id AND s.hex = ?)",
-                    arrayOf<Any>(shade, c.name, shade)
+                    arrayOf<Any>(shade, c.name, shade),
                 )
             }
         }
@@ -190,28 +190,28 @@ object DatabaseSeeder {
      * Green, Beige) and made Navy Cool.
      */
     val SEEDED_COLORS: List<SeedColor> = listOf(
-        SeedColor("Black",        "#000000", "Neutral", "black",  true,  listOf("#000000", "#1A1A1A", "#2B2B2B")),
-        SeedColor("White",        "#FFFFFF", "Neutral", "white",  true,  listOf("#FFFFFF", "#F4F4F2", "#EDEDE8")),
-        SeedColor("Grey",         "#808080", "Neutral", "gray",   true,  listOf("#808080", "#A0A0A0", "#6E6E6E", "#BEBEBE")),
-        SeedColor("Beige",        "#E8DCC4", "Neutral", "brown",  true,  listOf("#F5F5DC", "#E8DCC4", "#D9C8A9")),
-        SeedColor("Navy",         "#1F2A44", "Cool",    "blue",   false, listOf("#000080", "#1F2A44", "#202A5A", "#2C3E63")),
-        SeedColor("Red",          "#C41E3A", "Warm",    "red",    false, listOf("#FF0000", "#B3202A", "#D62B2B", "#C41E3A")),
-        SeedColor("Royal Blue",   "#4169E1", "Cool",    "blue",   false, listOf("#4169E1", "#2E50A8", "#3A5FCD")),
-        SeedColor("Sky Blue",     "#87CEEB", "Cool",    "blue",   false, listOf("#87CEEB", "#8DB8DE", "#A7C7E7")),
-        SeedColor("Forest Green", "#355E3B", "Cool",    "green",  false, listOf("#228B22", "#2E5E3A", "#355E3B", "#4F7942")),
-        SeedColor("Olive",        "#708238", "Earth",   "green",  false, listOf("#808000", "#6B6B3A", "#708238")),
-        SeedColor("Mint",         "#A8DCC0", "Cool",    "green",  false, listOf("#98FF98", "#A8DCC0", "#B2E0C8")),
-        SeedColor("Burgundy",     "#800020", "Warm",    "red",    false, listOf("#800020", "#6D1A2B", "#7B2D3A")),
-        SeedColor("Pink",         "#FFC0CB", "Warm",    "pink",   false, listOf("#FFC0CB", "#F2A7B8", "#E75480", "#F4C2C2")),
-        SeedColor("Orange",       "#F28C28", "Warm",    "orange", false, listOf("#FFA500", "#E8742A", "#F28C28", "#FF7F50")),
-        SeedColor("Yellow",       "#F2CF3A", "Warm",    "yellow", false, listOf("#FFFF00", "#F2CF3A", "#FFFACD", "#FFF59D", "#E1AD01", "#FFD300", "#F6E7A5")),
-        SeedColor("Purple",       "#6A3D8F", "Cool",    "purple", false, listOf("#800080", "#6A3D8F", "#9B59B6", "#B57EDC", "#CDB4E0", "#E6E6FA")),
-        SeedColor("Brown",        "#6B4423", "Earth",   "brown",  true,  listOf("#6B4423", "#5C4033", "#7B5B3A", "#4E342E")),
-        SeedColor("Tan",          "#D2B48C", "Earth",   "brown",  true,  listOf("#D2B48C", "#C8A47E", "#C3B091", "#C19A6B")),
-        SeedColor("Charcoal",     "#36454F", "Neutral", "gray",   true,  listOf("#36454F", "#3C3C3C", "#4A4A4A")),
-        SeedColor("Cream",        "#F3EBD3", "Neutral", "white",  true,  listOf("#FFFDD0", "#F3EBD3", "#FAF3E0", "#FFF5DC")),
-        SeedColor("Denim",        "#4F6D8F", "Neutral", "blue",   true,  listOf("#3B5A80", "#4F6D8F", "#5B7BA6", "#2F4A6B")),
-        SeedColor("Teal",         "#1F7A7A", "Cool",    "blue",   false, listOf("#008080", "#1F7A7A", "#2A9D8F")),
+        SeedColor("Black", "#000000", "Neutral", "black", true, listOf("#000000", "#1A1A1A", "#2B2B2B")),
+        SeedColor("White", "#FFFFFF", "Neutral", "white", true, listOf("#FFFFFF", "#F4F4F2", "#EDEDE8")),
+        SeedColor("Grey", "#808080", "Neutral", "gray", true, listOf("#808080", "#A0A0A0", "#6E6E6E", "#BEBEBE")),
+        SeedColor("Beige", "#E8DCC4", "Neutral", "brown", true, listOf("#F5F5DC", "#E8DCC4", "#D9C8A9")),
+        SeedColor("Navy", "#1F2A44", "Cool", "blue", false, listOf("#000080", "#1F2A44", "#202A5A", "#2C3E63")),
+        SeedColor("Red", "#C41E3A", "Warm", "red", false, listOf("#FF0000", "#B3202A", "#D62B2B", "#C41E3A")),
+        SeedColor("Royal Blue", "#4169E1", "Cool", "blue", false, listOf("#4169E1", "#2E50A8", "#3A5FCD")),
+        SeedColor("Sky Blue", "#87CEEB", "Cool", "blue", false, listOf("#87CEEB", "#8DB8DE", "#A7C7E7")),
+        SeedColor("Forest Green", "#355E3B", "Cool", "green", false, listOf("#228B22", "#2E5E3A", "#355E3B", "#4F7942")),
+        SeedColor("Olive", "#708238", "Earth", "green", false, listOf("#808000", "#6B6B3A", "#708238")),
+        SeedColor("Mint", "#A8DCC0", "Cool", "green", false, listOf("#98FF98", "#A8DCC0", "#B2E0C8")),
+        SeedColor("Burgundy", "#800020", "Warm", "red", false, listOf("#800020", "#6D1A2B", "#7B2D3A")),
+        SeedColor("Pink", "#FFC0CB", "Warm", "pink", false, listOf("#FFC0CB", "#F2A7B8", "#E75480", "#F4C2C2")),
+        SeedColor("Orange", "#F28C28", "Warm", "orange", false, listOf("#FFA500", "#E8742A", "#F28C28", "#FF7F50")),
+        SeedColor("Yellow", "#F2CF3A", "Warm", "yellow", false, listOf("#FFFF00", "#F2CF3A", "#FFFACD", "#FFF59D", "#E1AD01", "#FFD300", "#F6E7A5")),
+        SeedColor("Purple", "#6A3D8F", "Cool", "purple", false, listOf("#800080", "#6A3D8F", "#9B59B6", "#B57EDC", "#CDB4E0", "#E6E6FA")),
+        SeedColor("Brown", "#6B4423", "Earth", "brown", true, listOf("#6B4423", "#5C4033", "#7B5B3A", "#4E342E")),
+        SeedColor("Tan", "#D2B48C", "Earth", "brown", true, listOf("#D2B48C", "#C8A47E", "#C3B091", "#C19A6B")),
+        SeedColor("Charcoal", "#36454F", "Neutral", "gray", true, listOf("#36454F", "#3C3C3C", "#4A4A4A")),
+        SeedColor("Cream", "#F3EBD3", "Neutral", "white", true, listOf("#FFFDD0", "#F3EBD3", "#FAF3E0", "#FFF5DC")),
+        SeedColor("Denim", "#4F6D8F", "Neutral", "blue", true, listOf("#3B5A80", "#4F6D8F", "#5B7BA6", "#2F4A6B")),
+        SeedColor("Teal", "#1F7A7A", "Cool", "blue", false, listOf("#008080", "#1F7A7A", "#2A9D8F")),
     )
 
     /** Seeds 23 fabric/material types including natural fibers, synthetics, and "Other". */
@@ -220,7 +220,7 @@ object DatabaseSeeder {
             "Cotton", "Polyester", "Wool", "Linen", "Silk", "Denim", "Leather",
             "Faux Leather", "Suede", "Velvet", "Cashmere", "Nylon", "Spandex/Elastane",
             "Rayon/Viscose", "Fleece", "Chiffon", "Satin", "Corduroy", "Jersey", "Mesh",
-            "Modal", "Bamboo", "Other"
+            "Modal", "Bamboo", "Other",
         )
         materials.forEach { name ->
             db.execSQL("INSERT OR IGNORE INTO materials (name) VALUES (?)", arrayOf<Any>(name))
@@ -246,7 +246,7 @@ object DatabaseSeeder {
             "Graphic" to "graphic",
             "Color Block" to "color_block",
             "Ombré" to "ombre",
-            "Other" to "other"
+            "Other" to "other",
         )
         patterns.forEach { (name, icon) ->
             db.execSQL("INSERT OR IGNORE INTO patterns (name, icon) VALUES (?, ?)", arrayOf<Any>(name, icon))
@@ -262,16 +262,16 @@ object DatabaseSeeder {
             "Letter" to listOf("XS", "S", "M", "L", "XL", "XXL", "XXXL"),
             "Women's Numeric" to listOf("00", "0", "2", "4", "6", "8", "10", "12", "14", "16"),
             "Shoes (US Men's)" to listOf("6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11", "11.5", "12", "13", "14", "15"),
-            "One Size" to listOf("One Size")
+            "One Size" to listOf("One Size"),
         )
-        
+
         var sysId = 1L
         systems.forEach { (name, values) ->
             db.execSQL("INSERT OR IGNORE INTO size_systems (id, name) VALUES (?, ?)", arrayOf<Any>(sysId, name))
             values.forEachIndexed { index, v ->
                 db.execSQL(
                     "INSERT OR IGNORE INTO size_values (size_system_id, value, sort_order) VALUES (?, ?, ?)",
-                    arrayOf<Any>(sysId, v, index + 1)
+                    arrayOf<Any>(sysId, v, index + 1),
                 )
             }
             sysId++

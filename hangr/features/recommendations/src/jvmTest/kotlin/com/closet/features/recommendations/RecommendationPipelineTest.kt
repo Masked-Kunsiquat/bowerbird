@@ -13,22 +13,28 @@ import com.closet.features.recommendations.model.WeatherConditions
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.LocalDate
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecommendationPipelineTest {
 
     private fun candidate(id: Long, role: String) = CandidateItem(
-        id = id, name = "Item $id", imagePath = null, categoryId = null,
-        subcategoryId = id, outfitRole = role, warmthLayer = null, washStatus = "Clean",
+        id = id,
+        name = "Item $id",
+        imagePath = null,
+        categoryId = null,
+        subcategoryId = id,
+        outfitRole = role,
+        warmthLayer = null,
+        washStatus = "Clean",
     )
 
     private fun repo(candidates: List<CandidateItem>): RecommendationRepository {

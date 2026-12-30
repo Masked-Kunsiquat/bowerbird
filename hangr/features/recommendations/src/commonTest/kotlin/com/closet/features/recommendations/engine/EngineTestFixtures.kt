@@ -64,12 +64,12 @@ internal fun weather(
     tempLow: Double? = null,
     tempHigh: Double? = null,
     isRaining: Boolean = false,
-    isWindy: Boolean = false
+    isWindy: Boolean = false,
 ) = EngineWeather(
     tempLowC = tempLow,
     tempHighC = tempHigh,
     isRaining = isRaining,
-    isWindy = isWindy
+    isWindy = isWindy,
 )
 
 internal fun engineInput(

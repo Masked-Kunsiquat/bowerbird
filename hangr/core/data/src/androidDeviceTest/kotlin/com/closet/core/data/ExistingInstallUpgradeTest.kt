@@ -8,6 +8,7 @@ import androidx.sqlite.SQLiteConnection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.closet.core.data.model.ClothingItemEntity
+import kotlin.time.Clock
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -15,7 +16,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import kotlin.time.Clock
 
 /**
  * An install made by the previous build (Room over the framework SQLite, no driver set) must open
@@ -55,7 +55,7 @@ class ExistingInstallUpgradeTest {
             .build()
         val now = Clock.System.now()
         val itemId = previous.clothingDao().insertClothingItem(
-            ClothingItemEntity(name = "Upgrade Shirt", createdAt = now, updatedAt = now)
+            ClothingItemEntity(name = "Upgrade Shirt", createdAt = now, updatedAt = now),
         )
         val categoriesBefore = count(previous, "categories")
         val subcategoriesBefore = count(previous, "subcategories")

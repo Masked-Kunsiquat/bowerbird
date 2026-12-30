@@ -1,12 +1,12 @@
 package com.closet.features.recommendations.engine
 
 import com.closet.core.data.weather.WarmthLevel
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.daysUntil
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.random.Random
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 
 /**
  * Pure outfit recommendation engine — no Android, no coroutines, no Room.
@@ -126,22 +126,31 @@ class OutfitRecommendationEngine private constructor(
             OutfitRecommendationEngine(colorHarmonyEnabled = enabled)
 
         // --- Stage 2 mild preferences (two-stage engine, #147) ---
+
         /** Per-item multiplier for an item tagged only for other seasons than today's. */
         internal const val OUT_OF_SEASON_ITEM = 0.90
+
         /** Warmth fit: the log-penalty per clo short of the day's need. */
         internal const val SHORTFALL_PER_CLO = 2.0
+
         /** Warmth fit: the log-penalty per clo over the day's need (milder than a shortfall). */
         internal const val OVERSHOOT_PER_CLO = 0.2
+
         /** Applied once per relaxed requirement the outfit could still have met but does not. */
         internal const val RELAXED_PREFERENCE = 0.85
+
         /** Applied for shoes, and for outerwear, tagged only for other occasions when better ones are there (#277, #307). */
         internal const val WRONG_OCCASION = 0.85
+
         /** Applied to an outfit with a piece that is out of place in the day's weather ([DayPlan.isOutOfPlace], #307). */
         internal const val WRONG_WEATHER = 0.85
+
         /** Applied to an outfit with any item that is not clean (only reachable with the wash included). */
         internal const val DIRTY_OUTFIT = 0.80
+
         /** The completion of no slots: adds nothing ([Completions]). */
         private val NO_COMPLETION = intArrayOf(0)
+
         /** A season tag that matches every calendar season. */
         private const val ALL_SEASON = "All Season"
 
@@ -156,23 +165,31 @@ class OutfitRecommendationEngine private constructor(
         internal const val MULTIPLIER_MULTI_PATTERNED = 0.75
 
         // --- Pair scoring (engine v2, #96; used by PairScorer) ---
+
         /** Shrinkage: a pair's history weight is `n / (n + K)`. */
         internal const val K = 5.0
+
         /** Cap on a pair's history weight, so the taste rules always keep 30%. */
         internal const val W_MAX = 0.7
+
         /** Bounds of a pair's history lift. */
         internal const val PAIR_MIN = 0.7
         internal const val PAIR_MAX = 1.3
+
         /** Applied per item pair whose formality levels differ by 2 or more. */
         internal const val FORMALITY_GAP_PENALTY = 0.85
 
         // --- History generalization / embedding backoff (engine v2, Delivery 3, #96) ---
+
         /** Discount factor for Level 1 neighbor co-wear evidence. */
         internal const val ALPHA_NEIGHBORS = 0.6
+
         /** Discount factor for Level 2 subcategory co-wear evidence. */
         internal const val BETA_SUBCATEGORY = 0.25
+
         /** Minimum cosine similarity for an item to count as a neighbor. */
         internal const val MIN_NEIGHBOR_SIMILARITY = 0.75
+
         /** Maximum number of nearest neighbors per item. */
         internal const val TOP_K_NEIGHBORS = 5
 
@@ -189,10 +206,13 @@ class OutfitRecommendationEngine private constructor(
         internal const val TOP_N = 3
 
         // --- Beam assembly (engine v2, #96) ---
+
         /** Cores picked for extension. */
         internal const val CORE_BEAM = 30
+
         /** Partial outfits kept per core after each optional slot. */
         internal const val BEAM_PER_CORE = 4
+
         /**
          * Gumbel-top-k temperature: selection weight ∝ `score^(1/T)`, so at 0.01 a 1% better
          * outfit is ~2.7× likelier and a 10% better one ~20,000× — near-ties rotate between
@@ -203,6 +223,7 @@ class OutfitRecommendationEngine private constructor(
          * ~0.2% at 0.02; at 0.01, 0 of 120,000.
          */
         internal const val TEMPERATURE = 0.01
+
         /** Bounds for the beams when exclusion leaves fewer than a page (each step doubles). */
         internal const val MAX_WIDENED_CORE_BEAM = 120
         internal const val MAX_WIDENED_BEAM_PER_CORE = 12
@@ -331,6 +352,7 @@ class OutfitRecommendationEngine private constructor(
                 wearable.any { !it.isClean && (hasShirt || !Slots.needsShirt(it)) && meets(it, requirement, washedPlan) }
             }
         }
+
         // Only what the outfits may hold today can make one without it look worse.
         fun anyWearable(pick: (EngineItem) -> Boolean) = anyUsable(input) { allowedToday(it, plan, kept) && pick(it) }
         val context = StageTwoContext(
@@ -446,7 +468,8 @@ class OutfitRecommendationEngine private constructor(
         )
         val score = { items: List<EngineItem>, remaining: List<Slot> ->
             scoreCombo(
-                items, itemScores,
+                items,
+                itemScores,
                 context = contextFor(items, remaining),
                 coWear = input.coWear,
                 itemNeighbors = input.itemNeighbors,
@@ -531,7 +554,7 @@ class OutfitRecommendationEngine private constructor(
         // 2. Score each item individually
         val itemScores: Map<Long, Double> = safeItems.associateBy(
             keySelector = { it.id },
-            valueTransform = { item -> itemScore(item, input) }
+            valueTransform = { item -> itemScore(item, input) },
         )
 
         // 3. Candidates per role: score order, shown items after unshown (so the dedupe keeps
@@ -727,11 +750,17 @@ class OutfitRecommendationEngine private constructor(
     private fun meets(item: EngineItem, requirement: Requirement, plan: DayPlan): Boolean =
         when (requirement) {
             Requirement.COAT -> Slots.isCoat(item)
+
             Requirement.RAIN -> item.isRainGear()
+
             Requirement.FOOTWEAR -> item.outfitRole == ROLE_FOOTWEAR
+
             Requirement.WARMTH -> item.warmthLevel != WarmthLevel.NONE
-            Requirement.OCCASION -> item.outfitRole in CORE_ROLES &&
-                (item.occasionIds.isEmpty() || plan.occasion?.id in item.occasionIds)
+
+            Requirement.OCCASION ->
+                item.outfitRole in CORE_ROLES &&
+                    (item.occasionIds.isEmpty() || plan.occasion?.id in item.occasionIds)
+
             Requirement.NOT_TOO_WARM -> false
         }
 
@@ -802,7 +831,6 @@ class OutfitRecommendationEngine private constructor(
         return picked
     }
 
-
     // -------------------------------------------------------------------------
     // Step 1 — Hard filter
     // -------------------------------------------------------------------------
@@ -847,9 +875,13 @@ class OutfitRecommendationEngine private constructor(
         val lastWorn = runCatching { LocalDate.parse(raw.take(10)) }.getOrNull() ?: return 1.0
         val days = lastWorn.daysUntil(today)
         return when {
-            days < 0 -> 1.0 // future date → neutral
+            days < 0 -> 1.0
+
+            // future date → neutral
             days <= RECENT_WEAR_DAYS -> MULTIPLIER_WORN_RECENTLY
+
             days >= STALE_WEAR_DAYS -> BONUS_NOT_WORN_LATELY
+
             else -> 1.0
         }
     }
@@ -931,7 +963,7 @@ class OutfitRecommendationEngine private constructor(
                     items[j],
                     coWear,
                     itemNeighbors,
-                    subcategoryCoWear
+                    subcategoryCoWear,
                 )
                 habitWeightSum += history.weight
                 logLiftSum += ln(history.lift)
@@ -1005,8 +1037,11 @@ class OutfitRecommendationEngine private constructor(
         val patternedCount = items.count { !it.isPatternSolid }
         return when {
             patternedCount == 0 -> 1.0
-            patternedCount == 1 -> 1.0 + BONUS_ONE_PATTERNED   // +0.10
-            else -> MULTIPLIER_MULTI_PATTERNED                  // × 0.75
+
+            patternedCount == 1 -> 1.0 + BONUS_ONE_PATTERNED
+
+            // +0.10
+            else -> MULTIPLIER_MULTI_PATTERNED // × 0.75
         }
     }
 

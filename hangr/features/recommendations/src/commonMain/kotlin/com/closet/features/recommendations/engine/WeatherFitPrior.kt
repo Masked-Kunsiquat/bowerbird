@@ -37,6 +37,7 @@ internal object WeatherFitPrior {
 
     private const val DEFAULT_TEMP_LOW_C = 8.0
     private const val DEFAULT_TEMP_HIGH_C = 26.0
+
     /** Rain/wind suitability prior for an item with no informative attribute either way. */
     const val NEUTRAL_SUITABILITY_PCT = 0.50
     private const val UNSUITABLE_PCT = 0.05
@@ -137,18 +138,28 @@ internal object WeatherFitPrior {
     private val RAIN_UNFRIENDLY_MATERIALS: Set<String> = ItemWarmth.RAIN_UNFRIENDLY_MATERIALS
     private val RAIN_READY_OUTER_MATERIALS: Set<String> = ItemWarmth.RAIN_PROTECTIVE_MATERIALS
     private val RAIN_UNFRIENDLY_SUBCATEGORIES: Set<String> = setOf(
-        "Sandals", "Slippers",
+        "Sandals",
+        "Slippers",
     )
     private val RAIN_READY_SUBCATEGORIES: Set<String> = ItemWarmth.RAIN_PROTECTIVE_SUBCATEGORIES
 
     private val WIND_UNFRIENDLY_MATERIALS: Set<String> = setOf(
-        "Chiffon", "Silk", "Linen",
+        "Chiffon",
+        "Silk",
+        "Linen",
     )
     private val WIND_UNFRIENDLY_SUBCATEGORIES: Set<String> = setOf(
-        "Hat/Cap", "Skirt", "Sandals", "Slippers",
+        "Hat/Cap",
+        "Skirt",
+        "Sandals",
+        "Slippers",
     )
     private val WIND_READY_SUBCATEGORIES: Set<String> = setOf(
-        "Coat", "Trench Coat", "Jacket", "Raincoat", "Boots",
+        "Coat",
+        "Trench Coat",
+        "Jacket",
+        "Raincoat",
+        "Boots",
     )
 
     /**

@@ -9,8 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.OccasionEntity
+import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.ui.theme.ClosetTheme
 import com.closet.features.recommendations.engine.EngineItem
 import com.closet.features.recommendations.engine.OutfitCombo

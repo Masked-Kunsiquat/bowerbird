@@ -11,9 +11,17 @@ object MiniPersona {
     private val cold = setOf("Fall", "Winter")
 
     private fun item(
-        key: String, description: String, category: String, subcategory: String?, hex: String,
-        material: String, seasons: Set<String>, occasions: Set<String>,
-        warmth: Int = 1, rainReady: Boolean = false, formality: Int = 2,
+        key: String,
+        description: String,
+        category: String,
+        subcategory: String?,
+        hex: String,
+        material: String,
+        seasons: Set<String>,
+        occasions: Set<String>,
+        warmth: Int = 1,
+        rainReady: Boolean = false,
+        formality: Int = 2,
     ) = FixtureItem(
         key = key, description = description, category = category, subcategory = subcategory,
         colors = listOf(hex to 1.0), materials = setOf(material), seasons = seasons,
@@ -32,7 +40,13 @@ object MiniPersona {
             item("dress-shoes", "Black dress shoes", "Footwear", "Dress Shoes", "#000000", "Leather", allSeasons, work, 1, false, 4),
             item("rain-boots", "Brown waterproof boots", "Footwear", "Boots", "#6E4B2A", "Leather", allSeasons, casual + work, 2, true, 3),
             item("brown-belt", "Brown leather belt", "Accessories", "Belt", "#6E4B2A", "Leather", allSeasons, work + casual, 0, false, 3),
-            item("gym-shorts", "Black athletic shorts", "Activewear", "Athletic Shorts", "#1A1A1A", "Polyester", setOf("Summer"), setOf("Athletic"), 0, false, 1),
+            item(
+                "gym-shorts", "Black athletic shorts", "Activewear", "Athletic Shorts", "#1A1A1A", "Polyester",
+                setOf(
+                    "Summer",
+                ),
+                setOf("Athletic"), 0, false, 1,
+            ),
             item("white-polo", "White polo", "Tops", "Polo", "#FFFFFF", "Cotton", warm, work + casual, 0, false, 3),
             item("khaki-shorts", "Beige shorts", "Bottoms", "Shorts", "#E8DCC4", "Cotton", setOf("Summer"), casual, 0, false, 2),
             item("blue-oxford", "Light blue oxford shirt", "Tops", "Shirt", "#9DB7D5", "Cotton", allSeasons, work, 1, false, 4),
@@ -44,10 +58,26 @@ object MiniPersona {
         fun outfit(key: String, keys: List<String>, occ: Set<String>, lo: Double, hi: Double, rain: Boolean, saved: Boolean) =
             FixtureOutfit(key, keys, occ, lo, hi, rain, 1.0, saved)
         val outfits = listOf(
-            outfit("office-winter", listOf("white-oxford", "grey-sweater", "navy-chinos", "dress-shoes", "brown-belt", "wool-coat"), work, -10.0, 5.0, true, true),
+            outfit(
+                "office-winter",
+                listOf("white-oxford", "grey-sweater", "navy-chinos", "dress-shoes", "brown-belt", "wool-coat"),
+                work,
+                -10.0,
+                5.0,
+                true,
+                true,
+            ),
             outfit("office-mild", listOf("white-oxford", "navy-chinos", "dress-shoes", "brown-belt", "light-jacket"), work, 8.0, 18.0, false, true),
             outfit("office-warm", listOf("white-polo", "navy-chinos", "dress-shoes", "brown-belt"), work, 18.0, 32.0, false, true),
-            outfit("office-winter-b", listOf("blue-oxford", "grey-sweater", "khaki-chinos", "brown-dress-shoes", "black-belt", "wool-coat"), work, -10.0, 5.0, true, false),
+            outfit(
+                "office-winter-b",
+                listOf("blue-oxford", "grey-sweater", "khaki-chinos", "brown-dress-shoes", "black-belt", "wool-coat"),
+                work,
+                -10.0,
+                5.0,
+                true,
+                false,
+            ),
             outfit("office-mild-b", listOf("blue-oxford", "khaki-chinos", "brown-dress-shoes", "black-belt", "light-jacket"), work, 8.0, 18.0, false, false),
             outfit("office-warm-b", listOf("white-polo", "khaki-chinos", "brown-dress-shoes", "black-belt"), work, 18.0, 32.0, false, false),
             outfit("lounge", listOf("grey-sweater", "dark-jeans", "sneakers"), setOf("Loungewear"), -10.0, 30.0, true, false),

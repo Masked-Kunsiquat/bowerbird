@@ -34,7 +34,7 @@ internal fun <T> selectTopK(
     val order: List<Int> = if (random == null) {
         val byScore = compareByDescending<Int> { scores[it] }
         candidates.indices.sortedWith(
-            if (tieBreak == null) byScore else byScore.thenComparator { a, b -> tieBreak.compare(candidates[a], candidates[b]) }
+            if (tieBreak == null) byScore else byScore.thenComparator { a, b -> tieBreak.compare(candidates[a], candidates[b]) },
         )
     } else {
         val keys = DoubleArray(candidates.size) { i ->

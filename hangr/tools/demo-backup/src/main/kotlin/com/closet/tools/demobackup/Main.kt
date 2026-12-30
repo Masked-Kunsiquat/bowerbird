@@ -2,9 +2,9 @@ package com.closet.tools.demobackup
 
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
-import kotlinx.coroutines.runBlocking
 import java.io.File
 import kotlin.system.exitProcess
+import kotlinx.coroutines.runBlocking
 
 private const val USAGE = """Usage: --dataset <dir> --out <file.hangr> [--count 300] [--seed 42] [--no-history]
        --closet mens|womens --dataset <dir> --out <file.hangr> [--seed 42] [--no-history]
@@ -41,16 +41,23 @@ private fun parseArgs(args: Array<String>): Args {
     while (i < args.size) {
         when (val flag = args[i]) {
             "--dataset" -> dataset = File(value(flag))
+
             "--out" -> out = File(value(flag))
+
             "--closet" -> closet = value(flag).let {
                 Closet.byName[it] ?: throw UsageError("Unknown closet '$it'; there is: ${Closet.byName.keys.joinToString()}")
             }
+
             "--count" -> options = options.copy(
                 count = value(flag).toIntOrNull()?.takeIf { it > 0 } ?: throw UsageError("--count must be a positive integer"),
             )
+
             "--seed" -> options = options.copy(seed = value(flag).toLongOrNull() ?: throw UsageError("--seed must be an integer"))
+
             "--no-history" -> options = options.copy(history = false)
+
             "--history" -> options = options.copy(history = true)
+
             else -> throw UsageError("Unknown argument: $flag")
         }
         i++

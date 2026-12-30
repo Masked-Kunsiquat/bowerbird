@@ -3,7 +3,15 @@ package com.closet.core.data.repository
 import co.touchlab.kermit.Logger
 import com.closet.core.data.color.ReferenceShade
 import com.closet.core.data.dao.LookupDao
-import com.closet.core.data.model.*
+import com.closet.core.data.model.CategoryEntity
+import com.closet.core.data.model.ColorEntity
+import com.closet.core.data.model.MaterialEntity
+import com.closet.core.data.model.OccasionEntity
+import com.closet.core.data.model.PatternEntity
+import com.closet.core.data.model.SeasonEntity
+import com.closet.core.data.model.SizeSystemEntity
+import com.closet.core.data.model.SizeValueEntity
+import com.closet.core.data.model.SubcategoryEntity
 import com.closet.core.data.util.AppError
 import com.closet.core.data.util.DataResult
 import kotlinx.coroutines.CancellationException
@@ -14,7 +22,7 @@ import kotlinx.coroutines.flow.Flow
  * Parity: This provides the data for PickerSheets and FilterPanels.
  */
 class LookupRepository(
-    private val lookupDao: LookupDao
+    private val lookupDao: LookupDao,
 ) {
     /**
      * Retrieves all categories for the wardrobe.
@@ -27,7 +35,7 @@ class LookupRepository(
      * @param categoryId The ID of the parent category.
      * @return A [Flow] emitting a list of [SubcategoryEntity].
      */
-    fun getSubcategories(categoryId: Long): Flow<List<SubcategoryEntity>> = 
+    fun getSubcategories(categoryId: Long): Flow<List<SubcategoryEntity>> =
         lookupDao.getSubcategories(categoryId)
 
     /**
@@ -85,5 +93,4 @@ class LookupRepository(
         Logger.withTag("LookupRepository").e(e) { "Error fetching reference shades" }
         DataResult.Error(AppError.DatabaseError.QueryError(e))
     }
-
 }

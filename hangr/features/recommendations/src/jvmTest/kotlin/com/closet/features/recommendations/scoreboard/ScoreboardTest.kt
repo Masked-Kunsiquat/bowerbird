@@ -1,6 +1,5 @@
 package com.closet.features.recommendations.scoreboard
 
-import kotlinx.coroutines.test.runTest
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,6 +7,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.test.runTest
 
 class ScoreboardTest {
 
@@ -65,7 +65,12 @@ class ScoreboardTest {
                 dirtyAtNight = allDirty,
             )
             val evaluation = Scoreboard.evaluateDay(
-                env.db, persona, fixture, day, requestedOccasion = null, yesterdayWornKeys = worn,
+                env.db,
+                persona,
+                fixture,
+                day,
+                requestedOccasion = null,
+                yesterdayWornKeys = worn,
             )
             assertTrue(evaluation.noResults)
             assertFalse(evaluation.hitAt10)
@@ -104,7 +109,12 @@ class ScoreboardTest {
             )
             assertTrue(worn.count { byKey.getValue(it).category == Checks.TOPS } == 2)
             val evaluation = Scoreboard.evaluateDay(
-                env.db, persona, fixture, day, requestedOccasion = null, yesterdayWornKeys = null,
+                env.db,
+                persona,
+                fixture,
+                day,
+                requestedOccasion = null,
+                yesterdayWornKeys = null,
             )
             assertFalse(evaluation.noResults)
             assertTrue(evaluation.hitAt10, "a top-10 core of one worn top plus the chinos should be a hit")
@@ -147,7 +157,12 @@ class ScoreboardTest {
                 dirtyAtNight = emptySet(),
             )
             val evaluation = Scoreboard.evaluateDay(
-                env.db, persona, fixture, day, requestedOccasion = null, yesterdayWornKeys = null,
+                env.db,
+                persona,
+                fixture,
+                day,
+                requestedOccasion = null,
+                yesterdayWornKeys = null,
             )
             assertFalse(evaluation.noResults)
             assertTrue(evaluation.unreachableCore)
@@ -196,7 +211,12 @@ class ScoreboardTest {
                 dirtyAtNight = dirty,
             )
             val evaluation = Scoreboard.evaluateDay(
-                env.db, persona, fixture, day, requestedOccasion = "Work/Business", yesterdayWornKeys = null,
+                env.db,
+                persona,
+                fixture,
+                day,
+                requestedOccasion = "Work/Business",
+                yesterdayWornKeys = null,
             )
             val ctx = CheckContext(persona, day, "Work/Business", yesterdayWornKeys = null)
             assertEquals(Checks.perSuggestion(worn, ctx), evaluation.personaOutcomes)

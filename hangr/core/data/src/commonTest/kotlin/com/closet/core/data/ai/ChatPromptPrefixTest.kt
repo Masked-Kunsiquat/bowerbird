@@ -21,8 +21,8 @@ class ChatPromptPrefixTest {
         assertTrue(prompt.contains("refer to items by name"))
     }
 
-    @Test
     // No commas in test names: Kotlin/Native (iOS) rejects them.
+    @Test
     fun `prompt says the listed items are closest matches and not guaranteed matches`() {
         assertTrue(prompt.contains("NOT guaranteed matches"))
         assertTrue(prompt.contains("Never attribute a color, material or category"))

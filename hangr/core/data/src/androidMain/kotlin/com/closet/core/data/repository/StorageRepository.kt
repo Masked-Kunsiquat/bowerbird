@@ -1,26 +1,26 @@
 package com.closet.core.data.repository
 
-import kotlin.math.roundToInt
-import com.closet.core.data.util.sampleSizeAtLeast
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
-import com.closet.core.data.util.PhotoOrientation
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import co.touchlab.kermit.Logger
+import com.closet.core.data.util.PhotoOrientation
+import com.closet.core.data.util.sampleSizeAtLeast
 import java.io.File
 import java.io.IOException
 import java.util.UUID
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Repository for managing local image storage.
  * Follows the "Relative paths ONLY" rule from engineering conventions.
  */
 class StorageRepository(
-    private val context: Context
+    private val context: Context,
 ) : ImagePathResolver, ImageStorageStats {
     companion object {
         const val MAX_DIMENSION = 1600
@@ -76,7 +76,8 @@ class StorageRepository(
                     sampled,
                     (sampled.width * scale).roundToInt().coerceAtLeast(1),
                     (sampled.height * scale).roundToInt().coerceAtLeast(1),
-                    /* filter= */ true
+                    /* filter= */
+                    true,
                 )
                 sampled.recycle()
                 scaled
@@ -163,7 +164,8 @@ class StorageRepository(
                 bitmap,
                 (bitmap.width * scale).toInt(),
                 (bitmap.height * scale).toInt(),
-                /* filter= */ true
+                /* filter= */
+                true,
             )
             scaled
         } else {

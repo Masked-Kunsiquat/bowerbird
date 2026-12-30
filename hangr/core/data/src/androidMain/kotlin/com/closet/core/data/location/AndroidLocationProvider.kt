@@ -6,10 +6,10 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Looper
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withTimeoutOrNull
 import co.touchlab.kermit.Logger
 import kotlin.coroutines.resume
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * [LocationProvider] for Android: a single passive location reading via [LocationManager]. No Play
@@ -71,7 +71,8 @@ class AndroidLocationProvider(
             try {
                 locationManager.requestLocationUpdates(
                     LocationManager.NETWORK_PROVIDER,
-                    0L, 0f,
+                    0L,
+                    0f,
                     listener,
                     Looper.getMainLooper(),
                 )

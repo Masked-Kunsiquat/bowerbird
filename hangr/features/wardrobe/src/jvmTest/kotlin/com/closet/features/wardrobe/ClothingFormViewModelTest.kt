@@ -11,19 +11,19 @@ import com.closet.core.data.model.ClothingItemEntity
 import com.closet.core.data.model.ColorEntity
 import com.closet.core.data.model.ColorSource
 import com.closet.core.data.model.MaterialEntity
-import com.closet.core.data.model.TaggedColor
 import com.closet.core.data.model.SizeSystemEntity
 import com.closet.core.data.model.SubcategoryEntity
+import com.closet.core.data.model.TaggedColor
 import com.closet.core.data.repository.BrandRepository
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LookupRepository
-import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.shortcuts.ShortcutUsageReporter
+import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.DataResult
 import com.closet.core.data.weather.WarmthLevel
-import com.closet.core.ui.resources.error_database_query
 import com.closet.core.ui.resources.Res as CoreRes
+import com.closet.core.ui.resources.error_database_query
 import com.closet.features.wardrobe.resources.Res
 import com.closet.features.wardrobe.resources.wardrobe_model_download_error
 import com.closet.features.wardrobe.resources.wardrobe_segmentation_error
@@ -34,6 +34,16 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -45,16 +55,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlin.coroutines.Continuation
-import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClothingFormViewModelTest {
@@ -79,7 +79,7 @@ class ClothingFormViewModelTest {
     private val sizeSystems = listOf(
         SizeSystemEntity(1, "Letter"),
         SizeSystemEntity(2, "Shoes (US Men's)"),
-        SizeSystemEntity(3, "One Size")
+        SizeSystemEntity(3, "One Size"),
     )
 
     @BeforeTest
@@ -492,13 +492,13 @@ class ClothingFormViewModelTest {
                 item = entity, wearCount = 0, category = null, subcategory = null, sizeValue = null,
                 colors = listOf(red, blue), materials = emptyList(), seasons = emptyList(),
                 occasions = emptyList(), patterns = emptyList(), brand = null,
-            )
+            ),
         )
         coEvery { clothingRepository.getItemColorRows(7) } returns DataResult.Success(
             listOf(
                 ClothingItemColorEntity(7, red.id, hex = "#C81E1E", share = 0.6, source = ColorSource.AUTO),
                 ClothingItemColorEntity(7, blue.id, hex = "#1A2B8C", share = 0.4, source = ColorSource.AUTO),
-            )
+            ),
         )
         val colors = mutableListOf<List<TaggedColor>?>()
         coEvery {
@@ -541,8 +541,12 @@ class ClothingFormViewModelTest {
         rainReadyOverride: Boolean? = null,
     ) {
         val entity = ClothingItemEntity(
-            id = 7, name = "Shirt", imagePath = imagePath, colorsCurated = curated,
-            warmthOverride = warmthOverride, rainReadyOverride = rainReadyOverride,
+            id = 7,
+            name = "Shirt",
+            imagePath = imagePath,
+            colorsCurated = curated,
+            warmthOverride = warmthOverride,
+            rainReadyOverride = rainReadyOverride,
         )
         val byId = listOf(red, blue).associateBy { it.id }
         coEvery { clothingRepository.getItemEntityById(7) } returns DataResult.Success(entity)
@@ -551,7 +555,7 @@ class ClothingFormViewModelTest {
                 item = entity, wearCount = 0, category = null, subcategory = null, sizeValue = null,
                 colors = rows.map { byId.getValue(it.colorId) }, materials = emptyList(), seasons = emptyList(),
                 occasions = emptyList(), patterns = emptyList(), brand = null,
-            )
+            ),
         )
         coEvery { clothingRepository.getItemColorRows(7) } returns DataResult.Success(rows)
     }

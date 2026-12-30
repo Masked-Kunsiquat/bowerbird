@@ -12,13 +12,13 @@ import com.closet.core.data.model.OutfitLogEntity
 import com.closet.core.data.util.toByteArrayLE
 import com.closet.core.data.util.toFloatArrayLE
 import com.closet.core.data.worker.EmbeddingWork
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Clock
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
-import kotlin.time.Clock
 
 /** Co-wear, saved-outfit, occasion and hex queries of [RecommendationDao]. */
 class RecommendationDaoCoWearTest {
@@ -38,7 +38,7 @@ class RecommendationDaoCoWearTest {
 
     private fun insertItem(name: String): Long = runBlocking {
         db.clothingDao().insertClothingItem(
-            ClothingItemEntity(name = name, createdAt = Clock.System.now(), updatedAt = Clock.System.now())
+            ClothingItemEntity(name = name, createdAt = Clock.System.now(), updatedAt = Clock.System.now()),
         )
     }
 
@@ -56,8 +56,14 @@ class RecommendationDaoCoWearTest {
 
     private fun exec(sql: String, bind: (SQLiteStatement) -> Unit = {}): Long = runBlocking {
         db.useWriterConnection { c ->
-            c.usePrepared(sql) { s -> bind(s); s.step() }
-            c.usePrepared("SELECT last_insert_rowid()") { s -> s.step(); s.getLong(0) }
+            c.usePrepared(sql) { s ->
+                bind(s)
+                s.step()
+            }
+            c.usePrepared("SELECT last_insert_rowid()") { s ->
+                s.step()
+                s.getLong(0)
+            }
         }
     }
 
@@ -86,7 +92,7 @@ class RecommendationDaoCoWearTest {
         // Changing the live saved outfit membership to A and C must not alter historical co-wear
         db.outfitDao().deleteItemsForOutfit(outfitId)
         db.outfitDao().insertOutfitItems(
-            listOf(OutfitItemEntity(outfitId = outfitId, clothingItemId = a), OutfitItemEntity(outfitId = outfitId, clothingItemId = c))
+            listOf(OutfitItemEntity(outfitId = outfitId, clothingItemId = a), OutfitItemEntity(outfitId = outfitId, clothingItemId = c)),
         )
 
         val pairs = dao.getCoWearPairs(listOf(a, b, c)).associate { (it.aId to it.bId) to it.count }
@@ -129,7 +135,7 @@ class RecommendationDaoCoWearTest {
         assertEquals(mapOf((a to b) to 2, (a to c) to 1, (b to c) to 1), pairs)
         assertEquals(
             mapOf(a to 2, b to 2, c to 1),
-            dao.getSavedItemCounts(listOf(a, b, c)).associate { it.clothingItemId to it.count }
+            dao.getSavedItemCounts(listOf(a, b, c)).associate { it.clothingItemId to it.count },
         )
         assertEquals(listOf(a to b), dao.getSavedOutfitPairs(listOf(a, b)).map { it.aId to it.bId })
     }
@@ -144,7 +150,8 @@ class RecommendationDaoCoWearTest {
         val casual = exec("INSERT INTO occasions (name, icon) VALUES ('ZZ Casual', 'x')")
         for ((item, occ) in listOf(a to formal, a to casual, b to casual)) {
             exec("INSERT INTO clothing_item_occasions (clothing_item_id, occasion_id) VALUES (?, ?)") {
-                it.bindLong(1, item); it.bindLong(2, occ)
+                it.bindLong(1, item)
+                it.bindLong(2, occ)
             }
         }
         val rows = dao.getItemOccasionNames(listOf(a)).map { it.clothingItemId to it.occasionName }.toSet()
@@ -158,7 +165,8 @@ class RecommendationDaoCoWearTest {
         val noHex = exec("INSERT INTO colors (name, hex) VALUES ('ZZ Mystery', NULL)")
         for (color in listOf(withHex, noHex)) {
             exec("INSERT INTO clothing_item_colors (clothing_item_id, color_id) VALUES (?, ?)") {
-                it.bindLong(1, a); it.bindLong(2, color)
+                it.bindLong(1, a)
+                it.bindLong(2, color)
             }
         }
         assertEquals(listOf(ItemColorHex(a, "#112233", null, null, "Cool", false)), dao.getItemColorHexes(listOf(a)))
@@ -170,10 +178,12 @@ class RecommendationDaoCoWearTest {
         val navyId = colorId("Navy")
         val whiteId = colorId("White")
         exec("INSERT INTO clothing_item_colors (clothing_item_id, color_id, hex, share, source) VALUES (?, ?, '#1F2B45', 0.7, 'auto')") {
-            it.bindLong(1, a); it.bindLong(2, navyId)
+            it.bindLong(1, a)
+            it.bindLong(2, navyId)
         }
         exec("INSERT INTO clothing_item_colors (clothing_item_id, color_id, source) VALUES (?, ?, 'user')") {
-            it.bindLong(1, a); it.bindLong(2, whiteId)
+            it.bindLong(1, a)
+            it.bindLong(2, whiteId)
         }
         val rows = dao.getItemColorHexes(listOf(a)).associateBy { it.hex }
         assertEquals(ItemColorHex(a, "#1F2A44", "#1F2B45", 0.7, "Cool", false), rows["#1F2A44"])
@@ -182,7 +192,11 @@ class RecommendationDaoCoWearTest {
 
     private fun colorId(name: String): Long = runBlocking {
         db.useReaderConnection { c ->
-            c.usePrepared("SELECT id FROM colors WHERE name = ?") { s -> s.bindText(1, name); s.step(); s.getLong(0) }
+            c.usePrepared("SELECT id FROM colors WHERE name = ?") { s ->
+                s.bindText(1, name)
+                s.step()
+                s.getLong(0)
+            }
         }
     }
 
@@ -195,13 +209,16 @@ class RecommendationDaoCoWearTest {
         // Tag in reverse color order, interleaving items, so only the ORDER BY gives the result.
         for ((item, color) in listOf(b to second, a to second, b to first, a to first)) {
             exec("INSERT INTO clothing_item_colors (clothing_item_id, color_id) VALUES (?, ?)") {
-                it.bindLong(1, item); it.bindLong(2, color)
+                it.bindLong(1, item)
+                it.bindLong(2, color)
             }
         }
         assertEquals(
             listOf(
-                ItemColorHex(a, "#000080", null, null, "Neutral", false), ItemColorHex(a, "#FF0000", null, null, "Warm", false),
-                ItemColorHex(b, "#000080", null, null, "Neutral", false), ItemColorHex(b, "#FF0000", null, null, "Warm", false),
+                ItemColorHex(a, "#000080", null, null, "Neutral", false),
+                ItemColorHex(a, "#FF0000", null, null, "Warm", false),
+                ItemColorHex(b, "#000080", null, null, "Neutral", false),
+                ItemColorHex(b, "#FF0000", null, null, "Warm", false),
             ),
             dao.getItemColorHexes(listOf(b, a)),
         )
@@ -219,13 +236,19 @@ class RecommendationDaoCoWearTest {
         val vecC = floatArrayOf(0.7f, 0.8f, 0.9f).toByteArrayLE()
 
         exec("INSERT INTO item_embeddings (item_id, embedding_blob, model_version, embedded_at) VALUES (?, ?, ?, 1000)") {
-            it.bindLong(1, a); it.bindBlob(2, vecA); it.bindText(3, EmbeddingWork.MODEL_VERSION)
+            it.bindLong(1, a)
+            it.bindBlob(2, vecA)
+            it.bindText(3, EmbeddingWork.MODEL_VERSION)
         }
         exec("INSERT INTO item_embeddings (item_id, embedding_blob, model_version, embedded_at) VALUES (?, ?, ?, 1000)") {
-            it.bindLong(1, b); it.bindBlob(2, vecB); it.bindText(3, "old-model-version")
+            it.bindLong(1, b)
+            it.bindBlob(2, vecB)
+            it.bindText(3, "old-model-version")
         }
         exec("INSERT INTO item_embeddings (item_id, embedding_blob, model_version, embedded_at) VALUES (?, ?, ?, 1000)") {
-            it.bindLong(1, c); it.bindBlob(2, vecC); it.bindText(3, EmbeddingWork.MODEL_VERSION)
+            it.bindLong(1, c)
+            it.bindBlob(2, vecC)
+            it.bindText(3, EmbeddingWork.MODEL_VERSION)
         }
 
         val rows = dao.getItemEmbeddings(listOf(a, b, c), EmbeddingWork.MODEL_VERSION)
@@ -244,23 +267,25 @@ class RecommendationDaoCoWearTest {
         // Look up seeded subcategories
         val (subA, catA) = db.useReaderConnection { c ->
             c.usePrepared("SELECT id, category_id FROM subcategories ORDER BY id LIMIT 1") { s ->
-                s.step(); s.getLong(0) to s.getLong(1)
+                s.step()
+                s.getLong(0) to s.getLong(1)
             }
         }
         val (subB, catB) = db.useReaderConnection { c ->
             c.usePrepared("SELECT id, category_id FROM subcategories ORDER BY id LIMIT 1 OFFSET 1") { s ->
-                s.step(); s.getLong(0) to s.getLong(1)
+                s.step()
+                s.getLong(0) to s.getLong(1)
             }
         }
 
         val a1 = db.clothingDao().insertClothingItem(
-            ClothingItemEntity(name = "a1", categoryId = catA, subcategoryId = subA, createdAt = Clock.System.now(), updatedAt = Clock.System.now())
+            ClothingItemEntity(name = "a1", categoryId = catA, subcategoryId = subA, createdAt = Clock.System.now(), updatedAt = Clock.System.now()),
         )
         val a2 = db.clothingDao().insertClothingItem(
-            ClothingItemEntity(name = "a2", categoryId = catA, subcategoryId = subA, createdAt = Clock.System.now(), updatedAt = Clock.System.now())
+            ClothingItemEntity(name = "a2", categoryId = catA, subcategoryId = subA, createdAt = Clock.System.now(), updatedAt = Clock.System.now()),
         )
         val b1 = db.clothingDao().insertClothingItem(
-            ClothingItemEntity(name = "b1", categoryId = catB, subcategoryId = subB, createdAt = Clock.System.now(), updatedAt = Clock.System.now())
+            ClothingItemEntity(name = "b1", categoryId = catB, subcategoryId = subB, createdAt = Clock.System.now(), updatedAt = Clock.System.now()),
         )
 
         // Log 1: a1 + b1
@@ -283,20 +308,22 @@ class RecommendationDaoCoWearTest {
     fun subcategorySavedOutfitPairsAndCountsAggregateAcrossWardrobe() = runBlocking {
         val (subA, catA) = db.useReaderConnection { c ->
             c.usePrepared("SELECT id, category_id FROM subcategories ORDER BY id LIMIT 1") { s ->
-                s.step(); s.getLong(0) to s.getLong(1)
+                s.step()
+                s.getLong(0) to s.getLong(1)
             }
         }
         val (subB, catB) = db.useReaderConnection { c ->
             c.usePrepared("SELECT id, category_id FROM subcategories ORDER BY id LIMIT 1 OFFSET 1") { s ->
-                s.step(); s.getLong(0) to s.getLong(1)
+                s.step()
+                s.getLong(0) to s.getLong(1)
             }
         }
 
         val a1 = db.clothingDao().insertClothingItem(
-            ClothingItemEntity(name = "a1", categoryId = catA, subcategoryId = subA, createdAt = Clock.System.now(), updatedAt = Clock.System.now())
+            ClothingItemEntity(name = "a1", categoryId = catA, subcategoryId = subA, createdAt = Clock.System.now(), updatedAt = Clock.System.now()),
         )
         val b1 = db.clothingDao().insertClothingItem(
-            ClothingItemEntity(name = "b1", categoryId = catB, subcategoryId = subB, createdAt = Clock.System.now(), updatedAt = Clock.System.now())
+            ClothingItemEntity(name = "b1", categoryId = catB, subcategoryId = subB, createdAt = Clock.System.now(), updatedAt = Clock.System.now()),
         )
 
         insertOutfit(a1, b1)

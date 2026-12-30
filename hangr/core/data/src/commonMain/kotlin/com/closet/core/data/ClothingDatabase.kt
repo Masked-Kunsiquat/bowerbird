@@ -11,14 +11,42 @@ import androidx.room.useWriterConnection
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import com.closet.core.data.dao.*
+import com.closet.core.data.dao.BrandDao
+import com.closet.core.data.dao.ClothingDao
+import com.closet.core.data.dao.EmbeddingDao
+import com.closet.core.data.dao.LogDao
+import com.closet.core.data.dao.LookupDao
+import com.closet.core.data.dao.OutfitDao
+import com.closet.core.data.dao.RecommendationDao
+import com.closet.core.data.dao.StatsDao
 import com.closet.core.data.migrations.MIGRATION_1_2
 import com.closet.core.data.migrations.MIGRATION_2_3
 import com.closet.core.data.migrations.MIGRATION_3_4
 import com.closet.core.data.migrations.MIGRATION_4_5
-import com.closet.core.data.model.*
+import com.closet.core.data.model.BrandEntity
+import com.closet.core.data.model.CategoryEntity
+import com.closet.core.data.model.ClothingItemColorEntity
+import com.closet.core.data.model.ClothingItemEntity
+import com.closet.core.data.model.ClothingItemMaterialEntity
+import com.closet.core.data.model.ClothingItemOccasionEntity
+import com.closet.core.data.model.ClothingItemPatternEntity
+import com.closet.core.data.model.ClothingItemSeasonEntity
+import com.closet.core.data.model.ColorEntity
+import com.closet.core.data.model.ColorShadeEntity
+import com.closet.core.data.model.ItemEmbeddingEntity
+import com.closet.core.data.model.MaterialEntity
+import com.closet.core.data.model.OccasionEntity
+import com.closet.core.data.model.OutfitEntity
+import com.closet.core.data.model.OutfitItemEntity
+import com.closet.core.data.model.OutfitLogEntity
+import com.closet.core.data.model.OutfitLogItemEntity
+import com.closet.core.data.model.PatternEntity
+import com.closet.core.data.model.SeasonEntity
+import com.closet.core.data.model.SizeSystemEntity
+import com.closet.core.data.model.SizeValueEntity
+import com.closet.core.data.model.SubcategoryEntity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 
 /**
  * Main Room database for the Closet application.
@@ -48,7 +76,7 @@ import com.closet.core.data.model.*
         ClothingItemSeasonEntity::class,
         ClothingItemOccasionEntity::class,
         ClothingItemPatternEntity::class,
-        ItemEmbeddingEntity::class
+        ItemEmbeddingEntity::class,
     ],
     // Version 1 is the squashed baseline (the old 1→6 chain was reset; see migrations/AGENTS.md).
     // Version 2 (MIGRATION_1_2) adds measured item colours, basic terms, the neutral flag and
@@ -57,25 +85,32 @@ import com.closet.core.data.model.*
     // Version 5 (MIGRATION_4_5) adds the item warmth and rain-ready overrides.
     // Every schema change needs a real migration.
     version = ClothingDatabase.VERSION,
-    exportSchema = true
+    exportSchema = true,
 )
 @TypeConverters(Converters::class)
 @ConstructedBy(ClothingDatabaseConstructor::class)
 abstract class ClothingDatabase : RoomDatabase() {
     /** @return [ClothingDao] for clothing item operations. */
     abstract fun clothingDao(): ClothingDao
+
     /** @return [BrandDao] for brand management. */
     abstract fun brandDao(): BrandDao
+
     /** @return [LookupDao] for lookup table queries. */
     abstract fun lookupDao(): LookupDao
+
     /** @return [OutfitDao] for outfit management. */
     abstract fun outfitDao(): OutfitDao
+
     /** @return [LogDao] for outfit logging and journal history. */
     abstract fun logDao(): LogDao
+
     /** @return [StatsDao] for wardrobe analytics. */
     abstract fun statsDao(): StatsDao
+
     /** @return [RecommendationDao] for the outfit recommendation pipeline. */
     abstract fun recommendationDao(): RecommendationDao
+
     /** @return [EmbeddingDao] for RAG vector storage (Phase 2A). */
     abstract fun embeddingDao(): EmbeddingDao
 
@@ -176,16 +211,19 @@ private fun createCategoryConsistencyTriggers(db: SQLiteConnection) {
             """
 
     // INSERT Triggers
-    db.execSQL("""
+    db.execSQL(
+        """
                 CREATE TRIGGER IF NOT EXISTS check_clothing_item_category_consistency_insert
                 BEFORE INSERT ON clothing_items
                 FOR EACH ROW
                 BEGIN
                     $consistencyCheck
                 END;
-            """)
+            """,
+    )
 
-    db.execSQL("""
+    db.execSQL(
+        """
                 CREATE TRIGGER IF NOT EXISTS verify_subcategory_parent_category_insert
                 BEFORE INSERT ON clothing_items
                 FOR EACH ROW
@@ -193,19 +231,23 @@ private fun createCategoryConsistencyTriggers(db: SQLiteConnection) {
                 BEGIN
                     $relationshipCheck
                 END;
-            """)
+            """,
+    )
 
     // UPDATE Triggers
-    db.execSQL("""
+    db.execSQL(
+        """
                 CREATE TRIGGER IF NOT EXISTS check_clothing_item_category_consistency_update
                 BEFORE UPDATE OF category_id, subcategory_id ON clothing_items
                 FOR EACH ROW
                 BEGIN
                     $consistencyCheck
                 END;
-            """)
+            """,
+    )
 
-    db.execSQL("""
+    db.execSQL(
+        """
                 CREATE TRIGGER IF NOT EXISTS verify_subcategory_parent_category_update
                 BEFORE UPDATE OF category_id, subcategory_id ON clothing_items
                 FOR EACH ROW
@@ -213,5 +255,6 @@ private fun createCategoryConsistencyTriggers(db: SQLiteConnection) {
                 BEGIN
                     $relationshipCheck
                 END;
-            """)
+            """,
+    )
 }

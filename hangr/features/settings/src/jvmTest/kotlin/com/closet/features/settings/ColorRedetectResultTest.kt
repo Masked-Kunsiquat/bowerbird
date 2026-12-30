@@ -2,14 +2,14 @@ package com.closet.features.settings
 
 import com.closet.core.data.worker.WorkState
 import com.closet.core.data.worker.WorkStatus
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
 
 /** When the bulk colour re-detect result snackbar shows (#128). */
 class ColorRedetectResultTest {
@@ -48,7 +48,10 @@ class ColorRedetectResultTest {
 
         val effect = launch {
             showThenAcknowledge(
-                show = { showing.complete(Unit); awaitCancellation() },
+                show = {
+                    showing.complete(Unit)
+                    awaitCancellation()
+                },
                 acknowledge = { acknowledged = true },
             )
         }

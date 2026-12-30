@@ -12,8 +12,8 @@ import com.closet.features.settings.resources.settings_wardrobe_color_redetect_c
 import com.closet.features.settings.resources.settings_wardrobe_color_redetect_no_photos
 import com.closet.features.settings.resources.settings_wardrobe_color_redetect_only_uncurated
 import com.closet.features.settings.resources.settings_wardrobe_color_redetect_replaces_yours
-import com.closet.features.settings.resources.settings_wardrobe_color_redetecting
 import com.closet.features.settings.resources.settings_wardrobe_color_redetect_result
+import com.closet.features.settings.resources.settings_wardrobe_color_redetecting
 import com.closet.features.settings.resources.settings_wardrobe_search_index_summary
 import com.closet.features.settings.resources.settings_weather_enabled_summary
 import kotlin.test.Test

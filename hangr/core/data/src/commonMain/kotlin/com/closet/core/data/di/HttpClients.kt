@@ -1,5 +1,6 @@
 package com.closet.core.data.di
 
+import co.touchlab.kermit.Logger as KermitLogger
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngineFactory
 import io.ktor.client.plugins.HttpTimeout
@@ -9,7 +10,6 @@ import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
-import co.touchlab.kermit.Logger as KermitLogger
 
 /** Headers whose values are replaced with `<REDACTED>` in debug HTTP logs. */
 private val SENSITIVE_HEADERS = setOf("authorization", "x-api-key", "x-goog-api-key")

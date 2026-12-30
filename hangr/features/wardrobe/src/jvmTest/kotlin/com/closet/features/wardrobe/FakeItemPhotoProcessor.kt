@@ -24,6 +24,7 @@ class FakeItemPhotoProcessor : ItemPhotoProcessor {
     /** Colors returned by [extractColors] per path; unknown paths yield an empty list. */
     val colorsByPath = mutableMapOf<String, List<ExtractedColor>>()
     val extractCalls = mutableListOf<String>()
+
     /** The reference shades handed to each [extractColors] call, in order. */
     val extractShades = mutableListOf<List<ReferenceShade>>()
 

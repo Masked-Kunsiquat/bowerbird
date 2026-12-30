@@ -1,15 +1,14 @@
 package com.closet.features.recommendations
 
-import com.closet.features.recommendations.model.outfitReasons
-import com.closet.core.data.ai.OutfitReason
-import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.ai.OutfitMiss
+import com.closet.core.data.ai.OutfitReason
 import com.closet.core.data.ai.OutfitRequest
 import com.closet.core.data.ai.OutfitSuggester
 import com.closet.core.data.ai.OutfitWeather
 import com.closet.core.data.ai.SuggestedOutfit
 import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.repository.RecommendationRepository
+import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.repository.WeatherRepository
 import com.closet.core.data.util.DataResult
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
@@ -17,6 +16,7 @@ import com.closet.features.recommendations.engine.Requirement
 import com.closet.features.recommendations.engine.learning.TasteWeights
 import com.closet.features.recommendations.engine.planDay
 import com.closet.features.recommendations.model.WeatherConditions
+import com.closet.features.recommendations.model.outfitReasons
 import com.closet.features.recommendations.model.toConditions
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineDispatcher

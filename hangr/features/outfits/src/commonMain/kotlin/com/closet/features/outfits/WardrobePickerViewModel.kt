@@ -6,8 +6,8 @@ import com.closet.core.data.model.CategoryEntity
 import com.closet.core.data.model.ClothingItemDetail
 import com.closet.core.data.model.SeasonEntity
 import com.closet.core.data.repository.ClothingRepository
-import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.repository.ImagePathResolver
+import com.closet.core.data.repository.LookupRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,7 +32,7 @@ data class WardrobePickerUiState(
     val selectedCategoryId: Long? = null,
     val selectedSeasonId: Long? = null,
     val selectedItemIds: Set<Long> = emptySet(),
-    val isLoading: Boolean = true
+    val isLoading: Boolean = true,
 )
 
 /**
@@ -45,7 +45,7 @@ data class WardrobePickerUiState(
 class WardrobePickerViewModel(
     private val clothingRepository: ClothingRepository,
     private val lookupRepository: LookupRepository,
-    private val imagePathResolver: ImagePathResolver
+    private val imagePathResolver: ImagePathResolver,
 ) : ViewModel() {
 
     companion object {
@@ -61,7 +61,7 @@ class WardrobePickerViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
-            initialValue = emptyList()
+            initialValue = emptyList(),
         )
 
     private val _filters = combine(_categoryFilter, _seasonFilter) { cat, season -> cat to season }
@@ -72,7 +72,7 @@ class WardrobePickerViewModel(
         lookupRepository.getCategories(),
         lookupRepository.getSeasons(),
         _filters,
-        _selectedItemIds
+        _selectedItemIds,
     ) { allItems, categories, seasons, filters, selectedIds ->
         val (catId, seasonId) = filters
         val filtered = allItems
@@ -85,12 +85,12 @@ class WardrobePickerViewModel(
             selectedCategoryId = catId,
             selectedSeasonId = seasonId,
             selectedItemIds = selectedIds,
-            isLoading = false
+            isLoading = false,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
-        initialValue = WardrobePickerUiState()
+        initialValue = WardrobePickerUiState(),
     )
 
     /**
@@ -99,14 +99,14 @@ class WardrobePickerViewModel(
      */
     val selectedMembers: StateFlow<List<OutfitMember>> = combine(
         _allItems,
-        _selectedItemIds
+        _selectedItemIds,
     ) { allItems, selectedIds ->
         val allById = allItems.associateBy { it.item.id }
         selectedIds.mapNotNull { id -> allById[id]?.let { OutfitMember(item = it, layout = null) } }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
-        initialValue = emptyList()
+        initialValue = emptyList(),
     )
 
     /** Sets the active category filter to [id], or clears it when [id] is null. */

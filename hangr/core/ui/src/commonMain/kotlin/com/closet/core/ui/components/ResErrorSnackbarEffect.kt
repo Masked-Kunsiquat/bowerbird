@@ -15,7 +15,7 @@ import org.jetbrains.compose.resources.getString
 fun ResErrorSnackbarEffect(
     errorRes: StringResource?,
     snackbarHostState: SnackbarHostState,
-    onErrorConsumed: () -> Unit
+    onErrorConsumed: () -> Unit,
 ) {
     LaunchedEffect(errorRes) {
         if (errorRes != null) {

@@ -26,7 +26,8 @@ enum class StatPeriod {
     ALL_TIME,
     LAST_30,
     LAST_90,
-    THIS_YEAR;
+    THIS_YEAR,
+    ;
 
     /**
      * Returns the ISO-8601 start date (YYYY-MM-DD) for this period relative to [today],
@@ -67,7 +68,7 @@ private data class PeriodData(
     val mostWorn: List<StatItem>,
     val costPerWear: List<CostPerWearItem>,
     val categoryWear: List<BreakdownRow>,
-    val totalLogsCount: Int
+    val totalLogsCount: Int,
 )
 
 /**
@@ -93,7 +94,7 @@ class StatsViewModel(
             statsRepository.getMostWornItems(fromDate),
             statsRepository.getCostPerWear(fromDate),
             statsRepository.getWearFrequencyByCategory(fromDate),
-            statsRepository.getTotalOutfitsLogged(fromDate)
+            statsRepository.getTotalOutfitsLogged(fromDate),
         ) { overview, mostWorn, costPerWear, categoryWear, totalLogs ->
             PeriodData(period, overview, mostWorn, costPerWear, categoryWear, totalLogs)
         }
@@ -110,7 +111,7 @@ class StatsViewModel(
         combine(
             statsRepository.getWashStatusBreakdown(),
             statsRepository.getNeverWornItems(),
-        ) { wash, never -> wash to never }
+        ) { wash, never -> wash to never },
     ) { pd, composition, misc ->
         StatsUiState(
             overview = pd.overview,
@@ -128,7 +129,7 @@ class StatsViewModel(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = StatsUiState()
+        initialValue = StatsUiState(),
     )
 
     /** Resolves a stored relative image [path] to an absolute path, or null if [path] is null. */

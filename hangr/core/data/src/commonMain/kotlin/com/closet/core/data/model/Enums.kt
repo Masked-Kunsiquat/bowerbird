@@ -7,7 +7,8 @@ enum class ClothingStatus(val label: String) {
     Active("Active"),
     Sold("Sold"),
     Donated("Donated"),
-    Lost("Lost");
+    Lost("Lost"),
+    ;
 
     companion object {
         fun fromString(value: String): ClothingStatus {
@@ -21,7 +22,8 @@ enum class ClothingStatus(val label: String) {
  */
 enum class WashStatus(val label: String) {
     Clean("Clean"),
-    Dirty("Dirty");
+    Dirty("Dirty"),
+    ;
 
     companion object {
         fun fromString(value: String): WashStatus {
@@ -36,7 +38,8 @@ enum class WashStatus(val label: String) {
 enum class WeatherService(val label: String) {
     OpenMeteo("OpenMeteo"),
     Nws("NWS"),
-    Google("Google");
+    Google("Google"),
+    ;
 
     companion object {
         fun fromString(value: String): WeatherService {
@@ -50,7 +53,8 @@ enum class WeatherService(val label: String) {
  */
 enum class TemperatureUnit(val label: String) {
     Celsius("°C"),
-    Fahrenheit("°F");
+    Fahrenheit("°F"),
+    ;
 
     /** [celsius], as every temperature is stored, in this unit. */
     fun fromCelsius(celsius: Double): Double = if (this == Fahrenheit) celsius * 9 / 5 + 32 else celsius
@@ -78,7 +82,8 @@ enum class OutfitRole(val label: String) {
     Outerwear("Outerwear"),
     Footwear("Footwear"),
     Accessory("Accessory"),
-    Other("Other");
+    Other("Other"),
+    ;
 
     companion object {
         fun fromString(value: String): OutfitRole =
@@ -98,7 +103,8 @@ enum class ColorFamily(val label: String) {
     Earth("Earth"),
     Cool("Cool"),
     Warm("Warm"),
-    Bright("Bright");
+    Bright("Bright"),
+    ;
 
     companion object {
         fun fromString(value: String): ColorFamily =
@@ -116,7 +122,8 @@ enum class StyleVibe(val label: String) {
     Streetwear("Streetwear"),
     Business("Business"),
     Casual("Casual"),
-    Formal("Formal");
+    Formal("Formal"),
+    ;
 
     companion object {
         fun fromString(value: String): StyleVibe =
@@ -137,7 +144,8 @@ enum class AiProvider(val label: String) {
     Nano("On-device (Nano)"),
     OpenAi("OpenAI-compatible"),
     Anthropic("Anthropic (Claude)"),
-    Gemini("Google Gemini");
+    Gemini("Google Gemini"),
+    ;
 
     companion object {
         fun fromString(value: String): AiProvider =
@@ -162,7 +170,8 @@ enum class WeatherCondition(val label: String) {
     Foggy("Foggy"),
     Drizzle("Drizzle"),
     Sleet("Sleet"),
-    HeavySnow("Heavy Snow");
+    HeavySnow("Heavy Snow"),
+    ;
 
     companion object {
         fun fromString(value: String?): WeatherCondition? =

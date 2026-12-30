@@ -1,6 +1,12 @@
 package com.closet.core.data.model
 
-import androidx.room.*
+import androidx.room.ColumnInfo
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.Relation
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -20,7 +26,7 @@ data class OutfitEntity(
     val name: String? = null,
     val notes: String? = null,
     @ColumnInfo(name = "created_at") val createdAt: Instant = Clock.System.now(),
-    @ColumnInfo(name = "updated_at") val updatedAt: Instant = Clock.System.now()
+    @ColumnInfo(name = "updated_at") val updatedAt: Instant = Clock.System.now(),
 )
 
 /**
@@ -42,16 +48,16 @@ data class OutfitEntity(
             entity = OutfitEntity::class,
             parentColumns = ["id"],
             childColumns = ["outfit_id"],
-            onDelete = ForeignKey.CASCADE
+            onDelete = ForeignKey.CASCADE,
         ),
         ForeignKey(
             entity = ClothingItemEntity::class,
             parentColumns = ["id"],
             childColumns = ["clothing_item_id"],
-            onDelete = ForeignKey.CASCADE
-        )
+            onDelete = ForeignKey.CASCADE,
+        ),
     ],
-    indices = [Index(value = ["clothing_item_id"])]
+    indices = [Index(value = ["clothing_item_id"])],
 )
 data class OutfitItemEntity(
     @ColumnInfo(name = "outfit_id") val outfitId: Long,
@@ -59,7 +65,7 @@ data class OutfitItemEntity(
     @ColumnInfo(name = "pos_x") val posX: Float? = null,
     @ColumnInfo(name = "pos_y") val posY: Float? = null,
     val scale: Float? = null,
-    @ColumnInfo(name = "z_index") val zIndex: Int? = null
+    @ColumnInfo(name = "z_index") val zIndex: Int? = null,
 )
 
 /**
@@ -89,14 +95,14 @@ data class OutfitItemEntity(
             entity = OutfitEntity::class,
             parentColumns = ["id"],
             childColumns = ["outfit_id"],
-            onDelete = ForeignKey.SET_NULL
-        )
+            onDelete = ForeignKey.SET_NULL,
+        ),
     ],
     indices = [
         Index(value = ["outfit_id"]),
         Index(value = ["date"], unique = false, orders = [Index.Order.ASC]),
-        Index(value = ["outfit_id", "date"], unique = true) // prevents duplicate same-day logs per outfit
-    ]
+        Index(value = ["outfit_id", "date"], unique = true), // prevents duplicate same-day logs per outfit
+    ],
 )
 data class OutfitLogEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -109,7 +115,7 @@ data class OutfitLogEntity(
     @ColumnInfo(name = "weather_condition") val weatherCondition: WeatherCondition? = null,
     @ColumnInfo(name = "precipitation_mm") val precipitationMm: Double? = null,
     @ColumnInfo(name = "wind_speed_kmh") val windSpeedKmh: Double? = null,
-    @ColumnInfo(name = "created_at") val createdAt: Instant = Clock.System.now()
+    @ColumnInfo(name = "created_at") val createdAt: Instant = Clock.System.now(),
 )
 
 /**
@@ -127,16 +133,16 @@ data class OutfitLogEntity(
             entity = OutfitLogEntity::class,
             parentColumns = ["id"],
             childColumns = ["outfit_log_id"],
-            onDelete = ForeignKey.CASCADE
-        )
+            onDelete = ForeignKey.CASCADE,
+        ),
     ],
-    indices = [Index(value = ["clothing_item_id"])]
+    indices = [Index(value = ["clothing_item_id"])],
 )
 data class OutfitLogItemEntity(
     @ColumnInfo(name = "outfit_log_id") val outfitLogId: Long,
     @ColumnInfo(name = "clothing_item_id") val clothingItemId: Long,
     /** Snapshot of the outfit name at log time — survives renames and outfit deletion. */
-    @ColumnInfo(name = "outfit_name") val outfitName: String? = null
+    @ColumnInfo(name = "outfit_name") val outfitName: String? = null,
 )
 
 /**
@@ -148,9 +154,9 @@ data class OutfitWithItems(
     @Relation(
         entity = OutfitItemEntity::class,
         parentColumn = "id",
-        entityColumn = "outfit_id"
+        entityColumn = "outfit_id",
     )
-    val items: List<OutfitItemWithClothing>
+    val items: List<OutfitItemWithClothing>,
 )
 
 /**
@@ -161,9 +167,9 @@ data class OutfitItemWithClothing(
     @Relation(
         entity = ClothingItemEntity::class,
         parentColumn = "clothing_item_id",
-        entityColumn = "id"
+        entityColumn = "id",
     )
-    val clothingItem: ClothingItemEntity
+    val clothingItem: ClothingItemEntity,
 )
 
 /**
@@ -177,5 +183,5 @@ data class OutfitWithMeta(
     @ColumnInfo(name = "created_at") val createdAt: Instant,
     @ColumnInfo(name = "updated_at") val updatedAt: Instant,
     @ColumnInfo(name = "item_count") val itemCount: Int,
-    @ColumnInfo(name = "cover_image") val coverImage: String?
+    @ColumnInfo(name = "cover_image") val coverImage: String?,
 )

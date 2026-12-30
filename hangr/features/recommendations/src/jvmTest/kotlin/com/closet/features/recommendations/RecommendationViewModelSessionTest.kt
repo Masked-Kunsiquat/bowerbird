@@ -1,28 +1,28 @@
 package com.closet.features.recommendations
 
-import com.closet.core.data.repository.SuggestionWearer
-import com.closet.core.data.dao.NewOrExistingLog
-import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.dao.CandidateItem
 import com.closet.core.data.dao.ItemColorHex
 import com.closet.core.data.dao.ItemCount
 import com.closet.core.data.dao.ItemOccasionName
 import com.closet.core.data.dao.ItemPair
+import com.closet.core.data.dao.NewOrExistingLog
+import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.RecommendationRepository
+import com.closet.core.data.repository.SuggestionWearer
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.DataResult
 import com.closet.features.recommendations.engine.CoWearStats
 import com.closet.features.recommendations.engine.ColorHex
-import com.closet.features.recommendations.engine.core
-import com.closet.features.recommendations.engine.item as engineItem
 import com.closet.features.recommendations.engine.EngineInput
 import com.closet.features.recommendations.engine.EngineResult
 import com.closet.features.recommendations.engine.OutfitCombo
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
-import com.closet.features.recommendations.engine.key
 import com.closet.features.recommendations.engine.Requirement
+import com.closet.features.recommendations.engine.core
+import com.closet.features.recommendations.engine.item as engineItem
+import com.closet.features.recommendations.engine.key
 import com.closet.features.recommendations.model.RelaxationNote
 import com.closet.features.recommendations.model.WeatherConditions
 import io.mockk.coEvery
@@ -30,18 +30,6 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
-import kotlin.time.Instant
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -49,6 +37,18 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlin.time.Instant
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecommendationViewModelSessionTest {
@@ -63,8 +63,14 @@ class RecommendationViewModelSessionTest {
     }
 
     private fun candidate(id: Long, role: String) = CandidateItem(
-        id = id, name = "Item $id", imagePath = null, categoryId = null,
-        subcategoryId = id, outfitRole = role, warmthLayer = null, washStatus = "Clean",
+        id = id,
+        name = "Item $id",
+        imagePath = null,
+        categoryId = null,
+        subcategoryId = id,
+        outfitRole = role,
+        warmthLayer = null,
+        washStatus = "Clean",
     )
 
     // 2 tops x 2 bottoms = exactly 4 valid combos; the engine returns 3 per run.
@@ -78,7 +84,7 @@ class RecommendationViewModelSessionTest {
         temperatureUnit: Flow<TemperatureUnit> = flowOf(TemperatureUnit.Fahrenheit),
     ): RecommendationViewModel {
         coEvery { repo.getCandidates() } returns DataResult.Success(
-            listOf(candidate(1, "Top"), candidate(2, "Top"), candidate(3, "Bottom"), candidate(4, "Bottom"))
+            listOf(candidate(1, "Top"), candidate(2, "Top"), candidate(3, "Bottom"), candidate(4, "Bottom")),
         )
         coEvery { repo.getTempPercentiles(any()) } returns DataResult.Success(emptyList())
         coEvery { repo.getRainSuitability(any()) } returns DataResult.Success(emptyList())
@@ -126,7 +132,10 @@ class RecommendationViewModelSessionTest {
     }
 
     private val weather = WeatherConditions(
-        tempLowC = 10.0, tempHighC = 20.0, isRaining = false, isWindy = false,
+        tempLowC = 10.0,
+        tempHighC = 20.0,
+        isRaining = false,
+        isWindy = false,
     )
 
     private fun results(vm: RecommendationViewModel = viewModel): List<OutfitCombo> {
@@ -152,15 +161,17 @@ class RecommendationViewModelSessionTest {
         coEvery { repo.getSavedOutfitCount() } returns DataResult.Success(4)
         coEvery { repo.getItemOccasionNames(any()) } returns DataResult.Success(
             listOf(
-                ItemOccasionName(1, "Formal", 10), ItemOccasionName(1, "Casual", 11),
-                ItemOccasionName(1, "My Gala", 12), ItemOccasionName(2, "My Gala", 12),
-            )
+                ItemOccasionName(1, "Formal", 10),
+                ItemOccasionName(1, "Casual", 11),
+                ItemOccasionName(1, "My Gala", 12),
+                ItemOccasionName(2, "My Gala", 12),
+            ),
         )
         coEvery { repo.getItemColorHexes(any()) } returns DataResult.Success(
             listOf(
                 ItemColorHex(3, "#112233", "#445566", 0.8, "Cool", true),
                 ItemColorHex(3, "#778899", null, null, "Warm", false),
-            )
+            ),
         )
         val v1 = floatArrayOf(1.0f, 0.0f, 0.0f)
         val v2 = floatArrayOf(0.9f, 0.43588989f, 0.0f)
@@ -170,10 +181,10 @@ class RecommendationViewModelSessionTest {
         coEvery { repo.getSubcategoryLogCounts() } returns DataResult.Success(listOf(ItemCount(10, 3)))
         coEvery { repo.getSubcategorySavedItemCounts() } returns DataResult.Success(listOf(ItemCount(10, 2)))
         coEvery { repo.getItemSubcategoryNames(any()) } returns DataResult.Success(
-            mapOf(1L to "Sweater", 3L to "Jeans")
+            mapOf(1L to "Sweater", 3L to "Jeans"),
         )
         coEvery { repo.getItemMaterialNames(any()) } returns DataResult.Success(
-            mapOf(1L to setOf("Wool", "Cashmere"), 3L to setOf("Denim"))
+            mapOf(1L to setOf("Wool", "Cashmere"), 3L to setOf("Denim")),
         )
 
         vm.onWeatherConfirmed(weather)
@@ -259,12 +270,12 @@ class RecommendationViewModelSessionTest {
         val repo = mockk<RecommendationRepository>()
         val vm = buildViewModel(repo = repo)
         coEvery { repo.getCandidates() } returns DataResult.Success(
-            listOf(1L, 2L, 3L).map { candidate(it, "Top") } + listOf(4L, 5L, 6L).map { candidate(it, "Bottom") }
+            listOf(1L, 2L, 3L).map { candidate(it, "Top") } + listOf(4L, 5L, 6L).map { candidate(it, "Bottom") },
         )
         if (withHistory) {
             coEvery { repo.getCoWearPairs(any()) } returns DataResult.Success(listOf(ItemPair(1, 4, 20)))
             coEvery { repo.getItemLogCounts(any()) } returns DataResult.Success(
-                listOf(ItemCount(1, 20), ItemCount(2, 6), ItemCount(4, 20), ItemCount(5, 6))
+                listOf(ItemCount(1, 20), ItemCount(2, 6), ItemCount(4, 20), ItemCount(5, 6)),
             )
             coEvery { repo.getTotalLogCount() } returns DataResult.Success(40)
         }

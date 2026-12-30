@@ -79,10 +79,16 @@ object Checks {
         return mapOf(
             CheckId.COMPLETE to complete(items, ctx),
             // Indoors (home, gym) the weather does not decide what to wear, so warmth is not judged.
-            CheckId.WARM_ENOUGH to if (indoors(day)) Outcome.NOT_APPLICABLE
-            else pass(items.sumOf { it.warmth } >= warmthNeeded(meanC(day))),
-            CheckId.NOT_TOO_WARM to if (day.weather.highC < HOT_HIGH_C) Outcome.NOT_APPLICABLE
-            else pass(items.none { it.warmth == 3 }),
+            CheckId.WARM_ENOUGH to if (indoors(day)) {
+                Outcome.NOT_APPLICABLE
+            } else {
+                pass(items.sumOf { it.warmth } >= warmthNeeded(meanC(day)))
+            },
+            CheckId.NOT_TOO_WARM to if (day.weather.highC < HOT_HIGH_C) {
+                Outcome.NOT_APPLICABLE
+            } else {
+                pass(items.none { it.warmth == 3 })
+            },
             CheckId.RAIN_READY to rainReady(items, ctx),
             CheckId.FORMALITY to formality(items, ctx.requestedOccasion),
             CheckId.CLEAN to pass(suggestion.none { it in dirty }),
@@ -187,8 +193,11 @@ object Checks {
         if (set != yesterday.toSet()) return Outcome.PASS
         val weights = ctx.persona.outfits.map { it.favouriteWeight }.sorted()
         if (weights.isEmpty()) return Outcome.FAIL
-        val median = if (weights.size % 2 == 1) weights[weights.size / 2]
-        else (weights[weights.size / 2 - 1] + weights[weights.size / 2]) / 2.0
+        val median = if (weights.size % 2 == 1) {
+            weights[weights.size / 2]
+        } else {
+            (weights[weights.size / 2 - 1] + weights[weights.size / 2]) / 2.0
+        }
         val favourite = ctx.persona.outfits.any { it.itemKeys.toSet() == set && it.favouriteWeight >= median }
         return pass(favourite)
     }

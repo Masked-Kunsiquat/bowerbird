@@ -31,6 +31,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import com.closet.core.data.dao.BreakdownRow
+import com.closet.core.data.dao.CostPerWearItem
+import com.closet.core.data.dao.StatItem
+import com.closet.core.data.dao.StatsOverview
 import com.closet.features.stats.resources.Res
 import com.closet.features.stats.resources.stats_cd_total_items
 import com.closet.features.stats.resources.stats_cd_total_value
@@ -49,20 +60,6 @@ import com.closet.features.stats.resources.stats_section_most_worn
 import com.closet.features.stats.resources.stats_section_wear_by_category
 import com.closet.features.stats.resources.stats_total_logs
 import com.closet.features.stats.resources.stats_wear_badge
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
-import com.closet.core.data.dao.BreakdownRow
-import com.closet.core.data.dao.CostPerWearItem
-import com.closet.core.data.dao.StatItem
-import com.closet.core.data.dao.StatsOverview
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
 import com.patrykandpatrick.vico.compose.cartesian.axis.VerticalAxis
@@ -73,6 +70,9 @@ import com.patrykandpatrick.vico.compose.cartesian.data.columnSeries
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberColumnCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.compose.common.data.ExtraStore
+import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 // ─── Period selector ──────────────────────────────────────────────────────────
 
@@ -84,20 +84,20 @@ import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 internal fun PeriodSelectorRow(
     selectedPeriod: StatPeriod,
     onSelectPeriod: (StatPeriod) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         StatPeriod.entries.forEach { period ->
             FilterChip(
                 selected = period == selectedPeriod,
                 onClick = { onSelectPeriod(period) },
-                label = { Text(period.label) }
+                label = { Text(period.label) },
             )
         }
     }
@@ -121,11 +121,13 @@ private val StatPeriod.label: String
 @Composable
 internal fun HeadlineCardsRow(
     overview: StatsOverview,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val wornPct = if (overview.totalItems > 0) {
         "${(overview.wornItems * 100.0 / overview.totalItems).roundToInt()}%"
-    } else "0%"
+    } else {
+        "0%"
+    }
     val formattedValue = remember(overview.totalValue) {
         overview.totalValue?.let(::formatCurrency) ?: "—"
     }
@@ -142,25 +144,25 @@ internal fun HeadlineCardsRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         StatHeadlineCard(
             value = overview.totalItems.toString(),
             label = stringResource(Res.string.stats_headline_items),
             accessibilityLabel = cdItems,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
         StatHeadlineCard(
             value = wornPct,
             label = stringResource(Res.string.stats_headline_worn),
             accessibilityLabel = cdWorn,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
         StatHeadlineCard(
             value = formattedValue,
             label = stringResource(Res.string.stats_headline_value),
             accessibilityLabel = cdValue,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -177,14 +179,14 @@ internal fun MostWornSection(
     items: List<StatItem>,
     resolveImagePath: (String?) -> String?,
     onItemClick: (Long) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     if (items.isEmpty()) return
     SectionHeader(stringResource(Res.string.stats_section_most_worn))
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
     ) {
         items(items, key = { it.id }) { item ->
             MostWornThumbnail(item, resolveImagePath, onItemClick)
@@ -200,20 +202,20 @@ internal fun MostWornSection(
 private fun MostWornThumbnail(
     item: StatItem,
     resolveImagePath: (String?) -> String?,
-    onItemClick: (Long) -> Unit
+    onItemClick: (Long) -> Unit,
 ) {
     Box(
         modifier = Modifier
             .size(88.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable { onItemClick(item.id) }
+            .clickable { onItemClick(item.id) },
     ) {
         AsyncImage(
             model = resolveImagePath(item.imagePath),
             contentDescription = item.name,
             modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
+            contentScale = ContentScale.Crop,
         )
         Surface(
             modifier = Modifier
@@ -221,16 +223,16 @@ private fun MostWornThumbnail(
                 .padding(4.dp),
             shape = RoundedCornerShape(4.dp),
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
-            contentColor = MaterialTheme.colorScheme.onPrimary
+            contentColor = MaterialTheme.colorScheme.onPrimary,
         ) {
             Text(
                 text = pluralStringResource(
                     Res.plurals.stats_wear_badge,
                     item.wearCount,
-                    item.wearCount
+                    item.wearCount,
                 ),
                 modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
-                style = MaterialTheme.typography.labelSmall
+                style = MaterialTheme.typography.labelSmall,
             )
         }
     }
@@ -247,7 +249,7 @@ private fun MostWornThumbnail(
 internal fun CostPerWearSection(
     items: List<CostPerWearItem>,
     resolveImagePath: (String?) -> String?,
-    onItemClick: (Long) -> Unit
+    onItemClick: (Long) -> Unit,
 ) {
     if (items.isEmpty()) return
     SectionHeader(stringResource(Res.string.stats_section_cost_per_wear))
@@ -267,7 +269,7 @@ internal fun CostPerWearSection(
 private fun CostPerWearRow(
     item: CostPerWearItem,
     resolveImagePath: (String?) -> String?,
-    onItemClick: (Long) -> Unit
+    onItemClick: (Long) -> Unit,
 ) {
     val formattedCost = remember(item.costPerWear) { formatCurrency(item.costPerWear) }
     Row(
@@ -275,19 +277,19 @@ private fun CostPerWearRow(
             .fillMaxWidth()
             .clickable { onItemClick(item.id) }
             .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
                 .size(48.dp)
                 .clip(RoundedCornerShape(6.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
             AsyncImage(
                 model = resolveImagePath(item.imagePath),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
             )
         }
         Spacer(Modifier.width(12.dp))
@@ -296,16 +298,16 @@ private fun CostPerWearRow(
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.width(8.dp))
         Text(
             text = stringResource(
                 Res.string.stats_cost_per_wear_formatted,
-                formattedCost
+                formattedCost,
             ),
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
         )
     }
 }
@@ -320,23 +322,23 @@ private fun CostPerWearRow(
 @Composable
 internal fun TotalLogsCallout(
     count: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     ElevatedCard(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(20.dp),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = pluralStringResource(Res.plurals.stats_total_logs, count, count),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
             )
         }
     }
@@ -350,7 +352,7 @@ private val CategoryLabelsKey = ExtraStore.Key<List<String>>()
 @Composable
 internal fun CategoryWearSection(
     rows: List<BreakdownRow>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     if (rows.isEmpty()) return
     SectionHeader(stringResource(Res.string.stats_section_wear_by_category))
@@ -399,12 +401,12 @@ internal fun CategoryWearSection(
                 label = bottomAxisLabel,
                 itemPlacer = remember { HorizontalAxis.ItemPlacer.segmented() },
                 valueFormatter = bottomValueFormatter,
-            )
+            ),
         ),
         modelProducer = modelProducer,
         modifier = modifier
             .fillMaxWidth()
             .height(220.dp)
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 16.dp),
     )
 }

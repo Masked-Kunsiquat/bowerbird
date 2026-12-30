@@ -1,30 +1,35 @@
 package com.closet.core.data.repository
 
-import kotlinx.datetime.LocalDate
-import com.closet.core.data.model.WeatherCondition
-import com.closet.core.data.model.DailyForecast
-import com.closet.core.data.dao.NewOrExistingLog
 import com.closet.core.data.TestDatabase
+import com.closet.core.data.dao.NewOrExistingLog
 import com.closet.core.data.model.ClothingItemEntity
+import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.OutfitEntity
+import com.closet.core.data.model.WeatherCondition
 import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.DataResult
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.TimeZoneContext
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
 class LogRepositoryTest {
     private lateinit var testDb: TestDatabase
 
-    @BeforeTest fun setUp() { testDb = TestDatabase() }
-    @AfterTest fun tearDown() { testDb.close() }
+    @BeforeTest fun setUp() {
+        testDb = TestDatabase()
+    }
+
+    @AfterTest fun tearDown() {
+        testDb.close()
+    }
 
     private fun repo(zone: TimeZone) = LogRepository(
         testDb.db.logDao(),

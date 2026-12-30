@@ -17,9 +17,9 @@ import androidx.room.Index
     primaryKeys = ["clothing_item_id", "color_id"],
     foreignKeys = [
         ForeignKey(entity = ClothingItemEntity::class, parentColumns = ["id"], childColumns = ["clothing_item_id"], onDelete = ForeignKey.CASCADE),
-        ForeignKey(entity = ColorEntity::class, parentColumns = ["id"], childColumns = ["color_id"], onDelete = ForeignKey.CASCADE)
+        ForeignKey(entity = ColorEntity::class, parentColumns = ["id"], childColumns = ["color_id"], onDelete = ForeignKey.CASCADE),
     ],
-    indices = [Index("color_id"), Index("clothing_item_id")]
+    indices = [Index("color_id"), Index("clothing_item_id")],
 )
 data class ClothingItemColorEntity(
     @ColumnInfo(name = "clothing_item_id") val clothingItemId: Long,
@@ -38,13 +38,13 @@ data class ClothingItemColorEntity(
     primaryKeys = ["clothing_item_id", "material_id"],
     foreignKeys = [
         ForeignKey(entity = ClothingItemEntity::class, parentColumns = ["id"], childColumns = ["clothing_item_id"], onDelete = ForeignKey.CASCADE),
-        ForeignKey(entity = MaterialEntity::class, parentColumns = ["id"], childColumns = ["material_id"], onDelete = ForeignKey.CASCADE)
+        ForeignKey(entity = MaterialEntity::class, parentColumns = ["id"], childColumns = ["material_id"], onDelete = ForeignKey.CASCADE),
     ],
-    indices = [Index("material_id"), Index("clothing_item_id")]
+    indices = [Index("material_id"), Index("clothing_item_id")],
 )
 data class ClothingItemMaterialEntity(
     @ColumnInfo(name = "clothing_item_id") val clothingItemId: Long,
-    @ColumnInfo(name = "material_id") val materialId: Long
+    @ColumnInfo(name = "material_id") val materialId: Long,
 )
 
 /**
@@ -56,13 +56,13 @@ data class ClothingItemMaterialEntity(
     primaryKeys = ["clothing_item_id", "season_id"],
     foreignKeys = [
         ForeignKey(entity = ClothingItemEntity::class, parentColumns = ["id"], childColumns = ["clothing_item_id"], onDelete = ForeignKey.CASCADE),
-        ForeignKey(entity = SeasonEntity::class, parentColumns = ["id"], childColumns = ["season_id"], onDelete = ForeignKey.CASCADE)
+        ForeignKey(entity = SeasonEntity::class, parentColumns = ["id"], childColumns = ["season_id"], onDelete = ForeignKey.CASCADE),
     ],
-    indices = [Index("season_id"), Index("clothing_item_id")]
+    indices = [Index("season_id"), Index("clothing_item_id")],
 )
 data class ClothingItemSeasonEntity(
     @ColumnInfo(name = "clothing_item_id") val clothingItemId: Long,
-    @ColumnInfo(name = "season_id") val seasonId: Long
+    @ColumnInfo(name = "season_id") val seasonId: Long,
 )
 
 /**
@@ -74,13 +74,13 @@ data class ClothingItemSeasonEntity(
     primaryKeys = ["clothing_item_id", "occasion_id"],
     foreignKeys = [
         ForeignKey(entity = ClothingItemEntity::class, parentColumns = ["id"], childColumns = ["clothing_item_id"], onDelete = ForeignKey.CASCADE),
-        ForeignKey(entity = OccasionEntity::class, parentColumns = ["id"], childColumns = ["occasion_id"], onDelete = ForeignKey.CASCADE)
+        ForeignKey(entity = OccasionEntity::class, parentColumns = ["id"], childColumns = ["occasion_id"], onDelete = ForeignKey.CASCADE),
     ],
-    indices = [Index("occasion_id"), Index("clothing_item_id")]
+    indices = [Index("occasion_id"), Index("clothing_item_id")],
 )
 data class ClothingItemOccasionEntity(
     @ColumnInfo(name = "clothing_item_id") val clothingItemId: Long,
-    @ColumnInfo(name = "occasion_id") val occasionId: Long
+    @ColumnInfo(name = "occasion_id") val occasionId: Long,
 )
 
 /**
@@ -92,11 +92,11 @@ data class ClothingItemOccasionEntity(
     primaryKeys = ["clothing_item_id", "pattern_id"],
     foreignKeys = [
         ForeignKey(entity = ClothingItemEntity::class, parentColumns = ["id"], childColumns = ["clothing_item_id"], onDelete = ForeignKey.CASCADE),
-        ForeignKey(entity = PatternEntity::class, parentColumns = ["id"], childColumns = ["pattern_id"], onDelete = ForeignKey.CASCADE)
+        ForeignKey(entity = PatternEntity::class, parentColumns = ["id"], childColumns = ["pattern_id"], onDelete = ForeignKey.CASCADE),
     ],
-    indices = [Index("pattern_id"), Index("clothing_item_id")]
+    indices = [Index("pattern_id"), Index("clothing_item_id")],
 )
 data class ClothingItemPatternEntity(
     @ColumnInfo(name = "clothing_item_id") val clothingItemId: Long,
-    @ColumnInfo(name = "pattern_id") val patternId: Long
+    @ColumnInfo(name = "pattern_id") val patternId: Long,
 )

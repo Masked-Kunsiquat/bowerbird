@@ -1,19 +1,10 @@
 package com.closet.features.wardrobe
 
-import co.touchlab.kermit.Logger
-import com.closet.core.ui.resources.error_database_query
-import com.closet.core.ui.resources.error_unexpected
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.features.wardrobe.resources.Res
-import org.jetbrains.compose.resources.StringResource
-import com.closet.features.wardrobe.resources.wardrobe_price_error
-import com.closet.features.wardrobe.resources.wardrobe_subcategory_error
-import com.closet.features.wardrobe.resources.wardrobe_model_download_error
-import com.closet.features.wardrobe.resources.wardrobe_segmentation_error
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import co.touchlab.kermit.Logger
 import com.closet.core.data.color.ReferenceShade
 import com.closet.core.data.model.BrandEntity
 import com.closet.core.data.model.CategoryEntity
@@ -34,22 +25,44 @@ import com.closet.core.data.repository.BrandRepository
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LookupRepository
-import com.closet.core.data.time.AppClock
 import com.closet.core.data.shortcuts.ShortcutUsageReporter
+import com.closet.core.data.time.AppClock
 import com.closet.core.data.util.DataResult
 import com.closet.core.data.weather.ItemWarmth
 import com.closet.core.data.weather.WarmthLevel
+import com.closet.core.ui.resources.Res as CoreRes
+import com.closet.core.ui.resources.error_database_query
+import com.closet.core.ui.resources.error_unexpected
 import com.closet.features.wardrobe.photo.ItemPhotoProcessor
+import com.closet.features.wardrobe.resources.Res
+import com.closet.features.wardrobe.resources.wardrobe_model_download_error
+import com.closet.features.wardrobe.resources.wardrobe_price_error
+import com.closet.features.wardrobe.resources.wardrobe_segmentation_error
+import com.closet.features.wardrobe.resources.wardrobe_subcategory_error
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * UI state for the Clothing Form (Add/Edit).
@@ -75,8 +88,8 @@ data class ClothingFormUiState(
     /** Absolute path of the pre-segmentation image while "Undo" is available. */
     val resolvedOriginalImagePath: String? = null,
     val isSegmentationSupported: Boolean = true,
-    val isCaptioning: Boolean = false,         // spinner hint for future UI polish
-    val imageCaption: String? = null,          // surfaced for debug/review if needed
+    val isCaptioning: Boolean = false, // spinner hint for future UI polish
+    val imageCaption: String? = null, // surfaced for debug/review if needed
     val selectedColors: List<ColorEntity> = emptyList(),
     val categories: List<CategoryEntity> = emptyList(),
     val subcategories: List<SubcategoryEntity> = emptyList(),
@@ -207,7 +220,11 @@ class ClothingFormViewModel(
 
     private val log = Logger.withTag("ClothingFormViewModel")
 
-    private val itemId: Long? = try { savedStateHandle.toRoute<EditClothingDestination>().itemId } catch (_: Exception) { null }
+    private val itemId: Long? = try {
+        savedStateHandle.toRoute<EditClothingDestination>().itemId
+    } catch (_: Exception) {
+        null
+    }
     private val isEditMode = itemId != null
 
     private val _form = MutableStateFlow(FormState(isLoading = isEditMode))
@@ -248,8 +265,11 @@ class ClothingFormViewModel(
         .map { it.category }
         .distinctUntilChanged()
         .flatMapLatest { category ->
-            if (category == null) flowOf(emptyList())
-            else lookupRepository.getSubcategories(category.id)
+            if (category == null) {
+                flowOf(emptyList())
+            } else {
+                lookupRepository.getSubcategories(category.id)
+            }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -273,8 +293,11 @@ class ClothingFormViewModel(
         .map { it.selectedSizeSystemId }
         .distinctUntilChanged()
         .flatMapLatest { systemId ->
-            if (systemId == null) flowOf(emptyList())
-            else lookupRepository.getSizeValues(systemId)
+            if (systemId == null) {
+                flowOf(emptyList())
+            } else {
+                lookupRepository.getSizeValues(systemId)
+            }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -339,8 +362,8 @@ class ClothingFormViewModel(
             subcategories = subs,
             allColors = colors,
             canSave = !form.loadFailed && form.name.isNotBlank() && !form.isSaving && !form.isSegmenting &&
-                    !form.isDownloadingModel &&
-                    !(form.brandQuery.isNotBlank() && form.selectedBrandId == null),
+                !form.isDownloadingModel &&
+                !(form.brandQuery.isNotBlank() && form.selectedBrandId == null),
             isDirty = computeIsDirty(form),
             sizeSystems = systems,
             sizeValues = values,
@@ -363,10 +386,14 @@ class ClothingFormViewModel(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = ClothingFormUiState(isEditMode = isEditMode, isLoading = isEditMode)
+        initialValue = ClothingFormUiState(isEditMode = isEditMode, isLoading = isEditMode),
     )
 
-    private val openCamera: Boolean = try { savedStateHandle.toRoute<AddClothingDestination>().openCamera } catch (_: Exception) { false }
+    private val openCamera: Boolean = try {
+        savedStateHandle.toRoute<AddClothingDestination>().openCamera
+    } catch (_: Exception) {
+        false
+    }
 
     init {
         if (isEditMode && itemId != null) {
@@ -379,36 +406,36 @@ class ClothingFormViewModel(
 
     private fun computeIsDirty(form: FormState): Boolean {
         val original = originalEntity ?: return form.name.isNotBlank() ||
-                form.brandQuery.isNotBlank() || form.selectedBrandId != null ||
-                form.category != null || form.price.isNotBlank() || form.purchaseDate != null ||
-                form.purchaseLocation.isNotBlank() || form.notes.isNotBlank() ||
-                form.imagePath != null || form.selectedColors.isNotEmpty() ||
-                form.selectedSizeValueId != null ||
-                form.warmthOverride != null || form.rainReadyOverride != null
+            form.brandQuery.isNotBlank() || form.selectedBrandId != null ||
+            form.category != null || form.price.isNotBlank() || form.purchaseDate != null ||
+            form.purchaseLocation.isNotBlank() || form.notes.isNotBlank() ||
+            form.imagePath != null || form.selectedColors.isNotEmpty() ||
+            form.selectedSizeValueId != null ||
+            form.warmthOverride != null || form.rainReadyOverride != null
 
         val colorsChanged = form.selectedColors.size != originalColors.size ||
-                !form.selectedColors.containsAll(originalColors)
-        
+            !form.selectedColors.containsAll(originalColors)
+
         val formDateString = form.purchaseDate?.toString() // ISO yyyy-MM-dd
-        
+
         return form.name != original.name ||
-                form.selectedBrandId != original.brandId ||
-                form.category?.id != original.categoryId ||
-                form.subcategory?.id != original.subcategoryId ||
-                form.price != (original.purchasePrice?.toString() ?: "") ||
-                formDateString != original.purchaseDate ||
-                form.purchaseLocation != (original.purchaseLocation ?: "") ||
-                form.notes != (original.notes ?: "") ||
-                form.imagePath != original.imagePath ||
-                colorsChanged ||
-                form.selectedSizeValueId != original.sizeValueId ||
-                form.status != original.status ||
-                form.selectedSeasonIds != originalSeasonIds ||
-                form.selectedOccasionIds != originalOccasionIds ||
-                form.selectedMaterialIds != originalMaterialIds ||
-                form.selectedPatternIds != originalPatternIds ||
-                form.warmthOverride?.ordinal != original.warmthOverride ||
-                form.rainReadyOverride != original.rainReadyOverride
+            form.selectedBrandId != original.brandId ||
+            form.category?.id != original.categoryId ||
+            form.subcategory?.id != original.subcategoryId ||
+            form.price != (original.purchasePrice?.toString() ?: "") ||
+            formDateString != original.purchaseDate ||
+            form.purchaseLocation != (original.purchaseLocation ?: "") ||
+            form.notes != (original.notes ?: "") ||
+            form.imagePath != original.imagePath ||
+            colorsChanged ||
+            form.selectedSizeValueId != original.sizeValueId ||
+            form.status != original.status ||
+            form.selectedSeasonIds != originalSeasonIds ||
+            form.selectedOccasionIds != originalOccasionIds ||
+            form.selectedMaterialIds != originalMaterialIds ||
+            form.selectedPatternIds != originalPatternIds ||
+            form.warmthOverride?.ordinal != original.warmthOverride ||
+            form.rainReadyOverride != original.rainReadyOverride
     }
 
     private fun loadItemForEditing(id: Long) {
@@ -430,16 +457,22 @@ class ClothingFormViewModel(
                     val brandName = if (entity.brandId != null) {
                         (brandRepository.getAllBrands().first { it is DataResult.Success } as DataResult.Success).data
                             .find { it.id == entity.brandId }?.name ?: ""
-                    } else ""
+                    } else {
+                        ""
+                    }
 
                     val selectedCat = if (entity.categoryId != null) {
                         lookupRepository.getCategories().first().find { it.id == entity.categoryId }
-                    } else null
+                    } else {
+                        null
+                    }
 
                     val selectedSub = if (selectedCat != null && entity.subcategoryId != null) {
                         lookupRepository.getSubcategories(selectedCat.id).first()
                             .find { it.id == entity.subcategoryId }
-                    } else null
+                    } else {
+                        null
+                    }
 
                     val colors = detail?.colors ?: emptyList()
                     // Re-saving must keep each row's source, hex and share, so a failed read of the
@@ -478,40 +511,46 @@ class ClothingFormViewModel(
                     originalMaterialIds = materialIds
                     originalPatternIds = patternIds
 
-                    _form.update { it.copy(
-                        name = entity.name,
-                        selectedBrandId = entity.brandId,
-                        brandQuery = brandName,
-                        price = entity.purchasePrice?.toString() ?: "",
-                        purchaseDate = entity.purchaseDate?.let { d ->
-                            try { LocalDate.parse(d) } catch (_: Exception) { null }
-                        },
-                        purchaseLocation = entity.purchaseLocation ?: "",
-                        notes = entity.notes ?: "",
-                        imagePath = entity.imagePath,
-                        // PNG (API < 30) or WebP (API 30+) suffix means the image was previously
-                        // segmented; hide the "Remove background" button and suppress "Undo".
-                        hasSegmentedImage = entity.imagePath?.let {
-                            it.endsWith(".png") || it.endsWith(".webp")
-                        } == true,
-                        category = selectedCat,
-                        subcategory = selectedSub,
-                        selectedColors = colors,
-                        measured = measured,
-                        colorsEditedByUser = false,
-                        storedCurated = entity.colorsCurated,
-                        selectedSizeSystemId = systemId,
-                        selectedSizeValueId = entity.sizeValueId,
-                        imageCaption = entity.imageCaption,
-                        status = entity.status,
-                        selectedSeasonIds = originalSeasonIds,
-                        selectedOccasionIds = originalOccasionIds,
-                        selectedMaterialIds = originalMaterialIds,
-                        selectedPatternIds = originalPatternIds,
-                        warmthOverride = entity.warmthOverride?.let { level -> WarmthLevel.entries.getOrNull(level) },
-                        rainReadyOverride = entity.rainReadyOverride,
-                        isLoading = false
-                    ) }
+                    _form.update {
+                        it.copy(
+                            name = entity.name,
+                            selectedBrandId = entity.brandId,
+                            brandQuery = brandName,
+                            price = entity.purchasePrice?.toString() ?: "",
+                            purchaseDate = entity.purchaseDate?.let { d ->
+                                try {
+                                    LocalDate.parse(d)
+                                } catch (_: Exception) {
+                                    null
+                                }
+                            },
+                            purchaseLocation = entity.purchaseLocation ?: "",
+                            notes = entity.notes ?: "",
+                            imagePath = entity.imagePath,
+                            // PNG (API < 30) or WebP (API 30+) suffix means the image was previously
+                            // segmented; hide the "Remove background" button and suppress "Undo".
+                            hasSegmentedImage = entity.imagePath?.let {
+                                it.endsWith(".png") || it.endsWith(".webp")
+                            } == true,
+                            category = selectedCat,
+                            subcategory = selectedSub,
+                            selectedColors = colors,
+                            measured = measured,
+                            colorsEditedByUser = false,
+                            storedCurated = entity.colorsCurated,
+                            selectedSizeSystemId = systemId,
+                            selectedSizeValueId = entity.sizeValueId,
+                            imageCaption = entity.imageCaption,
+                            status = entity.status,
+                            selectedSeasonIds = originalSeasonIds,
+                            selectedOccasionIds = originalOccasionIds,
+                            selectedMaterialIds = originalMaterialIds,
+                            selectedPatternIds = originalPatternIds,
+                            warmthOverride = entity.warmthOverride?.let { level -> WarmthLevel.entries.getOrNull(level) },
+                            rainReadyOverride = entity.rainReadyOverride,
+                            isLoading = false,
+                        )
+                    }
                 }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
@@ -542,9 +581,14 @@ class ClothingFormViewModel(
         if (!sizeSystemUserOverridden) {
             val targetName = defaultSizeSystemName(subcategory?.name)
             val systemId = sizeSystems.value.find { it.name == targetName }?.id
-            _form.update { it.copy(
-                    subcategory = subcategory, selectedSizeSystemId = systemId, selectedSizeValueId = null, isSubcategoryError = false,
-                ) }
+            _form.update {
+                it.copy(
+                    subcategory = subcategory,
+                    selectedSizeSystemId = systemId,
+                    selectedSizeValueId = null,
+                    isSubcategoryError = false,
+                )
+            }
         } else {
             _form.update { it.copy(subcategory = subcategory, isSubcategoryError = false) }
         }
@@ -552,11 +596,15 @@ class ClothingFormViewModel(
 
     private fun defaultSizeSystemName(subcategoryName: String?): String? = when (subcategoryName) {
         "Sneakers", "Boots", "Sandals", "Dress Shoes", "Slippers" -> "Shoes (US Men's)"
+
         "Belt", "Hat/Cap", "Scarf", "Sunglasses", "Watch",
         "Jewelry", "Tie", "Cufflinks",
-        "Backpack", "Tote", "Crossbody", "Duffel"               -> "One Size"
-        null                                                      -> null
-        else                                                      -> "Letter"
+        "Backpack", "Tote", "Crossbody", "Duffel",
+        -> "One Size"
+
+        null -> null
+
+        else -> "Letter"
     }
 
     fun onPriceChange(price: String) {
@@ -598,16 +646,18 @@ class ClothingFormViewModel(
                 // row's source and the selection, so a save before (or without) a successful
                 // extraction of the new image never stores the old photo's measurements.
                 captionJob?.cancel()
-                _form.update { it.copy(
-                    imagePath = path,
-                    isLoading = false,
-                    hasSegmentedImage = false,
-                    originalSegmentationImagePath = null,
-                    originalSegmentationImageCaption = null,
-                    preSegmentationColors = null,
-                    imageCaption = null,
-                    measured = it.measured.mapValues { (_, row) -> row.copy(hex = null, share = null) },
-                ) }
+                _form.update {
+                    it.copy(
+                        imagePath = path,
+                        isLoading = false,
+                        hasSegmentedImage = false,
+                        originalSegmentationImagePath = null,
+                        originalSegmentationImageCaption = null,
+                        preSegmentationColors = null,
+                        imageCaption = null,
+                        measured = it.measured.mapValues { (_, row) -> row.copy(hex = null, share = null) },
+                    )
+                }
                 // A toggle from here on is a choice about the new photo; the cleanup below suspends,
                 // so capture now rather than inside extractColors.
                 val generation = colorToggleGeneration
@@ -637,7 +687,10 @@ class ClothingFormViewModel(
     fun removeBackground() {
         val currentForm = _form.value
         if (!photoProcessor.isSegmentationSupported || currentForm.imagePath == null ||
-            currentForm.isSegmenting || currentForm.isDownloadingModel) return
+            currentForm.isSegmenting || currentForm.isDownloadingModel
+        ) {
+            return
+        }
 
         // The processor moves its blocking work (model delivery, decode, segmentation, save) to IO.
         viewModelScope.launch {
@@ -652,37 +705,43 @@ class ClothingFormViewModel(
                 throw e
             } catch (e: Exception) {
                 log.e(e) { "removeBackground: model download failed" }
-                _form.update { it.copy(
-                    isDownloadingModel = false,
-                    errorMessage = Res.string.wardrobe_model_download_error,
-                ) }
+                _form.update {
+                    it.copy(
+                        isDownloadingModel = false,
+                        errorMessage = Res.string.wardrobe_model_download_error,
+                    )
+                }
                 return@launch
             }
             _form.update { it.copy(isDownloadingModel = false) }
 
-            _form.update { it.copy(
-                isSegmenting = true,
-                originalSegmentationImagePath = it.imagePath,
-                originalSegmentationImageCaption = it.imageCaption,
-                preSegmentationColors = ColorSelection(
-                    selectedColors = it.selectedColors,
-                    measured = it.measured,
-                    colorsEditedByUser = it.colorsEditedByUser,
-                    colorsFromExtraction = it.colorsFromExtraction,
-                    toggleGeneration = colorToggleGeneration,
-                ),
-            ) }
+            _form.update {
+                it.copy(
+                    isSegmenting = true,
+                    originalSegmentationImagePath = it.imagePath,
+                    originalSegmentationImageCaption = it.imageCaption,
+                    preSegmentationColors = ColorSelection(
+                        selectedColors = it.selectedColors,
+                        measured = it.measured,
+                        colorsEditedByUser = it.colorsEditedByUser,
+                        colorsFromExtraction = it.colorsFromExtraction,
+                        toggleGeneration = colorToggleGeneration,
+                    ),
+                )
+            }
             try {
                 val path = _form.value.imagePath ?: return@launch
                 // Decodes at ≤1024 px, segments, and saves the result as a new PNG.
                 val savedPath = photoProcessor.removeBackground(path)
-                _form.update { it.copy(
-                    imagePath = savedPath,
-                    hasSegmentedImage = true,
-                    isSegmenting = false,
-                    imageCaption = null,                      // old caption was for the un-segmented image
-                    originalSegmentationImageCaption = null,  // stash consumed; caption lifecycle restarts
-                ) }
+                _form.update {
+                    it.copy(
+                        imagePath = savedPath,
+                        hasSegmentedImage = true,
+                        isSegmenting = false,
+                        imageCaption = null, // old caption was for the un-segmented image
+                        originalSegmentationImageCaption = null, // stash consumed; caption lifecycle restarts
+                    )
+                }
                 val generation = colorToggleGeneration
                 // Re-extract colours from the segmented PNG. Transparent pixels are ignored,
                 // so only subject colours are sampled — not the background. Same photo, so a
@@ -696,14 +755,16 @@ class ClothingFormViewModel(
                 throw e
             } catch (e: Exception) {
                 log.e(e) { "removeBackground failed" }
-                _form.update { it.withPreSegmentationColors().copy(
-                    imagePath = it.originalSegmentationImagePath,
-                    originalSegmentationImagePath = null,
-                    imageCaption = it.originalSegmentationImageCaption,
-                    originalSegmentationImageCaption = null,
-                    isSegmenting = false,
-                    errorMessage = Res.string.wardrobe_segmentation_error,
-                ) }
+                _form.update {
+                    it.withPreSegmentationColors().copy(
+                        imagePath = it.originalSegmentationImagePath,
+                        originalSegmentationImagePath = null,
+                        imageCaption = it.originalSegmentationImageCaption,
+                        originalSegmentationImageCaption = null,
+                        isSegmenting = false,
+                        errorMessage = Res.string.wardrobe_segmentation_error,
+                    )
+                }
             }
         }
     }
@@ -715,14 +776,16 @@ class ClothingFormViewModel(
         // The stale-path guard would block its writes, but isCaptioning would
         // stay stuck true without an explicit cancel + reset here.
         captionJob?.cancel()
-        _form.update { it.withPreSegmentationColors().copy(
-            imagePath = originalPath,
-            hasSegmentedImage = false,
-            originalSegmentationImagePath = null,
-            imageCaption = it.originalSegmentationImageCaption,
-            originalSegmentationImageCaption = null,
-            isCaptioning = false,
-        ) }
+        _form.update {
+            it.withPreSegmentationColors().copy(
+                imagePath = originalPath,
+                hasSegmentedImage = false,
+                originalSegmentationImagePath = null,
+                imageCaption = it.originalSegmentationImageCaption,
+                originalSegmentationImageCaption = null,
+                isCaptioning = false,
+            )
+        }
         if (currentPath != null && currentPath != originalPath) {
             viewModelScope.launch {
                 try {
@@ -802,13 +865,16 @@ class ClothingFormViewModel(
             it.colorId to TaggedColor(it.colorId, hex = it.hex, share = it.share, source = ColorSource.AUTO)
         }
         _form.update {
-            if (it.imagePath != path || (!fromNewPhoto && it.selectionCurated)) it
-            else it.copy(
-                selectedColors = known.map { c -> colorsById.getValue(c.colorId) },
-                measured = measured,
-                colorsEditedByUser = false,
-                colorsFromExtraction = true,
-            )
+            if (it.imagePath != path || (!fromNewPhoto && it.selectionCurated)) {
+                it
+            } else {
+                it.copy(
+                    selectedColors = known.map { c -> colorsById.getValue(c.colorId) },
+                    measured = measured,
+                    colorsEditedByUser = false,
+                    colorsFromExtraction = true,
+                )
+            }
         }
     }
 
@@ -838,10 +904,12 @@ class ClothingFormViewModel(
         cachedShades?.let { return it }
         return when (val result = lookupRepository.getReferenceShades()) {
             is DataResult.Success -> result.data.also { cachedShades = it }
+
             is DataResult.Error -> {
                 log.w(result.throwable) { "reference shades failed to load; colour extraction skipped" }
                 null
             }
+
             DataResult.Loading -> null
         }
     }
@@ -951,7 +1019,7 @@ class ClothingFormViewModel(
                     warmthOverride = state.warmthOverride?.ordinal,
                     rainReadyOverride = state.rainReadyOverride,
                     createdAt = originalEntity?.createdAt ?: clock.now(),
-                    updatedAt = clock.now()
+                    updatedAt = clock.now(),
                 )
 
                 val colors = colorRowsToSave(state)

@@ -10,11 +10,11 @@ import com.closet.features.recommendations.engine.OutfitCombo
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
 import com.closet.features.recommendations.engine.learning.TasteWeights
 import com.closet.features.recommendations.model.WeatherConditions
+import java.time.LocalDate
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.toKotlinLocalDate
-import java.time.LocalDate
-import kotlin.random.Random
 
 /** Fails over applicable suggestions (or days, for THREE_DIFFER); N/A outcomes are not counted. */
 data class CheckRate(val fails: Int, val applicable: Int)
@@ -101,6 +101,7 @@ object Scoreboard {
     private const val PAGE_SIZE = OutfitRecommendationEngine.TOP_N
     private const val HIT_DEPTH = 10
     private const val UPDATED_AT = "2026-01-01T00:00:00Z"
+
     /** The fixture categories whose items form a core; they map to the app's Top, Bottom and OnePiece roles. */
     internal val CORE_ROLES = setOf(Checks.TOPS, Checks.BOTTOMS, Checks.ONE_PIECE)
 
@@ -213,8 +214,12 @@ object Scoreboard {
             isWindy = day.weather.windy,
         )
         fun request(topN: Int, shownPage: Boolean) = PipelineRequest(
-            today = today, occasionId = occasionId, weather = weather, topN = topN,
-            jitter = Random(today.toEpochDays()), shownPage = shownPage,
+            today = today,
+            occasionId = occasionId,
+            weather = weather,
+            topN = topN,
+            jitter = Random(today.toEpochDays()),
+            shownPage = shownPage,
         )
 
         val keysById = fixture.itemIds.entries.associate { (key, id) -> id to key }
@@ -243,8 +248,12 @@ object Scoreboard {
         }
         outcomes.getOrPut(CheckId.THREE_DIFFER) { ArrayList() } += Checks.threeDiffer(page)
 
-        return DayEvaluation(noResults = page.isEmpty(), hitAt10 = hit, layeredCore = layered,
-            unreachableCore = unreachable, outcomes = outcomes,
+        return DayEvaluation(
+            noResults = page.isEmpty(),
+            hitAt10 = hit,
+            layeredCore = layered,
+            unreachableCore = unreachable,
+            outcomes = outcomes,
             personaOutcomes = Checks.perSuggestion(day.wornItemKeys, ctx),
         )
     }
@@ -262,8 +271,11 @@ object Scoreboard {
             noResultDays = evaluations.count { it.noResults },
             layeredCoreDays = evaluations.count { it.layeredCore },
             unreachableCoreDays = evaluations.count { it.unreachableCore },
-            savedShare = if (persona.outfits.isEmpty()) 0.0
-            else persona.outfits.count { it.saved }.toDouble() / persona.outfits.size,
+            savedShare = if (persona.outfits.isEmpty()) {
+                0.0
+            } else {
+                persona.outfits.count { it.saved }.toDouble() / persona.outfits.size
+            },
             checks = checks,
             personaChecks = personaChecks,
         )

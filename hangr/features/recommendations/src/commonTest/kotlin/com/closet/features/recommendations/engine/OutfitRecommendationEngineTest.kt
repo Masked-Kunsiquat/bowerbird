@@ -42,7 +42,7 @@ class OutfitRecommendationEngineTest {
         // Items with role "Other" cannot form a valid core (Top+Bottom or OnePiece)
         val items = listOf(
             item(id = 1, role = "Other"),
-            item(id = 2, role = "Other")
+            item(id = 2, role = "Other"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertTrue(result.isEmpty(), "Other-role items cannot form a valid combo")
@@ -53,7 +53,7 @@ class OutfitRecommendationEngineTest {
         // One Accessory and one Footwear — valid optional roles but no core
         val items = listOf(
             item(id = 1, role = "Footwear"),
-            item(id = 2, role = "Accessory")
+            item(id = 2, role = "Accessory"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertTrue(result.isEmpty(), "No core items → no valid combos")
@@ -67,7 +67,7 @@ class OutfitRecommendationEngineTest {
     fun `no weather data gives all items score 1_0`() {
         val items = listOf(
             item(id = 1, role = "Top"),
-            item(id = 2, role = "Bottom")
+            item(id = 2, role = "Bottom"),
         )
         val input = engineInput(candidates = items, weather = null)
         val result = engine.recommend(input)
@@ -84,7 +84,7 @@ class OutfitRecommendationEngineTest {
     fun `Top plus Bottom forms a valid combo`() {
         val items = listOf(
             item(id = 1, role = "Top"),
-            item(id = 2, role = "Bottom")
+            item(id = 2, role = "Bottom"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertEquals(1, result.size)
@@ -104,7 +104,7 @@ class OutfitRecommendationEngineTest {
     fun `Top without Bottom does not form a valid combo`() {
         val items = listOf(
             item(id = 1, role = "Top"),
-            item(id = 2, role = "Footwear")
+            item(id = 2, role = "Footwear"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertTrue(result.isEmpty(), "Top alone cannot form a valid combo")
@@ -124,7 +124,7 @@ class OutfitRecommendationEngineTest {
             item(id = 2, role = "Bottom"),
             item(id = 3, role = "Outerwear"),
             item(id = 4, role = "Footwear"),
-            item(id = 5, role = "Accessory")
+            item(id = 5, role = "Accessory"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         // Should have combos: bare core + each optional combination
@@ -144,7 +144,7 @@ class OutfitRecommendationEngineTest {
             item(id = 1, role = "Top"),
             item(id = 2, role = "Top"),
             item(id = 3, role = "Bottom"),
-            item(id = 4, role = "Bottom")
+            item(id = 4, role = "Bottom"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         // 2 tops × 2 bottoms = 4 cores, so up to 4 combos before TOP_N
@@ -157,7 +157,7 @@ class OutfitRecommendationEngineTest {
         val items = listOf(
             item(id = 1, role = "OnePiece"),
             item(id = 2, role = "Top"),
-            item(id = 3, role = "Bottom")
+            item(id = 3, role = "Bottom"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertTrue(result.isNotEmpty())
@@ -177,11 +177,11 @@ class OutfitRecommendationEngineTest {
     fun `cold day short of warmth scores the warmth fit`() {
         val items = listOf(
             item(id = 1, role = "Top"),
-            item(id = 2, role = "Bottom")
+            item(id = 2, role = "Bottom"),
         )
         val input = engineInput(
             candidates = items,
-            weather = weather(tempHigh = 3.0) // the only temperature: a 3 °C low, need 0.6 clo
+            weather = weather(tempHigh = 3.0), // the only temperature: a 3 °C low, need 0.6 clo
         )
         val result = engine.recommend(input)
         assertEquals(1, result.size)
@@ -194,11 +194,11 @@ class OutfitRecommendationEngineTest {
         val items = listOf(
             item(id = 1, role = "Top"),
             item(id = 2, role = "Bottom"),
-            item(id = 3, role = "Outerwear", warmthLevel = WarmthLevel.WARM)
+            item(id = 3, role = "Outerwear", warmthLevel = WarmthLevel.WARM),
         )
         val input = engineInput(
             candidates = items,
-            weather = weather(tempHigh = 3.0)
+            weather = weather(tempHigh = 3.0),
         )
         val result = engine.recommend(input, topN = 2)
         // The coat (0.75 clo) overshoots 0.6 by 0.15: exp(-0.2 × 0.15)
@@ -212,11 +212,11 @@ class OutfitRecommendationEngineTest {
             item(id = 1, role = "Top"),
             item(id = 2, role = "Bottom"),
             // LIGHT, since not-too-warm drops anything over need + 0.45 clo.
-            item(id = 3, role = "Outerwear", warmthLevel = WarmthLevel.LIGHT)
+            item(id = 3, role = "Outerwear", warmthLevel = WarmthLevel.LIGHT),
         )
         val input = engineInput(
             candidates = items,
-            weather = weather(tempLow = 25.0) // need 0
+            weather = weather(tempLow = 25.0), // need 0
         )
         val result = engine.recommend(input, topN = 2)
         val comboWithOuter = result.single { combo -> combo.items.any { it.outfitRole == "Outerwear" } }
@@ -229,11 +229,11 @@ class OutfitRecommendationEngineTest {
     fun `warm day combo without Outer not penalised`() {
         val items = listOf(
             item(id = 1, role = "Top"),
-            item(id = 2, role = "Bottom")
+            item(id = 2, role = "Bottom"),
         )
         val input = engineInput(
             candidates = items,
-            weather = weather(tempLow = 25.0)
+            weather = weather(tempLow = 25.0),
         )
         val result = engine.recommend(input)
         assertEquals(1, result.size)
@@ -245,7 +245,7 @@ class OutfitRecommendationEngineTest {
     fun `no weather does not trigger layering multipliers`() {
         val items = listOf(
             item(id = 1, role = "Top"),
-            item(id = 2, role = "Bottom")
+            item(id = 2, role = "Bottom"),
         )
         val result = engine.recommend(engineInput(candidates = items, weather = null))
         assertEquals(1, result.size)
@@ -260,7 +260,7 @@ class OutfitRecommendationEngineTest {
     fun `same color family bonus applies plus 0_10`() {
         val items = listOf(
             item(id = 1, role = "Top").inColors("Royal Blue"),
-            item(id = 2, role = "Bottom").inColors("Sky Blue")
+            item(id = 2, role = "Bottom").inColors("Sky Blue"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertEquals(1, result.size)
@@ -272,7 +272,7 @@ class OutfitRecommendationEngineTest {
     fun `Earth plus Warm takes the hue band not the family bonus`() {
         val items = listOf(
             item(id = 1, role = "Top").inColors("Olive"),
-            item(id = 2, role = "Bottom").inColors("Orange")
+            item(id = 2, role = "Bottom").inColors("Orange"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertEquals(1, result.size)
@@ -286,7 +286,7 @@ class OutfitRecommendationEngineTest {
         val red = DatabaseSeeder.SEEDED_COLORS.single { it.name == "Red" }.hex
         val items = listOf(
             item(id = 1, role = "Top", colorFamilies = setOf("Bright"), colorHexes = listOf(ColorHex(red, "Bright"))),
-            item(id = 2, role = "Bottom", colorFamilies = setOf("Bright"), colorHexes = listOf(ColorHex(red, "Bright")))
+            item(id = 2, role = "Bottom", colorFamilies = setOf("Bright"), colorHexes = listOf(ColorHex(red, "Bright"))),
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertEquals(1, result.size)
@@ -298,7 +298,7 @@ class OutfitRecommendationEngineTest {
     fun `Warm plus Cool takes the hue band not the 0_85 clash`() {
         val items = listOf(
             item(id = 1, role = "Top").inColors("Red"),
-            item(id = 2, role = "Bottom").inColors("Royal Blue")
+            item(id = 2, role = "Bottom").inColors("Royal Blue"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertEquals(1, result.size)
@@ -310,7 +310,7 @@ class OutfitRecommendationEngineTest {
     fun `Neutral plus anything has no effect`() {
         val items = listOf(
             item(id = 1, role = "Top").inColors("Grey"),
-            item(id = 2, role = "Bottom").inColors("Red")
+            item(id = 2, role = "Bottom").inColors("Red"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertEquals(1, result.size)
@@ -322,7 +322,7 @@ class OutfitRecommendationEngineTest {
     fun `item with no colors tagged treated as Neutral`() {
         val items = listOf(
             item(id = 1, role = "Top"),
-            item(id = 2, role = "Bottom").inColors("Red")
+            item(id = 2, role = "Bottom").inColors("Red"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertEquals(1, result.size)
@@ -338,7 +338,7 @@ class OutfitRecommendationEngineTest {
     fun `all solid items have no pattern effect`() {
         val items = listOf(
             item(id = 1, role = "Top", isPatternSolid = true),
-            item(id = 2, role = "Bottom", isPatternSolid = true)
+            item(id = 2, role = "Bottom", isPatternSolid = true),
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertEquals(1, result.size)
@@ -348,8 +348,8 @@ class OutfitRecommendationEngineTest {
     @Test
     fun `exactly one patterned item gives plus 0_10 bonus`() {
         val items = listOf(
-            item(id = 1, role = "Top", isPatternSolid = false),  // patterned
-            item(id = 2, role = "Bottom", isPatternSolid = true)
+            item(id = 1, role = "Top", isPatternSolid = false), // patterned
+            item(id = 2, role = "Bottom", isPatternSolid = true),
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertEquals(1, result.size)
@@ -360,8 +360,8 @@ class OutfitRecommendationEngineTest {
     @Test
     fun `two patterned items applies 0_75 multiplier`() {
         val items = listOf(
-            item(id = 1, role = "Top", isPatternSolid = false),    // patterned
-            item(id = 2, role = "Bottom", isPatternSolid = false)  // patterned
+            item(id = 1, role = "Top", isPatternSolid = false), // patterned
+            item(id = 2, role = "Bottom", isPatternSolid = false), // patterned
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertEquals(1, result.size)
@@ -374,7 +374,7 @@ class OutfitRecommendationEngineTest {
         val items = listOf(
             item(id = 1, role = "Top", isPatternSolid = false),
             item(id = 2, role = "Bottom", isPatternSolid = false),
-            item(id = 3, role = "Outerwear", warmthLayer = "Outer", isPatternSolid = false)
+            item(id = 3, role = "Outerwear", warmthLayer = "Outer", isPatternSolid = false),
         )
         val result = engine.recommend(engineInput(candidates = items, weather = null))
         val comboWithOuter = result.find { combo -> combo.items.size == 3 }
@@ -394,7 +394,7 @@ class OutfitRecommendationEngineTest {
             item(id = 1, role = "Top"),
             item(id = 2, role = "Top"),
             item(id = 3, role = "Bottom"),
-            item(id = 4, role = "Bottom")
+            item(id = 4, role = "Bottom"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertTrue(result.size <= 3, "Result must not exceed 3")
@@ -404,7 +404,7 @@ class OutfitRecommendationEngineTest {
     fun `fewer than 3 valid combos returns what is available`() {
         val items = listOf(
             item(id = 1, role = "Top"),
-            item(id = 2, role = "Bottom")
+            item(id = 2, role = "Bottom"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         assertEquals(1, result.size)
@@ -424,12 +424,12 @@ class OutfitRecommendationEngineTest {
             1L to ItemLastWorn(clothingItemId = 1, lastWornDate = "2025-01-01"),
             2L to ItemLastWorn(clothingItemId = 2, lastWornDate = "2025-06-01"),
             3L to ItemLastWorn(clothingItemId = 3, lastWornDate = "2025-01-01"),
-            4L to ItemLastWorn(clothingItemId = 4, lastWornDate = "2025-06-01")
+            4L to ItemLastWorn(clothingItemId = 4, lastWornDate = "2025-06-01"),
         )
 
         val input = engineInput(
             candidates = listOf(top1, top2, bottom1, bottom2),
-            lastWornDates = lastWornDates
+            lastWornDates = lastWornDates,
         )
 
         val result = engine.recommend(input)
@@ -443,25 +443,25 @@ class OutfitRecommendationEngineTest {
         val firstIds = first.items.map { it.id }.toSet()
         assertTrue(
             firstIds.contains(1L) && firstIds.contains(3L),
-            "Oldest last-worn combo should rank first in ties"
+            "Oldest last-worn combo should rank first in ties",
         )
     }
 
     @Test
     fun `never-worn items ranked first in ties over worn items`() {
-        val top1 = item(id = 1, role = "Top")  // never worn
-        val top2 = item(id = 2, role = "Top")  // recently worn
-        val bottom = item(id = 3, role = "Bottom")  // shared
+        val top1 = item(id = 1, role = "Top") // never worn
+        val top2 = item(id = 2, role = "Top") // recently worn
+        val bottom = item(id = 3, role = "Bottom") // shared
 
         val lastWornDates = mapOf(
             // top1 not in map → "never worn"
             2L to ItemLastWorn(clothingItemId = 2, lastWornDate = "2025-12-01"),
-            3L to ItemLastWorn(clothingItemId = 3, lastWornDate = "2025-12-01")
+            3L to ItemLastWorn(clothingItemId = 3, lastWornDate = "2025-12-01"),
         )
 
         val input = engineInput(
             candidates = listOf(top1, top2, bottom),
-            lastWornDates = lastWornDates
+            lastWornDates = lastWornDates,
         )
 
         val result = engine.recommend(input)
@@ -484,19 +484,21 @@ class OutfitRecommendationEngineTest {
 
         // Red + Forest Green: complementary → 1.05
         // Red + Grey: Grey has no harmony colour → no effect → 1.0
-        val result = engine.recommend(engineInput(
-            candidates = listOf(top, plainBottom, complementaryBottom)
-        ))
+        val result = engine.recommend(
+            engineInput(
+                candidates = listOf(top, plainBottom, complementaryBottom),
+            ),
+        )
 
         assertTrue(result.isNotEmpty())
         assertTrue(
             result.map { it.score }.distinct().size >= 2,
-            "The scenario must produce at least two distinct scores, or the order check proves nothing"
+            "The scenario must produce at least two distinct scores, or the order check proves nothing",
         )
         for (i in 0 until result.size - 1) {
             assertTrue(
                 result[i].score >= result[i + 1].score,
-                "Results should be sorted descending by score"
+                "Results should be sorted descending by score",
             )
         }
     }
@@ -512,7 +514,7 @@ class OutfitRecommendationEngineTest {
 
         val input = engineInput(
             candidates = listOf(top, bottom),
-            weather = weather(tempHigh = 3.0) // cold day, no outerwear
+            weather = weather(tempHigh = 3.0), // cold day, no outerwear
         )
         val result = engine.recommend(input)
         assertEquals(1, result.size)

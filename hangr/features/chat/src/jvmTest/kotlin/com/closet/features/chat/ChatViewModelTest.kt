@@ -1,17 +1,16 @@
 package com.closet.features.chat
 
-import com.closet.core.data.time.FixedAppClock
-import kotlin.time.Instant
-import com.closet.core.data.repository.SuggestionWearer
 import app.cash.turbine.test
 import com.closet.core.data.ai.ChatAction
 import com.closet.core.data.ai.ChatResponse
-import com.closet.core.data.ai.OutfitReason
 import com.closet.core.data.ai.ConversationTurn
+import com.closet.core.data.ai.OutfitReason
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.model.ClothingItemDetail
 import com.closet.core.data.model.ClothingItemEntity
 import com.closet.core.data.repository.ImagePathResolver
+import com.closet.core.data.repository.SuggestionWearer
+import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.EmbeddingIndex
 import com.closet.features.chat.ai.ChatAiProviderSelector
 import com.closet.features.chat.model.ChatMessage
@@ -20,6 +19,13 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,12 +37,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlin.test.AfterTest
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
-import kotlin.test.BeforeTest
-import kotlin.test.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatViewModelTest {
@@ -76,7 +76,13 @@ class ChatViewModelTest {
      */
     private fun TestScope.buildViewModel(): ChatViewModel {
         val vm = ChatViewModel(
-            chatRepository, clothingDao, imagePathResolver, providerSelector, embeddingIndex, wearer, FixedAppClock(Instant.parse("2031-06-15T12:00:00Z")),
+            chatRepository,
+            clothingDao,
+            imagePathResolver,
+            providerSelector,
+            embeddingIndex,
+            wearer,
+            FixedAppClock(Instant.parse("2031-06-15T12:00:00Z")),
         )
         backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
         return vm
@@ -253,7 +259,7 @@ class ChatViewModelTest {
     fun `an instant answer is part of the history`() = runTest(testDispatcher) {
         val historySlot = slot<List<ConversationTurn>>()
         coEvery { chatRepository.query(any(), capture(historySlot)) } returns Result.success(
-            ChatResponse.WithStat("You have 12 items", "Wardrobe size", "12 items")
+            ChatResponse.WithStat("You have 12 items", "Wardrobe size", "12 items"),
         )
         val vm = buildViewModel()
 

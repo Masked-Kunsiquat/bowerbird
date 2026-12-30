@@ -8,13 +8,13 @@ import java.nio.file.Files
 import java.time.LocalDate
 import java.util.zip.ZipFile
 import javax.imageio.ImageIO
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 private const val DRESSES = "Dresses & Jumpsuits"
 
@@ -109,7 +109,12 @@ class ClosetTest {
             runBlocking {
                 val piece = room.clothingDao().getAllClothingItemDetails().first().single { it.item.name == name }
                 assertEquals(occasions, piece.occasions.map { it.name }.toSet())
-                val logs = room.useReaderConnection { c -> c.usePrepared("SELECT COUNT(*) FROM outfit_logs") { it.step(); it.getLong(0) } }
+                val logs = room.useReaderConnection { c ->
+                    c.usePrepared("SELECT COUNT(*) FROM outfit_logs") {
+                        it.step()
+                        it.getLong(0)
+                    }
+                }
                 assertEquals(summary.logs.toLong(), logs)
             }
         } finally {

@@ -1,10 +1,10 @@
 package com.closet.features.recommendations.scoreboard
 
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.test.runTest
 
 /**
  * Spec §7's sensitivity check (#133): with colour harmony forced to × 1.0 the scoreboard must move,

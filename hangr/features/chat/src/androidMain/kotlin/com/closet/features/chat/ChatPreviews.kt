@@ -40,7 +40,7 @@ internal fun TextAnswerPreview() {
                     messages = listOf(
                         ChatMessage.User("How many times have I worn my navy chinos?"),
                         ChatMessage.Assistant.Text(
-                            "Your Navy Chinos have been worn 14 times. Last worn 19 days ago."
+                            "Your Navy Chinos have been worn 14 times. Last worn 19 days ago.",
                         ),
                     ),
                     providerLabel = "Claude",

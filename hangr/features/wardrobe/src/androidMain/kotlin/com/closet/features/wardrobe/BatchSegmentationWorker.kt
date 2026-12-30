@@ -12,9 +12,10 @@ import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import com.closet.core.data.dao.ClothingDao
+import co.touchlab.kermit.Logger
 import com.closet.core.data.color.ColorExtractor
 import com.closet.core.data.color.ReferenceShade
+import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.dao.LookupDao
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.StorageRepository
@@ -24,9 +25,8 @@ import com.closet.core.data.util.DataResult
 import com.closet.core.data.util.toArgbPixels
 import com.closet.core.data.worker.BatchSegmentationWork
 import com.closet.features.wardrobe.repository.SubjectSegmenter
-import kotlinx.coroutines.CancellationException
-import co.touchlab.kermit.Logger
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
 
 /**
  * Background worker that removes the background from all wardrobe items whose stored image is
@@ -171,7 +171,6 @@ class BatchSegmentationWorker(
                 // Delete the original file best-effort — a failure here is not fatal
                 runCatching { storageRepository.deleteImage(originalPath) }
                     .onFailure { log.d("BatchSeg: failed to delete original $originalPath", it) }
-
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -192,7 +191,7 @@ class BatchSegmentationWorker(
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 "Background removal",
-                NotificationManager.IMPORTANCE_LOW
+                NotificationManager.IMPORTANCE_LOW,
             ).apply { setShowBadge(false) }
             context.getSystemService(NotificationManager::class.java)
                 .createNotificationChannel(channel)
@@ -234,7 +233,7 @@ class BatchSegmentationWorker(
             .setStyle(
                 Notification.ProgressStyle()
                     .setProgress(progress)
-                    .setProgressIndeterminate(total == 0)
+                    .setProgressIndeterminate(total == 0),
             )
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -247,7 +246,7 @@ class BatchSegmentationWorker(
             .setContentTitle("Removing backgrounds")
             .setContentText("$done of $total items")
             .setSmallIcon(android.R.drawable.ic_menu_gallery)
-            .setProgress(total, done, /* indeterminate= */ false)
+            .setProgress(total, done, false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .build()

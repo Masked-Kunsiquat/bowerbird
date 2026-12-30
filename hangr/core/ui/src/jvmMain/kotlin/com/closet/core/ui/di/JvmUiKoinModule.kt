@@ -4,10 +4,10 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.closet.core.data.repository.createPreferencesDataStore
 import com.closet.core.data.repository.jvmPreferencesPath
+import java.io.File
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
-import java.io.File
 
 /** JVM UI definitions: the `closet_prefs` DataStore lives in [dataDirectory]. */
 fun jvmUiModule(dataDirectory: File): Module = module {

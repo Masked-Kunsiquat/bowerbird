@@ -10,11 +10,11 @@ import kotlinx.datetime.LocalDate
  */
 data class DailyForecast(
     val date: LocalDate,
-    val tempLow: Double,          // °C
-    val tempHigh: Double,         // °C
+    val tempLow: Double, // °C
+    val tempHigh: Double, // °C
     val condition: WeatherCondition,
-    val precipitationMm: Double?,     // null when not provided by the service
+    val precipitationMm: Double?, // null when not provided by the service
     val windSpeedKmh: Double,
     val uvIndex: Int?,
-    val humidity: Int?,           // percent; null when not provided by the service
+    val humidity: Int?, // percent; null when not provided by the service
 )

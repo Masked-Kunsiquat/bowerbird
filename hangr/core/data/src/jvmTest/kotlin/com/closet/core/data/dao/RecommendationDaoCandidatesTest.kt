@@ -7,9 +7,6 @@ import com.closet.core.data.model.WashStatus
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.DataResult
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.TimeZone
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -17,6 +14,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
 
 /** The candidate query returns every Active item; wash, occasion and season ride along for the engine (#147). */
 class RecommendationDaoCandidatesTest {
@@ -34,7 +34,9 @@ class RecommendationDaoCandidatesTest {
         )
     }
 
-    @AfterTest fun tearDown() { testDb.close() }
+    @AfterTest fun tearDown() {
+        testDb.close()
+    }
 
     private fun seasonId(name: String): Long = runBlocking {
         testDb.db.lookupDao().getSeasons().first().first { it.name == name }.id
@@ -52,9 +54,12 @@ class RecommendationDaoCandidatesTest {
         assertIs<DataResult.Success<Long>>(
             repo.insertItemWithAttributes(
                 item,
-                colors = emptyList(), seasonIds = seasonIds, occasionIds = occasionIds,
-                materialIds = emptyList(), patternIds = emptyList(),
-            )
+                colors = emptyList(),
+                seasonIds = seasonIds,
+                occasionIds = occasionIds,
+                materialIds = emptyList(),
+                patternIds = emptyList(),
+            ),
         ).data
     }
 

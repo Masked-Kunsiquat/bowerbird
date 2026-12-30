@@ -3,7 +3,6 @@ package com.closet.features.settings.di
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.work.WorkerParameters
-import shared.nano.NanoInitializer
 import com.closet.core.data.di.dataModule
 import com.closet.core.data.repository.BatchCaptioner
 import com.closet.core.data.worker.BatchSegmentationScheduler
@@ -14,10 +13,12 @@ import io.ktor.client.engine.HttpClientEngine
 import org.junit.Test
 import org.koin.dsl.module
 import org.koin.test.verify.verify
+import shared.nano.NanoInitializer
 
 class SettingsKoinModuleTest {
     @OptIn(org.koin.core.annotation.KoinExperimentalAPI::class)
-    @Test fun settingsModuleVerifies() {
+    @Test
+    fun settingsModuleVerifies() {
         module { includes(dataModule, uiModule, settingsModule) }.verify(
             extraTypes = listOf(
                 Context::class,
@@ -32,7 +33,7 @@ class SettingsKoinModuleTest {
                 BatchCaptioner::class,
                 BatchSegmentationScheduler::class,
                 ColorRedetectScheduler::class,
-            )
+            ),
         )
     }
 }

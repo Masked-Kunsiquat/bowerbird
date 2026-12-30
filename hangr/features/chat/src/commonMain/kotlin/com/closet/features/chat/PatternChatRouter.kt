@@ -1,17 +1,17 @@
 package com.closet.features.chat
 
-import com.closet.core.data.repository.LogRepository
 import co.touchlab.kermit.Logger
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.ai.tools.inWords
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.dao.LogDao
+import com.closet.core.data.repository.LogRepository
 import com.closet.core.data.time.AppClock
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.MonthNames
-import kotlinx.datetime.format.char
 import kotlinx.datetime.format.Padding
+import kotlinx.datetime.format.char
 import kotlinx.datetime.minus
 
 /**
@@ -66,17 +66,25 @@ class PatternChatRouter(
         val narrowed = period || aKind
 
         return when (intent) {
-            ChatIntent.NONE           -> ChatRouter.RouterResult.Unrouted
+            ChatIntent.NONE -> ChatRouter.RouterResult.Unrouted
+
             // These answers are about all the clothes, and all but the first about all time.
             ChatIntent.NOT_WORN_SINCE -> if (aKind) ChatRouter.RouterResult.Unrouted else routeNotWornSince(lower)
-            ChatIntent.WORN_ON        -> routeWornOn(lower)
+
+            ChatIntent.WORN_ON -> routeWornOn(lower)
+
             // "What did I wear last Friday?" is about a day, "… last month" about neither.
-            ChatIntent.LAST_OUTFIT    -> if (period) routeWornOn(lower) else routeLastOutfit()
-            ChatIntent.WEAR_COUNT     -> if (period) ChatRouter.RouterResult.Unrouted else routeWearCount(lower)
-            ChatIntent.NEVER_WORN     -> if (narrowed) ChatRouter.RouterResult.Unrouted else routeNeverWorn()
-            ChatIntent.ITEM_COUNT     -> if (narrowed || ChatRouterPatterns.countsOnlySome(lower)) ChatRouter.RouterResult.Unrouted else routeItemCount()
-            ChatIntent.NEEDS_WASH     -> if (narrowed) ChatRouter.RouterResult.Unrouted else routeNeedsWash()
-            ChatIntent.MOST_WORN      ->
+            ChatIntent.LAST_OUTFIT -> if (period) routeWornOn(lower) else routeLastOutfit()
+
+            ChatIntent.WEAR_COUNT -> if (period) ChatRouter.RouterResult.Unrouted else routeWearCount(lower)
+
+            ChatIntent.NEVER_WORN -> if (narrowed) ChatRouter.RouterResult.Unrouted else routeNeverWorn()
+
+            ChatIntent.ITEM_COUNT -> if (narrowed || ChatRouterPatterns.countsOnlySome(lower)) ChatRouter.RouterResult.Unrouted else routeItemCount()
+
+            ChatIntent.NEEDS_WASH -> if (narrowed) ChatRouter.RouterResult.Unrouted else routeNeedsWash()
+
+            ChatIntent.MOST_WORN ->
                 if (period || ChatRouterPatterns.asksMostWornOfAKind(lower)) ChatRouter.RouterResult.Unrouted else routeMostWorn()
         }
     }
@@ -85,50 +93,58 @@ class PatternChatRouter(
 
     private fun patternIntent(lower: String): ChatIntent = when {
         // Order matters: neverWorn before notWornSince (both contain "worn")
-        ChatRouterPatterns.matchesNeverWorn(lower)    -> ChatIntent.NEVER_WORN
-        matchesWearCount(lower)                       -> ChatIntent.WEAR_COUNT
+        ChatRouterPatterns.matchesNeverWorn(lower) -> ChatIntent.NEVER_WORN
+
+        matchesWearCount(lower) -> ChatIntent.WEAR_COUNT
+
         ChatRouterPatterns.matchesNotWornSince(lower) -> ChatIntent.NOT_WORN_SINCE
-        matchesWornOn(lower)                          -> ChatIntent.WORN_ON
-        matchesNeedsWash(lower)                       -> ChatIntent.NEEDS_WASH
-        matchesLastOutfit(lower)                      -> ChatIntent.LAST_OUTFIT
-        matchesItemCount(lower)                       -> ChatIntent.ITEM_COUNT
-        matchesMostWorn(lower)                        -> ChatIntent.MOST_WORN
-        else                                          -> ChatIntent.NONE
+
+        matchesWornOn(lower) -> ChatIntent.WORN_ON
+
+        matchesNeedsWash(lower) -> ChatIntent.NEEDS_WASH
+
+        matchesLastOutfit(lower) -> ChatIntent.LAST_OUTFIT
+
+        matchesItemCount(lower) -> ChatIntent.ITEM_COUNT
+
+        matchesMostWorn(lower) -> ChatIntent.MOST_WORN
+
+        else -> ChatIntent.NONE
     }
 
     private fun matchesWearCount(lower: String): Boolean =
         ("how many times" in lower || "wear count" in lower) &&
-        ("worn" in lower || "wear" in lower)
+            ("worn" in lower || "wear" in lower)
 
     private fun matchesWornOn(lower: String): Boolean =
         "what did i wear on" in lower ||
-        "what was i wearing on" in lower ||
-        ChatRouterPatterns.matchesWoreOnInterrogative(lower)
+            "what was i wearing on" in lower ||
+            ChatRouterPatterns.matchesWoreOnInterrogative(lower)
 
     private fun matchesNeedsWash(lower: String): Boolean =
         "laundry" in lower ||
-        "needs washing" in lower ||
-        "needs to be washed" in lower ||
-        "need to wash" in lower ||
-        ("dirty" in lower && ("clothes" in lower || "items" in lower || "what" in lower))
+            "needs washing" in lower ||
+            "needs to be washed" in lower ||
+            "need to wash" in lower ||
+            ("dirty" in lower && ("clothes" in lower || "items" in lower || "what" in lower))
 
     private fun matchesLastOutfit(lower: String): Boolean =
         "what did i wear last" in lower ||
-        "what was i wearing last" in lower ||
-        "last outfit" in lower ||
-        "wore last" in lower ||
-        "most recent outfit" in lower
+            "what was i wearing last" in lower ||
+            "last outfit" in lower ||
+            "wore last" in lower ||
+            "most recent outfit" in lower
 
     private fun matchesItemCount(lower: String): Boolean =
         ("how many" in lower && ("items" in lower || "clothes" in lower || "pieces" in lower)) ||
-        "how big is my wardrobe" in lower ||
-        "size of my wardrobe" in lower
+            "how big is my wardrobe" in lower ||
+            "size of my wardrobe" in lower
 
     private fun matchesMostWorn(lower: String): Boolean =
         "most worn" in lower ||
-        "wear the most" in lower ||
-        "what do i wear most" in lower ||
-        "most frequently worn" in lower
+            "wear the most" in lower ||
+            "what do i wear most" in lower ||
+            "most frequently worn" in lower
 
     // ── Routing handlers ─────────────────────────────────────────────────────
 
@@ -148,7 +164,7 @@ class PatternChatRouter(
                 label = "Wear count",
                 value = "${result.wearCount} $timesLabel",
                 itemIds = listOf(result.id),
-            )
+            ),
         )
     }
 
@@ -174,7 +190,7 @@ class PatternChatRouter(
                 label = "Unworn for $days+ days",
                 value = "${items.size} $itemsLabel",
                 itemIds = items.map { it.id },
-            )
+            ),
         )
     }
 
@@ -190,10 +206,14 @@ class PatternChatRouter(
 
         val text = when {
             logs.isEmpty() -> "No outfit was logged for ${day.inWords()}."
+
             else -> {
                 val names = logs.mapNotNull { it.outfitName }.distinct()
-                if (names.isEmpty()) "This is what you wore on ${day.inWords()}."
-                else "On ${day.inWords()}, you wore: ${names.joinToString(", ")}."
+                if (names.isEmpty()) {
+                    "This is what you wore on ${day.inWords()}."
+                } else {
+                    "On ${day.inWords()}, you wore: ${names.joinToString(", ")}."
+                }
             }
         }
         val outfitsLabel = if (logs.size == 1) "outfit" else "outfits"
@@ -203,7 +223,7 @@ class PatternChatRouter(
                 label = "Worn on $displayDate",
                 value = if (logs.isEmpty()) "Nothing logged" else "${logs.size} $outfitsLabel",
                 itemIds = logs.flatMap { logDao.getItemIdsForLog(it.id) }.distinct(),
-            )
+            ),
         )
     }
 
@@ -221,7 +241,7 @@ class PatternChatRouter(
                 label = "Never worn",
                 value = "${items.size} $itemsLabel",
                 itemIds = items.map { it.id },
-            )
+            ),
         )
     }
 
@@ -239,7 +259,7 @@ class PatternChatRouter(
                 label = "Needs washing",
                 value = "${items.size} $itemsLabel",
                 itemIds = items.map { it.id },
-            )
+            ),
         )
     }
 
@@ -249,7 +269,7 @@ class PatternChatRouter(
                 text = "You haven't logged any outfits yet.",
                 label = "Last worn",
                 value = "Nothing logged",
-            )
+            ),
         )
         val displayDate = formatDisplayDate(log.date)
         val text = if (log.outfitId == null && log.outfitName == LogRepository.SUGGESTED_OUTFIT) {
@@ -265,7 +285,7 @@ class PatternChatRouter(
                 label = "Last worn",
                 value = displayDate,
                 itemIds = logDao.getItemIdsForLog(log.id),
-            )
+            ),
         )
     }
 
@@ -277,7 +297,7 @@ class PatternChatRouter(
                 text = "You have $count $itemsLabel in your wardrobe.",
                 label = "Wardrobe size",
                 value = "$count $itemsLabel",
-            )
+            ),
         )
     }
 
@@ -287,7 +307,7 @@ class PatternChatRouter(
                 text = "You haven't logged any wears yet.",
                 label = "Most worn",
                 value = "Nothing logged",
-            )
+            ),
         )
         val timesLabel = if (result.wearCount == 1) "time" else "times"
         return ChatRouter.RouterResult.Routed(
@@ -296,7 +316,7 @@ class PatternChatRouter(
                 label = "Most worn",
                 value = "${result.wearCount} $timesLabel",
                 itemIds = listOf(result.id),
-            )
+            ),
         )
     }
 

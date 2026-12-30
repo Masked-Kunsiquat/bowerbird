@@ -1,13 +1,5 @@
 package com.closet.features.outfits
 
-import org.jetbrains.compose.resources.painterResource
-import com.closet.features.outfits.resources.Res
-import com.closet.features.outfits.resources.journal_edit_cancel
-import com.closet.features.outfits.resources.journal_edit_notes_hint
-import com.closet.features.outfits.resources.journal_edit_notes_label
-import com.closet.features.outfits.resources.journal_edit_save
-import com.closet.features.outfits.resources.journal_edit_title
-import com.closet.features.outfits.resources.journal_edit_weather_label
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -37,11 +29,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.closet.core.data.dao.OutfitLogWithMeta
 import com.closet.core.data.model.WeatherCondition
+import com.closet.features.outfits.resources.Res
+import com.closet.features.outfits.resources.journal_edit_cancel
+import com.closet.features.outfits.resources.journal_edit_notes_hint
+import com.closet.features.outfits.resources.journal_edit_notes_label
+import com.closet.features.outfits.resources.journal_edit_save
+import com.closet.features.outfits.resources.journal_edit_title
+import com.closet.features.outfits.resources.journal_edit_weather_label
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Bottom sheet for editing an existing log entry's notes and weather condition.
@@ -157,4 +157,3 @@ internal fun LogEditSheet(
         }
     }
 }
-

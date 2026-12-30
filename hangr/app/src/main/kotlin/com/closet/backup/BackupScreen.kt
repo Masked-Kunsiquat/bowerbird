@@ -35,8 +35,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.closet.R
-import org.koin.compose.viewmodel.koinViewModel
 import java.time.LocalDate
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,14 +53,14 @@ fun BackupScreen(
 
     // SAF launcher: export — user picks where to save the .hangr file
     val exportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/octet-stream")
+        ActivityResultContracts.CreateDocument("application/octet-stream"),
     ) { uri ->
         uri?.let { viewModel.startExport(it) }
     }
 
     // SAF launcher: restore — user picks a .hangr file; shows confirm dialog before starting
     val restoreLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
+        ActivityResultContracts.OpenDocument(),
     ) { uri ->
         if (uri != null) pendingRestoreUri = uri
     }
@@ -145,10 +145,14 @@ fun BackupScreen(
             ListItem(
                 headlineContent = { Text(stringResource(R.string.backup_export)) },
                 supportingContent = { Text(stringResource(R.string.backup_export_summary)) },
-                modifier = if (isIdle) Modifier.clickable {
-                    val filename = "hangr-backup-${LocalDate.now()}.hangr"
-                    exportLauncher.launch(filename)
-                } else Modifier,
+                modifier = if (isIdle) {
+                    Modifier.clickable {
+                        val filename = "hangr-backup-${LocalDate.now()}.hangr"
+                        exportLauncher.launch(filename)
+                    }
+                } else {
+                    Modifier
+                },
             )
 
             HorizontalDivider()
@@ -156,9 +160,13 @@ fun BackupScreen(
             ListItem(
                 headlineContent = { Text(stringResource(R.string.backup_restore)) },
                 supportingContent = { Text(stringResource(R.string.backup_restore_summary)) },
-                modifier = if (isIdle) Modifier.clickable {
-                    restoreLauncher.launch(arrayOf("application/octet-stream", "*/*"))
-                } else Modifier,
+                modifier = if (isIdle) {
+                    Modifier.clickable {
+                        restoreLauncher.launch(arrayOf("application/octet-stream", "*/*"))
+                    }
+                } else {
+                    Modifier
+                },
             )
         }
     }

@@ -5,13 +5,13 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
 import androidx.annotation.VisibleForTesting
-import com.closet.core.data.worker.EmbeddingWork
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import co.touchlab.kermit.Logger
+import com.closet.core.data.worker.EmbeddingWork
 import java.io.IOException
 import java.nio.LongBuffer
 import kotlin.math.sqrt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Android's [EmbeddingEncoder]: converts any text string into a 384-dimensional
@@ -46,7 +46,8 @@ class OnnxEmbeddingEncoder(
         private const val TAG = "EmbeddingEncoder"
 
         @VisibleForTesting internal const val MODEL_ASSET = "models/arctic-embed-xs-q8.onnx"
-        @VisibleForTesting internal const val VOCAB_ASSET  = "models/vocab.txt"
+
+        @VisibleForTesting internal const val VOCAB_ASSET = "models/vocab.txt"
 
         /** Max sequence length fed to the model — texts are truncated beyond this. */
         const val MAX_SEQ_LEN = 128
@@ -103,11 +104,11 @@ class OnnxEmbeddingEncoder(
      *             prose description, optionally concatenated with an image caption.
      */
     override suspend fun encode(text: String): Result<FloatArray> = withContext(Dispatchers.IO) {
-        val tok  = tokenizer ?: return@withContext Result.failure(
-            IllegalStateException("Vocabulary not available — check that $VOCAB_ASSET exists in assets/models/")
+        val tok = tokenizer ?: return@withContext Result.failure(
+            IllegalStateException("Vocabulary not available — check that $VOCAB_ASSET exists in assets/models/"),
         )
-        val sess = session  ?: return@withContext Result.failure(
-            IllegalStateException("ONNX model not available — check that $MODEL_ASSET exists in assets/models/")
+        val sess = session ?: return@withContext Result.failure(
+            IllegalStateException("ONNX model not available — check that $MODEL_ASSET exists in assets/models/"),
         )
         runCatching {
             val tokens = tok.encode(text, MAX_SEQ_LEN)
@@ -125,13 +126,13 @@ class OnnxEmbeddingEncoder(
      */
     private fun runInference(session: OrtSession, tokens: TokenizerOutput): FloatArray {
         val seqLen = tokens.inputIds.size.toLong()
-        val shape  = longArrayOf(1L, seqLen)
+        val shape = longArrayOf(1L, seqLen)
 
         OnnxTensor.createTensor(env, LongBuffer.wrap(tokens.inputIds), shape).use { inputIdsTensor ->
             OnnxTensor.createTensor(env, LongBuffer.wrap(tokens.attentionMask), shape).use { maskTensor ->
                 OnnxTensor.createTensor(env, LongBuffer.wrap(tokens.tokenTypeIds), shape).use { typesTensor ->
                     val inputs = mapOf(
-                        "input_ids"      to inputIdsTensor,
+                        "input_ids" to inputIdsTensor,
                         "attention_mask" to maskTensor,
                         "token_type_ids" to typesTensor,
                     )
@@ -149,7 +150,7 @@ class OnnxEmbeddingEncoder(
      * Mean-pools token embeddings over non-padding positions (attention mask == 1).
      */
     private fun meanPool(hidden: Array<FloatArray>, attentionMask: LongArray): FloatArray {
-        val sum   = FloatArray(EmbeddingEncoder.HIDDEN_SIZE)
+        val sum = FloatArray(EmbeddingEncoder.HIDDEN_SIZE)
         var count = 0
         for (i in hidden.indices) {
             if (attentionMask[i] == 1L) {

@@ -1,9 +1,5 @@
 package com.closet.features.wardrobe
 
-import org.jetbrains.compose.resources.painterResource
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_content_copy
-import com.closet.core.ui.resources.ic_symbol_keyboard_arrow_right
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,7 +29,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.unit.dp
+import com.closet.core.ui.resources.Res as CoreRes
+import com.closet.core.ui.resources.ic_symbol_content_copy
+import com.closet.core.ui.resources.ic_symbol_keyboard_arrow_right
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * Debug-only card that surfaces `semantic_description` and `image_caption` for a clothing item.
@@ -139,8 +139,11 @@ private fun DebugTextField(
         readOnly = true,
         label = { Text(label) },
         textStyle = LocalTextStyle.current.copy(
-            color = if (value == null) MaterialTheme.colorScheme.onSurfaceVariant
-                    else MaterialTheme.colorScheme.onSurface,
+            color = if (value == null) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
         ),
         trailingIcon = {
             if (value != null) {

@@ -1,43 +1,41 @@
 package com.closet.features.recommendations
 
-import com.closet.features.recommendations.model.outfitReasons
-import com.closet.core.data.repository.SuggestionWears
-import kotlinx.coroutines.flow.update
-import com.closet.core.data.repository.SuggestionWearer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import co.touchlab.kermit.Logger
 import com.closet.core.data.dao.CandidateItem
 import com.closet.core.data.model.OccasionEntity
 import com.closet.core.data.repository.AiPreferencesRepository
-import com.closet.core.data.time.AppClock
+import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.repository.OutfitRepository
 import com.closet.core.data.repository.RecommendationRepository
-import com.closet.core.data.repository.ImagePathResolver
+import com.closet.core.data.repository.SuggestionWearer
+import com.closet.core.data.repository.SuggestionWears
 import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.repository.WeatherRepository
+import com.closet.core.data.time.AppClock
 import com.closet.core.data.util.DataResult
 import com.closet.features.recommendations.engine.EngineInput
 import com.closet.features.recommendations.engine.EngineItem
 import com.closet.features.recommendations.engine.EngineResult
 import com.closet.features.recommendations.engine.EngineWeather
 import com.closet.features.recommendations.engine.OutfitCombo
+import com.closet.features.recommendations.engine.OutfitRecommendationEngine
 import com.closet.features.recommendations.engine.buildItemNeighbors
 import com.closet.features.recommendations.engine.formalityLevel
-import com.closet.features.recommendations.engine.withEffectiveWeather
 import com.closet.features.recommendations.engine.key
 import com.closet.features.recommendations.engine.learning.ConditionalLogitOptimizer
 import com.closet.features.recommendations.engine.learning.HistoricalWearLog
 import com.closet.features.recommendations.engine.learning.TasteWeightTrainer
 import com.closet.features.recommendations.engine.learning.TasteWeights
-import com.closet.features.recommendations.engine.OutfitRecommendationEngine
+import com.closet.features.recommendations.engine.withEffectiveWeather
 import com.closet.features.recommendations.model.RelaxationNote
 import com.closet.features.recommendations.model.WeatherConditions
-import com.closet.features.recommendations.model.toConditions
+import com.closet.features.recommendations.model.outfitReasons
 import com.closet.features.recommendations.model.relaxationNotes
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import com.closet.features.recommendations.model.toConditions
+import kotlin.random.Random
 import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -45,7 +43,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -55,9 +52,12 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.random.Random
-import co.touchlab.kermit.Logger
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 private val logger = Logger.withTag("RecommendationViewModel")
 
@@ -115,7 +115,7 @@ class RecommendationViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = emptyList()
+            initialValue = emptyList(),
         )
 
     // -------------------------------------------------------------------------
@@ -128,7 +128,7 @@ class RecommendationViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = RecommendationUiState.Idle
+            initialValue = RecommendationUiState.Idle,
         )
 
     /**
@@ -229,16 +229,18 @@ class RecommendationViewModel(
         viewModelScope.launch {
             val itemIds = combo.items.map { it.id }
             val result = outfitRepository.createOutfit(
-                name = null,   // unnamed — user can rename in the outfit gallery
+                name = null, // unnamed — user can rename in the outfit gallery
                 notes = null,
-                itemIds = itemIds
+                itemIds = itemIds,
             )
             when (result) {
                 is DataResult.Success -> _saveResult.emit(SaveResult.Saved(result.data))
+
                 is DataResult.Error -> {
                     logger.e("RecommendationViewModel: failed to save outfit", result.throwable)
                     _saveResult.emit(SaveResult.Failed(result.throwable.message ?: "Failed to save outfit"))
                 }
+
                 DataResult.Loading -> Unit // createOutfit is suspend — Loading is unreachable here
             }
         }
@@ -333,7 +335,7 @@ class RecommendationViewModel(
             } catch (e: Exception) {
                 logger.e("RecommendationViewModel: engine pipeline failed", e)
                 _uiState.value = RecommendationUiState.Error(
-                    message = e.message ?: "Something went wrong. Please try again."
+                    message = e.message ?: "Something went wrong. Please try again.",
                 )
             }
         }
@@ -354,7 +356,7 @@ class RecommendationViewModel(
         occasionId: Long?,
         weather: WeatherConditions?,
         includeWash: Boolean,
-        firstOfSession: Boolean
+        firstOfSession: Boolean,
     ): RunOutcome {
         val today = clock.today()
 

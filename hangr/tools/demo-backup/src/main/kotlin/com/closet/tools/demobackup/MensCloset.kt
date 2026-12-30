@@ -1,3 +1,6 @@
+// A table: one piece or outfit per line reads best.
+@file:Suppress("ktlint:standard:max-line-length")
+
 package com.closet.tools.demobackup
 
 import com.closet.tools.demobackup.Closet.Day.CASUAL
@@ -40,14 +43,28 @@ internal val MensCloset = Closet(
         piece("black-shirt", 10380, "Black fitted shirt", "Tops", "Shirt", "Black", all, setOf(DATE_TAG, "Casual", SPECIAL), "Cotton", 44, favorite = true),
         piece("burgundy-shirt", 13877, "Burgundy shirt", "Tops", "Shirt", "Burgundy", all, setOf(DATE_TAG, "Casual"), "Cotton", 40),
         piece("paisley-shirt", 14675, "Grey paisley shirt", "Tops", "Shirt", "Grey", warm, setOf(DATE_TAG, "Casual"), "Cotton", 38, pattern = "Paisley"),
-        piece("block-print-shirt", 30797, "Block-print short-sleeve shirt", "Tops", "Shirt", "Navy", summer, setOf("Vacation", "Casual"), "Cotton", 34, pattern = "Geometric"),
+        piece(
+            "block-print-shirt", 30797, "Block-print short-sleeve shirt", "Tops", "Shirt", "Navy", summer,
+            setOf(
+                "Vacation",
+                "Casual",
+            ),
+            "Cotton", 34, pattern = "Geometric",
+        ),
         piece("white-linen-shirt", 30794, "White short-sleeve linen shirt", "Tops", "Shirt", "White", summer, setOf("Vacation", "Casual"), "Linen", 39),
         piece("white-polo", 33936, "White polo", "Tops", "Polo", "White", warm, setOf("Casual", "Vacation"), "Cotton", 28),
         piece("navy-tee", 23869, "Navy tee", "Tops", "T-Shirt", "Navy", warm, setOf("Casual", "Vacation"), "Cotton", 18, favorite = true),
         piece("white-tee", 14314, "White tee", "Tops", "T-Shirt", "White", warm, setOf("Casual", "Vacation"), "Cotton", 18),
         piece("grey-graphic-tee", 4239, "Grey graphic tee", "Tops", "T-Shirt", "Grey", warm, setOf("Casual"), "Cotton", 22, pattern = "Graphic"),
         piece("red-graphic-tee", 8014, "Red graphic tee", "Tops", "T-Shirt", "Red", warm, setOf("Casual"), "Cotton", 22, pattern = "Graphic"),
-        piece("blue-graphic-tee", 20384, "Blue graphic tee", "Tops", "T-Shirt", "Royal Blue", warm, setOf("Casual", "Loungewear"), "Cotton", 20, pattern = "Graphic"),
+        piece(
+            "blue-graphic-tee", 20384, "Blue graphic tee", "Tops", "T-Shirt", "Royal Blue", warm,
+            setOf(
+                "Casual",
+                "Loungewear",
+            ),
+            "Cotton", 20, pattern = "Graphic",
+        ),
         piece("beige-tee", 2206, "Beige tee", "Tops", "T-Shirt", "Beige", warm, setOf("Casual", HIKING), "Cotton", 18),
         piece("training-tee", 19392, "Black training tee", "Tops", "T-Shirt", "Black", all, setOf("Athletic", HIKING), "Polyester", 26),
         piece("white-sport-tee", 7979, "White sports tee", "Tops", "T-Shirt", "White", all, setOf("Athletic", "Loungewear"), "Cotton", 20, pattern = "Graphic"),
@@ -59,10 +76,33 @@ internal val MensCloset = Closet(
         piece("black-hoodie", 15599, "Black hoodie", "Tops", "Hoodie", "Black", cool, setOf("Loungewear", "Casual", "Athletic"), "Cotton", 50, favorite = true),
         piece("blue-hoodie", 14986, "Blue hoodie", "Tops", "Hoodie", "Denim", cool, setOf("Loungewear", "Casual"), "Cotton", 48),
         // Bottoms
-        piece("black-dress-trousers", 39797, "Black dress trousers", "Bottoms", "Trousers/Slacks", "Black", all, setOf(WORK_TAG, "Formal", SPECIAL), "Wool", 70),
-        piece("charcoal-suit-trousers", 15114, "Charcoal suit trousers", "Bottoms", "Trousers/Slacks", "Charcoal", all, setOf(WORK_TAG, "Formal", SPECIAL), "Wool", 90),
+        piece(
+            "black-dress-trousers", 39797, "Black dress trousers", "Bottoms", "Trousers/Slacks", "Black", all,
+            setOf(
+                WORK_TAG,
+                "Formal",
+                SPECIAL,
+            ),
+            "Wool", 70,
+        ),
+        piece(
+            "charcoal-suit-trousers", 15114, "Charcoal suit trousers", "Bottoms", "Trousers/Slacks", "Charcoal", all,
+            setOf(
+                WORK_TAG,
+                "Formal",
+                SPECIAL,
+            ),
+            "Wool", 90,
+        ),
         piece("taupe-trousers", 11266, "Taupe trousers", "Bottoms", "Trousers/Slacks", "Tan", all, setOf(WORK_TAG), "Polyester", 50),
-        piece("dark-grey-trousers", 31564, "Dark grey slim trousers", "Bottoms", "Trousers/Slacks", "Charcoal", all, setOf(WORK_TAG, DATE_TAG), "Polyester", 55),
+        piece(
+            "dark-grey-trousers", 31564, "Dark grey slim trousers", "Bottoms", "Trousers/Slacks", "Charcoal", all,
+            setOf(
+                WORK_TAG,
+                DATE_TAG,
+            ),
+            "Polyester", 55,
+        ),
         piece("khaki-chinos", 41426, "Khaki chinos", "Bottoms", "Chinos", "Tan", all, setOf(WORK_TAG, "Casual", DATE_TAG), "Cotton", 48),
         piece("stone-chinos", 12221, "Stone chinos", "Bottoms", "Chinos", "Beige", warm, setOf(WORK_TAG, "Casual", "Vacation"), "Cotton", 45),
         piece("dark-jeans", 11344, "Dark straight jeans", "Bottoms", "Jeans", "Navy", all, setOf("Casual", DATE_TAG), "Denim", 70, favorite = true),
@@ -71,9 +111,25 @@ internal val MensCloset = Closet(
         piece("blue-jeans", 18185, "Worn-in blue jeans", "Bottoms", "Jeans", "Denim", all, setOf("Casual", HIKING), "Denim", 55),
         piece("beige-shorts", 51382, "Beige chino shorts", "Bottoms", "Shorts", "Beige", summer, setOf("Casual", "Vacation"), "Cotton", 30),
         piece("brown-shorts", 51378, "Brown chino shorts", "Bottoms", "Shorts", "Brown", summer, setOf("Casual", "Vacation"), "Cotton", 30),
-        piece("plaid-shorts", 19431, "Grey plaid shorts", "Bottoms", "Shorts", "Grey", summer, setOf("Casual", "Vacation", HIKING), "Cotton", 32, pattern = "Plaid/Tartan"),
+        piece(
+            "plaid-shorts", 19431, "Grey plaid shorts", "Bottoms", "Shorts", "Grey", summer,
+            setOf(
+                "Casual",
+                "Vacation",
+                HIKING,
+            ),
+            "Cotton", 32, pattern = "Plaid/Tartan",
+        ),
         piece("navy-lounge-shorts", 28143, "Navy lounge shorts", "Bottoms", "Shorts", "Navy", summer, setOf("Loungewear"), "Cotton", 20),
-        piece("track-pants", 12811, "Black track pants", "Bottoms", "Joggers/Sweatpants", "Black", all, setOf("Athletic", "Loungewear", HIKING), "Polyester", 38),
+        piece(
+            "track-pants", 12811, "Black track pants", "Bottoms", "Joggers/Sweatpants", "Black", all,
+            setOf(
+                "Athletic",
+                "Loungewear",
+                HIKING,
+            ),
+            "Polyester", 38,
+        ),
         piece("joggers", 7635, "Charcoal joggers", "Bottoms", "Joggers/Sweatpants", "Charcoal", all, setOf("Loungewear", "Athletic"), "Cotton", 35),
         // Outerwear
         piece("charcoal-suit-jacket", 31733, "Charcoal suit jacket", "Outerwear", "Blazer", "Charcoal", all, setOf("Formal", WORK_TAG, SPECIAL), "Wool", 210),
@@ -93,14 +149,30 @@ internal val MensCloset = Closet(
         piece("black-derbies", 44736, "Black leather derbies", "Footwear", "Dress Shoes", "Black", all, setOf(WORK_TAG, "Formal", SPECIAL), "Leather", 130),
         piece("brown-monk-straps", 13131, "Brown monk-strap shoes", "Footwear", "Dress Shoes", "Brown", all, setOf(WORK_TAG, SPECIAL), "Leather", 125),
         piece("brown-loafers", 21103, "Brown penny loafers", "Footwear", "Dress Shoes", "Brown", warm, setOf(WORK_TAG, DATE_TAG), "Leather", 110),
-        piece("chukka-boots", 4184, "Brown chukka boots", "Footwear", "Boots", "Brown", cool, setOf("Casual", DATE_TAG, WORK_TAG), "Leather", 120, favorite = true),
+        piece(
+            "chukka-boots", 4184, "Brown chukka boots", "Footwear", "Boots", "Brown", cool,
+            setOf(
+                "Casual",
+                DATE_TAG,
+                WORK_TAG,
+            ),
+            "Leather", 120, favorite = true,
+        ),
         piece("hiking-boots", 22731, "Brown waterproof hiking boots", "Footwear", "Boots", "Brown", all, setOf(HIKING, "Casual"), "Leather", 140),
         piece("winter-boots", 9000, "Brown lined winter boots", "Footwear", "Boots", "Brown", cold, setOf("Casual"), "Leather", 115),
         piece("white-sneakers", 17982, "White leather sneakers", "Footwear", "Sneakers", "White", all, setOf("Casual", DATE_TAG), "Leather", 75),
         piece("grey-suede-sneakers", 49509, "Grey suede sneakers", "Footwear", "Sneakers", "Grey", all, setOf("Casual"), "Suede", 70),
         piece("blue-canvas-sneakers", 26525, "Blue canvas sneakers", "Footwear", "Sneakers", "Denim", warm, setOf("Casual", "Vacation"), "Cotton", 40),
         piece("running-shoes", 25585, "Silver running shoes", "Footwear", "Sneakers", "Grey", all, setOf("Athletic"), "Mesh", 90),
-        piece("brown-sandals", 56413, "Brown leather sandals", "Footwear", "Sandals", "Brown", summer, setOf("Vacation", "Casual", "Loungewear"), "Leather", 35),
+        piece(
+            "brown-sandals", 56413, "Brown leather sandals", "Footwear", "Sandals", "Brown", summer,
+            setOf(
+                "Vacation",
+                "Casual",
+                "Loungewear",
+            ),
+            "Leather", 35,
+        ),
         // Accessories and bags
         piece("black-belt", 14171, "Black leather belt", "Accessories", "Belt", "Black", all, setOf(WORK_TAG, "Formal", SPECIAL), "Leather", 30),
         piece("brown-belt", 15939, "Brown leather belt", "Accessories", "Belt", "Brown", all, setOf("Casual", WORK_TAG, DATE_TAG), "Leather", 30),

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import co.touchlab.kermit.Logger
 import com.closet.core.data.dao.EmbeddingDao
 import com.closet.core.data.model.ItemEmbeddingEntity
 import com.closet.core.data.time.AppClock
@@ -16,7 +17,6 @@ import com.closet.core.data.worker.EmbeddingWork.KEY_TOTAL
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import co.touchlab.kermit.Logger
 
 /**
  * Background worker that embeds every clothing item whose `semantic_description` is populated
@@ -52,7 +52,7 @@ class EmbeddingWorker(
         // ── 1. Determine work queue — check before touching the encoder so
         //       periodic no-op runs never trigger lazy ONNX model loading.
         val itemIds = embeddingDao.getItemIdsNeedingEmbedding(encoder.modelVersion)
-        val total   = itemIds.size
+        val total = itemIds.size
         if (total == 0) {
             Logger.withTag("EmbeddingWorker").d { "EmbeddingWorker: nothing to embed" }
             return@withContext Result.success(workDataOf(KEY_DONE to 0, KEY_TOTAL to 0, KEY_FAILED to 0))
@@ -67,7 +67,7 @@ class EmbeddingWorker(
         val items = embeddingDao.getTextsForEmbedding(itemIds)
 
         // ── 3. Embed each item ───────────────────────────────────────────────
-        var done   = 0
+        var done = 0
         var failed = 0
 
         for (item in items) {
@@ -81,12 +81,12 @@ class EmbeddingWorker(
 
                 embeddingDao.upsert(
                     ItemEmbeddingEntity(
-                        itemId        = item.id,
+                        itemId = item.id,
                         embeddingBlob = vector.toByteArrayLE(),
-                        modelVersion  = encoder.modelVersion,
+                        modelVersion = encoder.modelVersion,
                         inputSnapshot = text,
-                        embeddedAt    = clock.now(),
-                    )
+                        embeddedAt = clock.now(),
+                    ),
                 )
                 done++
             } catch (e: CancellationException) {

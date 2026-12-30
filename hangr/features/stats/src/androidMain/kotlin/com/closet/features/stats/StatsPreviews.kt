@@ -21,7 +21,7 @@ private val previewOverview = StatsOverview(
     totalItems = 24,
     wornItems = 18,
     neverWornItems = 6,
-    totalValue = 1250.99
+    totalValue = 1250.99,
 )
 
 private val previewCategorySubcategory = listOf(
@@ -99,7 +99,7 @@ private fun StatsContentPopulatedPreview() {
             uiState = previewUiState,
             resolveImagePath = { null },
             onSelectPeriod = {},
-            onItemClick = {}
+            onItemClick = {},
         )
     }
 }
@@ -112,7 +112,7 @@ private fun StatsContentEmptyPreview() {
             uiState = StatsUiState(),
             resolveImagePath = { null },
             onSelectPeriod = {},
-            onItemClick = {}
+            onItemClick = {},
         )
     }
 }
@@ -133,7 +133,7 @@ private fun StatsContentNoLogsPreview() {
             ),
             resolveImagePath = { null },
             onSelectPeriod = {},
-            onItemClick = {}
+            onItemClick = {},
         )
     }
 }
@@ -157,7 +157,7 @@ private fun HeadlineCardsNoValuePreview() {
     ClosetTheme {
         Surface {
             HeadlineCardsRow(
-                overview = StatsOverview(totalItems = 10, wornItems = 4, neverWornItems = 6, totalValue = null)
+                overview = StatsOverview(totalItems = 10, wornItems = 4, neverWornItems = 6, totalValue = null),
             )
         }
     }
@@ -184,7 +184,7 @@ private fun CategorySubcategoryFlatPreview() {
             CategorySubcategorySection(
                 rows = listOf(
                     CategorySubcategoryRow("Accessories", "Accessories", 7),
-                )
+                ),
             )
         }
     }
@@ -217,7 +217,7 @@ private fun SegmentedBarPreview() {
             )
             SegmentedBar(
                 segments = segments,
-                modifier = Modifier.padding(16.dp)
+                modifier = Modifier.padding(16.dp),
             )
         }
     }
@@ -233,7 +233,7 @@ private fun NeverWornSectionPreview() {
             NeverWornSection(
                 items = previewNeverWorn,
                 resolveImagePath = { null },
-                onItemClick = {}
+                onItemClick = {},
             )
         }
     }

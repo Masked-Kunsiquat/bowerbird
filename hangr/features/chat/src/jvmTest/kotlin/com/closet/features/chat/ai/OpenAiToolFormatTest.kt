@@ -12,6 +12,11 @@ import com.closet.core.data.di.AiHttpClient
 import com.closet.core.data.repository.AiPreferencesRepository
 import io.mockk.every
 import io.mockk.mockk
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -20,17 +25,13 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
-import kotlin.test.Test
 
 class OpenAiToolFormatTest {
     private val json = Json { ignoreUnknownKeys = true }
 
     private val spec = ToolSpec(
-        "find_items", "Find items",
+        "find_items",
+        "Find items",
         listOf(
             ToolParam("query", ToolParamType.STRING, "q", required = true),
             ToolParam("limit", ToolParamType.INTEGER, "n"),
@@ -114,7 +115,8 @@ class OpenAiToolFormatTest {
     @Test
     fun `response with content parses to Final`() {
         val step = OpenAiToolFormat.parseResponse(
-            """{"choices":[{"message":{"role":"assistant","content":"{\"type\":\"text\"}"}}]}""", json,
+            """{"choices":[{"message":{"role":"assistant","content":"{\"type\":\"text\"}"}}]}""",
+            json,
         )
         assertEquals(ToolStep.Final("""{"type":"text"}"""), step)
     }
@@ -133,7 +135,8 @@ class OpenAiToolFormatTest {
 
     @Test
     fun `model_not_found with tools in the model name is not a tool rejection`() {
-        val body = """{"error":{"message":"The model `gpt-tools-preview` does not exist or you do not have access to it.","type":"invalid_request_error","param":null,"code":"model_not_found"}}"""
+        val body =
+            """{"error":{"message":"The model `gpt-tools-preview` does not exist or you do not have access to it.","type":"invalid_request_error","param":null,"code":"model_not_found"}}"""
         assertFalse(OpenAiToolFormat.isToolsUnsupported(404, body))
     }
 
@@ -158,7 +161,8 @@ class OpenAiToolFormatTest {
     fun `model_not_found does not cache a tool rejection`() = runTest {
         val base = kotlinx.coroutines.flow.MutableStateFlow("http://local")
         val provider = OpenAiChatProvider(mockk<AiHttpClient>(relaxed = true), prefs(base), json)
-        val body = """{"error":{"message":"The model `gpt-tools-preview` does not exist or you do not have access to it.","type":"invalid_request_error","param":null,"code":"model_not_found"}}"""
+        val body =
+            """{"error":{"message":"The model `gpt-tools-preview` does not exist or you do not have access to it.","type":"invalid_request_error","param":null,"code":"model_not_found"}}"""
         val result = provider.handleResponse(404, body, "m", OpenAiChatProvider.configKey("http://local", "m"))
         assertTrue(result.isFailure)
         assertFalse(result.exceptionOrNull() is ToolsUnsupportedException)
@@ -168,7 +172,8 @@ class OpenAiToolFormatTest {
 
     @Test
     fun `realistic OpenAI error bodies are classified correctly`() {
-        val contextLength = """{"error":{"message":"This model's maximum context length is 4096 tokens. However, your messages and tools resulted in 5000 tokens.","type":"invalid_request_error","param":"messages","code":"context_length_exceeded"}}"""
+        val contextLength =
+            """{"error":{"message":"This model's maximum context length is 4096 tokens. However, your messages and tools resulted in 5000 tokens.","type":"invalid_request_error","param":"messages","code":"context_length_exceeded"}}"""
         val unsupported = """{"error":{"message":"tools is not supported for this model","type":"invalid_request_error"}}"""
         assertFalse(OpenAiToolFormat.isToolsUnsupported(400, contextLength))
         assertTrue(OpenAiToolFormat.isToolsUnsupported(400, unsupported))

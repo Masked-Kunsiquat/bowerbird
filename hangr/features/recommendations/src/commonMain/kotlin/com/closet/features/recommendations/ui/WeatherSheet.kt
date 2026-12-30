@@ -44,7 +44,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.features.recommendations.model.WeatherConditions
-import org.jetbrains.compose.resources.stringResource
 import com.closet.features.recommendations.resources.Res
 import com.closet.features.recommendations.resources.recs_sheet_skip
 import com.closet.features.recommendations.resources.recs_weather_autofill_chip
@@ -63,9 +62,10 @@ import com.closet.features.recommendations.resources.recs_weather_temp_high
 import com.closet.features.recommendations.resources.recs_weather_temp_low
 import com.closet.features.recommendations.resources.recs_weather_toggle_raining
 import com.closet.features.recommendations.resources.recs_weather_toggle_windy
-import org.jetbrains.compose.resources.StringResource
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Conditions available in the condition picker row. Each carries the Compose

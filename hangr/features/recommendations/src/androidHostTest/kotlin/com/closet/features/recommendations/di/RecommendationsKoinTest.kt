@@ -13,7 +13,8 @@ import org.koin.test.verify.verify
 
 class RecommendationsKoinTest {
     @OptIn(org.koin.core.annotation.KoinExperimentalAPI::class)
-    @Test fun graphVerifies() {
+    @Test
+    fun graphVerifies() {
         module { includes(dataModule, uiModule, recommendationsModule) }.verify(
             extraTypes = listOf(
                 Context::class,
@@ -21,7 +22,7 @@ class RecommendationsKoinTest {
                 WorkerParameters::class,
                 HttpClientEngine::class,
                 HttpClientConfig::class,
-            )
+            ),
         )
     }
 }

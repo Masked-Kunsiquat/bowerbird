@@ -59,9 +59,11 @@ class ChecksTest {
 
     @Test
     fun `complete passes without shoes when no footwear suits the season`() {
-        val summerOnly = persona.copy(items = persona.items.map {
-            if (it.category == "Footwear") it.copy(seasons = setOf("Summer")) else it
-        })
+        val summerOnly = persona.copy(
+            items = persona.items.map {
+                if (it.category == "Footwear") it.copy(seasons = setOf("Summer")) else it
+            },
+        )
         val c = ctx(persona = summerOnly, day = day(date = LocalDate.of(2026, 1, 15)))
         assertEquals(Outcome.PASS, run(listOf("white-oxford", "navy-chinos"), c)[CheckId.COMPLETE])
     }
@@ -326,18 +328,22 @@ class ChecksTest {
 
     @Test
     fun `not on repeat passes for a favourite catalogue outfit`() {
-        val weighted = persona.copy(outfits = persona.outfits.mapIndexed { i, o ->
-            if (i == 0) o.copy(favouriteWeight = 5.0) else o
-        })
+        val weighted = persona.copy(
+            outfits = persona.outfits.mapIndexed { i, o ->
+                if (i == 0) o.copy(favouriteWeight = 5.0) else o
+            },
+        )
         val keys = weighted.outfits.first().itemKeys
         assertEquals(Outcome.PASS, run(keys, ctx(persona = weighted, yesterday = keys))[CheckId.NOT_ON_REPEAT])
     }
 
     @Test
     fun `not on repeat fails for a below median catalogue outfit`() {
-        val weighted = persona.copy(outfits = persona.outfits.mapIndexed { i, o ->
-            if (i == 0) o.copy(favouriteWeight = 0.1) else o
-        })
+        val weighted = persona.copy(
+            outfits = persona.outfits.mapIndexed { i, o ->
+                if (i == 0) o.copy(favouriteWeight = 0.1) else o
+            },
+        )
         val keys = weighted.outfits.first().itemKeys
         assertEquals(Outcome.FAIL, run(keys, ctx(persona = weighted, yesterday = keys))[CheckId.NOT_ON_REPEAT])
     }

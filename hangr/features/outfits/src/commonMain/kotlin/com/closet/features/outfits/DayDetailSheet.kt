@@ -1,23 +1,5 @@
 package com.closet.features.outfits
 
-import com.closet.core.ui.resources.ic_symbol_star_filled
-import com.closet.core.ui.resources.ic_symbol_star
-import com.closet.core.ui.resources.ic_symbol_delete
-import com.closet.core.ui.resources.ic_symbol_add
-import org.jetbrains.compose.resources.painterResource
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.features.outfits.resources.Res
-import com.closet.features.outfits.resources.journal_day_no_logs
-import com.closet.features.outfits.resources.journal_delete_log
-import com.closet.features.outfits.resources.journal_delete_log_confirm_message
-import com.closet.features.outfits.resources.journal_delete_log_confirm_title
-import com.closet.features.outfits.resources.journal_log_outfit
-import com.closet.features.outfits.resources.journal_ootd_set
-import com.closet.features.outfits.resources.journal_ootd_unset
-import com.closet.features.outfits.resources.outfits_actions_cancel
-import com.closet.features.outfits.resources.outfits_actions_confirm_delete
-import com.closet.features.outfits.resources.outfits_gallery_item_count
-import com.closet.features.outfits.resources.outfits_gallery_untitled
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -55,7 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -64,6 +45,25 @@ import com.closet.core.data.dao.OutfitLogWithMeta
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherCondition
 import com.closet.core.ui.format.formatDayMonthLong
+import com.closet.core.ui.resources.Res as CoreRes
+import com.closet.core.ui.resources.ic_symbol_add
+import com.closet.core.ui.resources.ic_symbol_delete
+import com.closet.core.ui.resources.ic_symbol_star
+import com.closet.core.ui.resources.ic_symbol_star_filled
+import com.closet.features.outfits.resources.Res
+import com.closet.features.outfits.resources.journal_day_no_logs
+import com.closet.features.outfits.resources.journal_delete_log
+import com.closet.features.outfits.resources.journal_delete_log_confirm_message
+import com.closet.features.outfits.resources.journal_delete_log_confirm_title
+import com.closet.features.outfits.resources.journal_log_outfit
+import com.closet.features.outfits.resources.journal_ootd_set
+import com.closet.features.outfits.resources.journal_ootd_unset
+import com.closet.features.outfits.resources.outfits_actions_cancel
+import com.closet.features.outfits.resources.outfits_actions_confirm_delete
+import com.closet.features.outfits.resources.outfits_gallery_item_count
+import com.closet.features.outfits.resources.outfits_gallery_untitled
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Bottom sheet that shows all outfit logs for a single calendar day.
@@ -265,8 +265,11 @@ private fun LogCard(
                 val tempText = when {
                     tempLow != null && tempHigh != null ->
                         "${tempLow.toDisplayTemp(temperatureUnit)} / ${tempHigh.toDisplayTemp(temperatureUnit)}"
+
                     tempLow != null -> tempLow.toDisplayTemp(temperatureUnit)
+
                     tempHigh != null -> tempHigh.toDisplayTemp(temperatureUnit)
+
                     else -> null
                 }
                 val weatherText = listOfNotNull(condition?.label, tempText).joinToString(" · ")
@@ -313,8 +316,11 @@ private fun LogCard(
                     contentDescription = stringResource(
                         if (isOotd) Res.string.journal_ootd_unset else Res.string.journal_ootd_set,
                     ),
-                    tint = if (isOotd) MaterialTheme.colorScheme.primary
-                           else MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = if (isOotd) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                 )
             }
 

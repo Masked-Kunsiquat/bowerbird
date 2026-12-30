@@ -16,10 +16,10 @@ import com.closet.features.chat.ai.ChatAiProviderSelector
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
-import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlin.test.Test
+import kotlinx.coroutines.test.runTest
 
 class ChatRepositoryToolPathTest {
 

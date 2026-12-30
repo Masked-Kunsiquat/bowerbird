@@ -1,11 +1,11 @@
 package com.closet.features.recommendations.scoreboard
 
-import kotlinx.coroutines.test.runTest
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class SimulatorTest {
     private val start = LocalDate.of(2026, 1, 1)
@@ -31,8 +31,14 @@ class SimulatorTest {
     }
 
     private val officeMild = FixtureOutfit(
-        "only", listOf("white-oxford", "navy-chinos", "dress-shoes", "brown-belt"),
-        setOf("Work/Business"), 8.0, 18.0, rainOk = false, favouriteWeight = 1.0, saved = true,
+        "only",
+        listOf("white-oxford", "navy-chinos", "dress-shoes", "brown-belt"),
+        setOf("Work/Business"),
+        8.0,
+        18.0,
+        rainOk = false,
+        favouriteWeight = 1.0,
+        saved = true,
     )
 
     private fun assertNeverDirty(persona: Persona, outfit: FixtureOutfit, plan: List<SimDay>) {
@@ -110,8 +116,10 @@ class SimulatorTest {
         // Day low 8 high 18: mean 13, inside 12..20 and outside 14..30 (though the range overlaps both).
         val inside = officeMild.copy(key = "inside", minTempC = 12.0, maxTempC = 20.0)
         val outside = officeMild.copy(
-            key = "outside", itemKeys = listOf("blue-oxford", "khaki-chinos", "brown-dress-shoes"),
-            minTempC = 14.0, maxTempC = 30.0,
+            key = "outside",
+            itemKeys = listOf("blue-oxford", "khaki-chinos", "brown-dress-shoes"),
+            minTempC = 14.0,
+            maxTempC = 30.0,
         )
         val persona = single(inside, 0.0).copy(
             outfits = listOf(outside, inside),
@@ -132,8 +140,10 @@ class SimulatorTest {
         val unwashed = setOf("Outerwear", "Footwear", "Accessories", "Bags")
         val plan = year(persona)
         assertTrue(plan.any { it.logged })
-        for (day in plan) for (key in day.dirtyAtMorning + day.dirtyAtNight) {
-            assertTrue(byKey.getValue(key).category !in unwashed, "$key dirty on ${day.date}")
+        for (day in plan) {
+            for (key in day.dirtyAtMorning + day.dirtyAtNight) {
+                assertTrue(byKey.getValue(key).category !in unwashed, "$key dirty on ${day.date}")
+            }
         }
     }
 

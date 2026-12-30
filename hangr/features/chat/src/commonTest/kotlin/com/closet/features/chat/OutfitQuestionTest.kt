@@ -3,10 +3,10 @@ package com.closet.features.chat
 import com.closet.core.data.ai.OutfitRequest
 import com.closet.core.data.ai.SaidWeather
 import com.closet.core.data.model.TemperatureUnit
-import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.datetime.LocalDate
 
 class OutfitQuestionTest {
     // A Sunday.

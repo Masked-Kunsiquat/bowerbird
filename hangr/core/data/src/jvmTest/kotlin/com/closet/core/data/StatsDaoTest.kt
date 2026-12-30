@@ -1,13 +1,14 @@
 package com.closet.core.data
 
+import androidx.room.execSQL
 import androidx.room.useWriterConnection
 import androidx.sqlite.SQLiteStatement
-import androidx.room.execSQL
 import com.closet.core.data.dao.StatsDao
 import com.closet.core.data.model.ClothingItemEntity
 import com.closet.core.data.model.OutfitEntity
 import com.closet.core.data.model.OutfitItemEntity
 import com.closet.core.data.model.OutfitLogEntity
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -15,7 +16,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import kotlin.time.Clock
 
 /**
  * [StatsDao] tests on the JVM, against a database built with the production builder
@@ -66,7 +66,7 @@ class StatsDaoTest {
         washStatus: String = "Clean",
         categoryId: Long? = null,
         subcategoryId: Long? = null,
-        purchasePrice: Double? = null
+        purchasePrice: Double? = null,
     ): Long = runBlocking {
         db.clothingDao().insertClothingItem(
             ClothingItemEntity(
@@ -77,8 +77,8 @@ class StatsDaoTest {
                 subcategoryId = subcategoryId,
                 purchasePrice = purchasePrice,
                 createdAt = Clock.System.now(),
-                updatedAt = Clock.System.now()
-            )
+                updatedAt = Clock.System.now(),
+            ),
         )
     }
 

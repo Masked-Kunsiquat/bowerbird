@@ -1,14 +1,5 @@
 package com.closet.features.outfits
 
-import com.closet.core.ui.resources.ic_symbol_chevron_right
-import com.closet.core.ui.resources.ic_symbol_chevron_left
-import org.jetbrains.compose.resources.painterResource
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.features.outfits.resources.Res
-import com.closet.features.outfits.resources.journal_empty_month
-import com.closet.features.outfits.resources.journal_next_month
-import com.closet.features.outfits.resources.journal_prev_month
-import com.closet.features.outfits.resources.journal_title
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +27,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import com.closet.core.ui.components.UserMessageSnackbarEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,7 +38,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -59,14 +48,25 @@ import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.OutfitWithItems
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherCondition
+import com.closet.core.ui.components.UserMessageSnackbarEffect
 import com.closet.core.ui.format.formatMonthYear
 import com.closet.core.ui.format.weekdayNarrow
+import com.closet.core.ui.resources.Res as CoreRes
+import com.closet.core.ui.resources.ic_symbol_chevron_left
+import com.closet.core.ui.resources.ic_symbol_chevron_right
+import com.closet.features.outfits.resources.Res
+import com.closet.features.outfits.resources.journal_empty_month
+import com.closet.features.outfits.resources.journal_next_month
+import com.closet.features.outfits.resources.journal_prev_month
+import com.closet.features.outfits.resources.journal_title
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.onDay
 import kotlinx.datetime.yearMonth
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 // ─── Public entry point ───────────────────────────────────────────────────────
@@ -154,16 +154,16 @@ internal fun JournalContent(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(stringResource(Res.string.journal_title)) }
+                title = { Text(stringResource(Res.string.journal_title)) },
             )
-        }
+        },
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             if (uiState.todayForecast != null) {
                 TodayForecastChip(
@@ -218,11 +218,13 @@ internal fun JournalContent(
                 onOutfitSelected = onOutfitSelected,
                 resolveImage = resolveImage,
             )
+
             uiState.editingLog != null -> LogEditSheet(
                 log = uiState.editingLog,
                 onDismiss = onDismissEdit,
                 onSave = onSaveEdit,
             )
+
             else -> DayDetailSheet(
                 date = selectedDate,
                 logs = uiState.logsForSelectedDate,
@@ -275,8 +277,11 @@ private fun MonthNavHeader(
             Icon(
                 painter = painterResource(CoreRes.drawable.ic_symbol_chevron_right),
                 contentDescription = stringResource(Res.string.journal_next_month),
-                tint = if (isCurrentMonth) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                       else MaterialTheme.colorScheme.onSurface,
+                tint = if (isCurrentMonth) {
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
             )
         }
     }
@@ -382,7 +387,7 @@ private fun DayCell(
                     isSelected -> primary.copy(alpha = 0.2f)
                     isToday -> primary.copy(alpha = 0.08f)
                     else -> Color.Transparent
-                }
+                },
             )
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -412,7 +417,7 @@ private fun DayCell(
                             else -> Color.Transparent
                         },
                         shape = CircleShape,
-                    )
+                    ),
             )
         }
     }
@@ -465,4 +470,3 @@ private fun JournalEmptyState(modifier: Modifier = Modifier) {
         )
     }
 }
-

@@ -15,11 +15,11 @@ class ReplayCheckTest {
     fun `hit rate does not regress below the baseline`() {
         assertTrue(
             fixedEval.hitRateAt10 >= BASELINE_HIT_RATE,
-            "fixed hit-rate@10 = ${fixedEval.hitRateAt10}, baseline = $BASELINE_HIT_RATE"
+            "fixed hit-rate@10 = ${fixedEval.hitRateAt10}, baseline = $BASELINE_HIT_RATE",
         )
         assertTrue(
             learnedEval.hitRateAt10 >= BASELINE_HIT_RATE,
-            "learned hit-rate@10 = ${learnedEval.hitRateAt10}, baseline = $BASELINE_HIT_RATE"
+            "learned hit-rate@10 = ${learnedEval.hitRateAt10}, baseline = $BASELINE_HIT_RATE",
         )
     }
 
@@ -27,11 +27,11 @@ class ReplayCheckTest {
     fun `hit rate improves on planted taste`() {
         assertTrue(
             fixedEval.hitRateAt10 >= IMPROVED_HIT_RATE,
-            "fixed hit-rate@10 = ${fixedEval.hitRateAt10}, improved floor = $IMPROVED_HIT_RATE"
+            "fixed hit-rate@10 = ${fixedEval.hitRateAt10}, improved floor = $IMPROVED_HIT_RATE",
         )
         assertTrue(
             learnedEval.hitRateAt10 >= IMPROVED_HIT_RATE,
-            "learned hit-rate@10 = ${learnedEval.hitRateAt10}, improved floor = $IMPROVED_HIT_RATE"
+            "learned hit-rate@10 = ${learnedEval.hitRateAt10}, improved floor = $IMPROVED_HIT_RATE",
         )
     }
 
@@ -39,11 +39,11 @@ class ReplayCheckTest {
     fun `learned taste weights beat fixed default weights on planted taste fixture`() {
         assertTrue(
             learnedEval.heldOutLogLik > fixedEval.heldOutLogLik,
-            "Expected learned held-out log-likelihood (${learnedEval.heldOutLogLik}) > fixed (${fixedEval.heldOutLogLik})"
+            "Expected learned held-out log-likelihood (${learnedEval.heldOutLogLik}) > fixed (${fixedEval.heldOutLogLik})",
         )
         assertTrue(
             learnedEval.hitRateAt10 >= fixedEval.hitRateAt10,
-            "Expected learned hit-rate@10 (${learnedEval.hitRateAt10}) >= fixed (${fixedEval.hitRateAt10})"
+            "Expected learned hit-rate@10 (${learnedEval.hitRateAt10}) >= fixed (${fixedEval.hitRateAt10})",
         )
     }
 
@@ -55,7 +55,7 @@ class ReplayCheckTest {
 
         assertTrue(
             learnedRandom.hitRateAt10 >= fixedRandom.hitRateAt10,
-            "Expected no regression on random fixture: learned hit-rate@10 (${learnedRandom.hitRateAt10}) vs fixed (${fixedRandom.hitRateAt10})"
+            "Expected no regression on random fixture: learned hit-rate@10 (${learnedRandom.hitRateAt10}) vs fixed (${fixedRandom.hitRateAt10})",
         )
         // With unbiased controls (#135) both models sit at chance on this fixture (about
         // heldOutCount * ln 31), so a strict comparison is a coin flip. About 1 nat is the expected
@@ -64,7 +64,7 @@ class ReplayCheckTest {
         val tolerance = NO_TASTE_LOG_LIK_SLACK_PER_STRATUM * learnedRandom.heldOutCount
         assertTrue(
             learnedRandom.heldOutLogLik >= fixedRandom.heldOutLogLik - tolerance,
-            "Expected no log-likelihood regression on random fixture: learned (${learnedRandom.heldOutLogLik}) vs fixed (${fixedRandom.heldOutLogLik}), tolerance $tolerance"
+            "Expected no log-likelihood regression on random fixture: learned (${learnedRandom.heldOutLogLik}) vs fixed (${fixedRandom.heldOutLogLik}), tolerance $tolerance",
         )
     }
 

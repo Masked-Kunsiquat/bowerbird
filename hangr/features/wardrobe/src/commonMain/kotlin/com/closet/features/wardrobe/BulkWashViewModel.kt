@@ -8,6 +8,8 @@ import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.util.DataResult
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,8 +17,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 
@@ -43,9 +43,9 @@ class BulkWashViewModel(
     private val shortcutUsageReporter: ShortcutUsageReporter,
 ) : ViewModel() {
 
-    private val _selectedIds  = MutableStateFlow<Set<Long>>(emptySet())
-    private val _applyError   = MutableStateFlow(false)
-    private val applyMutex    = Mutex()
+    private val _selectedIds = MutableStateFlow<Set<Long>>(emptySet())
+    private val _applyError = MutableStateFlow(false)
+    private val applyMutex = Mutex()
 
     val uiState: StateFlow<BulkWashUiState> = combine(
         clothingRepository.getAllItems(),

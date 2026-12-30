@@ -13,7 +13,8 @@ import org.koin.test.verify.verify
 
 class OutfitsKoinModuleTest {
     @OptIn(org.koin.core.annotation.KoinExperimentalAPI::class)
-    @Test fun outfitsModuleVerifies() {
+    @Test
+    fun outfitsModuleVerifies() {
         module { includes(dataModule, uiModule, outfitsModule) }.verify(
             extraTypes = listOf(
                 Context::class,
@@ -21,7 +22,7 @@ class OutfitsKoinModuleTest {
                 WorkerParameters::class,
                 HttpClientEngine::class,
                 HttpClientConfig::class,
-            )
+            ),
         )
     }
 }

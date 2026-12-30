@@ -97,6 +97,7 @@ private val DAY_MONTH_PATTERN = Regex("""\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)
 
 // A date next to one of these is a point to count from, or one end of a period.
 private val AROUND_PATTERN = Regex("""\b(?:before|after|until|till|since|between)\b""")
+
 // As a whole phrase: "the second day before yesterday" is another day.
 private val DAY_BEFORE_YESTERDAY_PATTERN = Regex("""(?:^|\b(?:the|wear|wore|worn|wearing|on|from) )day before yesterday\b""")
 private val MORE_OFFSET_PATTERN =

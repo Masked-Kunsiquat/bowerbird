@@ -354,24 +354,24 @@ class PairScorerTest {
 
     @Test
     fun `complementary hues get 1_05`() {
-        assertEquals(1.05, PairScorer.hueTerm(s("Red"), s("Forest Green")))  // about 168 degrees
-        assertEquals(1.05, PairScorer.hueTerm(s("Yellow"), s("Purple")))     // about 177 degrees
-        assertEquals(1.05, PairScorer.hueTerm(s("Orange"), s("Navy")))       // about 163 degrees
+        assertEquals(1.05, PairScorer.hueTerm(s("Red"), s("Forest Green"))) // about 168 degrees
+        assertEquals(1.05, PairScorer.hueTerm(s("Yellow"), s("Purple"))) // about 177 degrees
+        assertEquals(1.05, PairScorer.hueTerm(s("Orange"), s("Navy"))) // about 163 degrees
     }
 
     @Test
     fun `analogous hues up to 60 degrees get 1_05`() {
-        assertEquals(1.05, PairScorer.hueTerm(s("Red"), s("Pink")))                 // about 12 degrees
-        assertEquals(1.05, PairScorer.hueTerm(s("Red"), s("Orange")))               // about 52, across 0
-        assertEquals(1.05, PairScorer.hueTerm(s("Royal Blue"), s("Forest Green")))  // about 58 degrees
+        assertEquals(1.05, PairScorer.hueTerm(s("Red"), s("Pink"))) // about 12 degrees
+        assertEquals(1.05, PairScorer.hueTerm(s("Red"), s("Orange"))) // about 52, across 0
+        assertEquals(1.05, PairScorer.hueTerm(s("Royal Blue"), s("Forest Green"))) // about 58 degrees
     }
 
     @Test
     fun `other hue gaps are neutral`() {
-        assertEquals(1.0, PairScorer.hueTerm(s("Red"), s("Purple")))      // about 71 degrees
-        assertEquals(1.0, PairScorer.hueTerm(s("Forest Green"), s("Yellow")))  // about 85: no clash band
-        assertEquals(1.0, PairScorer.hueTerm(s("Red"), s("Royal Blue")))  // about 110 degrees
-        assertEquals(1.0, PairScorer.hueTerm(s("Red"), s("Teal")))        // about 145 degrees
+        assertEquals(1.0, PairScorer.hueTerm(s("Red"), s("Purple"))) // about 71 degrees
+        assertEquals(1.0, PairScorer.hueTerm(s("Forest Green"), s("Yellow"))) // about 85: no clash band
+        assertEquals(1.0, PairScorer.hueTerm(s("Red"), s("Royal Blue"))) // about 110 degrees
+        assertEquals(1.0, PairScorer.hueTerm(s("Red"), s("Teal"))) // about 145 degrees
     }
 
     @Test
@@ -382,10 +382,10 @@ class PairScorerTest {
     @Test
     fun `achromatic or missing hex gives null`() {
         val red = seeded("Red").hex
-        assertNull(PairScorer.hueTerm(h(red), h("#808080")))  // grey, chroma 0
-        assertNull(PairScorer.hueTerm(h(red), h("#000000")))  // black
-        assertNull(PairScorer.hueTerm(h("#FFFFFF"), h(red)))  // white
-        assertNull(PairScorer.hueTerm(h(red), h()))           // no hex
+        assertNull(PairScorer.hueTerm(h(red), h("#808080"))) // grey, chroma 0
+        assertNull(PairScorer.hueTerm(h(red), h("#000000"))) // black
+        assertNull(PairScorer.hueTerm(h("#FFFFFF"), h(red))) // white
+        assertNull(PairScorer.hueTerm(h(red), h())) // no hex
         assertNull(PairScorer.hueTerm(h(red), h("not a hex")))
         assertNull(PairScorer.hueTerm(h(red), h("#ZZ00FFFF"))) // malformed alpha in 8-digit hex
     }
@@ -426,14 +426,16 @@ class PairScorerTest {
             .filter { !it.wearsAsNeutral }
             .map { it.name to s(it.name) }
         var checked = 0
-        for (i in seeded.indices) for (j in i + 1 until seeded.size) {
-            val (nameA, a) = seeded[i]
-            val (nameB, b) = seeded[j]
-            if (a.colorFamilies != b.colorFamilies) continue
-            val term = assertNotNull(PairScorer.hueTerm(a, b), "$nameA + $nameB has no hue")
-            assertTrue(term >= 1.0, "$nameA + $nameB scores $term")
-            assertEquals(1.10, ColorHarmony.factors(listOf(a, b)).combined, 1e-9, "$nameA + $nameB")
-            checked++
+        for (i in seeded.indices) {
+            for (j in i + 1 until seeded.size) {
+                val (nameA, a) = seeded[i]
+                val (nameB, b) = seeded[j]
+                if (a.colorFamilies != b.colorFamilies) continue
+                val term = assertNotNull(PairScorer.hueTerm(a, b), "$nameA + $nameB has no hue")
+                assertTrue(term >= 1.0, "$nameA + $nameB scores $term")
+                assertEquals(1.10, ColorHarmony.factors(listOf(a, b)).combined, 1e-9, "$nameA + $nameB")
+                checked++
+            }
         }
         // 7 Cool colours (21 pairs) and 5 Warm (10); Olive is the only chromatic Earth colour.
         assertEquals(31, checked, "every seeded same-family chromatic pair was checked")

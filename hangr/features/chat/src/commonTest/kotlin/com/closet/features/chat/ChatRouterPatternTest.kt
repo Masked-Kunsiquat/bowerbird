@@ -1,11 +1,11 @@
 package com.closet.features.chat
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.test.Test
 
 /**
  * Unit tests for [ChatRouterPatterns] — the regex constants and pure-logic matcher/parser
@@ -120,7 +120,9 @@ class ChatRouterPatternTest {
             "how many wears does my green parka have?" to "green parka",
             "count how many times i've put on my wool coat" to "wool coat",
             "how many times have i worn my laundry day tee?" to "laundry day tee",
-        )) assertEquals(name, ChatRouterPatterns.matchItemName(text), text)
+        )) {
+            assertEquals(name, ChatRouterPatterns.matchItemName(text), text)
+        }
     }
 
     @Test
@@ -132,7 +134,12 @@ class ChatRouterPatternTest {
 
     @Test
     fun `matchesNotWornSince takes the subject before or after worn`() {
-        for (text in listOf("what haven't i worn lately?", "what haven't i worn in 2 weeks", "what have i not worn recently", "clothes i haven't worn lately")) {
+        for (text in listOf(
+            "what haven't i worn lately?",
+            "what haven't i worn in 2 weeks",
+            "what have i not worn recently",
+            "clothes i haven't worn lately",
+        )) {
             assertTrue(ChatRouterPatterns.matchesNotWornSince(text), text)
         }
         assertFalse(ChatRouterPatterns.matchesNotWornSince("what have i worn lately"))
@@ -149,8 +156,16 @@ class ChatRouterPatternTest {
         for (text in listOf("what have i worn lately", "which clothes did i wear this month", "what have i put on recently")) {
             assertTrue(ChatRouterPatterns.asksWhatWasWorn(text), text)
         }
-        for (text in listOf("what haven't i worn lately", "what havent i worn", "clothes i have not worn", "never worn clothes",
-            "items with zero wears", "which things have i yet to wear", "what have i been neglecting", "unworn recently?")) {
+        for (text in listOf(
+            "what haven't i worn lately",
+            "what havent i worn",
+            "clothes i have not worn",
+            "never worn clothes",
+            "items with zero wears",
+            "which things have i yet to wear",
+            "what have i been neglecting",
+            "unworn recently?",
+        )) {
             assertFalse(ChatRouterPatterns.asksWhatWasWorn(text), text)
         }
     }
@@ -169,10 +184,21 @@ class ChatRouterPatternTest {
 
     @Test
     fun `asksMostWornOfAKind tells one kind of clothes from all of them`() {
-        for (text in listOf("what's my most worn shirt?", "what goes with my most worn jeans?", "which shoes do i wear most", "which blue shirt have i worn the most")) {
+        for (text in listOf(
+            "what's my most worn shirt?",
+            "what goes with my most worn jeans?",
+            "which shoes do i wear most",
+            "which blue shirt have i worn the most",
+        )) {
             assertTrue(ChatRouterPatterns.asksMostWornOfAKind(text), text)
         }
-        for (text in listOf("what's my most worn item?", "my most-worn piece of clothing", "what do i wear most", "which item do i wear most", "what's most worn")) {
+        for (text in listOf(
+            "what's my most worn item?",
+            "my most-worn piece of clothing",
+            "what do i wear most",
+            "which item do i wear most",
+            "what's most worn",
+        )) {
             assertFalse(ChatRouterPatterns.asksMostWornOfAKind(text), text)
         }
     }
@@ -183,7 +209,7 @@ class ChatRouterPatternTest {
     fun `WORE_ON_INTERROGATIVE_PATTERN matches what-did-i-wore-on`() {
         assertTrue(
             ChatRouterPatterns.WORE_ON_INTERROGATIVE_PATTERN
-                .containsMatchIn("what did i wore on tuesday")
+                .containsMatchIn("what did i wore on tuesday"),
         )
     }
 
@@ -194,7 +220,7 @@ class ChatRouterPatternTest {
         // "what i wore on" is not a valid anchor point.
         assertFalse(
             ChatRouterPatterns.WORE_ON_INTERROGATIVE_PATTERN
-                .containsMatchIn("what goes with what i wore on tuesday")
+                .containsMatchIn("what goes with what i wore on tuesday"),
         )
     }
 

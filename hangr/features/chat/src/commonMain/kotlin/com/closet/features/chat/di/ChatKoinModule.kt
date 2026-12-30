@@ -2,9 +2,9 @@ package com.closet.features.chat.di
 
 import com.closet.features.chat.ChatIntentClassifier
 import com.closet.features.chat.ChatRepository
-import com.closet.features.chat.OutfitAnswerer
 import com.closet.features.chat.ChatViewModel
 import com.closet.features.chat.EmbeddingChatIntentClassifier
+import com.closet.features.chat.OutfitAnswerer
 import com.closet.features.chat.ai.AnthropicChatProvider
 import com.closet.features.chat.ai.ChatAiProviderSelector
 import com.closet.features.chat.ai.GeminiChatProvider

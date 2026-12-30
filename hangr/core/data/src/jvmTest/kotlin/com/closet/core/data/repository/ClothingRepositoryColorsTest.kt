@@ -10,8 +10,6 @@ import com.closet.core.data.model.ColorSource
 import com.closet.core.data.model.TaggedColor
 import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.DataResult
-import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.TimeZone
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -20,6 +18,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
 
 class ClothingRepositoryColorsTest {
     private lateinit var testDb: TestDatabase
@@ -34,7 +34,9 @@ class ClothingRepositoryColorsTest {
         )
     }
 
-    @AfterTest fun tearDown() { testDb.close() }
+    @AfterTest fun tearDown() {
+        testDb.close()
+    }
 
     private fun colorId(name: String): Long = runBlocking {
         testDb.db.lookupDao().getAllColors().first { it.name == name }.id
@@ -42,7 +44,7 @@ class ClothingRepositoryColorsTest {
 
     private fun newItem(curated: Boolean = false, imagePath: String? = null): Long = runBlocking {
         testDb.db.clothingDao().insertClothingItem(
-            ClothingItemEntity(name = "Tee", imagePath = imagePath, colorsCurated = curated)
+            ClothingItemEntity(name = "Tee", imagePath = imagePath, colorsCurated = curated),
         )
     }
 
@@ -454,7 +456,7 @@ class ClothingRepositoryColorsTest {
     @Test
     fun `getReferenceShades lists every seeded shade`() = runBlocking {
         val shades = assertIs<DataResult.Success<List<ReferenceShade>>>(
-            LookupRepository(testDb.db.lookupDao()).getReferenceShades()
+            LookupRepository(testDb.db.lookupDao()).getReferenceShades(),
         ).data
         assertEquals(83, shades.size)
         val colorIds = testDb.db.lookupDao().getAllColors().map { it.id }.toSet()

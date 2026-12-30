@@ -1,5 +1,6 @@
 package com.closet.core.data.repository
 
+import co.touchlab.kermit.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -11,7 +12,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import co.touchlab.kermit.Logger
 
 /**
  * Fetches available model IDs from AI provider APIs so the Settings screen can populate

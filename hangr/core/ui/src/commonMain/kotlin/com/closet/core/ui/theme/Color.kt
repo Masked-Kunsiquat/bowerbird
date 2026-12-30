@@ -38,5 +38,5 @@ enum class ClosetAccent(val primary: Color, val muted: Color) {
     Sage(Color(0xFF84CC16), Color(0xFF4D7C0F)),
     Sky(Color(0xFF38BDF8), Color(0xFF0369A1)),
     Lavender(Color(0xFFA78BFA), Color(0xFF6D28D9)),
-    Rose(Color(0xFFFB7185), Color(0xFFBE123C))
+    Rose(Color(0xFFFB7185), Color(0xFFBE123C)),
 }

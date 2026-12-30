@@ -7,7 +7,15 @@ import androidx.navigation.toRoute
 import com.closet.core.data.BuildFlags
 import com.closet.core.data.color.ExtractedColor
 import com.closet.core.data.dao.ItemWearLog
-import com.closet.core.data.model.*
+import com.closet.core.data.model.ClothingItemDetail
+import com.closet.core.data.model.ClothingStatus
+import com.closet.core.data.model.ColorEntity
+import com.closet.core.data.model.MaterialEntity
+import com.closet.core.data.model.OccasionEntity
+import com.closet.core.data.model.PatternEntity
+import com.closet.core.data.model.SeasonEntity
+import com.closet.core.data.model.SizeSystemEntity
+import com.closet.core.data.model.WashStatus
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LogRepository
@@ -23,7 +31,16 @@ import com.closet.features.wardrobe.resources.wardrobe_redetect_none
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -55,7 +72,7 @@ class ClothingDetailViewModel(
         lookupRepository.getSeasons(),
         lookupRepository.getOccasions(),
         lookupRepository.getPatterns(),
-        lookupRepository.getSizeSystems()
+        lookupRepository.getSizeSystems(),
     ) { args: Array<Any> ->
         @Suppress("UNCHECKED_CAST")
         ClothingDetailLookup(
@@ -64,7 +81,7 @@ class ClothingDetailViewModel(
             seasons = args[2] as List<SeasonEntity>,
             occasions = args[3] as List<OccasionEntity>,
             patterns = args[4] as List<PatternEntity>,
-            sizeSystems = args[5] as List<SizeSystemEntity>
+            sizeSystems = args[5] as List<SizeSystemEntity>,
         )
     }
 
@@ -72,7 +89,9 @@ class ClothingDetailViewModel(
 
     /** UI state combining item detail, lookup lists, and wear history. */
     val uiState: StateFlow<ClothingDetailUiState> = combine(
-        itemDetailFlow, lookupFlow, wearHistoryFlow
+        itemDetailFlow,
+        lookupFlow,
+        wearHistoryFlow,
     ) { detail, lookup, history ->
         if (detail != null) {
             ClothingDetailUiState.Success(
@@ -93,16 +112,18 @@ class ClothingDetailViewModel(
     private val _actionError = MutableSharedFlow<UserMessage>(
         replay = 0,
         extraBufferCapacity = 1,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
+
     /** One-shot error events emitted when a quick action (toggle, delete, update) fails. */
     val actionError: SharedFlow<UserMessage> = _actionError.asSharedFlow()
 
     private val _logWearSuccess = MutableSharedFlow<Unit>(
         replay = 0,
         extraBufferCapacity = 1,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
+
     /** Fires once after a successful [logWearToday] call — used to show a confirmation snackbar. */
     val logWearSuccess: SharedFlow<Unit> = _logWearSuccess.asSharedFlow()
 
@@ -115,7 +136,7 @@ class ClothingDetailViewModel(
                 clothingRepository.updateFavoriteStatus(itemId, newFavorite).fold(
                     onLoading = {},
                     onSuccess = { /* Flow will update automatically */ },
-                    onError = { handleActionError(it) }
+                    onError = { handleActionError(it) },
                 )
             }
         }
@@ -127,7 +148,7 @@ class ClothingDetailViewModel(
             clothingRepository.updateStatus(itemId, status).fold(
                 onLoading = {},
                 onSuccess = {},
-                onError = { handleActionError(it) }
+                onError = { handleActionError(it) },
             )
         }
     }
@@ -145,7 +166,7 @@ class ClothingDetailViewModel(
                 clothingRepository.updateWashStatus(itemId, newStatus).fold(
                     onLoading = {},
                     onSuccess = { /* Flow will update */ },
-                    onError = { handleActionError(it) }
+                    onError = { handleActionError(it) },
                 )
             }
         }
@@ -165,7 +186,7 @@ class ClothingDetailViewModel(
             clothingRepository.deleteItem(itemId).fold(
                 onLoading = {},
                 onSuccess = { onDeleted() },
-                onError = { handleActionError(it) }
+                onError = { handleActionError(it) },
             )
         }
     }
@@ -184,7 +205,7 @@ class ClothingDetailViewModel(
             clothingRepository.updateColorsAsUser(itemId, colorIds).fold(
                 onLoading = {},
                 onSuccess = {},
-                onError = { handleActionError(it) }
+                onError = { handleActionError(it) },
             )
         }
     }
@@ -195,7 +216,7 @@ class ClothingDetailViewModel(
             clothingRepository.updateItemMaterials(itemId, materialIds).fold(
                 onLoading = {},
                 onSuccess = {},
-                onError = { handleActionError(it) }
+                onError = { handleActionError(it) },
             )
         }
     }
@@ -206,7 +227,7 @@ class ClothingDetailViewModel(
             clothingRepository.updateItemSeasons(itemId, seasonIds).fold(
                 onLoading = {},
                 onSuccess = {},
-                onError = { handleActionError(it) }
+                onError = { handleActionError(it) },
             )
         }
     }
@@ -217,7 +238,7 @@ class ClothingDetailViewModel(
             clothingRepository.updateItemOccasions(itemId, occasionIds).fold(
                 onLoading = {},
                 onSuccess = {},
-                onError = { handleActionError(it) }
+                onError = { handleActionError(it) },
             )
         }
     }
@@ -228,7 +249,7 @@ class ClothingDetailViewModel(
             clothingRepository.updateItemPatterns(itemId, patternIds).fold(
                 onLoading = {},
                 onSuccess = {},
-                onError = { handleActionError(it) }
+                onError = { handleActionError(it) },
             )
         }
     }
@@ -243,7 +264,7 @@ class ClothingDetailViewModel(
             logRepository.wearItemsToday(listOf(itemId)).fold(
                 onLoading = {},
                 onSuccess = { _logWearSuccess.tryEmit(Unit) },
-                onError = { handleActionError(it) }
+                onError = { handleActionError(it) },
             )
         }
     }
@@ -251,6 +272,7 @@ class ClothingDetailViewModel(
     // --- Re-detect colors ---
 
     private val _redetectState = MutableStateFlow<RedetectState>(RedetectState.Idle)
+
     /** The per-item colour re-detection: measuring, then a preview the user applies or cancels. */
     val redetectState: StateFlow<RedetectState> = _redetectState.asStateFlow()
 
@@ -279,7 +301,9 @@ class ClothingDetailViewModel(
             ensureActive() // cancelled while measuring: drop the result
             val measured = when (proposal) {
                 is ColorRedetector.Proposal.Found -> proposal.colors
+
                 ColorRedetector.Proposal.Empty -> emptyList()
+
                 is ColorRedetector.Proposal.Failed -> {
                     pendingRedetect = null
                     _redetectState.value = RedetectState.Idle
@@ -330,7 +354,7 @@ class ClothingDetailViewModel(
             colorRedetector.apply(itemId, pending.colors, pending.measuredImagePath).fold(
                 onLoading = {},
                 onSuccess = { written -> if (written) clothingRepository.revectorizeItem(itemId) },
-                onError = { handleActionError(it) }
+                onError = { handleActionError(it) },
             )
         }
     }
@@ -361,6 +385,7 @@ private data class PendingRedetect(val colors: List<ExtractedColor>, val measure
 sealed interface RedetectState {
     data object Idle : RedetectState
     data object Measuring : RedetectState
+
     /**
      * The colours the item has now ([current], lookup swatches) and the measured proposal: each
      * lookup colour carries the *measured* hex (for its swatch) and is paired with its share (0..1).
@@ -377,7 +402,7 @@ private data class ClothingDetailLookup(
     val seasons: List<SeasonEntity>,
     val occasions: List<OccasionEntity>,
     val patterns: List<PatternEntity>,
-    val sizeSystems: List<SizeSystemEntity>
+    val sizeSystems: List<SizeSystemEntity>,
 )
 
 /**

@@ -3,19 +3,27 @@ package com.closet.core.data.repository
 import androidx.room.immediateTransaction
 import androidx.room.useWriterConnection
 import androidx.sqlite.SQLiteException
+import co.touchlab.kermit.Logger
 import com.closet.core.data.ClothingDatabase
 import com.closet.core.data.Converters
 import com.closet.core.data.color.ExtractedColor
 import com.closet.core.data.dao.ClothingDao
-import com.closet.core.data.model.*
+import com.closet.core.data.model.ClothingItemColorEntity
+import com.closet.core.data.model.ClothingItemDetail
+import com.closet.core.data.model.ClothingItemEntity
+import com.closet.core.data.model.ClothingItemWithMeta
+import com.closet.core.data.model.ClothingStatus
+import com.closet.core.data.model.ColorEntity
+import com.closet.core.data.model.ColorSource
+import com.closet.core.data.model.TaggedColor
+import com.closet.core.data.model.WashStatus
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.util.AppError
 import com.closet.core.data.util.DataResult
-import com.closet.core.data.util.isConstraintViolation
 import com.closet.core.data.util.ItemVectorizer
-import kotlinx.coroutines.flow.Flow
-import co.touchlab.kermit.Logger
+import com.closet.core.data.util.isConstraintViolation
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Repository providing access to clothing items.
@@ -28,7 +36,6 @@ class ClothingRepository(
     private val clock: AppClock,
 ) {
     private val converters = Converters()
-
 
     /**
      * Retrieves all clothing items as a stream.
@@ -121,7 +128,7 @@ class ClothingRepository(
      */
     suspend fun insertItem(
         item: ClothingItemEntity,
-        colors: List<TaggedColor> = emptyList()
+        colors: List<TaggedColor> = emptyList(),
     ): DataResult<Long> = wrapInTransaction {
         val id = clothingDao.insertClothingItem(item)
         if (colors.isNotEmpty()) {
@@ -136,7 +143,7 @@ class ClothingRepository(
      */
     suspend fun insertItemWithColors(
         item: ClothingItemEntity,
-        colors: List<TaggedColor>
+        colors: List<TaggedColor>,
     ): DataResult<Long> {
         val result = insertItem(item, colors)
         if (result is DataResult.Success) vectorizeItem(result.data)
@@ -216,7 +223,7 @@ class ClothingRepository(
      */
     suspend fun updateItem(
         item: ClothingItemEntity,
-        colors: List<TaggedColor>? = null
+        colors: List<TaggedColor>? = null,
     ): DataResult<Int> {
         val result = wrapInTransaction {
             val rowsAffected = clothingDao.updateClothingItem(item)
@@ -239,7 +246,7 @@ class ClothingRepository(
      */
     suspend fun updateItemWithColors(
         item: ClothingItemEntity,
-        colors: List<TaggedColor>
+        colors: List<TaggedColor>,
     ): DataResult<Int> {
         val result = updateItem(item, colors)
         if (result is DataResult.Success) vectorizeItem(item.id)

@@ -6,10 +6,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.closet.core.data.model.ClothingItemDetail
 import com.closet.core.data.repository.ClothingRepository
+import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.OutfitItem
 import com.closet.core.data.repository.OutfitRepository
-import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.util.DataResult
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +18,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 
 /**
@@ -33,7 +33,7 @@ data class OutfitBuilderUiState(
     val name: String = "",
     val members: List<OutfitMember> = emptyList(),
     val isSaving: Boolean = false,
-    val isEditing: Boolean = false
+    val isEditing: Boolean = false,
 ) {
     val canSave: Boolean get() = members.isNotEmpty() && !isSaving
 }
@@ -44,6 +44,7 @@ data class OutfitBuilderUiState(
 sealed interface OutfitBuilderEvent {
     /** Emitted when the outfit was saved successfully. */
     data object SaveSuccess : OutfitBuilderEvent
+
     /** Emitted when the save operation failed. */
     data object SaveError : OutfitBuilderEvent
 }
@@ -59,7 +60,7 @@ class OutfitBuilderViewModel(
     savedStateHandle: SavedStateHandle,
     private val clothingRepository: ClothingRepository,
     private val outfitRepository: OutfitRepository,
-    private val imagePathResolver: ImagePathResolver
+    private val imagePathResolver: ImagePathResolver,
 ) : ViewModel() {
 
     companion object {
@@ -76,6 +77,7 @@ class OutfitBuilderViewModel(
     private val _isSaving = MutableStateFlow(false)
 
     private val _events = Channel<OutfitBuilderEvent>(Channel.BUFFERED)
+
     /** One-time [OutfitBuilderEvent] emissions for the screen to collect. */
     val events = _events.receiveAsFlow()
 
@@ -84,7 +86,7 @@ class OutfitBuilderViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
-            initialValue = emptyList()
+            initialValue = emptyList(),
         )
 
     /**
@@ -97,23 +99,25 @@ class OutfitBuilderViewModel(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
-        initialValue = emptyList()
+        initialValue = emptyList(),
     )
 
     /** Consolidated UI state combining name, member list, saving flag, and edit mode. */
     val uiState: StateFlow<OutfitBuilderUiState> = combine(
-        _name, members, _isSaving
+        _name,
+        members,
+        _isSaving,
     ) { name, members, isSaving ->
         OutfitBuilderUiState(
             name = name,
             members = members,
             isSaving = isSaving,
-            isEditing = editOutfitId != NO_OUTFIT
+            isEditing = editOutfitId != NO_OUTFIT,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
-        initialValue = OutfitBuilderUiState(isEditing = editOutfitId != NO_OUTFIT)
+        initialValue = OutfitBuilderUiState(isEditing = editOutfitId != NO_OUTFIT),
     )
 
     init {
@@ -170,7 +174,7 @@ class OutfitBuilderViewModel(
                 outfitRepository.createOutfit(
                     name = name,
                     notes = null,
-                    itemIds = resolvedMembers.map { it.item.item.id }
+                    itemIds = resolvedMembers.map { it.item.item.id },
                 )
             } else {
                 val outfitItems = resolvedMembers.mapIndexed { index, member ->
@@ -179,14 +183,14 @@ class OutfitBuilderViewModel(
                         posX = member.layout?.posX,
                         posY = member.layout?.posY,
                         scale = member.layout?.scale,
-                        zIndex = member.layout?.zIndex ?: index
+                        zIndex = member.layout?.zIndex ?: index,
                     )
                 }
                 outfitRepository.updateOutfit(
                     outfitId = editOutfitId,
                     name = name,
                     notes = _notes.value.trim().ifEmpty { null },
-                    items = outfitItems
+                    items = outfitItems,
                 )
             }
             _isSaving.value = false

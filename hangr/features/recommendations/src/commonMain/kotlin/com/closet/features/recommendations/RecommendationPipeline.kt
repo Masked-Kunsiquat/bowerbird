@@ -13,22 +13,22 @@ import com.closet.core.data.util.DataResult
 import com.closet.features.recommendations.engine.CoWearStats
 import com.closet.features.recommendations.engine.ColorHex
 import com.closet.features.recommendations.engine.EngineInput
-import com.closet.features.recommendations.engine.EngineResult
 import com.closet.features.recommendations.engine.EngineItem
 import com.closet.features.recommendations.engine.EngineOccasion
+import com.closet.features.recommendations.engine.EngineResult
 import com.closet.features.recommendations.engine.EngineWeather
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
 import com.closet.features.recommendations.engine.buildItemNeighbors
 import com.closet.features.recommendations.engine.formalityLevel
-import com.closet.features.recommendations.engine.withEffectiveWeather
 import com.closet.features.recommendations.engine.learning.TasteWeights
+import com.closet.features.recommendations.engine.withEffectiveWeather
 import com.closet.features.recommendations.model.WeatherConditions
+import kotlin.random.Random
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
-import kotlin.random.Random
 
 /** One pipeline run: what to recommend for, how many, what to skip, and the selection jitter. */
 internal data class PipelineRequest(
@@ -305,7 +305,7 @@ private fun WeatherConditions.toEngineWeather(): EngineWeather = EngineWeather(
     tempLowC = tempLowC,
     tempHighC = tempHighC,
     isRaining = isRaining,
-    isWindy = isWindy
+    isWindy = isWindy,
 )
 
 private fun <K> MutableMap<K, Double>.addTo(key: K, amount: Double) {
@@ -319,11 +319,14 @@ private fun <K> MutableMap<K, Double>.addTo(key: K, amount: Double) {
  */
 internal fun <T> DataResult<T>.unwrapOrThrow(operationName: String): T = when (this) {
     is DataResult.Success -> data
+
     is DataResult.Error -> throw IllegalStateException(
-        "RecommendationViewModel: $operationName failed", throwable
+        "RecommendationViewModel: $operationName failed",
+        throwable,
     )
+
     DataResult.Loading -> throw IllegalStateException(
-        "RecommendationViewModel: $operationName returned Loading — this should never happen for suspend calls"
+        "RecommendationViewModel: $operationName returned Loading — this should never happen for suspend calls",
     )
 }
 

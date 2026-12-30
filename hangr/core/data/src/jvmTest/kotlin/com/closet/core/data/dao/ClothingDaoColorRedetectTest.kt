@@ -2,12 +2,12 @@ package com.closet.core.data.dao
 
 import com.closet.core.data.TestDatabase
 import com.closet.core.data.model.ClothingItemEntity
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 /** The bulk colour re-detect queue (#128): items with a photo, optionally only uncurated ones. */
 class ClothingDaoColorRedetectTest {

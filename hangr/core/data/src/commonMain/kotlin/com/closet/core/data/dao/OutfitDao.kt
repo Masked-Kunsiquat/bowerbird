@@ -1,9 +1,18 @@
 package com.closet.core.data.dao
 
-import androidx.room.*
-import com.closet.core.data.model.*
-import kotlinx.coroutines.flow.Flow
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+import com.closet.core.data.model.OutfitEntity
+import com.closet.core.data.model.OutfitItemEntity
+import com.closet.core.data.model.OutfitWithItems
+import com.closet.core.data.model.OutfitWithMeta
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Data Access Object for managing outfits and their constituent items.
@@ -17,7 +26,8 @@ interface OutfitDao {
      * @return A [Flow] emitting a list of [OutfitWithMeta].
      */
     @Transaction
-    @Query("""
+    @Query(
+        """
         SELECT
             o.*,
             COUNT(oi.clothing_item_id) AS item_count,
@@ -31,7 +41,8 @@ interface OutfitDao {
         LEFT JOIN outfit_items oi ON oi.outfit_id = o.id
         GROUP BY o.id
         ORDER BY o.created_at DESC
-    """)
+    """,
+    )
     fun getAllOutfits(): Flow<List<OutfitWithMeta>>
 
     /**
@@ -106,7 +117,8 @@ interface OutfitDao {
      * @return A [Flow] emitting a list of [OutfitWithMeta].
      */
     @Transaction
-    @Query("""
+    @Query(
+        """
         SELECT
             o.*,
             COUNT(oi2.clothing_item_id) AS item_count,
@@ -122,6 +134,7 @@ interface OutfitDao {
         WHERE oi.clothing_item_id = :itemId
         GROUP BY o.id
         ORDER BY o.created_at DESC
-    """)
+    """,
+    )
     fun getOutfitsForItem(itemId: Long): Flow<List<OutfitWithMeta>>
 }

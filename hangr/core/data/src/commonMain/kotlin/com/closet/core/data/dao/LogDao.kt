@@ -1,7 +1,15 @@
 package com.closet.core.data.dao
 
-import androidx.room.*
-import com.closet.core.data.model.*
+import androidx.room.ColumnInfo
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import com.closet.core.data.model.OutfitLogEntity
+import com.closet.core.data.model.OutfitLogItemEntity
+import com.closet.core.data.model.WeatherCondition
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -47,7 +55,8 @@ interface LogDao {
      * not the current live name.
      * Used by [com.closet.features.chat.ChatRouter] for "what did I wear last?" queries.
      */
-    @Query("""
+    @Query(
+        """
         SELECT
             ol.*,
             MAX(oli.outfit_name) AS outfit_name,
@@ -62,7 +71,8 @@ interface LogDao {
         GROUP BY ol.id
         ORDER BY ol.date DESC, ol.created_at DESC
         LIMIT 1
-    """)
+    """,
+    )
     suspend fun getMostRecentLog(): OutfitLogWithMeta?
 
     /**
@@ -83,20 +93,24 @@ interface LogDao {
      * Returns the row ID of the log that single items worn on [date] share, or null. An outfit without a saved
      * one (a suggestion, or an outfit deleted since) has a name in its snapshot and is left alone (#310).
      */
-    @Query("""
+    @Query(
+        """
         SELECT id FROM outfit_logs
         WHERE outfit_id IS NULL AND date = :date AND NOT EXISTS (
             SELECT 1 FROM outfit_log_items oli WHERE oli.outfit_log_id = outfit_logs.id AND oli.outfit_name IS NOT NULL
         )
         LIMIT 1
-    """)
+    """,
+    )
     suspend fun getAdHocLogIdForDate(date: String): Long?
 
     /** The logs on [date] without a saved outfit whose snapshot is named [name]. */
-    @Query("""
+    @Query(
+        """
         SELECT DISTINCT ol.id FROM outfit_logs ol JOIN outfit_log_items oli ON oli.outfit_log_id = ol.id
         WHERE ol.outfit_id IS NULL AND ol.date = :date AND oli.outfit_name = :name
-    """)
+    """,
+    )
     suspend fun getNamedAdHocLogIds(date: String, name: String): List<Long>
 
     /**
@@ -158,7 +172,8 @@ interface LogDao {
      * @param endDate The end date of the range (YYYY-MM-DD).
      * @return A [Flow] emitting a list of [CalendarDay].
      */
-    @Query("""
+    @Query(
+        """
         SELECT
           date,
           COUNT(*)                  AS log_count,
@@ -167,7 +182,8 @@ interface LogDao {
         WHERE date BETWEEN :startDate AND :endDate
         GROUP BY date
         ORDER BY date
-    """)
+    """,
+    )
     fun getCalendarDaysInRange(startDate: String, endDate: String): Flow<List<CalendarDay>>
 
     /**
@@ -177,7 +193,8 @@ interface LogDao {
      * @param clothingItemId The ID of the clothing item.
      * @return A [Flow] emitting a list of [ItemWearLog].
      */
-    @Query("""
+    @Query(
+        """
         SELECT
             ol.id,
             ol.date,
@@ -187,7 +204,8 @@ interface LogDao {
         JOIN outfit_log_items oli ON oli.outfit_log_id = ol.id
                                  AND oli.clothing_item_id = :clothingItemId
         ORDER BY ol.date DESC
-    """)
+    """,
+    )
     fun getLogsForItem(clothingItemId: Long): Flow<List<ItemWearLog>>
 
     /** The snapshot item ids of one log (used by the chat `outfits_worn_on` tool). */
@@ -199,13 +217,15 @@ interface LogDao {
      * Snapshots the outfit name at call time so renames don't affect history.
      * Uses INSERT OR IGNORE to be idempotent (safe for the idempotency re-check path).
      */
-    @Query("""
+    @Query(
+        """
         INSERT OR IGNORE INTO outfit_log_items (outfit_log_id, clothing_item_id, outfit_name)
         SELECT :logId, oi.clothing_item_id, o.name
         FROM outfit_items oi
         LEFT JOIN outfits o ON o.id = oi.outfit_id
         WHERE oi.outfit_id = :outfitId
-    """)
+    """,
+    )
     suspend fun insertSnapshotRows(logId: Long, outfitId: Long)
 
     /**
@@ -308,7 +328,7 @@ data class OutfitLogWithMeta(
     @ColumnInfo(name = "created_at") val createdAt: String,
     @ColumnInfo(name = "outfit_name") val outfitName: String?,
     @ColumnInfo(name = "item_count") val itemCount: Int,
-    @ColumnInfo(name = "cover_image") val coverImage: String?
+    @ColumnInfo(name = "cover_image") val coverImage: String?,
 )
 
 /**
@@ -318,7 +338,7 @@ data class OutfitLogWithMeta(
 data class CalendarDay(
     val date: String,
     @ColumnInfo(name = "log_count") val logCount: Int,
-    @ColumnInfo(name = "has_ootd") val hasOotd: Int
+    @ColumnInfo(name = "has_ootd") val hasOotd: Int,
 )
 
 /**

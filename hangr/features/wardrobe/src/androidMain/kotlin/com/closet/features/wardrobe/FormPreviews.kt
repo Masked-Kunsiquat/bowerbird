@@ -54,7 +54,7 @@ private fun ClothingFormTopBarAddPreview() {
                 isEditMode = false,
                 canSave = false,
                 onBackClick = {},
-                onSaveClick = {}
+                onSaveClick = {},
             )
         }
     }
@@ -69,7 +69,7 @@ private fun ClothingFormTopBarEditPreview() {
                 isEditMode = true,
                 canSave = true,
                 onBackClick = {},
-                onSaveClick = {}
+                onSaveClick = {},
             )
         }
     }
@@ -88,7 +88,7 @@ private fun ClothingFormContentEmptyPreview() {
                     isEditMode = false,
                     categories = previewCategories,
                     allColors = previewColors,
-                    allBrands = previewBrands
+                    allBrands = previewBrands,
                 ),
                 onNameChange = {},
                 onBrandQueryChange = {},
@@ -139,7 +139,7 @@ private fun ClothingFormContentFilledPreview() {
                     selectedColors = listOf(previewColors[2]),
                     allBrands = previewBrands,
                     canSave = true,
-                    isDirty = true
+                    isDirty = true,
                 ),
                 onNameChange = {},
                 onBrandQueryChange = {},
@@ -183,7 +183,7 @@ private fun DropdownSelectorCategoryPreview() {
                     items = previewCategories,
                     onItemSelect = {},
                     label = "Category",
-                    itemLabel = { it.name }
+                    itemLabel = { it.name },
                 )
             }
         }
@@ -198,7 +198,7 @@ private fun DropdownSelectorSubcategoryPreview() {
         Surface {
             Column(
                 modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 DropdownSelector(
                     selectedItem = previewSubcategories[0],
@@ -206,7 +206,7 @@ private fun DropdownSelectorSubcategoryPreview() {
                     onItemSelect = {},
                     label = "Subcategory",
                     itemLabel = { it.name },
-                    enabled = true
+                    enabled = true,
                 )
                 DropdownSelector(
                     selectedItem = null,
@@ -214,7 +214,7 @@ private fun DropdownSelectorSubcategoryPreview() {
                     onItemSelect = {},
                     label = "Subcategory",
                     itemLabel = { it.name },
-                    enabled = false
+                    enabled = false,
                 )
             }
         }
@@ -230,7 +230,7 @@ private fun ColorSelectionGridPreview() {
                 ColorSelectionGrid(
                     allColors = previewColors,
                     selectedColors = listOf(previewColors[0], previewColors[2]),
-                    onColorToggle = {}
+                    onColorToggle = {},
                 )
             }
         }
@@ -260,7 +260,7 @@ private fun BrandAutocompleteFieldPreview() {
                     allBrands = previewBrands,
                     onQueryChange = {},
                     onBrandSelect = {},
-                    onAddNewBrand = {}
+                    onAddNewBrand = {},
                 )
             }
         }

@@ -47,7 +47,8 @@ jobs:
               shared/**/build/reports/tests/
               hangr/**/build/reports/scoreboard/
           - name: lint
-            tasks: -p hangr lint
+            # The formatter check rides along (#324): run `./gradlew spotlessApply` to fix it.
+            tasks: -p hangr :spotlessCheck lint
             reports: |
               hangr/**/build/reports/lint-results-*.html
               shared/**/build/reports/lint-results-*.html

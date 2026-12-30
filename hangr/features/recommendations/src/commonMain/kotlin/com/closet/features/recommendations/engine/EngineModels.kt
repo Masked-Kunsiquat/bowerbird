@@ -180,7 +180,7 @@ data class EngineWeather(
     val tempLowC: Double?,
     val tempHighC: Double?,
     val isRaining: Boolean,
-    val isWindy: Boolean
+    val isWindy: Boolean,
 )
 
 // ---------------------------------------------------------------------------

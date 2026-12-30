@@ -23,7 +23,7 @@ class AndroidCategoryShortcutPinner(private val appContext: Context) : CategoryS
                     action = "com.closet.shortcut.CATEGORY"
                     setClassName(appContext.packageName, "com.closet.MainActivity")
                     putExtra("com.closet.shortcut.extra.CATEGORY_ID", categoryId)
-                }
+                },
             )
             .build()
         if (ShortcutManagerCompat.isRequestPinShortcutSupported(appContext)) {

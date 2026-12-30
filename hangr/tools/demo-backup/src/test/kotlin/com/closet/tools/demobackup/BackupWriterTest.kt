@@ -9,6 +9,11 @@ import java.io.File
 import java.nio.file.Files
 import java.util.zip.ZipFile
 import javax.imageio.ImageIO
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -18,11 +23,6 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
-import kotlin.test.AfterTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 class BackupWriterTest {
 
@@ -46,7 +46,7 @@ class BackupWriterTest {
             5,Boys,Apparel,Topwear,Tshirts,Red,Summer,2012,Casual,Kids Tee
             6,Men,Personal Care,Fragrance,Perfume and Body Mist,NA,Fall,2012,,Cologne
             7,Men,Apparel,Topwear,Shirts,White,Summer,2012,Formal,Missing Photo Shirt
-            """.trimIndent() + "\n"
+            """.trimIndent() + "\n",
         )
         for (id in 1..6) writeJpeg(File(dir, "images/$id.jpg"))
         return dir
@@ -62,7 +62,8 @@ class BackupWriterTest {
         val out = File(work, "demo.hangr")
         val summary = runBlocking {
             DemoBackup.build(
-                fixtureDataset(), out,
+                fixtureDataset(),
+                out,
                 BackupOptions(count = 300, seed = 7, history = history, enrichShare = enrichShare),
             )
         }
@@ -192,11 +193,20 @@ class BackupWriterTest {
         val root = unzip(out)
         val (logCount, ootdPerDay, snapshotRows) = withDb(File(root, "closet.db")) { db ->
             db.useReaderConnection { c ->
-                val logs = c.usePrepared("SELECT COUNT(*) FROM outfit_logs") { it.step(); it.getLong(0) }
+                val logs = c.usePrepared("SELECT COUNT(*) FROM outfit_logs") {
+                    it.step()
+                    it.getLong(0)
+                }
                 val maxOotd = c.usePrepared(
-                    "SELECT COALESCE(MAX(n), 0) FROM (SELECT COUNT(*) AS n FROM outfit_logs WHERE is_ootd = 1 GROUP BY date)"
-                ) { it.step(); it.getLong(0) }
-                val snaps = c.usePrepared("SELECT COUNT(*) FROM outfit_log_items") { it.step(); it.getLong(0) }
+                    "SELECT COALESCE(MAX(n), 0) FROM (SELECT COUNT(*) AS n FROM outfit_logs WHERE is_ootd = 1 GROUP BY date)",
+                ) {
+                    it.step()
+                    it.getLong(0)
+                }
+                val snaps = c.usePrepared("SELECT COUNT(*) FROM outfit_log_items") {
+                    it.step()
+                    it.getLong(0)
+                }
                 Triple(logs, maxOotd, snaps)
             }
         }
@@ -230,10 +240,14 @@ class BackupWriterTest {
     @Test
     fun everyEnrichmentNameIsSeeded() {
         val lookups = withDb(File(work, "lookups.db")) { db -> Lookups.load(db) }
-        assertTrue(lookups.materialNames.containsAll(Enricher.allMaterials()),
-            "unseeded materials: ${Enricher.allMaterials() - lookups.materialNames}")
-        assertTrue(lookups.patternNames.containsAll(Enricher.allPatterns()),
-            "unseeded patterns: ${Enricher.allPatterns() - lookups.patternNames}")
+        assertTrue(
+            lookups.materialNames.containsAll(Enricher.allMaterials()),
+            "unseeded materials: ${Enricher.allMaterials() - lookups.materialNames}",
+        )
+        assertTrue(
+            lookups.patternNames.containsAll(Enricher.allPatterns()),
+            "unseeded patterns: ${Enricher.allPatterns() - lookups.patternNames}",
+        )
     }
 
     @Test
@@ -243,7 +257,12 @@ class BackupWriterTest {
         assertEquals(0, summary.logs)
         val root = unzip(out)
         val logs = withDb(File(root, "closet.db")) { db ->
-            db.useReaderConnection { c -> c.usePrepared("SELECT COUNT(*) FROM outfit_logs") { it.step(); it.getLong(0) } }
+            db.useReaderConnection { c ->
+                c.usePrepared("SELECT COUNT(*) FROM outfit_logs") {
+                    it.step()
+                    it.getLong(0)
+                }
+            }
         }
         assertEquals(0L, logs)
     }

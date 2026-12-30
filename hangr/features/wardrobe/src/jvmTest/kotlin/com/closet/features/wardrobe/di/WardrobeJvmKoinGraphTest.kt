@@ -10,11 +10,11 @@ import com.closet.features.wardrobe.FakeItemPhotoProcessor
 import com.closet.features.wardrobe.photo.ItemPhotoProcessor
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
-import org.koin.dsl.module
-import org.koin.test.verify.verify
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import org.koin.dsl.module
+import org.koin.test.verify.verify
 
 class WardrobeJvmKoinGraphTest {
     private val tmp = Files.createTempDirectory("wardrobe-jvm").toFile()
@@ -24,7 +24,8 @@ class WardrobeJvmKoinGraphTest {
     }
 
     @OptIn(org.koin.core.annotation.KoinExperimentalAPI::class)
-    @Test fun verifies() {
+    @Test
+    fun verifies() {
         module {
             includes(
                 jvmDataModule(tmp),

@@ -1,12 +1,12 @@
 package com.closet.core.data.repository
 
-import kotlinx.datetime.LocalDate
-import com.closet.core.data.dao.NewOrExistingLog
-import com.closet.core.data.model.DailyForecast
+import co.touchlab.kermit.Logger
 import com.closet.core.data.dao.CalendarDay
 import com.closet.core.data.dao.ItemWearLog
 import com.closet.core.data.dao.LogDao
+import com.closet.core.data.dao.NewOrExistingLog
 import com.closet.core.data.dao.OutfitLogWithMeta
+import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.OutfitLogEntity
 import com.closet.core.data.model.WeatherCondition
 import com.closet.core.data.time.AppClock
@@ -14,7 +14,7 @@ import com.closet.core.data.util.AppError
 import com.closet.core.data.util.DataResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
-import co.touchlab.kermit.Logger
+import kotlinx.datetime.LocalDate
 
 /**
  * Repository for Outfit Log (Journal) operations.
@@ -30,7 +30,7 @@ class LogRepository(
      * @param date The date string in YYYY-MM-DD format.
      * @return A [Flow] emitting a list of [OutfitLogWithMeta].
      */
-    fun getLogsByDate(date: String): Flow<List<OutfitLogWithMeta>> = 
+    fun getLogsByDate(date: String): Flow<List<OutfitLogWithMeta>> =
         logDao.getLogsByDate(date)
 
     /**
@@ -94,7 +94,7 @@ class LogRepository(
                 weatherCondition = weatherCondition,
                 precipitationMm = precipitationMm,
                 windSpeedKmh = windSpeedKmh,
-            )
+            ),
         )
         DataResult.Success(logId)
     } catch (e: Exception) {
@@ -143,14 +143,14 @@ class LogRepository(
      * @param logId The ID of the log entry.
      * @param date The date string (YYYY-MM-DD).
      */
-    suspend fun setOotd(logId: Long, date: String) = 
+    suspend fun setOotd(logId: Long, date: String) =
         logDao.setOotd(logId, date)
 
     /**
      * Clears the "Outfit of the Day" status for all logs on a specific date.
      * @param date The date string (YYYY-MM-DD).
      */
-    suspend fun clearOotd(date: String) = 
+    suspend fun clearOotd(date: String) =
         logDao.clearOotdForDate(date)
 
     /**
@@ -167,8 +167,8 @@ class LogRepository(
      * @return A [Flow] emitting a list of [CalendarDay] summary objects.
      */
     fun getCalendarDaysForMonth(yearMonth: String): Flow<List<CalendarDay>> {
-        val startDate = "${yearMonth}-01"
-        val endDate = "${yearMonth}-31" // SQLite handles 31 safely even for shorter months
+        val startDate = "$yearMonth-01"
+        val endDate = "$yearMonth-31" // SQLite handles 31 safely even for shorter months
         return logDao.getCalendarDaysInRange(startDate, endDate)
     }
 

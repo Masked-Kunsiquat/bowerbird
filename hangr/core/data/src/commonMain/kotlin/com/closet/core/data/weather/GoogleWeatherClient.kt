@@ -1,20 +1,20 @@
 package com.closet.core.data.weather
 
+import co.touchlab.kermit.Logger
 import com.closet.core.data.di.redactSensitiveHeaders
 import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.WeatherCondition
 import com.closet.core.data.time.AppClock
+import com.closet.core.data.util.catchingNonCancellation
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-import com.closet.core.data.util.catchingNonCancellation
-import co.touchlab.kermit.Logger
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 /**
  * Stand-in for a failed Google Weather request that is safe to log and return: the API key travels
@@ -144,17 +144,29 @@ class GoogleWeatherClient(
     companion object {
         private fun mapConditionType(type: String?): WeatherCondition = when (type?.uppercase()) {
             "CLEAR", "MOSTLY_CLEAR" -> WeatherCondition.Sunny
+
             "PARTLY_CLOUDY" -> WeatherCondition.PartlyCloudy
+
             "MOSTLY_CLOUDY", "CLOUDY" -> WeatherCondition.Cloudy
+
             "FOGGY", "FOG" -> WeatherCondition.Foggy
+
             "DRIZZLE", "LIGHT_RAIN", "LIGHT_RAIN_SHOWERS" -> WeatherCondition.Drizzle
+
             "RAIN", "HEAVY_RAIN", "RAIN_SHOWERS", "WIND_AND_RAIN", "SCATTERED_SHOWERS",
-            "HEAVY_RAIN_SHOWERS" -> WeatherCondition.Rainy
+            "HEAVY_RAIN_SHOWERS",
+            -> WeatherCondition.Rainy
+
             "FREEZING_RAIN", "SLEET", "RAIN_AND_SNOW" -> WeatherCondition.Sleet
+
             "SNOW", "LIGHT_SNOW", "SNOW_SHOWERS" -> WeatherCondition.Snowy
+
             "HEAVY_SNOW", "BLIZZARD" -> WeatherCondition.HeavySnow
+
             "THUNDERSTORM", "THUNDERSHOWER" -> WeatherCondition.Thunderstorm
+
             "WINDY", "SQUALL" -> WeatherCondition.Windy
+
             else -> WeatherCondition.Cloudy
         }
     }

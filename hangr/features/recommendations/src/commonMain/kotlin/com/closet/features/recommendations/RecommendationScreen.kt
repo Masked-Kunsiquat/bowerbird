@@ -1,9 +1,5 @@
 package com.closet.features.recommendations
 
-import com.closet.core.data.repository.WearResult
-import com.closet.features.recommendations.engine.key
-import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,8 +20,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,14 +37,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.closet.core.data.repository.WearResult
 import com.closet.features.recommendations.engine.OutfitCombo
+import com.closet.features.recommendations.engine.key
 import com.closet.features.recommendations.model.RelaxationNote
-import com.closet.features.recommendations.ui.OccasionSheet
-import com.closet.features.recommendations.ui.OutfitComboCard
-import com.closet.features.recommendations.ui.RelaxationNotes
-import com.closet.features.recommendations.ui.WeatherSheet
-import org.koin.compose.viewmodel.koinViewModel
-import org.jetbrains.compose.resources.stringResource
 import com.closet.features.recommendations.resources.Res
 import com.closet.features.recommendations.resources.recs_error_title
 import com.closet.features.recommendations.resources.recs_get_suggestions
@@ -56,8 +50,14 @@ import com.closet.features.recommendations.resources.recs_page_indicator_descrip
 import com.closet.features.recommendations.resources.recs_retry
 import com.closet.features.recommendations.resources.recs_saved_confirmation
 import com.closet.features.recommendations.resources.recs_worn_confirmation
-import com.closet.features.recommendations.resources.recs_worn_undo
 import com.closet.features.recommendations.resources.recs_worn_failed
+import com.closet.features.recommendations.resources.recs_worn_undo
+import com.closet.features.recommendations.ui.OccasionSheet
+import com.closet.features.recommendations.ui.OutfitComboCard
+import com.closet.features.recommendations.ui.RelaxationNotes
+import com.closet.features.recommendations.ui.WeatherSheet
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Root composable for the outfit recommendations flow.
@@ -98,10 +98,13 @@ fun RecommendationScreen(
             when (result) {
                 is WearResult.Worn -> {
                     val tapped = snackbarHostState.showSnackbar(
-                        wornMessage, undoLabel.takeIf { result.logId != null }, duration = SnackbarDuration.Long,
+                        wornMessage,
+                        undoLabel.takeIf { result.logId != null },
+                        duration = SnackbarDuration.Long,
                     )
                     if (tapped == SnackbarResult.ActionPerformed) viewModel.wears.undo(result)
                 }
+
                 WearResult.Failed -> snackbarHostState.showSnackbar(wearFailedMessage)
             }
         }
@@ -131,7 +134,9 @@ fun RecommendationScreen(
             val contentState = when (uiState) {
                 // When a sheet is open, show the content that was visible before
                 is RecommendationUiState.OccasionSheet -> RecommendationUiState.Idle
+
                 is RecommendationUiState.WeatherSheet -> RecommendationUiState.Idle
+
                 else -> uiState
             }
 
@@ -401,7 +406,7 @@ private fun PagerIndicator(
                             MaterialTheme.colorScheme.primary
                         } else {
                             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                        }
+                        },
                     ),
             )
         }

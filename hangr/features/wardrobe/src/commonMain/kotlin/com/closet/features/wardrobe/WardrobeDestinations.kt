@@ -2,10 +2,8 @@ package com.closet.features.wardrobe
 
 import kotlinx.serialization.Serializable
 
-/**
- * Type-safe navigation destinations for the Wardrobe feature.
- * All destinations are `@Serializable` for use with Compose Navigation 2.9.7+ type-safe routes.
- */
+// Type-safe navigation destinations for the Wardrobe feature.
+// All destinations are `@Serializable` for use with Compose Navigation 2.9.7+ type-safe routes.
 
 /**
  * Route for the main Closet screen (item grid/list).

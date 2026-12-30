@@ -40,16 +40,24 @@ internal object GeminiToolFormat {
         tools: List<ToolSpec>,
         allowTools: Boolean,
     ): JsonObject = buildJsonObject {
-        put("system_instruction", buildJsonObject {
-            put("parts", buildJsonArray { add(buildJsonObject { put("text", system) }) })
-        })
+        put(
+            "system_instruction",
+            buildJsonObject {
+                put("parts", buildJsonArray { add(buildJsonObject { put("text", system) }) })
+            },
+        )
         put("contents", if (allowTools) buildContents(turns) else buildFlatContents(turns))
         if (allowTools && tools.isNotEmpty()) {
-            put("tools", buildJsonArray {
-                add(buildJsonObject {
-                    put("functionDeclarations", JsonArray(tools.map { declaration(it) }))
-                })
-            })
+            put(
+                "tools",
+                buildJsonArray {
+                    add(
+                        buildJsonObject {
+                            put("functionDeclarations", JsonArray(tools.map { declaration(it) }))
+                        },
+                    )
+                },
+            )
         } else {
             put("generationConfig", buildJsonObject { put("responseMimeType", "application/json") })
         }
@@ -63,31 +71,46 @@ internal object GeminiToolFormat {
         for (turn in turns) {
             when (turn) {
                 is ToolTurn.User -> add(content("user", listOf(textPart(turn.text))))
+
                 is ToolTurn.Assistant -> {
                     val parts = buildList {
                         turn.text?.takeIf { it.isNotBlank() }?.let { add(textPart(it)) }
                         turn.calls.forEach { c ->
-                            add(buildJsonObject {
-                                put("functionCall", buildJsonObject {
-                                    if (c.id in serverIds) put("id", c.id)
-                                    put("name", c.name)
-                                    put("args", c.args)
-                                })
-                                c.providerData?.get(THOUGHT_SIGNATURE)?.let { put(THOUGHT_SIGNATURE, it) }
-                            })
+                            add(
+                                buildJsonObject {
+                                    put(
+                                        "functionCall",
+                                        buildJsonObject {
+                                            if (c.id in serverIds) put("id", c.id)
+                                            put("name", c.name)
+                                            put("args", c.args)
+                                        },
+                                    )
+                                    c.providerData?.get(THOUGHT_SIGNATURE)?.let { put(THOUGHT_SIGNATURE, it) }
+                                },
+                            )
                         }
                     }
                     if (parts.isNotEmpty()) add(content("model", parts))
                 }
-                is ToolTurn.ToolResults -> add(content("user", turn.results.map { r ->
-                    buildJsonObject {
-                        put("functionResponse", buildJsonObject {
-                            if (r.callId in serverIds) put("id", r.callId)
-                            put("name", r.name)
-                            put("response", asObject(r.result))
-                        })
-                    }
-                }))
+
+                is ToolTurn.ToolResults -> add(
+                    content(
+                        "user",
+                        turn.results.map { r ->
+                            buildJsonObject {
+                                put(
+                                    "functionResponse",
+                                    buildJsonObject {
+                                        if (r.callId in serverIds) put("id", r.callId)
+                                        put("name", r.name)
+                                        put("response", asObject(r.result))
+                                    },
+                                )
+                            }
+                        },
+                    ),
+                )
             }
         }
     }
@@ -100,6 +123,7 @@ internal object GeminiToolFormat {
         for (turn in turns) {
             when (turn) {
                 is ToolTurn.User -> add(content("user", listOf(textPart(turn.text))))
+
                 is ToolTurn.Assistant -> {
                     val parts = buildList {
                         turn.text?.takeIf { it.isNotBlank() }?.let { add(textPart(it)) }
@@ -107,9 +131,15 @@ internal object GeminiToolFormat {
                     }
                     if (parts.isNotEmpty()) add(content("model", parts))
                 }
-                is ToolTurn.ToolResults -> add(content("user", turn.results.map { r ->
-                    textPart("Result of ${r.name}: ${r.result}")
-                }))
+
+                is ToolTurn.ToolResults -> add(
+                    content(
+                        "user",
+                        turn.results.map { r ->
+                            textPart("Result of ${r.name}: ${r.result}")
+                        },
+                    ),
+                )
             }
         }
     }
@@ -142,8 +172,11 @@ internal object GeminiToolFormat {
     private fun paramSchema(p: ToolParam): JsonObject = buildJsonObject {
         when (p.type) {
             ToolParamType.STRING -> put("type", "string")
+
             ToolParamType.INTEGER -> put("type", "integer")
+
             ToolParamType.BOOLEAN -> put("type", "boolean")
+
             ToolParamType.STRING_ARRAY -> {
                 put("type", "array")
                 put("items", buildJsonObject { put("type", "string") })

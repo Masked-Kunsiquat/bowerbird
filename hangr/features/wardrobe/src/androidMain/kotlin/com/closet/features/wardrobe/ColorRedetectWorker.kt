@@ -66,16 +66,21 @@ class ColorRedetectWorker(
                 val imagePath = clothingDao.getClothingItemEntityById(item.id)?.imagePath
                 when (val proposal = colorRedetector.propose(imagePath)) {
                     ColorRedetector.Proposal.Empty -> unchanged++
+
                     is ColorRedetector.Proposal.Failed -> {
                         log.w(proposal.cause) { "colour measurement failed for item ${item.id}" }
                         failed++
                     }
+
                     // The write re-checks, in its transaction, that the photo is still the one
                     // measured and (in only-unedited mode) colors_curated, so an item whose photo is
                     // replaced or whose colours the user edits mid-run is left alone (counted unchanged).
                     is ColorRedetector.Proposal.Found -> when (
                         val result = colorRedetector.apply(
-                            item.id, proposal.colors, measuredImagePath = imagePath, onlyIfUncurated = onlyUncurated,
+                            item.id,
+                            proposal.colors,
+                            measuredImagePath = imagePath,
+                            onlyIfUncurated = onlyUncurated,
                         )
                     ) {
                         is DataResult.Success -> if (result.data) {
@@ -84,10 +89,12 @@ class ColorRedetectWorker(
                         } else {
                             unchanged++
                         }
+
                         is DataResult.Error -> {
                             log.w(result.throwable) { "colour write failed for item ${item.id}" }
                             failed++
                         }
+
                         DataResult.Loading -> unchanged++
                     }
                 }
@@ -166,7 +173,7 @@ class ColorRedetectWorker(
             .setContentTitle("Re-detecting colors")
             .setContentText("$processed of $total items")
             .setSmallIcon(android.R.drawable.ic_menu_gallery)
-            .setProgress(total, processed, /* indeterminate= */ false)
+            .setProgress(total, processed, false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .build()

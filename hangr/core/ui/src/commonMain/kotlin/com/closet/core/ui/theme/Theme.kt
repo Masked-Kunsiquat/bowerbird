@@ -67,6 +67,7 @@ internal fun accentColorScheme(
         contrastLevel >= 0.5f -> amberMediumContrastLightScheme
         else -> amberLightScheme
     }
+
     ClosetAccent.Coral -> when {
         darkTheme && contrastLevel >= 1f -> coralHighContrastDarkScheme
         darkTheme && contrastLevel >= 0.5f -> coralMediumContrastDarkScheme
@@ -75,6 +76,7 @@ internal fun accentColorScheme(
         contrastLevel >= 0.5f -> coralMediumContrastLightScheme
         else -> coralLightScheme
     }
+
     ClosetAccent.Sage -> when {
         darkTheme && contrastLevel >= 1f -> sageHighContrastDarkScheme
         darkTheme && contrastLevel >= 0.5f -> sageMediumContrastDarkScheme
@@ -83,6 +85,7 @@ internal fun accentColorScheme(
         contrastLevel >= 0.5f -> sageMediumContrastLightScheme
         else -> sageLightScheme
     }
+
     ClosetAccent.Sky -> when {
         darkTheme && contrastLevel >= 1f -> skyHighContrastDarkScheme
         darkTheme && contrastLevel >= 0.5f -> skyMediumContrastDarkScheme
@@ -91,6 +94,7 @@ internal fun accentColorScheme(
         contrastLevel >= 0.5f -> skyMediumContrastLightScheme
         else -> skyLightScheme
     }
+
     ClosetAccent.Lavender -> when {
         darkTheme && contrastLevel >= 1f -> lavenderHighContrastDarkScheme
         darkTheme && contrastLevel >= 0.5f -> lavenderMediumContrastDarkScheme
@@ -99,6 +103,7 @@ internal fun accentColorScheme(
         contrastLevel >= 0.5f -> lavenderMediumContrastLightScheme
         else -> lavenderLightScheme
     }
+
     ClosetAccent.Rose -> when {
         darkTheme && contrastLevel >= 1f -> roseHighContrastDarkScheme
         darkTheme && contrastLevel >= 0.5f -> roseMediumContrastDarkScheme

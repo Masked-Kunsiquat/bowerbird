@@ -1,6 +1,13 @@
 package com.closet.core.data.model
 
-import androidx.room.*
+import androidx.room.ColumnInfo
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.Junction
+import androidx.room.PrimaryKey
+import androidx.room.Relation
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -15,38 +22,38 @@ import kotlin.time.Instant
             entity = CategoryEntity::class,
             parentColumns = ["id"],
             childColumns = ["category_id"],
-            onDelete = ForeignKey.SET_NULL
+            onDelete = ForeignKey.SET_NULL,
         ),
         ForeignKey(
             entity = SubcategoryEntity::class,
             parentColumns = ["id"],
             childColumns = ["subcategory_id"],
-            onDelete = ForeignKey.SET_NULL
+            onDelete = ForeignKey.SET_NULL,
         ),
         ForeignKey(
             entity = SizeValueEntity::class,
             parentColumns = ["id"],
             childColumns = ["size_value_id"],
-            onDelete = ForeignKey.SET_NULL
+            onDelete = ForeignKey.SET_NULL,
         ),
         ForeignKey(
             entity = BrandEntity::class,
             parentColumns = ["id"],
             childColumns = ["brand_id"],
-            onDelete = ForeignKey.SET_NULL
-        )
+            onDelete = ForeignKey.SET_NULL,
+        ),
     ],
     indices = [
         Index(value = ["category_id"]),
         Index(value = ["subcategory_id"]),
         Index(value = ["size_value_id"]),
-        Index(value = ["brand_id"])
-    ]
+        Index(value = ["brand_id"]),
+    ],
 )
 data class ClothingItemEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
-    
+
     val name: String,
 
     @Deprecated("Replaced by brandId FK. Do not write to this field. Retained for schema compatibility — SQLite cannot drop columns before API 35.")
@@ -54,39 +61,39 @@ data class ClothingItemEntity(
 
     @ColumnInfo(name = "brand_id")
     val brandId: Long? = null,
-    
+
     @ColumnInfo(name = "category_id")
     val categoryId: Long? = null,
-    
+
     @ColumnInfo(name = "subcategory_id")
     val subcategoryId: Long? = null,
-    
+
     @ColumnInfo(name = "size_value_id")
     val sizeValueId: Long? = null,
-    
+
     val waist: Double? = null,
     val inseam: Double? = null,
-    
+
     @ColumnInfo(name = "purchase_price")
     val purchasePrice: Double? = null,
-    
+
     @ColumnInfo(name = "purchase_date")
     val purchaseDate: String? = null, // YYYY-MM-DD
-    
+
     @ColumnInfo(name = "purchase_location")
     val purchaseLocation: String? = null,
-    
+
     @ColumnInfo(name = "image_path")
     val imagePath: String? = null,
-    
+
     val notes: String? = null,
-    
+
     @ColumnInfo(defaultValue = "Active")
     val status: ClothingStatus = ClothingStatus.Active,
-    
+
     @ColumnInfo(name = "wash_status", defaultValue = "Clean")
     val washStatus: WashStatus = WashStatus.Clean,
-    
+
     @ColumnInfo(name = "is_favorite")
     val isFavorite: Int = 0, // 0 | 1
 
@@ -101,7 +108,7 @@ data class ClothingItemEntity(
     /** The user's rain-ready flag for this item (stored 0/1), or null to use the derived flag. */
     @ColumnInfo(name = "rain_ready_override")
     val rainReadyOverride: Boolean? = null,
-    
+
     @ColumnInfo(name = "semantic_description")
     val semanticDescription: String? = null,
 
@@ -112,7 +119,7 @@ data class ClothingItemEntity(
     val createdAt: Instant = Clock.System.now(),
 
     @ColumnInfo(name = "updated_at")
-    val updatedAt: Instant = Clock.System.now()
+    val updatedAt: Instant = Clock.System.now(),
 )
 
 /**
@@ -138,9 +145,9 @@ data class ClothingItemWithMeta(
     @ColumnInfo(name = "is_favorite")
     val isFavorite: Int,
     @ColumnInfo(name = "wash_status")
-    val washStatus: WashStatus
+    val washStatus: WashStatus,
 ) {
-    /** 
+    /**
      * Computed at runtime for parity with "built well" rules.
      * purchase_price / wear_count
      */
@@ -172,8 +179,8 @@ data class ClothingItemDetail(
         associateBy = Junction(
             value = ClothingItemColorEntity::class,
             parentColumn = "clothing_item_id",
-            entityColumn = "color_id"
-        )
+            entityColumn = "color_id",
+        ),
     )
     val colors: List<ColorEntity>,
 
@@ -183,8 +190,8 @@ data class ClothingItemDetail(
         associateBy = Junction(
             value = ClothingItemMaterialEntity::class,
             parentColumn = "clothing_item_id",
-            entityColumn = "material_id"
-        )
+            entityColumn = "material_id",
+        ),
     )
     val materials: List<MaterialEntity>,
 
@@ -194,8 +201,8 @@ data class ClothingItemDetail(
         associateBy = Junction(
             value = ClothingItemSeasonEntity::class,
             parentColumn = "clothing_item_id",
-            entityColumn = "season_id"
-        )
+            entityColumn = "season_id",
+        ),
     )
     val seasons: List<SeasonEntity>,
 
@@ -205,8 +212,8 @@ data class ClothingItemDetail(
         associateBy = Junction(
             value = ClothingItemOccasionEntity::class,
             parentColumn = "clothing_item_id",
-            entityColumn = "occasion_id"
-        )
+            entityColumn = "occasion_id",
+        ),
     )
     val occasions: List<OccasionEntity>,
 
@@ -216,13 +223,13 @@ data class ClothingItemDetail(
         associateBy = Junction(
             value = ClothingItemPatternEntity::class,
             parentColumn = "clothing_item_id",
-            entityColumn = "pattern_id"
-        )
+            entityColumn = "pattern_id",
+        ),
     )
     val patterns: List<PatternEntity>,
 
     @Relation(parentColumn = "brand_id", entityColumn = "id")
-    val brand: BrandEntity?
+    val brand: BrandEntity?,
 ) {
     val costPerWear: Double?
         get() = if (wearCount > 0) (item.purchasePrice ?: 0.0) / wearCount else item.purchasePrice

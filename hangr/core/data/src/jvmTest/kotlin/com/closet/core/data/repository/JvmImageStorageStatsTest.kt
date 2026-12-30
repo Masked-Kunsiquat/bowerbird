@@ -1,10 +1,10 @@
 package com.closet.core.data.repository
 
-import kotlinx.coroutines.test.runTest
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 class JvmImageStorageStatsTest {
     @Test fun sumsFilesRecursively() = runTest {

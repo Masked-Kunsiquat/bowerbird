@@ -12,6 +12,7 @@ import com.closet.core.data.time.FixedAppClock
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -19,7 +20,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlin.time.Instant
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -46,7 +46,7 @@ class StatsViewModelTest {
     // ─── Helpers ──────────────────────────────────────────────────────────────
 
     private fun stubStatsRepo(
-        overview: StatsOverview = StatsOverview(0, 0, 0, null)
+        overview: StatsOverview = StatsOverview(0, 0, 0, null),
     ): StatsRepository = mockk<StatsRepository>().also { repo ->
         every { repo.getStatsOverview(any()) } returns flowOf(overview)
         every { repo.getMostWornItems(any()) } returns flowOf(emptyList())

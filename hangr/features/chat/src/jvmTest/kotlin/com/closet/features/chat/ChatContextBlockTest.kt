@@ -4,10 +4,10 @@ import com.closet.core.data.model.ClothingItemDetail
 import com.closet.core.data.model.ClothingItemEntity
 import com.closet.core.data.model.ColorEntity
 import io.mockk.mockk
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlin.test.Test
 
 class ChatContextBlockTest {
 

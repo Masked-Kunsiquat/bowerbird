@@ -1,21 +1,26 @@
 package com.closet.features.outfits
 
 import androidx.lifecycle.SavedStateHandle
-import com.closet.core.data.shortcuts.ShortcutUsageReporter
-import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherCondition
+import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LogRepository
 import com.closet.core.data.repository.OutfitRepository
 import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.repository.WeatherRepository
+import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.DataResult
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -26,11 +31,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.toKotlinLocalDate
-import io.mockk.verify
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /**
  * Forecast lookups in [JournalViewModel] match core/data's kotlinx [DailyForecast.date]

@@ -107,6 +107,7 @@ class BackupForegroundService : Service() {
                     }
                 }
             }
+
             ACTION_RESTORE -> {
                 val sourceUri = intent.getStringExtra(EXTRA_SOURCE_URI)?.toUri() ?: run {
                     Timber.w("BackupForegroundService: restore started without source URI")
@@ -129,11 +130,13 @@ class BackupForegroundService : Service() {
                     }
                 }
             }
+
             ACTION_CANCEL -> {
                 Timber.d("BackupForegroundService: cancellation requested")
                 activeJob?.cancel()
                 stopSelf()
             }
+
             else -> {
                 Timber.w("BackupForegroundService: unknown action ${intent?.action}")
                 stopSelf()

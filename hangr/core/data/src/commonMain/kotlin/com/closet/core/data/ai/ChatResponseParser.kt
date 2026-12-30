@@ -53,11 +53,14 @@ object ChatResponseParser {
                     it.jsonPrimitive.longOrNull
                         ?: throw IllegalArgumentException("Non-long entry in 'item_ids' for type='items': $it")
                 }
-                if (ids.isEmpty()) throw IllegalArgumentException(
-                    "'item_ids' is empty in chat response (type='items')"
-                )
+                if (ids.isEmpty()) {
+                    throw IllegalArgumentException(
+                        "'item_ids' is empty in chat response (type='items')",
+                    )
+                }
                 ChatResponse.WithItems(text, ids, parseAction(obj, parentType = "items", parentIds = ids))
             }
+
             "outfit" -> {
                 val idsElement = obj["item_ids"]
                     ?: throw IllegalArgumentException("'item_ids' missing in chat response (type='outfit')")
@@ -65,16 +68,21 @@ object ChatResponseParser {
                     it.jsonPrimitive.longOrNull
                         ?: throw IllegalArgumentException("Non-long entry in 'item_ids' for type='outfit': $it")
                 }
-                if (ids.size !in ChatResponse.OUTFIT_SIZES) throw IllegalArgumentException(
-                    "outfit 'item_ids' must have ${ChatResponse.OUTFIT_SIZES} items, got ${ids.size}"
-                )
+                if (ids.size !in ChatResponse.OUTFIT_SIZES) {
+                    throw IllegalArgumentException(
+                        "outfit 'item_ids' must have ${ChatResponse.OUTFIT_SIZES} items, got ${ids.size}",
+                    )
+                }
                 val reason = obj["reason"]?.jsonPrimitive?.content
-                if (reason.isNullOrBlank()) throw IllegalArgumentException(
-                    "'reason' is missing or blank in outfit response"
-                )
+                if (reason.isNullOrBlank()) {
+                    throw IllegalArgumentException(
+                        "'reason' is missing or blank in outfit response",
+                    )
+                }
                 ChatResponse.WithOutfit(text, ids, reason, parseAction(obj, parentType = "outfit", parentIds = ids))
             }
-            else -> ChatResponse.Text(text)   // "text" + unknown types
+
+            else -> ChatResponse.Text(text) // "text" + unknown types
         }
     }
 
@@ -104,13 +112,16 @@ object ChatResponseParser {
                 if (!parentIds.containsAll(ids)) return null
                 ChatAction.LogOutfit(ids)
             }
+
             "open_item" -> {
                 val itemId = actionObj["item_id"]?.jsonPrimitive?.longOrNull
                     ?.takeIf { it > 0 } ?: return null
                 if (itemId !in parentIds) return null
                 ChatAction.OpenItem(itemId)
             }
+
             "open_recommendations" -> ChatAction.OpenRecommendations
+
             else -> null.also { /* unknown action type — ignore */ }
         }
     } catch (_: Exception) {

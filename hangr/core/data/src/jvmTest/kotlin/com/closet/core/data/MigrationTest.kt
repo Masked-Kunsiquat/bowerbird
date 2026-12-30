@@ -10,7 +10,6 @@ import com.closet.core.data.migrations.MIGRATION_1_2
 import com.closet.core.data.migrations.MIGRATION_2_3
 import com.closet.core.data.migrations.MIGRATION_3_4
 import com.closet.core.data.migrations.MIGRATION_4_5
-import kotlinx.coroutines.runBlocking
 import java.io.File
 import kotlin.io.path.Path
 import kotlin.io.path.createTempDirectory
@@ -18,6 +17,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 
 /**
  * Migration tests for the real migrations after the version-1 baseline, on the JVM with Room's
@@ -50,7 +50,7 @@ class MigrationTest {
         val v1 = createV1()
         v1.execSQL(
             "INSERT INTO clothing_items (id, name, is_favorite, created_at, updated_at) " +
-                "VALUES (1, 'Navy tee', 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')"
+                "VALUES (1, 'Navy tee', 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
         )
         v1.execSQL("INSERT INTO clothing_item_colors (clothing_item_id, color_id) VALUES (1, 5)") // Navy
         v1.execSQL("INSERT INTO clothing_item_colors (clothing_item_id, color_id) VALUES (1, 2)") // White
@@ -61,7 +61,7 @@ class MigrationTest {
 
         val rows = db.rows(
             "SELECT color_id, source, hex IS NULL, share IS NULL FROM clothing_item_colors " +
-                "WHERE clothing_item_id = 1 ORDER BY color_id"
+                "WHERE clothing_item_id = 1 ORDER BY color_id",
         ) { listOf(it.getLong(0), it.getText(1), it.getLong(2), it.getLong(3)) }
         assertEquals(listOf(listOf(2L, "user", 1L, 1L), listOf(5L, "user", 1L, 1L)), rows)
 
@@ -91,7 +91,7 @@ class MigrationTest {
         for (id in 1..3) {
             v2.execSQL(
                 "INSERT INTO clothing_items (id, name, is_favorite, created_at, updated_at) " +
-                    "VALUES ($id, 'Item $id', 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')"
+                    "VALUES ($id, 'Item $id', 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
             )
         }
         // (a) one user row, (b) only auto rows, (c) no rows.
@@ -112,7 +112,7 @@ class MigrationTest {
         val v1 = createV1()
         v1.execSQL(
             "INSERT INTO clothing_items (id, name, is_favorite, created_at, updated_at) " +
-                "VALUES (1, 'Navy tee', 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')"
+                "VALUES (1, 'Navy tee', 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
         )
         v1.execSQL("INSERT INTO clothing_item_colors (clothing_item_id, color_id) VALUES (1, 5)")
         v1.close()
@@ -127,12 +127,12 @@ class MigrationTest {
         val v3 = helper.runMigrationsAndValidate(3, listOf(MIGRATION_1_2, MIGRATION_2_3)).also { connections += it }
         v3.execSQL(
             "INSERT INTO clothing_items (id, name, is_favorite, created_at, updated_at) " +
-                "VALUES (1, 'Brown tee', 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')"
+                "VALUES (1, 'Brown tee', 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
         )
         val brownId = v3.single("SELECT id FROM colors WHERE name = 'Brown'")
         v3.execSQL(
             "INSERT INTO clothing_item_colors (clothing_item_id, color_id, hex, share, source) " +
-                "VALUES (1, $brownId, '#5C4033', 0.8, 'user')"
+                "VALUES (1, $brownId, '#5C4033', 0.8, 'user')",
         )
         v3.close()
 
@@ -157,13 +157,13 @@ class MigrationTest {
         v4.execSQL("DROP INDEX IF EXISTS one_ootd_per_day")
         v4.execSQL(
             "INSERT INTO clothing_items (id, name, is_favorite, created_at, updated_at) " +
-                "VALUES (1, 'Wool coat', 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')"
+                "VALUES (1, 'Wool coat', 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
         )
         v4.close()
 
         val v5 = helper.runMigrationsAndValidate(5, listOf(MIGRATION_4_5)).also { connections += it }
         val overrides = v5.rows(
-            "SELECT warmth_override IS NULL, rain_ready_override IS NULL FROM clothing_items WHERE id = 1"
+            "SELECT warmth_override IS NULL, rain_ready_override IS NULL FROM clothing_items WHERE id = 1",
         ) { it.getLong(0) to it.getLong(1) }
         assertEquals(listOf(1L to 1L), overrides, "both overrides are null after the upgrade")
         assertEquals(1L, v5.single("SELECT COUNT(*) FROM clothing_items"), "the item survives")
@@ -214,7 +214,10 @@ class MigrationTest {
         prepare(sql).use { it.collect(map) }
 
     private fun SQLiteConnection.single(sql: String): Long =
-        prepare(sql).use { it.step(); it.getLong(0) }
+        prepare(sql).use {
+            it.step()
+            it.getLong(0)
+        }
 
     private fun <T> SQLiteStatement.collect(map: (SQLiteStatement) -> T): List<T> =
         buildList { while (step()) add(map(this@collect)) }

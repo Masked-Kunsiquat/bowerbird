@@ -78,7 +78,12 @@ object ItemWarmth {
      * contents. Any of them vetoes derived rain-readiness, except on a Raincoat or Trench Coat.
      */
     val RAIN_UNFRIENDLY_MATERIALS: Set<String> = setOf(
-        "Suede", "Silk", "Cashmere", "Velvet", "Chiffon", MAT_LINEN,
+        "Suede",
+        "Silk",
+        "Cashmere",
+        "Velvet",
+        "Chiffon",
+        MAT_LINEN,
     )
 
     /** Subcategories that are rain-ready whatever the material, even a rain-unfriendly one. */

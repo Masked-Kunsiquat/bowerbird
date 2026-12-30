@@ -10,12 +10,12 @@ import com.closet.core.data.weather.NwsClient
 import com.closet.core.data.weather.OpenMeteoClient
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
-import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 
 /**
  * The 3-hour cache boundary, read through a [FixedAppClock]. The cache is Google-service with no
@@ -44,8 +44,13 @@ class WeatherRepositoryTest {
         try {
             val clock = FixedAppClock(now)
             return WeatherRepository(
-                OpenMeteoClient(http), NwsClient(http), GoogleWeatherClient(http, clock),
-                prefs, FixedLocation(), Json, clock,
+                OpenMeteoClient(http),
+                NwsClient(http),
+                GoogleWeatherClient(http, clock),
+                prefs,
+                FixedLocation(),
+                Json,
+                clock,
             ).getForecast()
         } finally {
             http.close()

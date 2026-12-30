@@ -1,22 +1,12 @@
 package com.closet.features.wardrobe
 
-import com.closet.features.wardrobe.resources.Res
-import org.jetbrains.compose.resources.painterResource
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_straighten
-import com.closet.features.wardrobe.resources.wardrobe_field_size_system
-import com.closet.features.wardrobe.resources.wardrobe_filter_clear_all
-import com.closet.features.wardrobe.resources.wardrobe_filter_section_color
-import com.closet.features.wardrobe.resources.wardrobe_filter_section_occasion
-import com.closet.features.wardrobe.resources.wardrobe_filter_section_season
-import com.closet.features.wardrobe.resources.wardrobe_filter_title
-import com.closet.core.ui.format.parseHexColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,10 +20,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.Icon
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -45,14 +34,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.closet.core.data.model.ColorEntity
 import com.closet.core.data.model.OccasionEntity
 import com.closet.core.data.model.SeasonEntity
 import com.closet.core.data.model.SizeSystemEntity
+import com.closet.core.ui.format.parseHexColor
+import com.closet.core.ui.resources.Res as CoreRes
+import com.closet.core.ui.resources.ic_symbol_straighten
 import com.closet.core.ui.theme.ClosetTheme
+import com.closet.features.wardrobe.resources.Res
+import com.closet.features.wardrobe.resources.wardrobe_field_size_system
+import com.closet.features.wardrobe.resources.wardrobe_filter_clear_all
+import com.closet.features.wardrobe.resources.wardrobe_filter_section_color
+import com.closet.features.wardrobe.resources.wardrobe_filter_section_occasion
+import com.closet.features.wardrobe.resources.wardrobe_filter_section_season
+import com.closet.features.wardrobe.resources.wardrobe_filter_title
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Bottom sheet filter panel for the Closet screen.
@@ -96,9 +96,9 @@ internal fun FilterPanel(
     sheetState: SheetState = rememberModalBottomSheetState(),
 ) {
     val anyActive = selectedColorIds.isNotEmpty() ||
-            selectedSeasonIds.isNotEmpty() ||
-            selectedOccasionIds.isNotEmpty() ||
-            selectedSizeSystemIds.isNotEmpty()
+        selectedSeasonIds.isNotEmpty() ||
+        selectedOccasionIds.isNotEmpty() ||
+        selectedSizeSystemIds.isNotEmpty()
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -111,12 +111,12 @@ internal fun FilterPanel(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(Res.string.wardrobe_filter_title),
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
                 )
                 TextButton(onClick = onClearAll, enabled = anyActive) {
                     Text(stringResource(Res.string.wardrobe_filter_clear_all))
@@ -143,9 +143,9 @@ internal fun FilterPanel(
                                         modifier = Modifier
                                             .size(12.dp)
                                             .clip(CircleShape)
-                                            .background(swatchColor)
+                                            .background(swatchColor),
                                     )
-                                }
+                                },
                             )
                         }
                     }
@@ -162,9 +162,9 @@ internal fun FilterPanel(
                                     Icon(
                                         painter = painterResource(CoreRes.drawable.ic_symbol_straighten),
                                         contentDescription = null,
-                                        modifier = Modifier.size(16.dp)
+                                        modifier = Modifier.size(16.dp),
                                     )
-                                }
+                                },
                             )
                         }
                     }
@@ -176,7 +176,7 @@ internal fun FilterPanel(
                             FilterChip(
                                 selected = season.id in selectedSeasonIds,
                                 onClick = { onToggleSeason(season.id) },
-                                label = { Text(season.name) }
+                                label = { Text(season.name) },
                             )
                         }
                     }
@@ -188,7 +188,7 @@ internal fun FilterPanel(
                             FilterChip(
                                 selected = occasion.id in selectedOccasionIds,
                                 onClick = { onToggleOccasion(occasion.id) },
-                                label = { Text(occasion.name) }
+                                label = { Text(occasion.name) },
                             )
                         }
                     }
@@ -219,14 +219,14 @@ internal fun FilterSection(
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
         )
         FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            content = { content() }
+            content = { content() },
         )
     }
 }

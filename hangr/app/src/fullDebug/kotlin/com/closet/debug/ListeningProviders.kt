@@ -66,6 +66,7 @@ internal class ListeningChatProvider(
             .onSuccess { step ->
                 when (step) {
                     is ToolStep.Final -> heard.add("reply") { put("text", step.text) }
+
                     is ToolStep.Calls -> step.calls.forEach { call ->
                         heard.add("tool call") {
                             put("name", call.name)

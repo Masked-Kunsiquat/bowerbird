@@ -41,7 +41,7 @@ fun NavGraphBuilder.outfitBuilderScreen(navController: NavController) {
     composable<OutfitBuilderDestination> {
         OutfitBuilderScreen(
             onBack = { navController.leave<OutfitBuilderDestination>() },
-            onAddItems = { navController.navigateToWardrobePicker() }
+            onAddItems = { navController.navigateToWardrobePicker() },
         )
     }
 }
@@ -63,7 +63,7 @@ fun NavGraphBuilder.wardrobePickerScreen(navController: NavController) {
             onConfirm = { selectedIds ->
                 builderViewModel?.addItems(selectedIds)
                 navController.leave<WardrobePickerDestination>()
-            }
+            },
         )
     }
 }

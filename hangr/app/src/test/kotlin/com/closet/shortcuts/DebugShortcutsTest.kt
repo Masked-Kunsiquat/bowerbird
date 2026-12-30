@@ -1,9 +1,9 @@
 package com.closet.shortcuts
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /** The debug build has its own application id, so it needs its own copy of the shortcuts. */
 class DebugShortcutsTest {

@@ -5,7 +5,6 @@ import androidx.room.useReaderConnection
 import androidx.sqlite.SQLiteStatement
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
-import kotlinx.coroutines.runBlocking
 import java.io.File
 import kotlin.io.path.Path
 import kotlin.io.path.createTempDirectory
@@ -14,6 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 
 /**
  * A real v2 -> v5 upgrade through the production builder ([getDatabaseBuilder], so
@@ -51,7 +51,7 @@ class ProductionUpgradeTest {
         for (id in 1..2) {
             v2.execSQL(
                 "INSERT INTO clothing_items (id, name, is_favorite, created_at, updated_at) " +
-                    "VALUES ($id, 'Item $id', 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')"
+                    "VALUES ($id, 'Item $id', 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
             )
         }
         // Item 1 has a user row; item 2 only auto rows.
@@ -73,7 +73,7 @@ class ProductionUpgradeTest {
         }
         assertEquals(listOf("#1F2A44" to "Cool"), navy)
         val ootdIndex = upgraded.rows(
-            "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'one_ootd_per_day'"
+            "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'one_ootd_per_day'",
         ) { it.getText(0) }
         assertTrue(ootdIndex.isNotEmpty(), "onOpen recreates one_ootd_per_day")
     }
@@ -84,7 +84,7 @@ class ProductionUpgradeTest {
         v1.execSQL("DROP INDEX IF EXISTS one_ootd_per_day")
         v1.execSQL(
             "INSERT INTO clothing_items (id, name, is_favorite, created_at, updated_at) " +
-                "VALUES (1, 'Grey blazer', 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')"
+                "VALUES (1, 'Grey blazer', 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
         )
         v1.close()
 

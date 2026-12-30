@@ -1,7 +1,6 @@
 package com.closet.features.recommendations.engine
 
 import com.closet.core.data.dao.ItemLastWorn
-import kotlinx.datetime.LocalDate
 import kotlin.math.pow
 import kotlin.random.Random
 import kotlin.test.Test
@@ -9,6 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
 
 /**
  * Ranking behaviour added in #94: harmony geometric mean, wear recency,
@@ -27,7 +27,7 @@ class EngineRankingTest {
         val items = listOf(
             item(id = 1, role = "Top").inColors("Red"),
             item(id = 2, role = "Bottom").inColors("Burgundy"),
-            item(id = 3, role = "Outerwear").inColors("Orange")
+            item(id = 3, role = "Outerwear").inColors("Orange"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         val threeItem = assertNotNull(result.find { it.items.size == 3 })
@@ -40,7 +40,7 @@ class EngineRankingTest {
         val items = listOf(
             item(id = 1, role = "Top").inColors("Red"),
             item(id = 2, role = "Bottom").inColors("Orange"),
-            item(id = 3, role = "Outerwear").inColors("Forest Green")
+            item(id = 3, role = "Outerwear").inColors("Forest Green"),
         )
         val result = engine.recommend(engineInput(candidates = items))
         val threeItem = assertNotNull(result.find { it.items.size == 3 })
@@ -77,8 +77,8 @@ class EngineRankingTest {
             engineInput(
                 candidates = listOf(item(id = 1, role = "OnePiece")),
                 lastWornDates = lastWornDates,
-                today = today
-            )
+                today = today,
+            ),
         )
         assertEquals(1, result.size)
         return result[0].score
@@ -137,8 +137,8 @@ class EngineRankingTest {
                 candidates = listOf(item(id = 1, role = "OnePiece")),
                 lastWornDates = mapOf(1L to ItemLastWorn(clothingItemId = 1, lastWornDate = "2026-03-29")),
                 weather = weather(tempLow = 18.0, tempHigh = 24.0),
-                today = today
-            )
+                today = today,
+            ),
         )
         assertEquals(1, result.size)
         assertEquals(0.90, result[0].score, 0.001)
@@ -173,7 +173,7 @@ class EngineRankingTest {
             item(id = 1, role = "Top"),
             item(id = 2, role = "Top"),
             item(id = 3, role = "Top"),
-            item(id = 4, role = "Bottom")
+            item(id = 4, role = "Bottom"),
         )
         val input = engineInput(candidates = items)
         val first = engine.recommend(input, topN = 1).single()
@@ -193,7 +193,7 @@ class EngineRankingTest {
         val firstTops = first.flatMap { topIds(it) }.toSet()
         assertTrue(
             second.flatMap { topIds(it) }.any { it !in firstTops },
-            "Expected a top outside $firstTops, got ${second.map { it.key() }}"
+            "Expected a top outside $firstTops, got ${second.map { it.key() }}",
         )
     }
 
@@ -202,12 +202,19 @@ class EngineRankingTest {
         // Every item has been shown and five of the six cores are excluded. Top 3 + bottom 5,
         // which the old per-slot cap of 2 left out of the pool, is the only unseen combo.
         val items = listOf(
-            item(id = 1, role = "Top"), item(id = 2, role = "Top"), item(id = 3, role = "Top"),
-            item(id = 4, role = "Bottom"), item(id = 5, role = "Bottom")
+            item(id = 1, role = "Top"),
+            item(id = 2, role = "Top"),
+            item(id = 3, role = "Top"),
+            item(id = 4, role = "Bottom"),
+            item(id = 5, role = "Bottom"),
         )
         val input = engineInput(candidates = items)
         val exclude = setOf(
-            setOf(1L, 4L), setOf(1L, 5L), setOf(2L, 4L), setOf(2L, 5L), setOf(3L, 4L)
+            setOf(1L, 4L),
+            setOf(1L, 5L),
+            setOf(2L, 4L),
+            setOf(2L, 5L),
+            setOf(3L, 4L),
         )
         val result = engine.recommend(input, topN = 1, exclude = exclude)
         assertEquals(listOf(setOf(3L, 5L)), result.map { it.key() })
@@ -227,7 +234,10 @@ class EngineRankingTest {
         // so the build order decides: distinct cores first, then fill.
         val input = engineInput(candidates = diversityItems)
         val expected = listOf(
-            setOf(1L, 3L, 4L), setOf(2L, 3L, 4L), setOf(1L, 3L, 5L), setOf(2L, 3L, 5L)
+            setOf(1L, 3L, 4L),
+            setOf(2L, 3L, 4L),
+            setOf(1L, 3L, 5L),
+            setOf(2L, 3L, 5L),
         )
         assertEquals(expected, engine.recommend(input, topN = 6).map { it.key() })
         assertEquals(expected, engine.recommend(input, topN = 6, exclude = emptySet()).map { it.key() })
@@ -246,7 +256,7 @@ class EngineRankingTest {
         item(id = 2, role = "Top"),
         item(id = 3, role = "Bottom"),
         item(id = 4, role = "Footwear"),
-        item(id = 5, role = "Footwear")
+        item(id = 5, role = "Footwear"),
     )
 
     private fun OutfitCombo.core(): Set<Long> =

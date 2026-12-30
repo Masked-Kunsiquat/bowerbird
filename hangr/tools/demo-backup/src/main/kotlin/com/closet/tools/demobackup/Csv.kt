@@ -33,7 +33,7 @@ object Csv {
             next = buffered.read()
             if (first) {
                 first = false
-                if (c == '﻿') continue
+                if (c == '\uFEFF') continue
             }
             sawAnything = true
             if (inQuotes) {
@@ -50,12 +50,16 @@ object Csv {
             } else {
                 when (c) {
                     '"' -> inQuotes = true
+
                     ',' -> endField()
+
                     '\r' -> {
                         if (next == '\n'.code) next = buffered.read()
                         endRecord()
                     }
+
                     '\n' -> endRecord()
+
                     else -> field.append(c)
                 }
             }

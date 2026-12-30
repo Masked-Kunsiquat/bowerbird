@@ -1,7 +1,53 @@
 package com.closet.features.wardrobe
 
-import com.closet.features.wardrobe.resources.Res
-import org.jetbrains.compose.resources.painterResource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.closet.core.data.model.CategoryEntity
+import com.closet.core.data.model.ClothingItemDetail
+import com.closet.core.data.model.ColorEntity
+import com.closet.core.data.model.OccasionEntity
+import com.closet.core.data.model.SeasonEntity
+import com.closet.core.data.model.SizeSystemEntity
+import com.closet.core.ui.components.ClothingItemCard
 import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.core.ui.resources.ic_symbol_add
 import com.closet.core.ui.resources.ic_symbol_check
@@ -11,6 +57,8 @@ import com.closet.core.ui.resources.ic_symbol_filter_list
 import com.closet.core.ui.resources.ic_symbol_push_pin
 import com.closet.core.ui.resources.ic_symbol_settings
 import com.closet.core.ui.resources.ic_symbol_sort
+import com.closet.core.ui.theme.ClosetTheme
+import com.closet.features.wardrobe.resources.Res
 import com.closet.features.wardrobe.resources.wardrobe_add_item
 import com.closet.features.wardrobe.resources.wardrobe_all_items
 import com.closet.features.wardrobe.resources.wardrobe_cd_open_filters
@@ -30,25 +78,9 @@ import com.closet.features.wardrobe.resources.wardrobe_sort_name_za
 import com.closet.features.wardrobe.resources.wardrobe_sort_newest
 import com.closet.features.wardrobe.resources.wardrobe_sort_oldest
 import com.closet.features.wardrobe.resources.wardrobe_worn_times
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.closet.core.data.model.*
-import com.closet.core.ui.components.ClothingItemCard
-import com.closet.core.ui.theme.ClosetTheme
 import org.koin.compose.viewmodel.koinViewModel
 
 private class IdentityKey(val target: Any?) {
@@ -59,7 +91,7 @@ private class IdentityKey(val target: Any?) {
 /**
  * The main screen for browsing the wardrobe (Closet).
  * Displays a grid of clothing items with their wear counts and category metadata.
- * 
+ *
  * @param modifier The [Modifier] to be applied to the screen.
  * @param onAddItemClick Callback invoked when the add button is tapped.
  * @param onItemClick Callback invoked when a clothing item is tapped, passing its ID.
@@ -73,7 +105,7 @@ fun ClosetScreen(
     initialCategoryRequestIdentity: Any? = initialCategoryId,
     onItemClick: (Long) -> Unit = {},
     onSettingsClick: () -> Unit,
-    viewModel: ClosetViewModel = koinViewModel()
+    viewModel: ClosetViewModel = koinViewModel(),
 ) {
     LaunchedEffect(IdentityKey(initialCategoryRequestIdentity), initialCategoryId) {
         viewModel.consumeInitialCategoryRequest(initialCategoryId, initialCategoryRequestIdentity)
@@ -112,7 +144,7 @@ fun ClosetScreen(
         onAddItemClick = onAddItemClick,
         onItemClick = onItemClick,
         onSettingsClick = onSettingsClick,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -153,7 +185,7 @@ internal fun ClosetContent(
     onAddItemClick: () -> Unit,
     onItemClick: (Long) -> Unit,
     onSettingsClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var showFilterPanel by remember { mutableStateOf(false) }
     var showSortMenu by remember { mutableStateOf(false) }
@@ -203,7 +235,7 @@ internal fun ClosetContent(
             onToggleOccasion = onToggleOccasion,
             onToggleSizeSystem = onToggleSizeSystem,
             onClearAll = onClearAdvancedFilters,
-            onDismiss = { showFilterPanel = false }
+            onDismiss = { showFilterPanel = false },
         )
     }
 
@@ -219,11 +251,11 @@ internal fun ClosetContent(
                                 if (activeFilterCount > 0) {
                                     Badge { Text(activeFilterCount.toString()) }
                                 }
-                            }
+                            },
                         ) {
                             Icon(
                                 painter = painterResource(CoreRes.drawable.ic_symbol_filter_list),
-                                contentDescription = stringResource(Res.string.wardrobe_cd_open_filters)
+                                contentDescription = stringResource(Res.string.wardrobe_cd_open_filters),
                             )
                         }
                     }
@@ -231,7 +263,7 @@ internal fun ClosetContent(
                         IconButton(onClick = { showSortMenu = true }) {
                             Icon(
                                 painter = painterResource(CoreRes.drawable.ic_symbol_sort),
-                                contentDescription = stringResource(Res.string.wardrobe_cd_sort)
+                                contentDescription = stringResource(Res.string.wardrobe_cd_sort),
                             )
                         }
                         DropdownMenu(
@@ -241,14 +273,18 @@ internal fun ClosetContent(
                             SortOrder.entries.forEach { order ->
                                 DropdownMenuItem(
                                     text = {
-                                        Text(stringResource(when (order) {
-                                            SortOrder.NEWEST     -> Res.string.wardrobe_sort_newest
-                                            SortOrder.OLDEST     -> Res.string.wardrobe_sort_oldest
-                                            SortOrder.NAME_AZ    -> Res.string.wardrobe_sort_name_az
-                                            SortOrder.NAME_ZA    -> Res.string.wardrobe_sort_name_za
-                                            SortOrder.MOST_WORN  -> Res.string.wardrobe_sort_most_worn
-                                            SortOrder.LEAST_WORN -> Res.string.wardrobe_sort_least_worn
-                                        }))
+                                        Text(
+                                            stringResource(
+                                                when (order) {
+                                                    SortOrder.NEWEST -> Res.string.wardrobe_sort_newest
+                                                    SortOrder.OLDEST -> Res.string.wardrobe_sort_oldest
+                                                    SortOrder.NAME_AZ -> Res.string.wardrobe_sort_name_az
+                                                    SortOrder.NAME_ZA -> Res.string.wardrobe_sort_name_za
+                                                    SortOrder.MOST_WORN -> Res.string.wardrobe_sort_most_worn
+                                                    SortOrder.LEAST_WORN -> Res.string.wardrobe_sort_least_worn
+                                                },
+                                            ),
+                                        )
                                     },
                                     onClick = {
                                         onSortOrderSelected(order)
@@ -256,7 +292,9 @@ internal fun ClosetContent(
                                     },
                                     trailingIcon = if (order == sortOrder) {
                                         { Icon(painterResource(CoreRes.drawable.ic_symbol_check), contentDescription = null) }
-                                    } else null,
+                                    } else {
+                                        null
+                                    },
                                 )
                             }
                         }
@@ -267,22 +305,22 @@ internal fun ClosetContent(
                             contentDescription = stringResource(Res.string.wardrobe_cd_open_settings),
                         )
                     }
-                }
+                },
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddItemClick) {
                 Icon(
                     painter = painterResource(CoreRes.drawable.ic_symbol_add),
-                    contentDescription = stringResource(Res.string.wardrobe_add_item)
+                    contentDescription = stringResource(Res.string.wardrobe_add_item),
                 )
             }
-        }
+        },
     ) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
-                .fillMaxSize()
+                .fillMaxSize(),
         ) {
             CategoryFilterRow(
                 categories = categories,
@@ -294,7 +332,7 @@ internal fun ClosetContent(
                 onToggleShowArchived = onToggleShowArchived,
                 onPinCategory = onPinCategory,
             )
-            
+
             val isFiltered = activeFilterCount > 0 || selectedCategoryId != null
             when {
                 items.isNotEmpty() -> ClosetGrid(
@@ -302,16 +340,18 @@ internal fun ClosetContent(
                     onItemClick = onItemClick,
                     resolveImagePath = resolveImagePath,
                     gridState = gridState,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
+
                 isFiltered -> FilteredEmptyMessage(
                     onClearFilters = onClearAllFilters,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
+
                 else -> EmptyClosetMessage(
                     hiddenArchivedCount = hiddenArchivedCount,
                     onShowArchived = onToggleShowArchived,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -334,12 +374,12 @@ private fun CategoryFilterRow(
     onToggleFavorites: () -> Unit,
     onToggleShowArchived: () -> Unit,
     onPinCategory: (Long, String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     LazyRow(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "favorites") {
             FilterChip(
@@ -348,25 +388,31 @@ private fun CategoryFilterRow(
                 label = { Text(stringResource(Res.string.wardrobe_filter_favorites)) },
                 leadingIcon = {
                     Icon(
-                        painter = if (favoritesOnly) painterResource(CoreRes.drawable.ic_symbol_favorite_filled) else painterResource(CoreRes.drawable.ic_symbol_favorite),
+                        painter = if (favoritesOnly) {
+                            painterResource(
+                                CoreRes.drawable.ic_symbol_favorite_filled,
+                            )
+                        } else {
+                            painterResource(CoreRes.drawable.ic_symbol_favorite)
+                        },
                         contentDescription = null,
-                        modifier = Modifier.size(FilterChipDefaults.IconSize)
+                        modifier = Modifier.size(FilterChipDefaults.IconSize),
                     )
-                }
+                },
             )
         }
         item(key = "all") {
             FilterChip(
                 selected = selectedCategoryId == null,
                 onClick = { onCategorySelect(null) },
-                label = { Text(stringResource(Res.string.wardrobe_all_items)) }
+                label = { Text(stringResource(Res.string.wardrobe_all_items)) },
             )
         }
         item(key = "show_archived") {
             FilterChip(
                 selected = showArchived,
                 onClick = onToggleShowArchived,
-                label = { Text(stringResource(Res.string.wardrobe_filter_show_archived)) }
+                label = { Text(stringResource(Res.string.wardrobe_filter_show_archived)) },
             )
         }
         items(categories, key = { it.id }) { category ->
@@ -374,7 +420,7 @@ private fun CategoryFilterRow(
                 FilterChip(
                     selected = selectedCategoryId == category.id,
                     onClick = { onCategorySelect(category.id) },
-                    label = { Text(category.name) }
+                    label = { Text(category.name) },
                 )
                 IconButton(
                     onClick = { onPinCategory(category.id, category.name) },
@@ -394,7 +440,7 @@ private fun CategoryFilterRow(
 
 /**
  * A vertical grid displaying clothing items.
- * 
+ *
  * @param items The list of clothing items to display.
  * @param onItemClick Callback for item interaction.
  * @param resolveImagePath Function to resolve relative paths to absolute files.
@@ -406,7 +452,7 @@ private fun ClosetGrid(
     onItemClick: (Long) -> Unit,
     resolveImagePath: (String?) -> String?,
     gridState: LazyGridState = rememberLazyGridState(),
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     LazyVerticalGrid(
         state = gridState,
@@ -414,7 +460,7 @@ private fun ClosetGrid(
         contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize(),
     ) {
         items(items, key = { it.item.id }) { itemDetail ->
             ClothingItemCard(
@@ -423,9 +469,9 @@ private fun ClosetGrid(
                 subtitle = pluralStringResource(
                     Res.plurals.wardrobe_worn_times,
                     itemDetail.wearCount,
-                    itemDetail.wearCount
+                    itemDetail.wearCount,
                 ),
-                onClick = { onItemClick(itemDetail.item.id) }
+                onClick = { onItemClick(itemDetail.item.id) },
             )
         }
     }
@@ -445,7 +491,7 @@ private fun EmptyClosetMessage(
 ) {
     Box(
         modifier = modifier.fillMaxSize(),
-        contentAlignment = androidx.compose.ui.Alignment.Center
+        contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
         Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
             Text(stringResource(Res.string.wardrobe_empty_closet))
@@ -465,17 +511,17 @@ private fun EmptyClosetMessage(
 @Composable
 private fun FilteredEmptyMessage(
     onClearFilters: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier.fillMaxSize(),
-        contentAlignment = androidx.compose.ui.Alignment.Center
+        contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
         Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
             Text(
                 text = stringResource(Res.string.wardrobe_filter_empty_results),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             TextButton(onClick = onClearFilters) {
                 Text(stringResource(Res.string.wardrobe_filter_clear_filters))

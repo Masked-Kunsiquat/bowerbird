@@ -21,7 +21,7 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         connection.execSQL("ALTER TABLE clothing_items ADD COLUMN colors_curated INTEGER NOT NULL DEFAULT 0")
         connection.execSQL(
             "UPDATE clothing_items SET colors_curated = 1 WHERE id IN " +
-                "(SELECT DISTINCT clothing_item_id FROM clothing_item_colors WHERE source = 'user')"
+                "(SELECT DISTINCT clothing_item_id FROM clothing_item_colors WHERE source = 'user')",
         )
     }
 }

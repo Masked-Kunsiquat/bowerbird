@@ -22,7 +22,8 @@ import org.koin.test.verify.verify
 
 class AppKoinGraphTest {
     @OptIn(org.koin.core.annotation.KoinExperimentalAPI::class)
-    @Test fun allModulesVerify() {
+    @Test
+    fun allModulesVerify() {
         module { includes(allModules) }.verify(
             extraTypes = listOf(
                 Context::class,

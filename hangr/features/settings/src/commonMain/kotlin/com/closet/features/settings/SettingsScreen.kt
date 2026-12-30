@@ -52,10 +52,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherService
+import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.core.ui.resources.ic_symbol_arrow_back
 import com.closet.core.ui.resources.ic_symbol_chevron_right
 import com.closet.core.ui.theme.ClosetAccent
 import com.closet.core.ui.theme.supportsDynamicColor
+import com.closet.features.settings.resources.Res
 import com.closet.features.settings.resources.settings_accent_amber
 import com.closet.features.settings.resources.settings_accent_color
 import com.closet.features.settings.resources.settings_accent_coral
@@ -97,8 +99,6 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.features.settings.resources.Res
 
 /**
  * Settings screen entry point.
@@ -397,7 +397,10 @@ private fun AccentSwatch(
             .size(48.dp)
             .clip(CircleShape)
             .clickable(enabled = enabled, onClick = onClick)
-            .semantics { contentDescription = cd; role = Role.Button },
+            .semantics {
+                contentDescription = cd
+                role = Role.Button
+            },
     ) {
         if (selected) {
             Box(

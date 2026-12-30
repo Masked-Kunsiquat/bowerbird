@@ -2,7 +2,16 @@ package com.closet.core.data.dao
 
 import androidx.room.Dao
 import androidx.room.Query
-import com.closet.core.data.model.*
+import com.closet.core.data.model.CategoryEntity
+import com.closet.core.data.model.ColorEntity
+import com.closet.core.data.model.ColorShadeEntity
+import com.closet.core.data.model.MaterialEntity
+import com.closet.core.data.model.OccasionEntity
+import com.closet.core.data.model.PatternEntity
+import com.closet.core.data.model.SeasonEntity
+import com.closet.core.data.model.SizeSystemEntity
+import com.closet.core.data.model.SizeValueEntity
+import com.closet.core.data.model.SubcategoryEntity
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -87,5 +96,4 @@ interface LookupDao {
      */
     @Query("SELECT * FROM size_values WHERE size_system_id = :systemId ORDER BY sort_order")
     fun getSizeValues(systemId: Long): Flow<List<SizeValueEntity>>
-
 }
