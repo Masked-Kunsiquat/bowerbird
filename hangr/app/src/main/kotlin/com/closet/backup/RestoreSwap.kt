@@ -115,7 +115,7 @@ class RestoreSwap(
             beforeStep()
             move(images, current)
         }
-        for (name in PREFERENCES) {
+        for (name in BackupRepository.PREF_STORE_NAMES) {
             val stored = File(ready, "prefs/$name.pb")
             if (!stored.exists()) continue
             val current = File(filesDir, "datastore/$name.preferences_pb")
@@ -161,7 +161,6 @@ class RestoreSwap(
     companion object {
         const val DATABASE = "closet.db"
         const val IMAGES = "images"
-        private val PREFERENCES = listOf("closet_prefs", "ai_prefs", "weather_prefs")
     }
 }
 

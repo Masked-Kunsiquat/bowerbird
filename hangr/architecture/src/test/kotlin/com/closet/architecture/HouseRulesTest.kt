@@ -26,6 +26,9 @@ class HouseRulesTest {
         file.text.lines().withIndex().filter { pattern.containsMatchIn(it.value) }.map { "${file.place}:${it.index + 1}: ${it.value.trim()}" }
     }
 
+    /** Whether this is the file [name] says: its package below `com.closet`, and its name. */
+    private fun KoFileDeclaration.isOneOf(names: Set<String>) = names.any { place.endsWith("/com/closet/$it.kt") }
+
     /** Without this, a rule over files that were never found would pass. */
     @Test fun everyModuleIsRead() {
         val modules = listOf("app", "core/data", "core/ui", "platform/gms", "shared") +
@@ -34,47 +37,62 @@ class HouseRulesTest {
     }
 
     private val readsTheClock = setOf(
-        "AppClock", // the clock itself
-        "ClothingItemEntity", // the default of a new row's created_at and updated_at
-        "OutfitEntities", // the same
+        "core/data/time/AppClock", // the clock itself
+        "core/data/model/ClothingItemEntity", // the default of a new row's created_at and updated_at
+        "core/data/model/OutfitEntities", // the same
     )
 
     @Test fun onlyAppClockReadsTheSystemClock() {
         val reads = Regex(
-            """Clock\.System|currentSystemDefault\(\)|currentTimeZone\(\)|System\.currentTimeMillis\(\)|Instant\.now\(\)|LocalDate(Time)?\.now\(\)|""" +
-                """java\.util\.Date\(|Calendar\.getInstance|SystemClock\.""",
+            """Clock\.[Ss]ystem|currentSystemDefault\(|currentTimeZone\(|currentTimeMillis\b|""" +
+                """\b(Instant|LocalDate|LocalTime|LocalDateTime|ZonedDateTime|OffsetDateTime|Year|YearMonth|MonthDay)\.now\(|""" +
+                """ZoneId\.systemDefault|TimeZone\.getDefault|java\.util\.Date\b|Calendar\.getInstance|GregorianCalendar\(|SystemClock\.|""" +
+                """NSDate\(\)|NSDate\.(now|date)\b|NSTimeZone\.""",
         )
-        assertNone("Read now and today through AppClock:", files.filterNot { it.name in readsTheClock }.linesWith(reads))
+        assertNone("Read now and today through AppClock:", files.filterNot { it.isOneOf(readsTheClock) }.linesWith(reads))
+        val stale = readsTheClock.filter { name -> files.none { it.isOneOf(setOf(name)) && reads.containsMatchIn(it.text) } }
+        assertEquals(emptyList(), stale, "These no longer need an exception:")
     }
 
     private val usesTheDatabase = setOf(
-        "BackupRepository", // copies the whole database file into a backup
-        "RestoreRepository", // reads the version a backup may have
-        "FeatureTasks", // debug builds: the Nano lab's rounds over the demo wardrobe
+        "backup/BackupRepository", // copies the whole database file into a backup
+        "backup/RestoreRepository", // opens and upgrades the database in a backup before it replaces this one
+        "debug/FeatureTasks", // debug builds: the Nano lab's rounds over the demo wardrobe
         // Older code that still reads a DAO itself. Nothing new belongs here.
-        "BatchSegmentationWorker",
-        "ChatRepository",
-        "ChatViewModel",
-        "ColorRedetectWorker",
-        "MlKitImageCaptioner",
-        "PatternChatRouter",
-        "SettingsViewModel",
+        "features/wardrobe/BatchSegmentationWorker",
+        "features/chat/ChatRepository",
+        "features/chat/ChatViewModel",
+        "features/wardrobe/ColorRedetectWorker",
+        "platform/gms/wardrobe/MlKitImageCaptioner",
+        "features/chat/PatternChatRouter",
+        "features/settings/SettingsViewModel",
     )
 
     // The rows a query answers with live beside the DAOs, and any screen may show those.
-    private val databaseImport = Regex("""^import com\.closet\.core\.data\.(ClothingDatabase|dao\.\w+Dao)\b""")
+    // A star import counts, because it could bring in either.
+    private val databaseUse = Regex(
+        """com\.closet\.core\.data\.(\*|dao\.\*|dao\.\w+Dao\b|(ClothingDatabase|getDatabase|builderFor|openOnce|closeAndReset|checkedSchemaVersion)\b)""",
+    )
 
     @Test fun onlyTheDataLayerTouchesTheDatabase() {
         val outside = files.filterNot { it.place.startsWith("hangr/core/data/") }
-        assertNone("Go through a repository:", outside.filterNot { it.name in usesTheDatabase }.linesWith(databaseImport))
-        val using = outside.filter { file -> file.text.lines().any { databaseImport.containsMatchIn(it) } }.map { it.name }
-        assertEquals(emptySet(), usesTheDatabase - using.toSet(), "These no longer need an exception:")
+        assertNone("Go through a repository:", outside.filterNot { it.isOneOf(usesTheDatabase) }.linesWith(databaseUse))
+        val stale = usesTheDatabase.filter { name -> outside.none { it.isOneOf(setOf(name)) && databaseUse.containsMatchIn(it.text) } }
+        assertEquals(emptyList(), stale, "These no longer need an exception:")
     }
 
-    /** The repositories that read and write the wardrobe. The others keep settings, files or answers from the internet. */
-    private val repositories = files.filter { it.place.startsWith("hangr/core/data/src/commonMain/") }
+    private val notOverTheDatabase = setOf(
+        "AiPreferencesRepository", // settings
+        "WeatherPreferencesRepository", // settings
+        "ModelDiscoveryRepository", // answers from the internet, in a Result of its own
+        "WeatherRepository", // the same
+        "StorageRepository", // photo files
+    )
+
+    /** The repositories that read and write the wardrobe: a new one counts, until it is named above. */
+    private val repositories = files.filter { it.place.startsWith("hangr/core/data/src/") }
         .flatMap { it.classes() }
-        .filter { it.name in setOf("Brand", "Clothing", "Log", "Lookup", "Outfit", "Recommendation", "Stats").map { name -> "${name}Repository" } }
+        .filter { it.name.endsWith("Repository") && it.name !in notOverTheDatabase }
 
     private val answersWithoutAResult = setOf(
         // Older writes that throw instead; next in #324, with ignored results.
@@ -83,11 +101,11 @@ class HouseRulesTest {
         "LogRepository.deleteLog",
         "LogRepository.setOotd",
         "LogRepository.clearOotd",
-        "ClothingRepository.revectorizeItem", // search only: a failure is logged and tried again later
+        "ClothingRepository.revectorizeItem", // search only: a failure is logged, and the item's next save writes it again
     )
 
     @Test fun repositoriesAnswerWithAResultOrAFlow() {
-        assertEquals(7, repositories.size, "found ${repositories.map { it.name }}")
+        assertTrue(repositories.size >= 7, "found only ${repositories.map { it.name }}")
         val without = repositories.flatMap { repository ->
             repository.functions(includeNested = false, includeLocal = false)
                 .filter { !it.hasPrivateModifier && !it.hasInternalModifier }
@@ -108,14 +126,15 @@ class HouseRulesTest {
     @Test fun nothingLogsAroundTheSwitch() {
         assertNone(
             "Log through Kermit (Timber in app and platform/gms), which release builds switch off:",
-            files.linesWith(Regex("""\bandroid\.util\.Log\b|printStackTrace\(|\bprintln?\(|\bSystem\.(out|err)\b|\bNSLog\(""")),
+            files.linesWith(Regex("""\bandroid\.util\.(Log\b|\*)|printStackTrace\(|\bprint(ln)?\(|\bSystem\.(out|err)\b|\bNSLog\(""")),
         )
         assertNone(
             "Only Logging.kt and ClosetApp switch logging on:",
-            files.filterNot { it.name == "Logging" || it.name == "ClosetApp" }.linesWith(Regex("""Timber\.plant|(set|add)LogWriters?\(""")),
+            files.filterNot { it.isOneOf(setOf("core/data/logging/Logging", "ClosetApp")) }.linesWith(Regex("""Timber\.plant|(set|add)LogWriters?\(""")),
         )
         val app = files.single { it.name == "ClosetApp" }.text
         assertTrue(Regex("""if \(BuildConfig\.DEBUG\) \{\s*Timber\.plant\(""").containsMatchIn(app), "Timber is planted in debug builds only")
+        assertTrue("configureLogging(BuildFlags(BuildConfig.DEBUG))" in app, "Kermit is told which build this is")
         val logging = files.single { it.name == "Logging" }.text
         assertTrue(Regex("""else \{\s*Logger\.setLogWriters\(emptyList\(\)\)""").containsMatchIn(logging), "release builds have no log writer")
     }
@@ -129,22 +148,30 @@ class HouseRulesTest {
      * named one by one: a new one that is forgotten would be lost on the next restore, without a word.
      */
     @Test fun everySettingsFileIsInTheBackup() {
-        val named = Regex("""const val \w+_(?:PREFS|CACHE)_NAME = "([a-z_]+)"""")
-        val stores = files.flatMap { file -> named.findAll(file.text).map { it.groupValues[1] } }.toSet()
-        assertTrue(stores.size >= 4, "found only $stores")
-        val opened = Regex("""PreferencesPath\((?:[^()]|\([^()]*\))*?(\w+)\)""")
-        val names = files.filter { it.place.contains("KoinModule") }.flatMap { file -> opened.findAll(file.text).map { it.groupValues[1] } }.toSet()
-        assertNone(
-            "Name a settings file with a …_PREFS_NAME or …_CACHE_NAME constant:",
-            names.filterNot {
-                it.endsWith("_PREFS_NAME") ||
-                    it.endsWith("_CACHE_NAME")
-            },
+        val code = files.map { file -> file to file.text.lines().filterNot { it.trim().startsWith("*") || it.trim().startsWith("//") } }
+        val opensOneItself = Regex("""PreferenceDataStoreFactory\.|\bpreferencesDataStore\(|getSharedPreferences\(|EncryptedSharedPreferences\.create\(""")
+        val openers = setOf(
+            "core/data/repository/PreferencesDataStores", // createPreferencesDataStore, which every store goes through
+            "core/data/repository/EncryptedKeyStore", // the keys: no backup takes them
         )
-        val backup = files.single { it.name == "BackupRepository" }.text
+        assertNone(
+            "Open a settings file with createPreferencesDataStore:",
+            code.filterNot { it.first.isOneOf(openers) }.filter { (_, lines) -> lines.any { opensOneItself.containsMatchIn(it) } }.map { it.first.place },
+        )
+        val opens = code.flatMap { (_, lines) -> lines.filter { "createPreferencesDataStore(" in it && "fun createPreferencesDataStore(" !in it } }
+        val constant = Regex("""\b\w+_(PREFS|CACHE)_NAME\b""")
+        assertNone("Name the file with a …_PREFS_NAME or …_CACHE_NAME constant, on the same line:", opens.filterNot { constant.containsMatchIn(it) })
+        val stores = opens.map { constant.find(it)!!.value }.toSet().map { name ->
+            code.firstNotNullOf { (_, lines) -> lines.firstNotNullOfOrNull { Regex("""\bval $name\b.*= "([^"]+)"""").find(it)?.groupValues?.get(1) } }
+        }.toSet()
+        assertTrue(stores.size >= 4, "found only $stores")
+        assertEquals(emptySet(), storesLeftOutOfTheBackup - stores, "These no longer need an exception:")
+        val backup = files.single { it.isOneOf(setOf("backup/BackupRepository")) }.text
         val backedUp = Regex("""PREF_STORE_NAMES = listOf\(([^)]*)\)""").find(backup)!!.groupValues[1]
-            .split(',').map { it.trim().trim('"') }.toSet()
+            .split(',').map { it.trim().trim('"') }.filter { it.isNotEmpty() }.toSet()
         assertEquals(stores - storesLeftOutOfTheBackup, backedUp, "Back it up, or name it in storesLeftOutOfTheBackup with the reason")
+        val restore = files.single { it.isOneOf(setOf("backup/RestoreSwap")) }.text
+        assertTrue("in BackupRepository.PREF_STORE_NAMES" in restore, "a restore puts back what a backup took: one list for both")
     }
 
     /** Strings, the guide, the README and the changelog (the owner's rule). Not code: a comment is nobody's screen. */
@@ -157,8 +184,10 @@ class HouseRulesTest {
         }.toList()
         assertTrue(words.size >= 15, "found only ${words.map { it.name }}")
         val british = Regex(
-            """licence|colour|favourite|behaviour|neighbour|honour|judgement|catalogue|dialogue|\bcentre|\bgrey|cancelled|travelling|""" +
-                """(organ|recogn|summar|custom|personal|synchron|optim|minim|maxim|normal|initial|apolog|emphas|real|sanit)is(e|es|ed|ing|ation)\b|""" +
+            """licence|colour|favour|flavour|labell|modell(ed|ing)|cancelling|analysing|""" +
+                """behaviour|neighbour|honour|judgement|catalogue|dialogue|\bcentre|\bgrey|cancelled|travelling|""" +
+                """(organ|recogn|summar|custom|personal|synchron|optim|minim|maxim|normal|initial|apolog|emphas|real|sanit|""" +
+                """serial|token|categor|priorit|visual|final|util|general|standard)is(e|es|ed|ing|ation)\b|""" +
                 """analyse|whilst|learnt""",
             RegexOption.IGNORE_CASE,
         )

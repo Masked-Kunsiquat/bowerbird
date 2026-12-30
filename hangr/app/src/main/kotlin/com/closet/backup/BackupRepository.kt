@@ -41,7 +41,9 @@ class BackupRepository(
     companion object {
         private const val DB_NAME = "closet.db"
         private const val IMAGES_DIR_NAME = "closet_images"
-        private val PREF_STORE_NAMES = listOf("closet_prefs", "ai_prefs", "weather_prefs")
+
+        /** The settings files in a backup. A restore puts back the same ones ([RestoreSwap]). */
+        internal val PREF_STORE_NAMES = listOf("closet_prefs", "ai_prefs", "weather_prefs")
         private const val TEMP_DIR_NAME = "backup_temp"
         private const val TEMP_ZIP_NAME = "backup_temp.hangr"
         private const val TAG = "BackupRepository"

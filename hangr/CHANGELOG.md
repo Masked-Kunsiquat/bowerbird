@@ -89,7 +89,7 @@ Suggestions now settle **what today requires before ranking anything**: the occa
   - Sweaters and cardigans can be layered over a top, and a scarf or hat can be added on cold days.
   - The three outfits shown always differ in at least two pieces. Regenerate never quietly loosens the rules.
 - **A note when a rule had to give way**, for example "Not enough “Formal” outfits today. Showing other occasions." It says when the clothes that would meet the rule are in the wash.
-- **"Include items in the wash"** on the weather sheet. It is off by default and lasts until you start a new set of suggestions. An outfit containing a dirty item is labelled "Needs a quick wash".
+- **"Include items in the wash"** on the weather sheet. It is off by default and lasts until you start a new set of suggestions. An outfit containing a dirty item is labeled "Needs a quick wash".
 - **Warmth and rain-readiness for every item**, worked out from its category, subcategory and materials and refined by when you actually wear it. You can override both on the item form: Warmth runs from none to heavy, and Rain-ready is yes or no. Auto keeps the worked-out value.
 - **Weather fit for rarely worn items**: an item's material and subcategory give it a sensible temperature range until you have worn it enough for its own history to count.
 - **Re-detect colors**: re-measure an item's colors from its photo with a preview, or re-detect your whole wardrobe from Settings. Colors you set by hand, including clearing them, are never changed automatically.
@@ -109,7 +109,7 @@ Suggestions now settle **what today requires before ranking anything**: the occa
 - **Stats: Wear by Category shows its category labels** (issue #80).
 - **Occasional crashes when the database closed right after saving an item**: saves now wait for the item's search description to be written (issue #140).
 - Learned taste no longer inverts the rules (suggestions without shoes); weights retrain once.
-- **Learned taste is paused**: suggestions use the built-in rules, which still favour outfits you wear together. On real wear histories, learned weights could make suggestions worse (for example, dropping shoes). The learner's checks were hardened (it is tested on outfits it hasn't seen, repeats aren't counted as extra evidence, and it needs 20 different outfits), but it stays off until a redesign proves itself on realistic histories.
+- **Learned taste is paused**: suggestions use the built-in rules, which still favor outfits you wear together. On real wear histories, learned weights could make suggestions worse (for example, dropping shoes). The learner's checks were hardened (it is tested on outfits it hasn't seen, repeats aren't counted as extra evidence, and it needs 20 different outfits), but it stays off until a redesign proves itself on realistic histories.
 
 ---
 
@@ -520,7 +520,7 @@ Auto Backup wired up as a best-effort supplement.
   by `BackupViewModel`. Try-catch on both coroutine bodies so unexpected
   exceptions always surface as `BackupProgress.Error` rather than leaving
   the service stuck.
-- **`BackupManifest`** — serialised as `manifest.json` inside the ZIP;
+- **`BackupManifest`** — serialized as `manifest.json` inside the ZIP;
   carries `schemaVersion`, `appVersion`, `createdAt`, `imageCount`, and
   `apiKeysExcluded: true`.
 - **`BackupProgress`** sealed interface — `Idle | Running(step, done,
@@ -677,7 +677,7 @@ future cosine-similarity search without a network call.
   BLOB (384 dims), `model_version`, `input_snapshot` (for staleness detection),
   and `embedded_at` timestamp.
 - **`EmbeddingWorker`** — periodic background worker (charging + idle) that
-  tokenises `semantic_description + image_caption` with a BERT WordPiece
+  tokenizes `semantic_description + image_caption` with a BERT WordPiece
   tokenizer, runs `snowflake-arctic-embed-xs` INT8 ONNX inference, mean-pools
   the `last_hidden_state`, L2-normalizes to a unit vector, and upserts into
   `item_embeddings`. Reports `done / total / failed` progress via WorkManager.
@@ -728,7 +728,7 @@ Phase 1 of the RAG pipeline (semantic descriptions + image captions).
   Model readiness gate prevents silent per-item failures.
 - **Migration 3 → 4** — `semantic_description` and `image_caption` shadow
   columns on `clothing_items` for RAG input.
-- **`ItemVectorizer`** — deterministic prose generator that serialises a
+- **`ItemVectorizer`** — deterministic prose generator that serializes a
   `ClothingItemDetail` into a natural-language description; output written to
   `semantic_description` after every insert or update.
 - **`ImageCaptionRepository`** — wraps ML Kit Image Description API
