@@ -51,15 +51,15 @@
     <string name="wardrobe_none_selected">None selected</string>
     <!-- Re-detect colors: the Colors-section action and the sheet's title -->
     <string name="wardrobe_redetect_colors">Re-detect colors</string>
-    <!-- Re-detect sheet: heading over the item's colours as they are now -->
+    <!-- Re-detect sheet: heading over the item's colors as they are now -->
     <string name="wardrobe_redetect_current">Current</string>
-    <!-- Re-detect sheet: heading over the colours measured from the photo -->
+    <!-- Re-detect sheet: heading over the colors measured from the photo -->
     <string name="wardrobe_redetect_proposed">Proposed</string>
-    <!-- Re-detect sheet: replaces the item's colours with the proposed ones -->
+    <!-- Re-detect sheet: replaces the item's colors with the proposed ones -->
     <string name="wardrobe_redetect_apply">Apply</string>
-    <!-- Snackbar when the photo gave no colours (or the reference shades failed to load) -->
+    <!-- Snackbar when the photo gave no colors (or the reference shades failed to load) -->
     <string name="wardrobe_redetect_none">Couldn't detect colors</string>
-    <!-- Re-detect sheet: a proposed colour's share of the item's pixels. %1$d is a whole percent. -->
+    <!-- Re-detect sheet: a proposed color's share of the item's pixels. %1$d is a whole percent. -->
     <string name="wardrobe_redetect_share">%1$d%</string>
     <string name="wardrobe_size">Size</string>
 
@@ -142,7 +142,7 @@
     <string name="brand_management_new_brand_hint">New brand name</string>
     <!-- Floating label on the inline text field when editing an existing brand name -->
     <string name="brand_management_edit_hint">Brand name</string>
-    <!-- Shown in the centre of the screen when no brands have been added yet -->
+    <!-- Shown in the center of the screen when no brands have been added yet -->
     <string name="brand_management_empty">No brands yet. Tap + to add one.</string>
     <!-- Title of the confirmation dialog before deleting a brand that has no items assigned to it -->
     <string name="brand_management_delete_confirm_title">Delete Brand</string>
