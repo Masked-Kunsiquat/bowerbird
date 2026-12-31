@@ -35,7 +35,6 @@ import com.lattice.core.data.repository.NameInEntry
 import com.lattice.core.data.repository.NamedPerson
 import com.lattice.core.ui.components.EmptyState
 import com.lattice.core.ui.components.SubPageScaffold
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.formatShortDate
 import com.lattice.core.ui.text.resolve
 import com.lattice.core.ui.text.tokenText
@@ -59,6 +58,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import shared.ui.icons.AppIcons
 
 /** "Find people in old entries" (#48): everyone an entry names without a link. */
 @Composable
@@ -103,7 +103,7 @@ private fun PersonRow(named: NamedPerson, onClick: () -> Unit) {
             Text(named.person.displayName, style = MaterialTheme.typography.titleMedium)
             Muted(pluralStringResource(Res.plurals.old_names_count, named.entries.size, named.entries.size))
         }
-        Icon(LatticeIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(AppIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

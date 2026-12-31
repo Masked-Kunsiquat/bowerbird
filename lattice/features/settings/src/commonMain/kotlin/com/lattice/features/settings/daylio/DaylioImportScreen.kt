@@ -64,7 +64,6 @@ import com.lattice.core.ui.components.StatusKind
 import com.lattice.core.ui.components.StatusLine
 import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.components.formatTrackerValue
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.DocumentActions
@@ -114,6 +113,7 @@ import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.icons.AppIcons
 
 /** Import from a Daylio backup (reached from the Data screen). */
 @Serializable
@@ -476,7 +476,7 @@ private fun ChoiceMenu(label: String, options: List<Pair<String, ActivityChoice>
     Box(modifier.widthIn(max = MenuMaxWidth)) {
         OutlinedButton(onClick = { open = true }) {
             Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-            Icon(LatticeIcons.ExpandMore, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Icon(AppIcons.ExpandMore, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             for ((text, choice) in options) {

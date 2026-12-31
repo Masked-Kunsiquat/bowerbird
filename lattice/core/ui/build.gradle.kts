@@ -43,6 +43,8 @@ kotlin {
         commonMain.dependencies {
             // Face is the mood vocabulary MoodFaces renders.
             implementation(project(":lattice:core:data"))
+            // api: the screens use the look both apps share (#323) through this module.
+            api(project(":shared:ui"))
 
             implementation(libs.compose.mp.runtime)
             implementation(libs.compose.mp.foundation)
@@ -87,13 +89,13 @@ compose.resources {
     publicResClass = false
 }
 
-// LatticeIconsTest.noControlIsAGlyph reads every module's screen code and strings (#123): make them inputs,
+// ControlsAreIconsTest reads every module's screen code and strings (#123): make them inputs,
 // so an edit in a feature module re-runs it instead of reusing core/ui's last result.
 val screenSources = rootProject.layout.projectDirectory.dir("lattice").asFileTree.matching {
     include("features/*/src/*/kotlin/**/*.kt", "core/*/src/*/kotlin/**/*.kt", "shared/src/*/kotlin/**/*.kt", "app/src/*/kotlin/**/*.kt")
     include("**/src/*/composeResources/values/strings.xml", "app/src/*/res/values/strings.xml")
     exclude("**/build/**", "**/*Test/**")
-}
+} + rootProject.layout.projectDirectory.dir("shared/ui/src").asFileTree.matching { exclude("**/*Test/**") }
 tasks.named<Test>("jvmTest") {
     inputs.files(screenSources).withPropertyName("screenSources").withPathSensitivity(PathSensitivity.RELATIVE)
 }

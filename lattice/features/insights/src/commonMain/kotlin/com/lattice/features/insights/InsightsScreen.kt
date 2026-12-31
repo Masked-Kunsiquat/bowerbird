@@ -36,7 +36,6 @@ import com.lattice.core.data.insights.Metric
 import com.lattice.core.data.insights.Span
 import com.lattice.core.data.search.SearchFilter
 import com.lattice.core.ui.components.EmptyState
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.theme.LocalMoodColors
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.insights.resources.Res
@@ -66,6 +65,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.icons.AppIcons
 
 /** The tab: reads again each time it is shown (#58). */
 @Composable
@@ -230,7 +230,7 @@ private fun Caveat() {
         ),
     ) {
         Row(Modifier.fillMaxWidth().padding(Spacing.item), horizontalArrangement = Arrangement.spacedBy(Spacing.tight)) {
-            Icon(LatticeIcons.Info, contentDescription = null)
+            Icon(AppIcons.Info, contentDescription = null)
             Text(stringResource(Res.string.insights_footnote), style = MaterialTheme.typography.bodyMedium)
         }
     }

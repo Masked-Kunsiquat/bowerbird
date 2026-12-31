@@ -46,7 +46,6 @@ import com.lattice.core.ui.components.moved
 import com.lattice.core.ui.components.rememberReorderState
 import com.lattice.core.ui.components.reorderHandle
 import com.lattice.core.ui.components.reorderItem
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.text.uiText
@@ -83,6 +82,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import shared.base.result.DataResult
+import shared.ui.icons.AppIcons
 
 /** What the categories tab can do. [CategoriesViewModel] implements it; tests pass a fake. */
 interface CategoriesActions {
@@ -276,7 +276,7 @@ fun CategoriesContent(
             ) {
                 IconButton(onClick = { actions.setHidden(id, true) }, modifier = Modifier.testTag("category-hide-$id")) {
                     Icon(
-                        LatticeIcons.CircleMinus,
+                        AppIcons.CircleMinus,
                         contentDescription = stringResource(Res.string.categories_hide_action, category.name),
                         tint = MaterialTheme.colorScheme.primary,
                     )
@@ -285,7 +285,7 @@ fun CategoriesContent(
                     Modifier.size(HandleSize).testTag("category-handle-$id").reorderHandle(reorder, id, baseline, ::onDrop),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(LatticeIcons.DragHandle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(AppIcons.DragHandle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -299,7 +299,7 @@ fun CategoriesContent(
                 }) {
                     IconButton(onClick = { actions.setHidden(category.id, false) }, modifier = Modifier.testTag("category-hide-${category.id}")) {
                         Icon(
-                            LatticeIcons.CirclePlus,
+                            AppIcons.CirclePlus,
                             contentDescription = stringResource(Res.string.categories_show_action, category.name),
                             tint = MaterialTheme.colorScheme.primary,
                         )

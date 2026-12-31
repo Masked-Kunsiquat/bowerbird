@@ -27,7 +27,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
 import com.lattice.core.data.mood.MoodFaceStyle
 import com.lattice.core.ui.components.ProvidePersonPhotos
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.navigation.leave
 import com.lattice.core.ui.photos.LocalPhotoPicker
 import com.lattice.core.ui.photos.PhotoPicker
@@ -78,6 +77,7 @@ import com.lattice.shared.resources.tab_settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 /**
  * The shared root: theme, a [Scaffold] with the bottom bar (shown on top-level tabs only) and the
@@ -148,25 +148,25 @@ fun App(
                         NavigationBarItem(
                             selected = onJournalTab,
                             onClick = { if (!onJournalTab) navController.navigate(TimelineDestination, tabOptions()) },
-                            icon = { Icon(if (onJournalTab) LatticeIcons.JournalFilled else LatticeIcons.Journal, contentDescription = null) },
+                            icon = { Icon(if (onJournalTab) AppIcons.JournalFilled else AppIcons.Journal, contentDescription = null) },
                             label = { Text(stringResource(Res.string.tab_journal)) },
                         )
                         NavigationBarItem(
                             selected = onPeopleTab,
                             onClick = { if (!onPeopleTab) navController.navigate(PeopleDestination, tabOptions()) },
-                            icon = { Icon(if (onPeopleTab) LatticeIcons.PeopleFilled else LatticeIcons.People, contentDescription = null) },
+                            icon = { Icon(if (onPeopleTab) AppIcons.PeopleFilled else AppIcons.People, contentDescription = null) },
                             label = { Text(stringResource(Res.string.tab_people)) },
                         )
                         NavigationBarItem(
                             selected = onInsightsTab,
                             onClick = { if (!onInsightsTab) navController.navigate(InsightsDestination, tabOptions()) },
-                            icon = { Icon(if (onInsightsTab) LatticeIcons.InsightsFilled else LatticeIcons.Insights, contentDescription = null) },
+                            icon = { Icon(if (onInsightsTab) AppIcons.InsightsFilled else AppIcons.Insights, contentDescription = null) },
                             label = { Text(stringResource(Res.string.tab_insights)) },
                         )
                         NavigationBarItem(
                             selected = onSettingsTab,
                             onClick = { if (!onSettingsTab) navController.navigate(SettingsDestination, tabOptions()) },
-                            icon = { Icon(if (onSettingsTab) LatticeIcons.SettingsFilled else LatticeIcons.Settings, contentDescription = null) },
+                            icon = { Icon(if (onSettingsTab) AppIcons.SettingsFilled else AppIcons.Settings, contentDescription = null) },
                             label = { Text(stringResource(Res.string.tab_settings)) },
                         )
                     }

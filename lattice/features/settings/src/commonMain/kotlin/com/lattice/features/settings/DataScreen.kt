@@ -49,7 +49,6 @@ import com.lattice.core.ui.components.StatusCard
 import com.lattice.core.ui.components.StatusKind
 import com.lattice.core.ui.components.StatusLine
 import com.lattice.core.ui.components.SubPageScaffold
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.platform.PrivateScreen
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.theme.Spacing
@@ -142,6 +141,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.icons.AppIcons
 
 /** What the Data screen's controls do; [DataScreen] builds it from its view model and the pickers. */
 class DataActions(
@@ -541,7 +541,7 @@ private fun EncryptionMenu(card: EncryptionCard, enabled: Boolean, actions: Data
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }, enabled = enabled, modifier = Modifier.testTag("encryption-more")) {
-            Icon(LatticeIcons.More, contentDescription = stringResource(Res.string.encryption_more))
+            Icon(AppIcons.More, contentDescription = stringResource(Res.string.encryption_more))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (card is EncryptionCard.On) {
@@ -624,7 +624,7 @@ private fun ResultLine(message: DataMessage?, card: DataCard, onDismiss: () -> U
     ) {
         StatusLine(message.kind, message.text.text(), Modifier.weight(1f))
         IconButton(onClick = onDismiss, modifier = Modifier.testTag("data-dismiss")) {
-            Icon(LatticeIcons.Close, contentDescription = stringResource(Res.string.data_dismiss))
+            Icon(AppIcons.Close, contentDescription = stringResource(Res.string.data_dismiss))
         }
     }
 }

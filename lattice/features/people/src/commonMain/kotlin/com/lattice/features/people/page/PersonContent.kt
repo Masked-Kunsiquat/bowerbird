@@ -42,7 +42,6 @@ import com.lattice.core.ui.components.ConfirmDialog
 import com.lattice.core.ui.components.LocalPersonPhotos
 import com.lattice.core.ui.components.ShowMessage
 import com.lattice.core.ui.components.SubPageScaffold
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.theme.Spacing
@@ -79,6 +78,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 /**
  * What the person page can do. [PersonViewModel][com.lattice.features.people.PersonViewModel]
@@ -151,7 +151,7 @@ private fun SeeAllRow(count: Int, tag: String, onClick: () -> Unit) {
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f),
         )
-        Icon(LatticeIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Icon(AppIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -231,7 +231,7 @@ fun PersonContent(
         snackbarHost = { SnackbarHost(snackbar) },
         actions = {
             if (page != null) {
-                IconButton(onClick = { menuOpen = true }) { Icon(LatticeIcons.More, contentDescription = stringResource(Res.string.person_more)) }
+                IconButton(onClick = { menuOpen = true }) { Icon(AppIcons.More, contentDescription = stringResource(Res.string.person_more)) }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(text = { Text(stringResource(Res.string.edit)) }, onClick = {
                         menuOpen = false

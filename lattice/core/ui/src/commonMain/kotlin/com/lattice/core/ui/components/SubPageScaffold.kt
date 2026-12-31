@@ -17,10 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.resources.Res
 import com.lattice.core.ui.resources.back
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 /**
  * The frame of every sub-page: a top bar with a ← Back icon button (read aloud as "Back"), the [title] and [actions],
@@ -105,7 +105,7 @@ fun SubPageScaffold(
                         } else {
                             IconButtonDefaults.iconButtonColors(contentColor = backColor)
                         },
-                    ) { Icon(LatticeIcons.Back, contentDescription = stringResource(Res.string.back)) }
+                    ) { Icon(AppIcons.Back, contentDescription = stringResource(Res.string.back)) }
                 },
                 actions = actions,
                 colors = barColors,

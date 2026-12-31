@@ -38,7 +38,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lattice.core.data.mood.Face
 import com.lattice.core.ui.components.EmptyState
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.platform.NotificationAccess
 import com.lattice.core.ui.platform.reducedMotion
 import com.lattice.core.ui.text.formatWeekdayDate
@@ -64,6 +63,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.icons.AppIcons
 
 /**
  * The Journal start screen: a month title and the week strip, the days with today at the bottom, then the
@@ -198,7 +198,7 @@ internal fun TimelineContent(
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f).testTag("timeline-title"),
             )
-            IconButton(onClick = onSearch) { Icon(LatticeIcons.Search, contentDescription = stringResource(Res.string.timeline_search)) }
+            IconButton(onClick = onSearch) { Icon(AppIcons.Search, contentDescription = stringResource(Res.string.timeline_search)) }
         }
         WeekStrip(
             today = today,

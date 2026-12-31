@@ -62,7 +62,6 @@ import com.lattice.core.ui.components.EmptyState
 import com.lattice.core.ui.components.FoldButton
 import com.lattice.core.ui.components.PersonFace
 import com.lattice.core.ui.components.SectionCard
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.formatShortDate
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.people.resources.Res
@@ -94,6 +93,7 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.icons.AppIcons
 
 /**
  * The People tab: a search field, label chips, a Today card when reminders are due, and everyone
@@ -180,7 +180,7 @@ internal fun PeopleListContent(
             ExtendedFloatingActionButton(
                 onClick = onAdd,
                 text = { Text(stringResource(Res.string.people_add)) },
-                icon = { Icon(LatticeIcons.Add, contentDescription = null) },
+                icon = { Icon(AppIcons.Add, contentDescription = null) },
             )
         },
     ) { padding ->
@@ -254,11 +254,11 @@ internal fun SearchAndSort(search: String, onSearch: (String) -> Unit, sort: Peo
             modifier = Modifier.weight(1f).testTag("people-search"),
             singleLine = true,
             placeholder = { Text(stringResource(Res.string.people_search_placeholder)) },
-            leadingIcon = { Icon(LatticeIcons.Search, contentDescription = null) },
+            leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
             trailingIcon = if (search.isNotEmpty()) {
                 {
                     IconButton(onClick = { onSearch("") }, modifier = Modifier.testTag("people-search-clear")) {
-                        Icon(LatticeIcons.Close, contentDescription = stringResource(Res.string.people_clear_search))
+                        Icon(AppIcons.Close, contentDescription = stringResource(Res.string.people_clear_search))
                     }
                 }
             } else {
@@ -274,7 +274,7 @@ private fun SortMenu(sort: PeopleSort, onSort: (PeopleSort) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }, modifier = Modifier.testTag("people-sort")) {
-            Icon(LatticeIcons.Sort, contentDescription = stringResource(Res.string.people_sort, sort.label()))
+            Icon(AppIcons.Sort, contentDescription = stringResource(Res.string.people_sort, sort.label()))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             PeopleSort.entries.forEach { option ->

@@ -19,12 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.resources.Res
 import com.lattice.core.ui.resources.fold_collapsed
 import com.lattice.core.ui.resources.fold_expanded
 import com.lattice.core.ui.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 /**
  * A [title] row with a trailing chevron that opens, on a tap, to [content] ("Given · 3", Insights'
@@ -50,7 +50,7 @@ fun FoldedSection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            Icon(if (open) LatticeIcons.ExpandMore else LatticeIcons.ChevronRight, contentDescription = null)
+            Icon(if (open) AppIcons.ExpandMore else AppIcons.ChevronRight, contentDescription = null)
         }
         if (open) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.tight), content = content)

@@ -1,6 +1,7 @@
 ---
 paths:
   - "lattice/core/ui/**"
+  - "shared/ui/**"
 ---
 
 # core/ui: the shared components

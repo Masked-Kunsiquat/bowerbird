@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import com.lattice.core.data.db.ContactMode
 import com.lattice.core.ui.components.PersonFace
 import com.lattice.core.ui.components.SectionCard
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.contact_call
@@ -34,6 +33,7 @@ import com.lattice.features.journal.resources.contact_mode_description
 import com.lattice.features.journal.resources.form_someone_else
 import com.lattice.features.journal.resources.form_who_with
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 /** "Who were you with?": the only part of the form that writes contact. [onPickPeople] opens the people picker. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -94,9 +94,9 @@ private fun ContactModeRow(person: PersonChip, onMode: (ContactMode?) -> Unit) {
 
 @Composable
 private fun ContactMode.icon() = when (this) {
-    ContactMode.IN_PERSON -> LatticeIcons.InPerson
-    ContactMode.CALL -> LatticeIcons.Call
-    ContactMode.MESSAGES -> LatticeIcons.Messages
+    ContactMode.IN_PERSON -> AppIcons.InPerson
+    ContactMode.CALL -> AppIcons.Call
+    ContactMode.MESSAGES -> AppIcons.Messages
 }
 
 @Composable

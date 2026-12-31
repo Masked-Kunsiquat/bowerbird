@@ -31,7 +31,6 @@ import com.lattice.core.data.model.Detail
 import com.lattice.core.data.model.PersonDate
 import com.lattice.core.data.model.PersonDateView
 import com.lattice.core.ui.components.SectionCard
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.formatShortDate
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.people.formatDateRow
@@ -46,6 +45,7 @@ import com.lattice.features.people.resources.manage_categories
 import com.lattice.features.people.resources.section_add_to
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 /** The built-in categories shown as chips; every other category (Notes, custom ones) shows lines. */
 private val CHIP_CATEGORIES = setOf("likes", "dislikes")
@@ -141,7 +141,7 @@ internal fun AboutCard(
                             },
                             // The mark is drawn, not read: the chip says where it came from instead.
                             icon = if (sourced) {
-                                { Icon(LatticeIcons.FromElsewhere, contentDescription = null, modifier = Modifier.size(SuggestionChipDefaults.IconSize)) }
+                                { Icon(AppIcons.FromElsewhere, contentDescription = null, modifier = Modifier.size(SuggestionChipDefaults.IconSize)) }
                             } else {
                                 null
                             },
