@@ -8,11 +8,11 @@ import com.lattice.core.data.model.PersonLinkView
 import com.lattice.core.data.model.RelationshipLabel
 import com.lattice.core.data.model.Relationships
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import shared.base.result.DataResult
 
 /** Suggested (other is, person is) pairs when linking two people. */
 val LINK_SUGGESTIONS = listOf(

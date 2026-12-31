@@ -17,7 +17,6 @@ import com.lattice.core.data.model.PersonMemory
 import com.lattice.core.data.reminders.DateMath
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -25,6 +24,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
+import shared.base.result.DataResult
 
 /**
  * What the user remembers about a person: facts under categories, dates and gifts. Every write is

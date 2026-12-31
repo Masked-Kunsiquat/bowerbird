@@ -9,7 +9,7 @@ import com.lattice.core.data.repository.dataCall
 import com.lattice.core.data.repository.readTransaction
 import com.lattice.core.data.repository.writeTransaction
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.util.DataResult
+import shared.base.result.DataResult
 
 /** Export ([snapshot]) and import ([replaceAll]) of the whole database. */
 @MustUseReturnValues

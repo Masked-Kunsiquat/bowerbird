@@ -10,7 +10,6 @@ import com.lattice.core.data.tokens.NameFinder
 import com.lattice.core.data.tokens.TokenParser
 import com.lattice.core.data.tokens.renderTokens
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -21,6 +20,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 /** The entries, newest first, that write out [person]'s name without linking it. Never empty. */
 data class NamedPerson(val person: PersonSummary, val entries: List<NameInEntry>)

@@ -6,7 +6,7 @@ import com.lattice.core.data.daylio.DaylioProblem
  * A sealed class hierarchy representing structured application errors.
  * Replaces raw strings/throwables with domain-specific error objects.
  *
- * An [Exception] (not a bare Throwable): [getOrThrow] rethrows it, and exception-based callers
+ * An [Exception] (not a bare Throwable): [shared.base.result.getOrThrow] rethrows it, and exception-based callers
  * (the reminder workers, the suggestion run) catch `Exception`.
  */
 sealed class AppError : Exception() {

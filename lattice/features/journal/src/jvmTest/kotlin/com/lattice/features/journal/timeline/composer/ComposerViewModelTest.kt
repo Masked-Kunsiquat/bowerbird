@@ -14,7 +14,6 @@ import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.testing.InMemoryReminderSettings
 import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.testing.TestViewModels
 import com.lattice.core.ui.testing.english
 import com.lattice.core.ui.text.uiText
@@ -43,6 +42,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import shared.base.result.DataResult
 
 /** The composer's state: saving in place, its draft and save marker, the unknown-handle prompts (#129). */
 class ComposerViewModelTest {

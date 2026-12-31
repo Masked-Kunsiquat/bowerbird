@@ -17,13 +17,13 @@ app/          Android start-up: LatticeApp (startKoin), MainActivity (reads the 
 shared/       KMP/CMP root: App()
 architecture/ JVM, tests only: the house rules as tests (HouseRulesTest); nothing of it ships
 core/ai/      KMP: DetailSuggester contract, DetailPrompt, grounding (no Compose, no Android APIs)
-core/data/    KMP: DataResult, AppError, Room, export/import, photo storage, mood/ (`Face`, `Face.ofDay`: a day's face, a tie going to its last mood), daylio/ (Daylio import), search/ (SearchFilter, SearchRepository, highlight), insights/ (per-day facts and statistics), tokens/ (the `@ # ~ +` tokens in a text, and rendering them), reminders/ (what the digest says and when), settings/ (the settings contracts the app implements), Koin data module (dataModule = commonDataModule + androidDataModule)
+core/data/    KMP: AppError, Room, export/import, photo storage, mood/ (`Face`, `Face.ofDay`: a day's face, a tie going to its last mood), daylio/ (Daylio import), search/ (SearchFilter, SearchRepository, highlight), insights/ (per-day facts and statistics), tokens/ (the `@ # ~ +` tokens in a text, and rendering them), reminders/ (what the digest says and when), settings/ (the settings contracts the app implements), Koin data module (dataModule = commonDataModule + androidDataModule)
 core/sample/  KMP: debug-only sample-data seeder (seedSampleData, SeedClock): 8 weeks of invented history through the real repositories; app depends on it with debugImplementation only
 core/ui/      KMP/CMP: LatticeTheme, the shared components, icons, text and date helpers (details: core-ui.md)
 features/journal/  KMP/CMP: the timeline and its composer, search, the entry form and read view (journal.md)
 features/insights/ KMP/CMP: InsightsDestination (tab): span and metric pickers, the "tends to go with" rows (RowCard, a tracker row opens search on its "with" side), MoodCalendar, TrendChart; InsightsViewModel, insightsModule
 features/people/   KMP/CMP: the people list and picker, the person page, labels and categories, Today (people.md)
-shared/base/   KMP, also in Hangr: the basic code both apps build on (#325), package `shared.base.time`: the clock (`AppClock`, and `days()`: today for a screen that stays open, read again at midnight and at least every minute; each app names it in its own `core/data/time`), and `DataResult` (`shared.base.result`; Hangr uses it, Lattice still has its own, the same)
+shared/base/   KMP, also in Hangr: the basic code both apps build on (#325), package `shared.base.time`: the clock (`AppClock`, and `days()`: today for a screen that stays open, read again at midnight and at least every minute; each app names it in its own `core/data/time`), and `DataResult` (`shared.base.result`)
 shared/nano/core/   KMP, also in Hangr: whether the phone has Gemini Nano, setting it up, and why it failed (codes only; package `shared.nano`)
 shared/nano/mlkit/  Android only, also in Hangr: the same with Google's library (`MlKitNanoInitializer`, `GenAiErrors`)
 shared/nano/lab/    Android only, also in Hangr, debug builds only: runs a round of invented examples against Nano, started by adb (tools/nano/README.md)

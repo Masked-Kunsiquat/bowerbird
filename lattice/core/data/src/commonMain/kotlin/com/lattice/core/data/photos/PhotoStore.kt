@@ -1,7 +1,7 @@
 package com.lattice.core.data.photos
 
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
+import shared.base.result.DataResult
 
 /**
  * A photo written by [PhotoStore.add]: its file name (no path), the stored pixel size, and

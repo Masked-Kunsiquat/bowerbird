@@ -6,7 +6,7 @@ import com.lattice.core.data.model.TimelineItem
 import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.repository.dataCall
 import com.lattice.core.data.repository.readTransaction
-import com.lattice.core.data.util.DataResult
+import shared.base.result.DataResult
 
 /** Journal search (#39): entries matching a [SearchFilter], newest first. Never logs the filter or results. */
 @MustUseReturnValues

@@ -3,8 +3,8 @@ package com.lattice.core.data.daylio
 import com.lattice.core.data.backup.BackupSink
 import com.lattice.core.data.repository.dataCall
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 /**
  * Creates a file named `name` with [mimeType] in the folder the owner picked and hands its writer

@@ -3,7 +3,6 @@ package com.lattice.core.data.photos
 import com.lattice.core.data.backup.BackupDocument
 import com.lattice.core.data.backup.BackupRows
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
@@ -16,6 +15,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import shared.base.result.DataResult
 
 class PhotoMaintenanceTest {
     private val root: File = Files.createTempDirectory("maintenance-test").toFile()
