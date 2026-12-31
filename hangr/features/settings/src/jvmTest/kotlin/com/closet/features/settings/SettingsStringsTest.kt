@@ -1,7 +1,6 @@
 package com.closet.features.settings
 
 import com.closet.features.settings.resources.Res
-import com.closet.features.settings.resources.settings_accent_selected
 import com.closet.features.settings.resources.settings_ai_nano_downloading
 import com.closet.features.settings.resources.settings_ai_nano_failed
 import com.closet.features.settings.resources.settings_image_compress_result_with_failures
@@ -27,11 +26,6 @@ class SettingsStringsTest {
     @Test
     fun nanoDownloadingFormatsPercentage() = runTest {
         assertEquals("Downloading model (42%)…", getString(Res.string.settings_ai_nano_downloading, 42))
-    }
-
-    @Test
-    fun accentSelectedUsesPositionalString() = runTest {
-        assertEquals("Amber, selected", getString(Res.string.settings_accent_selected, "Amber"))
     }
 
     @Test

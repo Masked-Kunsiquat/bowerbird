@@ -8,18 +8,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.closet.core.data.model.AiProvider
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherService
-import com.closet.core.ui.theme.ClosetAccent
 import com.closet.core.ui.theme.ClosetTheme
 
-@Preview(showBackground = true, name = "Default — Dark")
+@Preview(showBackground = true, name = "Default")
 @Composable
 private fun SettingsContentDefaultPreview() {
     ClosetTheme {
         SettingsContent(
-            currentAccent = ClosetAccent.Amber,
-            dynamicColor = false,
-            onSetAccent = {},
-            onSetDynamicColor = {},
             weatherEnabled = false,
             weatherService = WeatherService.OpenMeteo,
             googleApiKey = "",
@@ -37,15 +32,11 @@ private fun SettingsContentDefaultPreview() {
     }
 }
 
-@Preview(showBackground = true, name = "Weather on / Open-Meteo — Dark")
+@Preview(showBackground = true, name = "Weather on / Open-Meteo")
 @Composable
 private fun SettingsContentWeatherOpenMeteoPreview() {
     ClosetTheme {
         SettingsContent(
-            currentAccent = ClosetAccent.Sky,
-            dynamicColor = false,
-            onSetAccent = {},
-            onSetDynamicColor = {},
             weatherEnabled = true,
             weatherService = WeatherService.OpenMeteo,
             googleApiKey = "",
@@ -63,15 +54,11 @@ private fun SettingsContentWeatherOpenMeteoPreview() {
     }
 }
 
-@Preview(showBackground = true, name = "Weather on / Google + API key — Dark")
+@Preview(showBackground = true, name = "Weather on / Google + API key")
 @Composable
 private fun SettingsContentWeatherGooglePreview() {
     ClosetTheme {
         SettingsContent(
-            currentAccent = ClosetAccent.Coral,
-            dynamicColor = false,
-            onSetAccent = {},
-            onSetDynamicColor = {},
             weatherEnabled = true,
             weatherService = WeatherService.Google,
             googleApiKey = "AIzaSy\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",

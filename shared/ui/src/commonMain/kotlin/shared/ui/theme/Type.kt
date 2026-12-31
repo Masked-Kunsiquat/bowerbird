@@ -1,4 +1,4 @@
-package com.lattice.core.ui.theme
+package shared.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
@@ -7,7 +7,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 // Parity: Clear hierarchy: screen title → section header → body → label → caption
-val Typography = Typography(
+internal val Typography = Typography(
     // Screen Title
     headlineLarge = TextStyle(
         fontFamily = FontFamily.Default,

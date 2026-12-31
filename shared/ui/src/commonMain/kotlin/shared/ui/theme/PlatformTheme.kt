@@ -1,4 +1,4 @@
-package com.closet.core.ui.theme
+package shared.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
@@ -10,13 +10,6 @@ import androidx.compose.runtime.Composable
 @Composable
 internal expect fun platformDynamicColorScheme(darkTheme: Boolean): ColorScheme?
 
-/** The platform contrast level: `0f` standard, `>= 0.5f` medium, `>= 1f` high. */
-@Composable
-internal expect fun rememberContrastLevel(): Float
-
 /** Aligns the system bars' icon appearance with [darkTheme]. A no-op where there are no system bars. */
 @Composable
 internal expect fun SystemBarAppearance(darkTheme: Boolean)
-
-/** Whether [platformDynamicColorScheme] can return a scheme here (Android 12+); `false` elsewhere. */
-expect val supportsDynamicColor: Boolean

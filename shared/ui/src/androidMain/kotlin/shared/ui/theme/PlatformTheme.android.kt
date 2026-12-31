@@ -1,4 +1,4 @@
-package com.lattice.core.ui.theme
+package shared.ui.theme
 
 import android.app.Activity
 import android.os.Build
@@ -32,6 +32,3 @@ internal actual fun SystemBarAppearance(darkTheme: Boolean) {
         }
     }
 }
-
-actual val supportsDynamicColor: Boolean
-    get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S

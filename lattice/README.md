@@ -36,7 +36,7 @@ core/ui             theme and shared components
 core/ai             what suggestions ask, and how answers are checked
 ../shared/base/     the clock and the result type, shared with Hangr
 ../shared/backup/   encrypted backups: the lock, its settings and its file
-../shared/ui/       the look of the screens (components, icons, spacing), for both apps
+../shared/ui/       the look of the screens (theme, components, icons, spacing), for both apps
 ../shared/nano/     finding and setting up Gemini Nano, shared with Hangr
 core/sample         debug-only sample data
 features/journal    timeline, entry form, search, photos

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- defaultBackgroundDark (shared/ui DefaultColors.kt); the wallpaper's in values-night-v31. -->
+    <color name="window_background">#19120A</color>
+    <bool name="light_window">false</bool>
+</resources>

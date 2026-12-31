@@ -2,15 +2,14 @@ package com.closet.core.ui.preferences
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.closet.core.data.repository.createPreferencesDataStore
-import com.closet.core.ui.theme.ClosetAccent
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
@@ -31,30 +30,25 @@ class PreferencesRepositoryTest {
     @AfterTest fun tearDown() = scope.cancel()
 
     @Test fun defaults() = runBlocking {
-        assertEquals(ClosetAccent.Amber, repo.getAccent().first())
-        assertFalse(repo.getDynamicColor().first())
         assertNull(repo.lastHandledBatchId.first())
         assertNull(repo.lastHandledColorRedetectId.first())
-    }
-
-    @Test fun accentRoundTrips() = runBlocking {
-        repo.setAccent(ClosetAccent.Coral)
-        assertEquals(ClosetAccent.Coral, repo.getAccent().first())
-    }
-
-    @Test fun dynamicColorRoundTrips() = runBlocking {
-        repo.setDynamicColor(true)
-        assertTrue(repo.getDynamicColor().first())
-    }
-
-    @Test fun unknownStoredAccentFallsBackToAmber() = runBlocking {
-        dataStore.edit { it[stringPreferencesKey("accent")] = "Teal" }
-        assertEquals(ClosetAccent.Amber, repo.getAccent().first())
     }
 
     @Test fun lastHandledBatchIdRoundTrips() = runBlocking {
         assertTrue(repo.setLastHandledBatchId("b1").isSuccess)
         assertEquals("b1", repo.lastHandledBatchId.first())
+    }
+
+    /** What versions before #323 stored for the look, also in an old backup, is ignored and harms nothing. */
+    @Test fun anOldAccentAndSwitchDoNoHarm() = runBlocking {
+        dataStore.edit {
+            it[stringPreferencesKey("accent")] = "Coral"
+            it[booleanPreferencesKey("dynamic_color")] = false
+            it[stringPreferencesKey("last_handled_batch_id")] = "b1"
+        }
+        assertEquals("b1", repo.lastHandledBatchId.first())
+        assertTrue(repo.setLastHandledBatchId("b2").isSuccess)
+        assertEquals("b2", repo.lastHandledBatchId.first())
     }
 
     @Test fun lastHandledColorRedetectIdRoundTripsSeparatelyFromBatch() = runBlocking {

@@ -5,6 +5,7 @@ import com.lattice.core.data.mood.Face
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import shared.ui.theme.ThemeColors
 
 /** The drawn faces stay readable in both Lattice schemes (#132): at least 3:1 (WCAG non-text). */
 class MoodFaceColorsTest {
@@ -17,8 +18,8 @@ class MoodFaceColorsTest {
     )
 
     private val schemes = listOf(
-        Scheme("dark", darkMoodColors, darkMoodFaceColors, latticeBackgroundDark, latticeSurfaceVariantDark),
-        Scheme("light", lightMoodColors, lightMoodFaceColors, latticeBackgroundLight, latticeSurfaceVariantLight),
+        Scheme("dark", darkMoodColors, darkMoodFaceColors, ThemeColors.Default.dark.background, ThemeColors.Default.dark.surfaceVariant),
+        Scheme("light", lightMoodColors, lightMoodFaceColors, ThemeColors.Default.light.background, ThemeColors.Default.light.surfaceVariant),
     )
 
     private fun check(what: String, scheme: Scheme, face: Face, a: Color, b: Color) {
