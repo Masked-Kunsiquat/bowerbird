@@ -49,7 +49,6 @@ import com.lattice.core.ui.components.reorderItem
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.text.uiText
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.categories_add
 import com.lattice.features.people.resources.categories_add_button
@@ -83,6 +82,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import shared.base.result.DataResult
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /** What the categories tab can do. [CategoriesViewModel] implements it; tests pass a fake. */
 interface CategoriesActions {

@@ -33,7 +33,6 @@ import com.lattice.core.ui.components.StatusKind
 import com.lattice.core.ui.components.StatusLine
 import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.text.text
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.retry
 import com.lattice.features.settings.resources.suggestions_about
@@ -43,6 +42,7 @@ import com.lattice.features.settings.resources.suggestions_title
 import com.lattice.features.settings.resources.try_again
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.theme.Spacing
 
 @Composable
 fun SuggestionsScreen(

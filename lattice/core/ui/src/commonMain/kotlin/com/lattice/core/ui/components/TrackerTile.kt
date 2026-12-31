@@ -17,7 +17,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected as selectedState
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.lattice.core.ui.theme.Spacing
+import shared.ui.theme.Spacing
 
 /**
  * A compact tile for one tracker: "[emoji] [label]" over an optional [detail] ("2 today"). [selected]

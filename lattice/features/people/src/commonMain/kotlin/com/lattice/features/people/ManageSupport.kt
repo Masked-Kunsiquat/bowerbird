@@ -21,7 +21,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.refusalText
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.cancel
 import com.lattice.features.people.resources.delete
@@ -31,6 +30,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import shared.base.result.DataResult
+import shared.ui.theme.Spacing
 
 /**
  * Runs [step]; a failure becomes [message] (a validation error's own words, else [fallback]).

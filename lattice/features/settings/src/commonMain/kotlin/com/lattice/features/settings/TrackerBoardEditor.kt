@@ -61,7 +61,6 @@ import com.lattice.core.ui.components.moved
 import com.lattice.core.ui.components.rememberReorderState
 import com.lattice.core.ui.components.reorderHandle
 import com.lattice.core.ui.components.reorderItem
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.settings_tracker_board
 import com.lattice.features.settings.resources.tracker_add
@@ -91,6 +90,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /** The tracker board (#169): what the check-in shows and in what order. See [TrackerBoardContent]. */
 @Composable

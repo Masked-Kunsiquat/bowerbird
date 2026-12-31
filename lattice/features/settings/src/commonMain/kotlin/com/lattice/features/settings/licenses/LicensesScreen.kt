@@ -26,13 +26,13 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import com.lattice.core.ui.components.EmptyState
 import com.lattice.core.ui.components.SubPageScaffold
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.licenses_failed
 import com.lattice.features.settings.resources.licenses_full_terms
 import com.lattice.features.settings.resources.licenses_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.theme.Spacing
 
 /** Settings → Open-source licenses (#134): every library the app is built with, newest build's list. */
 @Composable

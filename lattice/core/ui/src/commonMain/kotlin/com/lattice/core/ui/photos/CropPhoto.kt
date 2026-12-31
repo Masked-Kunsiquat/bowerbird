@@ -39,10 +39,10 @@ import com.lattice.core.ui.resources.crop_move_right
 import com.lattice.core.ui.resources.crop_move_up
 import com.lattice.core.ui.resources.crop_zoom_in
 import com.lattice.core.ui.resources.crop_zoom_out
-import com.lattice.core.ui.theme.Spacing
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 /** One zoom action: a quarter more or less. */
 private const val ZOOM_STEP = 1.25f

@@ -39,10 +39,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lattice.core.data.mood.Face
 import com.lattice.core.ui.components.EmptyState
 import com.lattice.core.ui.platform.NotificationAccess
-import com.lattice.core.ui.platform.reducedMotion
 import com.lattice.core.ui.text.formatWeekdayDate
 import com.lattice.core.ui.text.monthTitle
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.entry.UnknownHandlesSheet
 import com.lattice.features.journal.photos.PhotoSlot
 import com.lattice.features.journal.photos.ThumbnailSlot
@@ -64,6 +62,8 @@ import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import shared.ui.icons.AppIcons
+import shared.ui.platform.reducedMotion
+import shared.ui.theme.Spacing
 
 /**
  * The Journal start screen: a month title and the week strip, the days with today at the bottom, then the

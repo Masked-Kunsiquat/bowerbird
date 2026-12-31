@@ -28,7 +28,6 @@ import com.lattice.core.data.db.TrackerKind
 import com.lattice.core.data.db.entities.TrackerEntity
 import com.lattice.core.data.search.TrackerCondition
 import com.lattice.core.data.search.TrackerTest
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.add
 import com.lattice.features.journal.resources.cancel
@@ -40,6 +39,7 @@ import com.lattice.features.journal.resources.tracker_did_not_have
 import com.lattice.features.journal.resources.tracker_had
 import com.lattice.features.journal.resources.tracker_under
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 /** Picks a tracker, then a test that fits its kind: had it or not for a toggle, at least or under a number otherwise. */
 @Composable

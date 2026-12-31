@@ -11,12 +11,12 @@ import com.closet.backup.BackupRoute
 import com.closet.backup.RestartAfterRestore
 import com.closet.backup.backupScreen
 import com.closet.backup.navigateToBackup
-import com.closet.core.ui.navigation.leave
 import com.closet.shared.App
 import com.closet.shared.ShortcutRequest
 import com.closet.shortcuts.toAppShortcut
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import shared.ui.navigation.leave
 
 /**
  * Single-activity entry point for the app.

@@ -1,4 +1,4 @@
-package com.lattice.core.ui.platform
+package shared.ui.platform
 
 import android.provider.Settings
 import androidx.compose.runtime.Composable

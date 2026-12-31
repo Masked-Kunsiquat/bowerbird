@@ -41,7 +41,6 @@ import com.lattice.core.ui.components.EmptyState
 import com.lattice.core.ui.components.PersonSuggestionRows
 import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.components.atWord
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.photos.PhotoSlot
 import com.lattice.features.journal.photos.ThumbnailSlot
 import com.lattice.features.journal.resources.Res
@@ -55,6 +54,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.theme.Spacing
 
 /** Journal search (#39, screen A): a search box, filter chips and the matching entries. */
 @Composable

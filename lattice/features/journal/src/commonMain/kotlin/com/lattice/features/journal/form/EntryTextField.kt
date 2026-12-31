@@ -26,7 +26,6 @@ import com.lattice.core.ui.components.atPickText
 import com.lattice.core.ui.components.atWord
 import com.lattice.core.ui.components.peopleMatching
 import com.lattice.core.ui.text.tokenText
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.entry.NameLinks
 import com.lattice.features.journal.entry.rememberTokenHighlighting
 import com.lattice.features.journal.resources.Res
@@ -37,6 +36,7 @@ import com.lattice.features.journal.saving.escapedLength
 import com.lattice.features.journal.saving.insertedTextCut
 import kotlinx.coroutines.flow.drop
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 /**
  * The form's text field state: starts from [EntryFormUiState.text], sends each edit to [onText], and is reset

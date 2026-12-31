@@ -13,7 +13,6 @@ import androidx.compose.ui.platform.testTag
 import com.lattice.core.data.mood.EnergyStep
 import com.lattice.core.ui.components.MoodFaces
 import com.lattice.core.ui.components.SectionCard
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.energy_high
 import com.lattice.features.journal.resources.energy_low
@@ -22,6 +21,7 @@ import com.lattice.features.journal.resources.form_energy
 import com.lattice.features.journal.resources.form_mood_optional
 import com.lattice.features.journal.resources.timeline_how_are_you
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 /** The five faces, and under a chosen one its energy, both optional: a second tap clears either. */
 @OptIn(ExperimentalLayoutApi::class)

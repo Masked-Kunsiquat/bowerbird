@@ -13,7 +13,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.lattice.core.data.mood.Face
 import com.lattice.core.data.search.SearchFilter
-import com.lattice.core.ui.navigation.leave
 import com.lattice.features.journal.form.FormStart
 import com.lattice.features.journal.photos.PhotoViewerDestination
 import kotlin.test.Test
@@ -21,6 +20,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
+import shared.ui.navigation.leave
 
 class NavOptionsTest {
     /** A bare graph with the journal's routes, driven by the same lambdas App() uses. */

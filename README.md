@@ -19,7 +19,7 @@ They are separate apps, each with its own data, version and releases. Lattice as
 |---|---|
 | [`lattice/`](lattice/README.md) | Lattice, with its [changelog](lattice/CHANGELOG.md) |
 | [`hangr/`](hangr/README.md) | Hangr, with its [changelog](hangr/CHANGELOG.md) |
-| `shared/` | Code both apps use: the clock, the result type, the encryption of backups, the icons, and finding and setting up Gemini Nano on the phone |
+| `shared/` | Code both apps use: the clock, the result type, the encryption of backups, the icons and spacing, and finding and setting up Gemini Nano on the phone |
 | `docs/site/` | [Lattice's user guide](https://masked-kunsiquat.github.io/bowerbird/lattice/) |
 | `hangr/docs/site/` | [Hangr's user guide](https://masked-kunsiquat.github.io/bowerbird/hangr/) |
 | `docs/home/` | [The front page](https://masked-kunsiquat.github.io/bowerbird/) for both guides |

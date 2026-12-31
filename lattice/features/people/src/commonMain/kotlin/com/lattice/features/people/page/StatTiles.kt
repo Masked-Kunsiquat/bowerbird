@@ -24,7 +24,6 @@ import com.lattice.core.data.model.PersonPage
 import com.lattice.core.ui.components.StatTile
 import com.lattice.core.ui.text.signedFigures
 import com.lattice.core.ui.theme.LocalMoodColors
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.people.formatLastWith
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.mood_sheet_close
@@ -45,6 +44,7 @@ import com.lattice.features.people.resources.tile_mood_unclear
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 /** The number of distinct days they were marked "with" (all time, from the With them history). */
 internal fun daysWith(page: PersonPage): Int = page.withHistory.mapTo(HashSet()) { it.localDate }.size

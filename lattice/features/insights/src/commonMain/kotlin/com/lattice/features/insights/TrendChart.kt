@@ -28,7 +28,6 @@ import com.lattice.core.ui.components.label
 import com.lattice.core.ui.text.formatMonthDay
 import com.lattice.core.ui.text.shortMonth
 import com.lattice.core.ui.theme.LocalMoodColors
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.insights.resources.Res
 import com.lattice.features.insights.resources.insights_trend_described
 import com.lattice.features.insights.resources.insights_trend_described_latest
@@ -36,6 +35,7 @@ import com.lattice.features.insights.resources.insights_trend_month
 import com.lattice.features.insights.resources.insights_trend_week
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 private val CHART_HEIGHT = 150.dp
 

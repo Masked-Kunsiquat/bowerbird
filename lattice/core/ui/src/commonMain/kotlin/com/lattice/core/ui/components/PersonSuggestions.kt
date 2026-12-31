@@ -10,7 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.lattice.core.data.model.PersonSummary
-import com.lattice.core.ui.theme.Spacing
+import shared.ui.theme.Spacing
 
 /** The `@word` the cursor is in: its bounds in the box and the name prefix after `@`; null otherwise. */
 data class AtWord(val start: Int, val end: Int, val prefix: String)

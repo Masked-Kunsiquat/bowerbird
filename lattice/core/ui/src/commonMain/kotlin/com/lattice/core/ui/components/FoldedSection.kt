@@ -22,9 +22,9 @@ import androidx.compose.ui.semantics.stateDescription
 import com.lattice.core.ui.resources.Res
 import com.lattice.core.ui.resources.fold_collapsed
 import com.lattice.core.ui.resources.fold_expanded
-import com.lattice.core.ui.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /**
  * A [title] row with a trailing chevron that opens, on a tap, to [content] ("Given · 3", Insights'

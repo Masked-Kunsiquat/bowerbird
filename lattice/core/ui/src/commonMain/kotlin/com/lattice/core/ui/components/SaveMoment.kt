@@ -54,7 +54,6 @@ import com.lattice.core.data.photos.PhotoVariant
 import com.lattice.core.data.repository.MomentLine
 import com.lattice.core.ui.components.face.MoodFace
 import com.lattice.core.ui.photos.PhotoImage
-import com.lattice.core.ui.platform.reducedMotion
 import com.lattice.core.ui.resources.Res
 import com.lattice.core.ui.resources.moment_close
 import com.lattice.core.ui.resources.moment_entries_week
@@ -68,13 +67,14 @@ import com.lattice.core.ui.resources.moment_spoken_line
 import com.lattice.core.ui.resources.moment_welcome_back
 import com.lattice.core.ui.text.loggedWhen
 import com.lattice.core.ui.theme.LocalMoodColors
-import com.lattice.core.ui.theme.Spacing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.platform.reducedMotion
+import shared.ui.theme.Spacing
 
 /**
  * What the save moment shows (#125): the entry's [face] (else its first [photo], else 📓), the

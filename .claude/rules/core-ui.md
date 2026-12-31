@@ -9,8 +9,8 @@ paths:
 The rules for using these (sub-pages, confirmations, colors, icons, text) are in the root `CLAUDE.md`, under UI.
 
 ## Theme
-- `LatticeTheme`: one accent, dark-first, dynamic color on Android 12+. `theme/Spacing`; `theme/TokenColors` (`tokenColor(kind)`, also what the entry form colors words with as they are typed).
-- `theme/StatusColors` (#168): fixed good, working and attention tones as `LocalStatusColors`, never from the color scheme; problem is `colorScheme.error`. `StatusColorsTest` holds 4.5:1 on `surface` and `surfaceContainerLow`, and ΔE ≥ 20 between the four.
+- `LatticeTheme`: one accent, dark-first, dynamic color on Android 12+. `theme/TokenColors` (`tokenColor(kind)`, also what the entry form colors words with as they are typed).
+- `StatusColors` (`shared/ui`, #168): fixed good, working and attention tones as `LocalStatusColors`, never from the color scheme; problem is `colorScheme.error`. `StatusColorsTest` holds 4.5:1 on `surface` and `surfaceContainerLow`, and ΔE ≥ 20 between the four.
 - `theme/MoodColors` (`LocalMoodColors`): every pair at least 8 L* apart (`MoodColorsTest`).
 
 ## Mood faces (#132)
@@ -26,7 +26,7 @@ The rules for using these (sub-pages, confirmations, colors, icons, text) are in
 - `personMatches` is `peopleMatching`'s test, shared with the people list: a prefix of the handle or of a word of the name.
 
 ## Leaving a screen
-- `NavController.leave<T>()` (`navigation/`, #333): what a Back arrow calls, with its own route. It does nothing once that screen isn't on top; a plain `popBackStack()` on a second quick tap closed the journal too.
+- `NavController.leave<T>()` (`shared/ui`, #333): what a Back arrow calls, with its own route. It does nothing once that screen isn't on top; a plain `popBackStack()` on a second quick tap closed the journal too.
 
 ## Cards, rows and lists
 - `SectionCard`: an outlined card with a heading and an optional "+" with a menu slot, or any `trailing` control. `GroupedCard` (#170: `CardTop(title, hint)`, `Modifier.cardPart(CardEdge)` rows, `CardBottom()`) is lazy items that read as one.
@@ -55,4 +55,4 @@ The rules for using these (sub-pages, confirmations, colors, icons, text) are in
 - `text/Dates.kt` (#208) is the one way to show a date or a time: `formatShortDate` ("Dec 4"), `formatWeekdayDate` ("Fri, Dec 4", an entry's day), `formatMonthDay` (a yearly day), `dayLabel`, `monthTitle`; a year shows only outside today's. `timeText` follows the phone's 12 or 24-hour clock (`LocalUses24HourClock`, provided by `App` from `systemUses24HourClock()` and read again on resume), and so do the time pickers (`rememberClockTimePickerState`, never `rememberTimePickerState`). A view model's message with a time uses `UiText.DateTime`.
 - `loggedWhen` (`text/DayPart`): "Saturday evening"; 00–05 is that day's early morning, never its night.
 - `tokenText`: the token colors and search marks of a rendered text, for the timeline row and the read view.
-- `platform/`: `NotificationAccess`, `reducedMotion`, `PrivateScreen` (no screenshots while it is composed), `rememberSecretCopy` (a copy Android's preview hides).
+- `platform/`: `NotificationAccess`, `reducedMotion` (`shared/ui`), `PrivateScreen` (no screenshots while it is composed), `rememberSecretCopy` (a copy Android's preview hides).

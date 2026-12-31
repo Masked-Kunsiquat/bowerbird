@@ -31,7 +31,6 @@ import com.lattice.core.ui.components.atPickText
 import com.lattice.core.ui.components.atWord
 import com.lattice.core.ui.components.peopleMatching
 import com.lattice.core.ui.text.text
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.entry.NameLinks
 import com.lattice.features.journal.form.DRAFT_RESERVE
 import com.lattice.features.journal.resources.Res
@@ -43,6 +42,7 @@ import com.lattice.features.journal.saving.escapedLength
 import kotlinx.coroutines.flow.drop
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /**
  * The timeline's composer (#129): five faces, a box, and two buttons (open the full editor, save). The

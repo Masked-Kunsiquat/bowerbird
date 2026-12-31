@@ -62,7 +62,6 @@ import com.lattice.core.data.db.entities.TrackerEntity
 import com.lattice.core.ui.components.TrackerTile
 import com.lattice.core.ui.components.trackerTileDetail
 import com.lattice.core.ui.components.trackerTileLabel
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.TrackerDraft
 import com.lattice.features.settings.TrackerError
 import com.lattice.features.settings.resources.Res
@@ -99,6 +98,7 @@ import com.lattice.features.settings.resources.tracker_tag_placeholder
 import com.lattice.features.settings.resources.tracker_unit
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /** The sample a preview shows: a count of 2, a value of 7.5, a toggle tapped. */
 private const val PREVIEW_COUNT = 2

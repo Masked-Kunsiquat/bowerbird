@@ -36,7 +36,6 @@ import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.platform.PrivateScreen
 import com.lattice.core.ui.platform.rememberSecretCopy
 import com.lattice.core.ui.text.text
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.Muted
 import com.lattice.features.settings.announced
 import com.lattice.features.settings.resources.Res
@@ -75,6 +74,7 @@ import com.lattice.features.settings.resources.encryption_type_back_wrong
 import com.lattice.features.settings.resources.encryption_use_code
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 /** What the pages' controls do. */
 class EncryptionActions(

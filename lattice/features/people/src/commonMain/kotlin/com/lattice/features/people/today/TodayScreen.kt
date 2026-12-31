@@ -46,7 +46,6 @@ import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.formatShortDate
 import com.lattice.core.ui.text.text
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.date_turns
 import com.lattice.features.people.resources.date_years
@@ -74,6 +73,7 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.theme.Spacing
 
 /**
  * Today's reminders: one card per reminder. Re-plans on every resume so the list is right after

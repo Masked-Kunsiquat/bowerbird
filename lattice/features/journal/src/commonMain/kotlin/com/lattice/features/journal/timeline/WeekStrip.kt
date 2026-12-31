@@ -34,13 +34,13 @@ import com.lattice.core.ui.components.face.MoodFace
 import com.lattice.core.ui.components.label
 import com.lattice.core.ui.text.formatWeekdayDate
 import com.lattice.core.ui.theme.LocalMoodColors
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.timeline_strip_has_entries
 import com.lattice.features.journal.resources.timeline_strip_range
 import com.lattice.features.journal.resources.timeline_strip_today
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 /**
  * The timeline's week strip (#129): 7 days ending today, each with its weekday letter, its mark

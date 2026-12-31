@@ -5,11 +5,11 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.lattice.core.data.search.SearchFilter
-import com.lattice.core.ui.navigation.leave
 import com.lattice.features.people.photo.PersonPhotoDestination
 import com.lattice.features.people.photo.PersonPhotoScreen
 import com.lattice.features.people.today.TodayScreen
 import kotlinx.serialization.Serializable
+import shared.ui.navigation.leave
 
 /** The People tab. */
 @Serializable

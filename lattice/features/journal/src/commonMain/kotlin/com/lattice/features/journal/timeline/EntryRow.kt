@@ -38,12 +38,12 @@ import com.lattice.core.ui.text.formatWeekdayDate
 import com.lattice.core.ui.text.timeText
 import com.lattice.core.ui.text.tokenText
 import com.lattice.core.ui.theme.LocalMoodColors
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.photos.PhotoSlot
 import com.lattice.features.journal.photos.TimelinePhotos
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import shared.ui.theme.Spacing
 
 /**
  * One entry or check-in in a list: the timeline's row, shared with search (#129). A bar in its

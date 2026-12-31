@@ -25,13 +25,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.add_as_person
 import com.lattice.features.journal.resources.add_people_text
 import com.lattice.features.journal.resources.add_people_title
 import com.lattice.features.journal.resources.not_now
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 /** Asks about each handle that matches nobody yet. The entry is already saved when this shows. */
 @OptIn(ExperimentalMaterial3Api::class)

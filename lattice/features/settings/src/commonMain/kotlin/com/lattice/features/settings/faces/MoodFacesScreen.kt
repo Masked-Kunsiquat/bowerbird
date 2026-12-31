@@ -30,7 +30,6 @@ import com.lattice.core.ui.components.ShowMessage
 import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.components.face.MoodFace
 import com.lattice.core.ui.text.text
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.mood_faces_about
 import com.lattice.features.settings.resources.mood_faces_emoji
@@ -40,6 +39,7 @@ import com.lattice.features.settings.resources.mood_faces_shapes
 import com.lattice.features.settings.resources.mood_faces_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.theme.Spacing
 
 @Composable
 fun MoodFacesScreen(

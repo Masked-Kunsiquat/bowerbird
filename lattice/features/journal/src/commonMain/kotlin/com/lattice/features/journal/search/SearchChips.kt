@@ -36,7 +36,6 @@ import com.lattice.core.data.search.SearchFilter
 import com.lattice.core.ui.components.face.MoodFace
 import com.lattice.core.ui.components.label
 import com.lattice.core.ui.text.formatShortDate
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.chip_add_filter
 import com.lattice.features.journal.resources.chip_mentioned
@@ -56,6 +55,7 @@ import com.lattice.features.journal.resources.more_filters
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /** One active filter as a chip: its label, and the filter without it. */
 internal data class FilterChip(val label: String, val without: SearchFilter, val mood: MoodRange? = null)

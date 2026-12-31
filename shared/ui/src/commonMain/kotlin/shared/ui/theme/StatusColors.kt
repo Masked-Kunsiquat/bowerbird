@@ -1,4 +1,4 @@
-package com.lattice.core.ui.theme
+package shared.ui.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -31,5 +31,5 @@ val lightStatusColors = StatusColors(
     attention = Color(0xFF8A5300),
 )
 
-/** The status tones of the current [LatticeTheme]. */
+/** The status tones of the current theme, which provides them. */
 val LocalStatusColors = staticCompositionLocalOf { darkStatusColors }

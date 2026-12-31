@@ -52,7 +52,6 @@ import com.lattice.core.ui.platform.NotificationAccess
 import com.lattice.core.ui.text.formatShortDate
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.text.timeText
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.cancel
 import com.lattice.features.settings.resources.ok
@@ -77,6 +76,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.theme.Spacing
 
 /** A minute of the day as this phone shows times: 1140 is "7:00 PM", or "19:00". */
 @Composable

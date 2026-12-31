@@ -51,7 +51,6 @@ import com.lattice.core.ui.components.StatusLine
 import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.platform.PrivateScreen
 import com.lattice.core.ui.text.text
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.encryption.EncryptionPurpose
 import com.lattice.features.settings.encryption.EncryptionResult
 import com.lattice.features.settings.encryption.SecretPage
@@ -142,6 +141,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /** What the Data screen's controls do; [DataScreen] builds it from its view model and the pickers. */
 class DataActions(

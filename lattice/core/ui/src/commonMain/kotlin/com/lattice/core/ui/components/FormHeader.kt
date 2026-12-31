@@ -10,7 +10,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.lattice.core.ui.theme.Spacing
+import shared.ui.theme.Spacing
 
 /**
  * The top row of a full-screen form: a Close text button, then [trailing] pushed to the end. [trailing] gets

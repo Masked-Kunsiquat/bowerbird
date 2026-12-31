@@ -19,7 +19,6 @@ import com.lattice.core.data.insights.Metric
 import com.lattice.core.data.insights.RowSubject
 import com.lattice.core.ui.text.signedFigures
 import com.lattice.core.ui.theme.LocalMoodColors
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.insights.resources.Res
 import com.lattice.features.insights.resources.insights_by_weekday
 import com.lattice.features.insights.resources.insights_estimate_energy
@@ -32,6 +31,7 @@ import com.lattice.features.insights.resources.insights_weekdays
 import kotlinx.datetime.DayOfWeek
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 /** What one weekday's test found: a difference that holds up, one that does not, or too few days. */
 internal sealed interface WeekdayResult {

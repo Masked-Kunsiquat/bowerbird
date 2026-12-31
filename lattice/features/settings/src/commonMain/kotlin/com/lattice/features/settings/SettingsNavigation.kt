@@ -13,7 +13,6 @@ import com.lattice.core.data.daylio.ZipWalker
 import com.lattice.core.data.settings.AppearanceSettings
 import com.lattice.core.data.settings.OldNamesSettings
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.ui.navigation.leave
 import com.lattice.core.ui.platform.NotificationAccess
 import com.lattice.features.settings.daylio.DaylioImportDestination
 import com.lattice.features.settings.daylio.DaylioImportScreen
@@ -32,6 +31,7 @@ import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import shared.ui.navigation.leave
 
 /** The Settings tab. */
 @Serializable

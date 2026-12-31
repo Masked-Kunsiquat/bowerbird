@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.lattice.core.ui.theme.Spacing
+import shared.ui.theme.Spacing
 
 /**
  * A [StatusLine] on its own card, bordered in the [kind]'s color, with an optional trailing

@@ -17,7 +17,6 @@ import com.lattice.core.data.search.PersonFilter
 import com.lattice.core.data.search.SearchFilter
 import com.lattice.core.ui.components.EmptyState
 import com.lattice.core.ui.components.MoodFaces
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.cancel
 import com.lattice.features.journal.resources.filter_dates
@@ -28,6 +27,7 @@ import com.lattice.features.journal.resources.people_none_to_add
 import com.lattice.features.journal.resources.places_none
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 /** The quick picker [picker] for [state]'s filter; a choice applies it and closes the picker. */
 @Composable

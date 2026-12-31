@@ -18,10 +18,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.lattice.core.ui.platform.reducedMotion
-import com.lattice.core.ui.theme.LocalStatusColors
-import com.lattice.core.ui.theme.Spacing
 import shared.ui.icons.AppIcons
+import shared.ui.platform.reducedMotion
+import shared.ui.theme.LocalStatusColors
+import shared.ui.theme.Spacing
 
 /** The state a [StatusLine] reports: each has its own color and icon. */
 enum class StatusKind { Good, Working, Attention, Problem }
