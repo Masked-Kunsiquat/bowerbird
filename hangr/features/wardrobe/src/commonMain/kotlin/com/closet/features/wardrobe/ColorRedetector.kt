@@ -16,6 +16,7 @@ import kotlinx.coroutines.sync.withLock
  * detail screen's per-item re-detect and the bulk re-detect job, so the decision logic is tested
  * once on the JVM.
  */
+@MustUseReturnValues
 class ColorRedetector(
     private val photoProcessor: ItemPhotoProcessor,
     private val lookupRepository: LookupRepository,

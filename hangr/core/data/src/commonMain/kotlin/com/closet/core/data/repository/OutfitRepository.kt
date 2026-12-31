@@ -44,6 +44,7 @@ data class OutfitItem(
  * Manages the grouping of clothing items into cohesive outfits.
  * Parity: This is the native equivalent of Outfit queries in hangr/db/queries.ts.
  */
+@MustUseReturnValues
 class OutfitRepository(
     private val database: ClothingDatabase,
     private val outfitDao: OutfitDao,

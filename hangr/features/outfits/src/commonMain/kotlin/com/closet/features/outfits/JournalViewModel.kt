@@ -21,7 +21,6 @@ import com.closet.core.data.util.AppError
 import com.closet.core.data.util.DataResult
 import com.closet.core.ui.util.UserMessage
 import com.closet.core.ui.util.asUserMessage
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
@@ -127,7 +126,7 @@ class JournalViewModel(
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
 
-    /** One-shot error events emitted when a quick action (toggleOotd, deleteLog) fails. */
+    /** One-shot error events emitted when a change to the journal fails. */
     val actionError: SharedFlow<UserMessage> = _actionError.asSharedFlow()
 
     // Switches to the new month's flow whenever _currentYearMonth changes.
@@ -234,33 +233,17 @@ class JournalViewModel(
      */
     fun toggleOotd(logId: Long, currentIsOotd: Boolean) {
         viewModelScope.launch {
-            try {
-                val date = _selectedDate.value ?: return@launch
-                if (currentIsOotd) {
-                    logRepository.clearOotd(date)
-                } else {
-                    logRepository.setOotd(logId, date)
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                logger.e(e) { "Failed to toggle OOTD for log $logId" }
-                handleActionError(e)
-            }
+            val date = _selectedDate.value ?: return@launch
+            val result = if (currentIsOotd) logRepository.clearOotd(date) else logRepository.setOotd(logId, date)
+            if (result is DataResult.Error) handleActionError(result.throwable)
         }
     }
 
     /** Deletes a log entry by ID. */
     fun deleteLog(logId: Long) {
         viewModelScope.launch {
-            try {
-                logRepository.deleteLog(logId)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                logger.e(e) { "Failed to delete log $logId" }
-                handleActionError(e)
-            }
+            val result = logRepository.deleteLog(logId)
+            if (result is DataResult.Error) handleActionError(result.throwable)
         }
     }
 
@@ -290,16 +273,9 @@ class JournalViewModel(
     fun saveLogEdit(notes: String?, weatherCondition: WeatherCondition?) {
         val log = _editingLog.value ?: return
         viewModelScope.launch {
-            try {
-                logRepository.updateNotesAndCondition(log.id, notes?.trim()?.ifEmpty { null }, weatherCondition)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                logger.e(e) { "saveLogEdit: failed to update log ${log.id}" }
-                handleActionError(e)
-            } finally {
-                _editingLog.value = null
-            }
+            val result = logRepository.updateNotesAndCondition(log.id, notes?.trim()?.ifEmpty { null }, weatherCondition)
+            if (result is DataResult.Error) handleActionError(result.throwable)
+            _editingLog.value = null
         }
     }
 

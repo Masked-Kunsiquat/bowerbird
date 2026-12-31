@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.Flow
  * Repository for lookup table data.
  * Parity: This provides the data for PickerSheets and FilterPanels.
  */
+@MustUseReturnValues
 class LookupRepository(
     private val lookupDao: LookupDao,
 ) {

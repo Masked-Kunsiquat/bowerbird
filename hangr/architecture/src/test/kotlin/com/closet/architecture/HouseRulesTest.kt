@@ -95,12 +95,6 @@ class HouseRulesTest {
         .filter { it.name.endsWith("Repository") && it.name !in notOverTheDatabase }
 
     private val answersWithoutAResult = setOf(
-        // Older writes that throw instead; next in #324, with ignored results.
-        "LogRepository.insertLog",
-        "LogRepository.updateNotesAndCondition",
-        "LogRepository.deleteLog",
-        "LogRepository.setOotd",
-        "LogRepository.clearOotd",
         "ClothingRepository.revectorizeItem", // search only: a failure is logged, and the item's next save writes it again
     )
 
@@ -118,6 +112,12 @@ class HouseRulesTest {
         assertNone("A one-shot call returns a DataResult, an observed read a Flow:", (without - answersWithoutAResult).sorted())
         assertEquals(emptySet(), answersWithoutAResult - without, "These no longer need an exception:")
     }
+
+    /** With it, the compiler fails a caller that ignores the DataResult (`-Xreturn-value-checker`, root build file). */
+    @Test fun ignoringARepositoryResultIsACompileError() = assertNone(
+        "Mark the class @MustUseReturnValues:",
+        repositories.filterNot { it.hasAnnotationWithName("MustUseReturnValues") }.map { it.name },
+    )
 
     /**
      * Release builds log nowhere, which keeps names, chats and keys out of the phone's log. That holds as

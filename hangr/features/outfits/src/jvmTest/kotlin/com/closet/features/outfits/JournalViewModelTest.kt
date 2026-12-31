@@ -1,6 +1,7 @@
 package com.closet.features.outfits
 
 import androidx.lifecycle.SavedStateHandle
+import com.closet.core.data.dao.OutfitLogWithMeta
 import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherCondition
@@ -11,7 +12,9 @@ import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.repository.WeatherRepository
 import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.time.FixedAppClock
+import com.closet.core.data.util.AppError
 import com.closet.core.data.util.DataResult
+import com.closet.core.ui.util.UserMessage
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -146,6 +149,56 @@ class JournalViewModelTest {
         vm.selectDate(todayJava.toString())
         vm.logOutfitOnDate(outfitId = 7L)
         verify(exactly = 0) { reporter.reportUsed(any()) }
+    }
+
+    @Test
+    fun `a change to the journal that fails says so`() = runTest {
+        val failed = DataResult.Error(AppError.DatabaseError.QueryError(IllegalStateException("disk full")))
+        coEvery { logRepository.setOotd(any(), any()) } returns failed
+        coEvery { logRepository.clearOotd(any()) } returns failed
+        coEvery { logRepository.deleteLog(any()) } returns failed
+        coEvery { logRepository.updateNotesAndCondition(any(), any(), any()) } returns failed
+        val vm = buildViewModel()
+        val errors = mutableListOf<UserMessage>()
+        backgroundScope.launch(testDispatcher) { vm.actionError.collect { errors += it } }
+        vm.selectDate(todayJava.toString())
+
+        vm.toggleOotd(3L, currentIsOotd = false)
+        assertEquals(1, errors.size)
+        vm.toggleOotd(3L, currentIsOotd = true)
+        assertEquals(2, errors.size)
+        vm.deleteLog(3L)
+        assertEquals(3, errors.size)
+        vm.openLogEdit(mockk<OutfitLogWithMeta>(relaxed = true))
+        vm.saveLogEdit("Cold feet", null)
+        assertEquals(4, errors.size)
+    }
+
+    @Test
+    fun `a change to the journal that works is made once, and says nothing`() = runTest {
+        val done = DataResult.Success(Unit)
+        coEvery { logRepository.setOotd(any(), any()) } returns done
+        coEvery { logRepository.clearOotd(any()) } returns done
+        coEvery { logRepository.updateNotesAndCondition(any(), any(), any()) } returns done
+        val vm = buildViewModel()
+        val errors = mutableListOf<UserMessage>()
+        backgroundScope.launch(testDispatcher) { vm.actionError.collect { errors += it } }
+        backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
+        val day = todayJava.toString()
+        vm.selectDate(day)
+
+        vm.toggleOotd(3L, currentIsOotd = false)
+        coVerify(exactly = 1) { logRepository.setOotd(3L, day) }
+        coVerify(exactly = 0) { logRepository.clearOotd(any()) }
+        vm.toggleOotd(3L, currentIsOotd = true)
+        coVerify(exactly = 1) { logRepository.clearOotd(day) }
+
+        vm.openLogEdit(mockk<OutfitLogWithMeta>(relaxed = true) { every { id } returns 3L })
+        assertEquals(3L, vm.uiState.value.editingLog?.id)
+        vm.saveLogEdit(" Cold feet ", null)
+        coVerify(exactly = 1) { logRepository.updateNotesAndCondition(3L, "Cold feet", null) }
+        assertEquals(null, vm.uiState.value.editingLog)
+        assertEquals(emptyList(), errors)
     }
 
     @Test
