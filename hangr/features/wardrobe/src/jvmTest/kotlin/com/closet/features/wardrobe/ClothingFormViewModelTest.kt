@@ -989,6 +989,16 @@ class ClothingFormViewModelTest {
         assertLoadFailedBlocksSave(viewModel)
     }
 
+    @Test
+    fun `the edit load fails when the piece is gone`() = runTest {
+        stubEditItem(rows = emptyList())
+        coEvery { clothingRepository.getItemEntityById(7) } returns DataResult.Error(AppError.DatabaseError.NotFound())
+        val viewModel = subscribed(buildViewModel(SavedStateHandle(mapOf("itemId" to 7L))))
+        advanceUntilIdle()
+
+        assertLoadFailedBlocksSave(viewModel)
+    }
+
     /** After a failed edit load, typing a name must not make the form savable, and save writes nothing. */
     private fun TestScope.assertLoadFailedBlocksSave(viewModel: ClothingFormViewModel) {
         val state = viewModel.uiState.value

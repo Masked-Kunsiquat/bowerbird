@@ -57,7 +57,7 @@ kotlin {
             // api: the features bind and collect its NanoInitializer.
             api(project(":shared:nano:core"))
             implementation(libs.kermit)
-            // Flow and CancellationException (DataResult, NanoInitializer)
+            // Flow and CancellationException
             implementation(libs.kotlinx.coroutines.core)
             // Serialization (ChatResponseParser, cache DTOs, service response parsing)
             implementation(libs.kotlinx.serialization.json)

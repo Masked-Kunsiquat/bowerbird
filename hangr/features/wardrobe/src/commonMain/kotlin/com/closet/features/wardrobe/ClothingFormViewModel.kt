@@ -443,6 +443,8 @@ class ClothingFormViewModel(
             _form.update { it.copy(isLoading = true) }
             try {
                 val entityResult = clothingRepository.getItemEntityById(id)
+                // Deleted meanwhile, or unreadable: without this the form would load forever.
+                if (entityResult is DataResult.Error) throw entityResult.throwable
                 // A failed detail read must fail the load (#126): treating it as "no colours, seasons,
                 // occasions, materials or patterns" would let a save wipe them.
                 val detail = when (val result = clothingRepository.getItemDetailOnce(id)) {
@@ -454,8 +456,10 @@ class ClothingFormViewModel(
                     val entity = entityResult.data
 
                     val brandName = if (entity.brandId != null) {
-                        (brandRepository.getAllBrands().first { it is DataResult.Success } as DataResult.Success).data
-                            .find { it.id == entity.brandId }?.name ?: ""
+                        when (val brands = brandRepository.getAllBrands().first()) {
+                            is DataResult.Success -> brands.data.find { it.id == entity.brandId }?.name ?: ""
+                            is DataResult.Error -> throw brands.throwable
+                        }
                     } else {
                         ""
                     }

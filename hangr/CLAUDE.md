@@ -143,7 +143,7 @@ Type-safe navigation on JetBrains `navigation-compose` (`libs.jetbrains.navigati
 
 ### Error handling
 
-`DataResult<T>` sealed interface (`Success | Error`, from `../shared/base`, which Lattice uses too) for all repository returns. `AppError` sealed class hierarchy (`DatabaseError`, `ValidationError`, `Unexpected`) for domain errors. ViewModels map errors to UI state; never surface raw exceptions in UI.
+`DataResult<T>` sealed interface (`Success | Error`, from `../shared/base`) for one-shot repository calls. `AppError` sealed class hierarchy (`DatabaseError`, `ValidationError`, `Unexpected`) for domain errors. ViewModels map errors to UI state; never surface raw exceptions in UI.
 
 ### Design system
 
