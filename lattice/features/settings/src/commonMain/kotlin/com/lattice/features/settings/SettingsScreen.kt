@@ -20,9 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import com.lattice.core.ui.components.SectionCard
-import com.lattice.core.ui.components.StatusKind
-import com.lattice.core.ui.components.StatusLine
 import com.lattice.core.ui.text.formatShortDate
 import com.lattice.features.settings.faces.label
 import com.lattice.features.settings.home.LabelsSummary
@@ -74,6 +71,9 @@ import com.lattice.features.settings.resources.suggestions_title
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.SectionCard
+import shared.ui.components.StatusKind
+import shared.ui.components.StatusLine
 import shared.ui.icons.AppIcons
 import shared.ui.theme.Spacing
 

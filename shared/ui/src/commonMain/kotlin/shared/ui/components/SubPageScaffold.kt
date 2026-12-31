@@ -1,4 +1,4 @@
-package com.lattice.core.ui.components
+package shared.ui.components
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -17,10 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import com.lattice.core.ui.resources.Res
-import com.lattice.core.ui.resources.back
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.resources.Res
+import shared.ui.resources.back
 
 /**
  * The frame of every sub-page: a top bar with a ← Back icon button (read aloud as "Back"), the [title] and [actions],
@@ -64,7 +64,8 @@ fun SubPageScaffold(
 
 /**
  * [SubPageScaffold] with any [title] content: a search field, or nothing (`{}`) for a bare bar.
- * A screen with a text field in it adds `imePadding()` itself, since the frame applies no insets.
+ * The frame applies no insets: a screen with a text field in it adds `imePadding()` itself, unless the
+ * app already does around its screens (Hangr does).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -1,4 +1,4 @@
-package com.lattice.core.ui.components
+package shared.ui.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
@@ -10,16 +10,16 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
-import com.lattice.core.ui.theme.LatticeTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import shared.ui.testing.TestTheme
 
 /** A card drawn as lazy items (#170): its top part carries the title and hint; the rows sit between. */
 @OptIn(ExperimentalTestApi::class)
 class GroupedCardTest {
     @Test fun theTitleIsAHeadingAndTheHintShows() = runComposeUiTest {
         setContent {
-            LatticeTheme {
+            TestTheme {
                 Column {
                     CardTop("On person pages", "Drag to reorder.")
                     Text("Notes", Modifier.cardPart(CardEdge.Middle))
@@ -33,7 +33,7 @@ class GroupedCardTest {
     }
 
     @Test fun aTopWithoutTitleShowsNoText() = runComposeUiTest {
-        setContent { LatticeTheme { CardTop(null) } }
+        setContent { TestTheme { CardTop(null) } }
         assertEquals(0, onAllNodes(hasText("", substring = true)).fetchSemanticsNodes().size)
     }
 }

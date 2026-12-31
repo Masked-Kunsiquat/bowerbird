@@ -47,6 +47,7 @@ import com.lattice.core.ui.resources.date_year_optional
 import com.lattice.core.ui.resources.date_yearly
 import com.lattice.core.ui.text.shortMonth
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.ConfirmDialog
 
 private val LABEL_CHIPS = listOf("Birthday", "Anniversary")
 

@@ -1,4 +1,4 @@
-package com.lattice.core.ui.components
+package shared.ui.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,11 +19,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import com.lattice.core.ui.resources.Res
-import com.lattice.core.ui.resources.fold_collapsed
-import com.lattice.core.ui.resources.fold_expanded
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.resources.Res
+import shared.ui.resources.fold_collapsed
+import shared.ui.resources.fold_expanded
 import shared.ui.theme.Spacing
 
 /**

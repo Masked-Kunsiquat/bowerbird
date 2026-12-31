@@ -1,4 +1,4 @@
-package com.lattice.core.ui.components
+package shared.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -143,11 +143,12 @@ class KitTest {
         assertEquals(1, clicks)
     }
 
-    /** The face is decorative: the name beside it says who it is. */
-    @Test fun theFaceIsDecorative() = runComposeUiTest {
-        setContent { InitialsFace("Sam Lee", seed = 1) }
-        // The merged tree is what accessibility services read; the unmerged test tree keeps every node.
-        onNodeWithText("SL").assertDoesNotExist()
+    @Test fun addButtonShowsItsTextAndClicks() = runComposeUiTest {
+        var clicks = 0
+        setContent { AddButton("Add item", onClick = { clicks++ }) }
+        onNodeWithText("Add item").performClick()
+        assertEquals(1, clicks)
+        assertEquals(0, onAllNodesWithText("+", substring = true).fetchSemanticsNodes().size)
     }
 
     @Test fun emptyStateShowsText() = runComposeUiTest {

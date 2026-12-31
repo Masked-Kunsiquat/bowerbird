@@ -24,7 +24,6 @@ import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.model.PhotoRef
 import com.lattice.core.data.photos.PhotoVariant
 import com.lattice.core.data.repository.JournalRepository
-import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.photos.PhotoImage
 import com.lattice.core.ui.photos.ZoomablePhoto
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +32,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.SubPageScaffold
 
 /** The full-screen viewer of entry [entryId]'s photos, opened at photo [index] (0-based). */
 @Serializable

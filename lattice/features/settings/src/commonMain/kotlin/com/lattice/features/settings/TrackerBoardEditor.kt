@@ -50,17 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lattice.core.data.db.TrackerKind
 import com.lattice.core.data.db.entities.TrackerEntity
-import com.lattice.core.ui.components.CardBottom
-import com.lattice.core.ui.components.CardEdge
-import com.lattice.core.ui.components.CardTop
-import com.lattice.core.ui.components.FoldButton
-import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.components.TRACKERS_SHOWN
-import com.lattice.core.ui.components.cardPart
-import com.lattice.core.ui.components.moved
-import com.lattice.core.ui.components.rememberReorderState
-import com.lattice.core.ui.components.reorderHandle
-import com.lattice.core.ui.components.reorderItem
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.settings_tracker_board
 import com.lattice.features.settings.resources.tracker_add
@@ -89,6 +79,16 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.CardBottom
+import shared.ui.components.CardEdge
+import shared.ui.components.CardTop
+import shared.ui.components.FoldButton
+import shared.ui.components.SubPageScaffold
+import shared.ui.components.cardPart
+import shared.ui.components.moved
+import shared.ui.components.rememberReorderState
+import shared.ui.components.reorderHandle
+import shared.ui.components.reorderItem
 import shared.ui.icons.AppIcons
 import shared.ui.theme.Spacing
 

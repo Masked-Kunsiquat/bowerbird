@@ -27,11 +27,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.lattice.core.ui.components.SectionCard
-import com.lattice.core.ui.components.ShowMessage
-import com.lattice.core.ui.components.StatusKind
-import com.lattice.core.ui.components.StatusLine
-import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.text.text
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.retry
@@ -42,6 +37,11 @@ import com.lattice.features.settings.resources.suggestions_title
 import com.lattice.features.settings.resources.try_again
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.SectionCard
+import shared.ui.components.ShowMessage
+import shared.ui.components.StatusKind
+import shared.ui.components.StatusLine
+import shared.ui.components.SubPageScaffold
 import shared.ui.theme.Spacing
 
 @Composable

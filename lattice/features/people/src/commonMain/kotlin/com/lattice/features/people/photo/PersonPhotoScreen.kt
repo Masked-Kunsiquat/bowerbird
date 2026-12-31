@@ -16,7 +16,6 @@ import androidx.compose.ui.platform.testTag
 import com.lattice.core.data.model.PhotoRef
 import com.lattice.core.data.photos.PhotoVariant
 import com.lattice.core.data.repository.PersonPhotoRepository
-import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.photos.PhotoImage
 import com.lattice.core.ui.photos.ZoomablePhoto
 import com.lattice.features.people.resources.Res
@@ -25,6 +24,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import shared.ui.components.SubPageScaffold
 
 /** A person's photo, large (#128). */
 @Serializable

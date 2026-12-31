@@ -22,10 +22,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lattice.core.data.model.PeopleSort
-import com.lattice.core.ui.components.AddButton
-import com.lattice.core.ui.components.EmptyState
-import com.lattice.core.ui.components.PinnedSaveBar
-import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.people_add
 import com.lattice.features.people.resources.people_no_match
@@ -38,6 +34,10 @@ import com.lattice.features.people.resources.picker_title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.AddButton
+import shared.ui.components.EmptyState
+import shared.ui.components.PinnedSaveBar
+import shared.ui.components.SubPageScaffold
 import shared.ui.theme.Spacing
 
 /**

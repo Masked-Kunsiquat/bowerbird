@@ -34,18 +34,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.model.DetailCategory
 import com.lattice.core.data.repository.PersonMemoryRepository
-import com.lattice.core.ui.components.AddButton
-import com.lattice.core.ui.components.CardBottom
-import com.lattice.core.ui.components.CardEdge
-import com.lattice.core.ui.components.CardTop
-import com.lattice.core.ui.components.ConfirmDialog
-import com.lattice.core.ui.components.ReorderMove
-import com.lattice.core.ui.components.ShowMessage
-import com.lattice.core.ui.components.cardPart
-import com.lattice.core.ui.components.moved
-import com.lattice.core.ui.components.rememberReorderState
-import com.lattice.core.ui.components.reorderHandle
-import com.lattice.core.ui.components.reorderItem
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.text.uiText
@@ -81,6 +69,18 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import shared.base.result.DataResult
+import shared.ui.components.AddButton
+import shared.ui.components.CardBottom
+import shared.ui.components.CardEdge
+import shared.ui.components.CardTop
+import shared.ui.components.ConfirmDialog
+import shared.ui.components.ReorderMove
+import shared.ui.components.ShowMessage
+import shared.ui.components.cardPart
+import shared.ui.components.moved
+import shared.ui.components.rememberReorderState
+import shared.ui.components.reorderHandle
+import shared.ui.components.reorderItem
 import shared.ui.icons.AppIcons
 import shared.ui.theme.Spacing
 

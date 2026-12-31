@@ -28,11 +28,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.lattice.core.ui.components.PinnedSaveBar
-import com.lattice.core.ui.components.SectionCard
-import com.lattice.core.ui.components.StatusKind
-import com.lattice.core.ui.components.StatusLine
-import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.platform.PrivateScreen
 import com.lattice.core.ui.platform.rememberSecretCopy
 import com.lattice.core.ui.text.text
@@ -74,6 +69,11 @@ import com.lattice.features.settings.resources.encryption_type_back_wrong
 import com.lattice.features.settings.resources.encryption_use_code
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.PinnedSaveBar
+import shared.ui.components.SectionCard
+import shared.ui.components.StatusKind
+import shared.ui.components.StatusLine
+import shared.ui.components.SubPageScaffold
 import shared.ui.theme.Spacing
 
 /** What the pages' controls do. */

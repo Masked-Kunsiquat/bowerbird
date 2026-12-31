@@ -1,4 +1,4 @@
-package com.lattice.core.ui.components
+package shared.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -20,11 +20,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
-import com.lattice.core.ui.theme.LatticeTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import shared.ui.testing.TestTheme
 
 /** Drag to reorder one section of a lazy list (#170): live order, one move on release, never outside the section. */
 @OptIn(ExperimentalTestApi::class)
@@ -37,7 +37,7 @@ class ReorderTest {
     /** A "head" item, rows keyed by [keys] (each with a handle), then a "foot" item; [height] limits the list. */
     private fun ComposeUiTest.showList(keys: List<Int> = listOf(1, 2, 3, 4), height: Int? = null) {
         setContent {
-            LatticeTheme {
+            TestTheme {
                 list = rememberLazyListState()
                 state = rememberReorderState(list)
                 LazyColumn(state = list, modifier = if (height == null) Modifier else Modifier.height(height.dp)) {

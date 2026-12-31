@@ -1,4 +1,4 @@
-package com.lattice.core.ui.components
+package shared.ui.components
 
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -10,9 +10,9 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runComposeUiTest
-import com.lattice.core.ui.theme.LatticeTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import shared.ui.testing.TestTheme
 
 @OptIn(ExperimentalTestApi::class)
 class ShowMessageTest {
@@ -23,7 +23,7 @@ class ShowMessageTest {
     private fun ComposeUiTest.show() {
         mainClock.autoAdvance = false
         setContent {
-            LatticeTheme {
+            TestTheme {
                 val snackbar = remember { SnackbarHostState() }
                 SnackbarHost(snackbar)
                 ShowMessage(

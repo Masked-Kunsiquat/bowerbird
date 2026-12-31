@@ -21,11 +21,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.model.RelationshipLabel
 import com.lattice.core.data.repository.RelationshipRepository
-import com.lattice.core.ui.components.AddButton
-import com.lattice.core.ui.components.CardBottom
-import com.lattice.core.ui.components.CardTop
-import com.lattice.core.ui.components.ConfirmDialog
-import com.lattice.core.ui.components.ShowMessage
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.text.uiText
@@ -45,6 +40,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.AddButton
+import shared.ui.components.CardBottom
+import shared.ui.components.CardTop
+import shared.ui.components.ConfirmDialog
+import shared.ui.components.ShowMessage
 import shared.ui.icons.AppIcons
 import shared.ui.theme.Spacing
 

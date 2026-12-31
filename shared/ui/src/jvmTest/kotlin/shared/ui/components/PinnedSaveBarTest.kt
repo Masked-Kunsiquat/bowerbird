@@ -1,4 +1,4 @@
-package com.lattice.core.ui.components
+package shared.ui.components
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -10,10 +10,10 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
-import com.lattice.core.ui.theme.LatticeTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import shared.ui.testing.TestTheme
 
 /** The error line over a pinned Save of a form (#165). */
 @OptIn(ExperimentalTestApi::class)
@@ -22,7 +22,7 @@ class PinnedSaveBarTest {
         var saved = 0
         var enabled by mutableStateOf(false)
         setContent {
-            LatticeTheme {
+            TestTheme {
                 PinnedSaveBar(saveText = "Save", enabled = enabled, onSave = { saved++ }, error = "Couldn't save")
             }
         }

@@ -29,7 +29,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.lattice.core.data.model.PhotoRef
 import com.lattice.core.data.photos.PhotoVariant
-import com.lattice.core.ui.components.ConfirmDialog
 import com.lattice.core.ui.photos.PhotoImage
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.photo
@@ -40,6 +39,7 @@ import com.lattice.features.journal.resources.photos_add
 import com.lattice.features.journal.resources.remove
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.ConfirmDialog
 import shared.ui.icons.AppIcons
 
 private val ThumbSize = 96.dp

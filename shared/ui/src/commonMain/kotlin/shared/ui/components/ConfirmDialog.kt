@@ -1,4 +1,4 @@
-package com.lattice.core.ui.components
+package shared.ui.components
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -6,9 +6,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import com.lattice.core.ui.resources.Res
-import com.lattice.core.ui.resources.cancel
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.resources.Res
+import shared.ui.resources.cancel
 
 /**
  * The yes/no confirmation every destructive action goes through: [title], an optional [text], the

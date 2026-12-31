@@ -6,7 +6,6 @@ import com.lattice.core.data.model.Detail
 import com.lattice.core.data.model.Gift
 import com.lattice.core.data.model.PersonDate
 import com.lattice.core.data.model.PersonLinkView
-import com.lattice.core.ui.components.ConfirmDialog
 import com.lattice.core.ui.components.DateDialog
 import com.lattice.core.ui.text.text
 import com.lattice.features.people.DialogSession
@@ -19,6 +18,7 @@ import com.lattice.features.people.resources.unlink_text
 import com.lattice.features.people.resources.unlink_title
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.ConfirmDialog
 
 /** The open memory dialog, if any. */
 internal sealed interface MemoryDialog {

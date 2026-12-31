@@ -18,7 +18,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.categories_title
 import com.lattice.features.people.resources.labels_title
@@ -26,6 +25,7 @@ import com.lattice.features.people.resources.organize_title
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.SubPageScaffold
 
 /** The tabs of [LabelsAndCategoriesScreen], in their order on screen. */
 enum class PeopleOrganizeTab { LABELS, CATEGORIES }

@@ -25,7 +25,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.lattice.core.data.db.GiftStatus
 import com.lattice.core.data.model.Gift
-import com.lattice.core.ui.components.ConfirmDialog
 import com.lattice.features.people.label
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.cancel
@@ -45,6 +44,7 @@ import com.lattice.features.people.resources.gift_occasion
 import com.lattice.features.people.resources.save
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.ConfirmDialog
 
 private val OCCASIONS = listOf("Birthday", "Anniversary", "Christmas", "Just because")
 

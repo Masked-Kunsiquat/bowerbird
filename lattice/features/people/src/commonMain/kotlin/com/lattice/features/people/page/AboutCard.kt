@@ -30,7 +30,6 @@ import com.lattice.core.data.model.CategoryDetails
 import com.lattice.core.data.model.Detail
 import com.lattice.core.data.model.PersonDate
 import com.lattice.core.data.model.PersonDateView
-import com.lattice.core.ui.components.SectionCard
 import com.lattice.core.ui.text.formatShortDate
 import com.lattice.features.people.formatDateRow
 import com.lattice.features.people.resources.Res
@@ -44,6 +43,7 @@ import com.lattice.features.people.resources.manage_categories
 import com.lattice.features.people.resources.section_add_to
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.SectionCard
 import shared.ui.icons.AppIcons
 import shared.ui.theme.Spacing
 

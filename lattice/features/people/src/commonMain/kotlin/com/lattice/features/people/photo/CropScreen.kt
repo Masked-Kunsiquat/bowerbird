@@ -14,8 +14,6 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.lattice.core.data.photos.SquareCrop
-import com.lattice.core.ui.components.PinnedSaveBar
-import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.photos.CropPhoto
 import com.lattice.core.ui.photos.rememberCropState
 import com.lattice.core.ui.text.UiText
@@ -25,6 +23,8 @@ import com.lattice.features.people.resources.photo_reading
 import com.lattice.features.people.resources.photo_save
 import com.lattice.features.people.resources.photo_title
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.PinnedSaveBar
+import shared.ui.components.SubPageScaffold
 
 /**
  * The page's crop step (#128), shown in place of the page while [stage] is [Stage.Reading] or
