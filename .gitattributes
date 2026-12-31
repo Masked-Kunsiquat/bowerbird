@@ -1,3 +1,6 @@
 *.bat text eol=crlf
 gradlew text eol=lf
 *.sh text eol=lf
+
+# Read byte for byte by a test: its first line is a checksum of the rest.
+lattice/core/data/src/jvmTest/resources/backup-lock/backup.locks -text

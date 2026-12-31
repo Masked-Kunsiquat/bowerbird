@@ -58,6 +58,17 @@ class StoredBackupEncryptionTest {
         assertEquals(locks.publicHalf, quickLock.keyFor(locks, CODE).publicHalf)
     }
 
+    /** A phone's file from Lattice 0.6.0 (`resources/backup-lock/README.md`). Were it not read, that phone's backups would stop. */
+    @Test fun theSettingsOfAnEarlierVersionStillOpen() = runBlocking {
+        file.writeBytes(javaClass.getResourceAsStream("/backup-lock/backup.locks")!!.use { it.readBytes() })
+        assertEquals(EncryptionState.On(since = monday, checkedAt = friday), state())
+        val locks = assertNotNull(stored().current())
+        for (secret in listOf(PASSWORD, CODE)) {
+            assertEquals(locks.publicHalf, quickLock.keyFor(locks, secret).publicHalf)
+            assertEquals(SecretCheck.RIGHT, stored().check(secret).value())
+        }
+    }
+
     @Test fun aScreenThatIsWatchingSeesEachChange() = runBlocking {
         val encryption = stored()
         assertEquals(EncryptionState.Off, encryption.state.first())
