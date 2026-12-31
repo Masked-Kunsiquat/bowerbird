@@ -19,7 +19,7 @@ architecture/ JVM, tests only: the house rules as tests (HouseRulesTest); nothin
 core/ai/      KMP: DetailSuggester contract, DetailPrompt, grounding (no Compose, no Android APIs)
 core/data/    KMP: AppError, Room, export/import, photo storage, mood/ (`Face`, `Face.ofDay`: a day's face, a tie going to its last mood), daylio/ (Daylio import), search/ (SearchFilter, SearchRepository, highlight), insights/ (per-day facts and statistics), tokens/ (the `@ # ~ +` tokens in a text, and rendering them), reminders/ (what the digest says and when), settings/ (the settings contracts the app implements), Koin data module (dataModule = commonDataModule + androidDataModule)
 core/sample/  KMP: debug-only sample-data seeder (seedSampleData, SeedClock): 8 weeks of invented history through the real repositories; app depends on it with debugImplementation only
-core/ui/      KMP/CMP: LatticeTheme, the shared components, icons, text and date helpers (details: core-ui.md)
+core/ui/      KMP/CMP: LatticeTheme, the components, text and date helpers (details: core-ui.md)
 features/journal/  KMP/CMP: the timeline and its composer, search, the entry form and read view (journal.md)
 features/insights/ KMP/CMP: InsightsDestination (tab): span and metric pickers, the "tends to go with" rows (RowCard, a tracker row opens search on its "with" side), MoodCalendar, TrendChart; InsightsViewModel, insightsModule
 features/people/   KMP/CMP: the people list and picker, the person page, labels and categories, Today (people.md)

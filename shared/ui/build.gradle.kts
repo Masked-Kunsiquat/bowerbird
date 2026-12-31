@@ -41,9 +41,10 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.compose.mp.runtime)
+            // api: composables, and Painter in their signatures.
+            api(libs.compose.mp.runtime)
+            api(libs.compose.mp.ui)
             implementation(libs.compose.mp.foundation)
-            implementation(libs.compose.mp.ui)
             implementation(libs.compose.mp.material3)
             implementation(libs.compose.mp.components.resources)
         }

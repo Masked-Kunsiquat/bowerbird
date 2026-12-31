@@ -16,7 +16,7 @@ tasks.test {
     // ...and what people read (everythingToReadIsAmerican).
     inputs.files(
         fileTree(rootDir) {
-            include("lattice/*/src/**/strings.xml", "lattice/*/*/src/**/strings.xml", "docs/site/**/*.md", "README.md", "lattice/*.md")
+            include("lattice/*/src/**/strings.xml", "lattice/*/*/src/**/strings.xml", "shared/*/src/**/strings.xml", "docs/site/**/*.md", "README.md", "lattice/*.md")
         },
     )
         .withPropertyName("words")

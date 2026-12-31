@@ -75,13 +75,13 @@ object AppIcons {
     /** A status line's "problem" (#168). */
     val Error: Painter @Composable get() = painterResource(Res.drawable.error)
 
-    /** Takes something out of a list it is shown in (a tracker off the check-in). */
+    /** Takes something out of a list it is shown in, and keeps it. */
     val CircleMinus: Painter @Composable get() = painterResource(Res.drawable.do_not_disturb_on)
 
     /** Puts something back into the list [CircleMinus] took it out of. */
     val CirclePlus: Painter @Composable get() = painterResource(Res.drawable.add_circle)
 
-    /** A drag-to-reorder handle (`reorderHandle`). */
+    /** A drag-to-reorder handle. */
     val DragHandle: Painter @Composable get() = painterResource(Res.drawable.drag_indicator)
 
     /** Changes the order of a list. */
