@@ -1,4 +1,4 @@
-package com.lattice.core.data.backup.lock
+package com.lattice.core.data.backup
 
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -13,12 +13,20 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
+import shared.backup.BackupLock
+import shared.backup.LockedBackup
+import shared.backup.Unlocking
 
 /**
  * "Opened without Lattice" is only true if the official age program does it. CI downloads it and sets
  * `AGE_HOME` to its folder; without that these are skipped on a laptop and fail on CI.
  */
 class OfficialAgeTest {
+    private companion object {
+        const val PASSWORD = "correct horse battery staple"
+        const val CODE = "7K3M-9QXT-2VBH-WN5R-C8JD-P4GF"
+    }
+
     private val home = System.getenv("AGE_HOME")?.let(::File)
     private val work = File.createTempFile("age", "").also {
         it.delete()
@@ -54,7 +62,7 @@ class OfficialAgeTest {
     private fun writeAndUnzip(inside: ByteArray): File {
         val locks = BackupLock(workFactor = 10).make(PASSWORD, CODE)
         val zip = File(work, "encrypted.zip")
-        LockedBackup.write(zip.outputStream(), locks).use { it.write(inside) }
+        latticeBackupFormat.write(zip.outputStream(), locks).use { it.write(inside) }
         ZipInputStream(zip.inputStream()).use { z -> generateSequence { z.nextEntry }.forEach { File(work, it.name).writeBytes(z.readBytes()) } }
         return zip
     }
@@ -65,7 +73,7 @@ class OfficialAgeTest {
         assumeTrue("needs a terminal", File("/usr/bin/script").exists())
         val inside = Random(6).nextBytes(100_000)
         writeAndUnzip(inside)
-        val command = File(work, LockedBackup.MARKER).readLines().map { it.trim() }.single { it.startsWith("age ") }
+        val command = File(work, latticeBackupFormat.marker).readLines().map { it.trim() }.single { it.startsWith("age ") }
         for ((lock, secret) in listOf(LockedBackup.PASSWORD to PASSWORD, LockedBackup.RECOVERY_CODE to CODE)) {
             val process = ProcessBuilder("script", "-qec", home!!.path + "/" + command.replace(LockedBackup.PASSWORD, lock), "/dev/null")
                 .directory(work).redirectErrorStream(true).start().endingInAMinute()
@@ -105,8 +113,8 @@ class OfficialAgeTest {
     @Test fun weOpenWhatAgeMade() = runBlocking {
         for (secret in listOf(PASSWORD, CODE)) {
             javaClass.getResourceAsStream("/age/made-by-age.zip")!!.buffered().use { file ->
-                assertTrue(LockedBackup.isLocked(file))
-                val backup = LockedBackup.read(file)
+                assertTrue(latticeBackupFormat.isLocked(file))
+                val backup = latticeBackupFormat.read(file)
                 val key = (BackupLock().open(backup.password, backup.recoveryCode, secret) as Unlocking.Opened).key
                 assertEquals("made by the official age", backup.open(key) { it.readBytes().decodeToString() })
             }

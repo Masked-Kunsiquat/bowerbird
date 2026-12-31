@@ -1,7 +1,5 @@
-package com.lattice.core.data.backup.lock
+package shared.backup
 
-import com.lattice.core.data.backup.BackupFormatException
-import com.lattice.core.data.backup.BackupProblem
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -20,6 +18,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 
 class LockedBackupTest {
+    private val format = LockedBackupFormat("example-encrypted-backup", "How to open it.")
     private val locks = quickLock.make(PASSWORD, CODE)
     private val key = quickLock.keyFor(locks, PASSWORD)
 
@@ -29,13 +28,13 @@ class LockedBackupTest {
 
     private fun locked(bytes: ByteArray, by: BackupLocks = locks): ByteArray {
         val out = ByteArrayOutputStream()
-        LockedBackup.write(out, by).use { it.write(bytes) }
+        format.write(out, by).use { it.write(bytes) }
         return out.toByteArray()
     }
 
     private fun open(file: ByteArray, key: BackupKey = this.key): ByteArray = open(ByteArrayInputStream(file), key)
 
-    private fun open(input: InputStream, key: BackupKey = this.key): ByteArray = runBlocking { LockedBackup.read(input).open(key) { it.readBytes() } }
+    private fun open(input: InputStream, key: BackupKey = this.key): ByteArray = runBlocking { format.read(input).open(key) { it.readBytes() } }
 
     private fun members(file: ByteArray): List<Pair<String, ByteArray>> = ZipInputStream(ByteArrayInputStream(file)).use { zip ->
         generateSequence { zip.nextEntry }.map { it.name to zip.readBytes() }.toList()
@@ -60,7 +59,7 @@ class LockedBackupTest {
 
     private fun assertRefused(file: ByteArray, what: String, key: BackupKey = this.key) {
         val given = runCatching { open(file, key) }
-        assertTrue(given.exceptionOrNull() is BackupFormatException, "$what gave $given")
+        assertTrue(given.exceptionOrNull() is BackupLockException, "$what gave $given")
     }
 
     /** The forger must forge: without this, "twice" could be refused for another reason. */
@@ -76,16 +75,16 @@ class LockedBackupTest {
     @Test fun theMembersComeInOrderAndOnlyTheFirstCanBeRead() {
         val members = members(file)
         assertEquals(
-            "lattice-encrypted-backup.txt key-password.age key-recovery-code.age backup.zip.age",
+            "example-encrypted-backup.txt key-password.age key-recovery-code.age backup.zip.age",
             members.joinToString(" ") { it.first },
         )
-        assertEquals("lattice-encrypted-backup 1", members[0].second.decodeToString().lines().first())
+        assertEquals("example-encrypted-backup 1\n\nHow to open it.\n", members[0].second.decodeToString())
         assertTrue(members.drop(1).all { it.second.decodeToString().startsWith("age-encryption.org/v1\n") })
     }
 
     /** The two locks in the file are what the password box is checked against. */
     @Test fun theFileCarriesItsOwnLocks() {
-        val read = LockedBackup.read(ByteArrayInputStream(file))
+        val read = format.read(ByteArrayInputStream(file))
         assertContentEquals(locks.password, read.password)
         assertContentEquals(locks.recoveryCode, read.recoveryCode)
     }
@@ -102,7 +101,7 @@ class LockedBackupTest {
     @Test fun aFileCutAnywhereIsRefused() {
         // Every length near the start and the end, where the members and the last piece are, and many between.
         val lengths = (0 until 1_200).toList() + (1_200 until file.size - 1_500 step 1_499) + (file.size - 1_500 until file.size)
-        val whole = lengths.filter { runCatching { open(file.copyOf(it)) }.exceptionOrNull() !is BackupFormatException }
+        val whole = lengths.filter { runCatching { open(file.copyOf(it)) }.exceptionOrNull() !is BackupLockException }
         // A zip's closing directory repeats what was already read and checked: only a cut inside it can be harmless.
         val directory = file.lastIndexOfDirectory()
         assertEquals(emptyList(), whole.filter { it < directory }, "opened although cut short")
@@ -130,7 +129,7 @@ class LockedBackupTest {
                     "byte $at",
                 )
             } else {
-                assertTrue(given.exceptionOrNull() is BackupFormatException, "byte $at gave ${given.exceptionOrNull()}")
+                assertTrue(given.exceptionOrNull() is BackupLockException, "byte $at gave ${given.exceptionOrNull()}")
             }
         }
     }
@@ -171,16 +170,16 @@ class LockedBackupTest {
 
     @Test fun aLaterFormatAsksForAnUpdate() {
         val m = members(file)
-        val later = zipOf(listOf(m[0].first to "lattice-encrypted-backup 2\n".toByteArray()) + m.drop(1))
-        val e = assertFailsWith<BackupFormatException> { open(later) }
-        assertEquals(BackupProblem.NEWER_VERSION to 2, e.problem to e.version)
+        val later = zipOf(listOf(m[0].first to "example-encrypted-backup 2\n".toByteArray()) + m.drop(1))
+        val e = assertFailsWith<BackupLockException> { open(later) }
+        assertEquals(BackupLockProblem.NEWER_VERSION to 2, e.problem to e.version)
         for (line in listOf(
             "",
-            "lattice-encrypted-backup",
-            "lattice-encrypted-backup x",
-            "lattice-encrypted-backup 0",
+            "example-encrypted-backup",
+            "example-encrypted-backup x",
+            "example-encrypted-backup 0",
             "something 1",
-            "lattice-encrypted-backup 1 1",
+            "example-encrypted-backup 1 1",
         )) {
             assertRefused(zipOf(listOf(m[0].first to line.toByteArray()) + m.drop(1)), "\"$line\"")
         }
@@ -192,16 +191,16 @@ class LockedBackupTest {
      */
     @Test fun aReaderThatStopsEarlyStillFindsTheMissingEnd() = runBlocking {
         val large = locked(Random(2).nextBytes(3_000_000))
-        repeat(5) { assertEquals(10, LockedBackup.read(ByteArrayInputStream(large)).open(key) { it.readNBytes(10).size }) }
+        repeat(5) { assertEquals(10, format.read(ByteArrayInputStream(large)).open(key) { it.readNBytes(10).size }) }
         val m = members(large)
         val cut = zipOf(m.take(3) + (m[3].first to m[3].second.copyOf(m[3].second.size - 40_000)))
-        val given = runCatching { LockedBackup.read(ByteArrayInputStream(cut)).open(key) { it.read(ByteArray(10)) } }
-        assertTrue(given.exceptionOrNull() is BackupFormatException, "gave $given")
+        val given = runCatching { format.read(ByteArrayInputStream(cut)).open(key) { it.read(ByteArray(10)) } }
+        assertTrue(given.exceptionOrNull() is BackupLockException, "gave $given")
     }
 
     /** What the reader itself throws is its own, not "damaged". */
     @Test fun theReadersOwnErrorPassesThrough() = runBlocking {
-        val e = assertFailsWith<IllegalStateException> { LockedBackup.read(ByteArrayInputStream(file)).open(key) { error("mine") } }
+        val e = assertFailsWith<IllegalStateException> { format.read(ByteArrayInputStream(file)).open(key) { error("mine") } }
         assertEquals("mine", e.message)
     }
 
@@ -210,7 +209,7 @@ class LockedBackupTest {
         val m = members(file)
         val cut = zipOf(m.take(3) + (m[3].first to m[3].second.copyOf(1_000)))
         assertFailsWith<CancellationException> {
-            LockedBackup.read(ByteArrayInputStream(cut)).open(key) {
+            format.read(ByteArrayInputStream(cut)).open(key) {
                 runCatching { it.readBytes() } // the file's failure is known by now
                 throw CancellationException("left the page")
             }
@@ -252,11 +251,26 @@ class LockedBackupTest {
 
     @Test fun anEncryptedBackupIsToldFromAnOrdinaryOne() {
         val input = ByteArrayInputStream(file)
-        assertTrue(LockedBackup.isLocked(input))
+        assertTrue(format.isLocked(input))
         assertEquals(file.size, input.available(), "it must be left where it was")
-        assertFalse(LockedBackup.isLocked(ByteArrayInputStream(zipOf(listOf("backup.json" to ByteArray(100))))))
-        assertFalse(LockedBackup.isLocked(ByteArrayInputStream(ByteArray(0))))
-        assertFalse(LockedBackup.isLocked(ByteArrayInputStream(file.copyOf(40))))
+        assertFalse(format.isLocked(ByteArrayInputStream(zipOf(listOf("backup.json" to ByteArray(100))))))
+        assertFalse(format.isLocked(ByteArrayInputStream(ByteArray(0))))
+        assertFalse(format.isLocked(ByteArrayInputStream(file.copyOf(40))))
+    }
+
+    /** Two apps write the same kind of file: neither may take the other's for its own. */
+    @Test fun anotherAppsBackupIsNotThisOnes() {
+        for (name in listOf("sample-encrypted-backup", "other-backup", "example-encrypted-backup-too", "example-encrypted")) {
+            val other = LockedBackupFormat(name, "")
+            assertFalse(other.isLocked(ByteArrayInputStream(file)), name)
+            assertFailsWith<BackupLockException>(name) { other.read(ByteArrayInputStream(file)) }
+        }
+    }
+
+    @Test fun aNameThatWouldNotBeReadBackIsRefused() {
+        for (name in listOf("", "Example", "example backup", "example-", "../example")) {
+            assertFailsWith<IllegalArgumentException>(name) { LockedBackupFormat(name, "") }
+        }
     }
 
     private companion object {

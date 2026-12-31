@@ -1,4 +1,4 @@
-package com.lattice.core.data.backup.lock
+package shared.backup
 
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream

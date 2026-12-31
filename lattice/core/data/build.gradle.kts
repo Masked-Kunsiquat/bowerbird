@@ -67,6 +67,8 @@ kotlin {
         commonMain.dependencies {
             // api: the clock and the result type are in the repositories' and view models' signatures.
             api(project(":shared:base"))
+            // api: the screens turn encryption on and off through its BackupEncryption (#195).
+            api(project(":shared:backup"))
             // Flow and CancellationException
             implementation(libs.kotlinx.coroutines.core)
             // Instant, TimeZone and LocalDate; AppClock's signatures expose its types.
@@ -77,10 +79,6 @@ kotlin {
             api(libs.kotlinx.serialization.json)
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.core)
-        }
-        getByName("javaSharedMain").dependencies {
-            // Encrypted backups (#195): used only by `backup/lock`.
-            implementation(libs.kage)
         }
         jvmMain.dependencies {
             // Platform builders choose the driver; JVM and iOS use the plain bundled one.

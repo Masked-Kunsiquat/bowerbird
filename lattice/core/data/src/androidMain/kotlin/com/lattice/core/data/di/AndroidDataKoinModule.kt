@@ -1,11 +1,8 @@
 package com.lattice.core.data.di
 
-import com.lattice.core.data.backup.BackupEncryption
 import com.lattice.core.data.backup.BackupRows
 import com.lattice.core.data.backup.BackupTransfer
 import com.lattice.core.data.backup.ZipBackupTransfer
-import com.lattice.core.data.backup.lock.ExportLocks
-import com.lattice.core.data.backup.lock.StoredBackupEncryption
 import com.lattice.core.data.daylio.JavaZipWalker
 import com.lattice.core.data.daylio.ZipWalker
 import com.lattice.core.data.db.LatticeDatabase
@@ -26,6 +23,9 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.bind
 import org.koin.dsl.binds
 import org.koin.dsl.module
+import shared.backup.BackupEncryption
+import shared.backup.ExportLocks
+import shared.backup.StoredBackupEncryption
 
 /** Android-only data-layer definitions: the SQLCipher-encrypted database and its DAOs, the encrypted photo files and the zip export/import. */
 val androidDataModule = module {

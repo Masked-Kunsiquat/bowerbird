@@ -1,9 +1,5 @@
 package com.lattice.core.data.backup
 
-import com.lattice.core.data.backup.lock.BackupLock
-import com.lattice.core.data.backup.lock.BackupLocks
-import com.lattice.core.data.backup.lock.ExportLocks
-import com.lattice.core.data.backup.lock.Unlocking
 import com.lattice.core.data.db.EntryKind
 import com.lattice.core.data.photos.PhotoCipher
 import com.lattice.core.data.photos.PhotoFiles
@@ -33,6 +29,11 @@ import kotlin.time.Instant
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import shared.backup.BackupLock
+import shared.backup.BackupLocks
+import shared.backup.EncryptionUnreadableException
+import shared.backup.ExportLocks
+import shared.backup.Unlocking
 import shared.base.result.DataResult
 
 class ZipBackupTransferTest {
@@ -888,6 +889,17 @@ class ZipBackupTransferTest {
         assertNoStaging()
         assertEquals(0, renewCalls)
         assertTrue(rows.doc.photos.isEmpty())
+    }
+
+    /** The number it names is the file's, not zero: the message shows it. */
+    @Test
+    fun anEncryptedBackupFromALaterVersionAsksForAnUpdate() = runTest {
+        val members = zipEntries(encryptedExport()).toList()
+        val later = members.map { (name, bytes) -> name to if (name.endsWith(".txt")) "lattice-encrypted-backup 2\n".toByteArray() else bytes }
+        val refused = assertIs<BackupFormatException>(
+            assertIs<DataResult.Error>(transfer().prepareImport(source(zip(*later.toTypedArray())), password)).throwable,
+        )
+        assertEquals(BackupProblem.NEWER_VERSION to 2, refused.problem to refused.version)
     }
 
     /** Everything inside is whole and staged before the file proves not to be one Lattice made: the photos must go again. */

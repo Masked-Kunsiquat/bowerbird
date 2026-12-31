@@ -1,4 +1,4 @@
-package com.lattice.core.data.backup.lock
+package shared.backup
 
 /**
  * The backup key's two locked copies and its public half, which can only lock (#195). This is all the

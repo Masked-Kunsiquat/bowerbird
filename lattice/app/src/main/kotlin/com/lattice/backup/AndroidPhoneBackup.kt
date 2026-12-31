@@ -2,11 +2,8 @@ package com.lattice.backup
 
 import android.content.Context
 import android.util.Log
-import com.lattice.core.data.backup.BackupEncryption
 import com.lattice.core.data.backup.BackupSource
 import com.lattice.core.data.backup.BackupTransfer
-import com.lattice.core.data.backup.EncryptionState
-import com.lattice.core.data.backup.EncryptionUnreadableException
 import com.lattice.core.data.time.AppClock
 import com.lattice.features.settings.PhoneBackup
 import com.lattice.features.settings.PhoneBackupState
@@ -23,6 +20,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import shared.backup.BackupEncryption
+import shared.backup.EncryptionState
+import shared.backup.EncryptionUnreadableException
 
 private const val TAG = "PhoneBackup"
 

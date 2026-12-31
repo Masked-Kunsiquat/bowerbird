@@ -1,8 +1,5 @@
 package com.lattice.features.settings.encryption
 
-import com.lattice.core.data.backup.BackupFormatException
-import com.lattice.core.data.backup.BackupProblem
-import com.lattice.core.data.backup.EncryptionState
 import com.lattice.core.ui.testing.english
 import com.lattice.features.settings.FakeAutoBackupSettings
 import com.lattice.features.settings.FakePhoneBackup
@@ -19,6 +16,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import shared.backup.BackupLockException
+import shared.backup.BackupLockProblem
+import shared.backup.EncryptionState
 
 class EncryptionViewModelTest {
     private val password = "correct horse battery"
@@ -143,12 +143,17 @@ class EncryptionViewModelTest {
         val encryption = FakeBackupEncryption()
         val vm = page(EncryptionPurpose.SET_UP, encryption)
         vm.choose(password)
-        encryption.failure = BackupFormatException(BackupProblem.NOT_ENOUGH_MEMORY)
+        encryption.failure = BackupLockException(BackupLockProblem.NOT_ENOUGH_MEMORY)
         vm.keepCode()
         assertEquals("Your phone is short of memory for this. Close other apps and try again.", vm.state.value.problem.english())
         encryption.failure = java.io.IOException("disk full")
         vm.goOn()
         assertEquals("That didn't work: disk full. Nothing was changed.", vm.state.value.problem.english())
+        // In words, never the code's own name.
+        encryption.failure = BackupLockException(BackupLockProblem.DAMAGED)
+        vm.goOn()
+        val said = vm.state.value.problem.english().orEmpty()
+        assertTrue(said.startsWith("That didn't work: This zip file is damaged"), said)
         assertNull(vm.state.value.result)
         assertEquals(0, backups.backUpNowCalls)
         encryption.failure = null

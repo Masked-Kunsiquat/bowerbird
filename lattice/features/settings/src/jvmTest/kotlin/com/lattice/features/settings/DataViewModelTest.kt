@@ -10,12 +10,9 @@ import com.lattice.core.data.backup.BackupRepository
 import com.lattice.core.data.backup.BackupSink
 import com.lattice.core.data.backup.BackupSource
 import com.lattice.core.data.backup.BackupTooLargeException
-import com.lattice.core.data.backup.EncryptionState
-import com.lattice.core.data.backup.EncryptionUnreadableException
 import com.lattice.core.data.backup.ExportForm
 import com.lattice.core.data.backup.ExportReport
 import com.lattice.core.data.backup.PreparedImport
-import com.lattice.core.data.backup.lock.BackupLocks
 import com.lattice.core.data.db.LatticeDatabase
 import com.lattice.core.data.db.testing.inMemoryLatticeDatabase
 import com.lattice.core.data.model.EntryDraft
@@ -51,6 +48,9 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZoneContext
+import shared.backup.BackupLocks
+import shared.backup.EncryptionState
+import shared.backup.EncryptionUnreadableException
 import shared.base.result.DataResult
 
 @OptIn(ExperimentalCoroutinesApi::class)

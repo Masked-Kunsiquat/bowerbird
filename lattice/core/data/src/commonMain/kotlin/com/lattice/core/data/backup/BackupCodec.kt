@@ -14,6 +14,8 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
+import shared.backup.BackupLockException
+import shared.backup.BackupLockProblem
 
 /**
  * Why an import (or, for [SWAP_PENDING], an export or commit) refuses (#110): a code, never copy.
@@ -63,6 +65,17 @@ class BackupFormatException(
     val version: Int? = null,
     cause: Throwable? = null,
 ) : Exception(problem.name + (detail?.let { ": $it" } ?: ""), cause)
+
+/** The lock's refusal of an encrypted backup, as this app's own. */
+fun BackupLockException.asRefusal(): BackupFormatException = BackupFormatException(
+    when (problem) {
+        BackupLockProblem.DAMAGED -> BackupProblem.DAMAGED_ZIP
+        BackupLockProblem.NEWER_VERSION -> BackupProblem.NEWER_VERSION
+        BackupLockProblem.NOT_ENOUGH_MEMORY -> BackupProblem.NOT_ENOUGH_MEMORY
+    },
+    version = version,
+    cause = this,
+)
 
 /**
  * The largest id a backup may hold (2^53). Lattice's own ids are nowhere near it; an id near

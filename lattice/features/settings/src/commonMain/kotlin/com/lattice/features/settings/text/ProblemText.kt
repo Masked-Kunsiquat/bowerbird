@@ -4,7 +4,7 @@ import com.lattice.core.data.backup.BackupFormatException
 import com.lattice.core.data.backup.BackupPart
 import com.lattice.core.data.backup.BackupProblem
 import com.lattice.core.data.backup.BackupTooLargeException
-import com.lattice.core.data.backup.EncryptionUnreadableException
+import com.lattice.core.data.backup.asRefusal
 import com.lattice.core.data.daylio.DaylioFormatException
 import com.lattice.core.data.daylio.DaylioProblem
 import com.lattice.core.data.util.AppError
@@ -42,6 +42,8 @@ import com.lattice.features.settings.resources.daylio_problem_sleep_missing
 import com.lattice.features.settings.resources.daylio_problem_too_much_photo_data
 import com.lattice.features.settings.resources.encryption_changed_reason
 import com.lattice.features.settings.resources.encryption_unreadable_reason
+import shared.backup.BackupLockException
+import shared.backup.EncryptionUnreadableException
 
 /** The sentence for a refused backup; a damaged file's technical detail follows as it is. */
 internal fun BackupFormatException.text(): UiText = when (problem) {
@@ -90,6 +92,7 @@ internal fun Throwable.reasonText(fallback: UiText): UiText {
     while (true) {
         when (t) {
             is BackupFormatException -> return t.text()
+            is BackupLockException -> return t.asRefusal().text()
             is BackupTooLargeException -> return t.text()
             is EncryptionChangedException -> return uiText(Res.string.encryption_changed_reason)
             is EncryptionUnreadableException -> return uiText(Res.string.encryption_unreadable_reason)

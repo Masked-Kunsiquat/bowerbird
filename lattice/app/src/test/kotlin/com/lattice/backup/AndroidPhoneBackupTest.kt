@@ -1,11 +1,8 @@
 package com.lattice.backup
 
-import com.lattice.core.data.backup.BackupEncryption
 import com.lattice.core.data.backup.BackupSink
 import com.lattice.core.data.backup.BackupSource
 import com.lattice.core.data.backup.BackupTransfer
-import com.lattice.core.data.backup.EncryptionState
-import com.lattice.core.data.backup.EncryptionUnreadableException
 import com.lattice.core.data.backup.ExportForm
 import com.lattice.core.data.backup.ExportReport
 import com.lattice.core.data.backup.PreparedImport
@@ -27,6 +24,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import shared.backup.BackupEncryption
+import shared.backup.EncryptionState
+import shared.backup.EncryptionUnreadableException
 import shared.base.result.DataResult
 
 /** Nothing anyone could read is ever put where Android copies from (#195). */

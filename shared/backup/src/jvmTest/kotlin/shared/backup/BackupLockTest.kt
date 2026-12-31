@@ -1,7 +1,5 @@
-package com.lattice.core.data.backup.lock
+package shared.backup
 
-import com.lattice.core.data.backup.BackupFormatException
-import com.lattice.core.data.backup.BackupProblem
 import java.io.ByteArrayOutputStream
 import kage.Age
 import kage.crypto.scrypt.ScryptRecipient
@@ -114,7 +112,7 @@ class BackupLockTest {
         for (factor in listOf(18, 20, 24)) {
             val header = locks.password.decodeToString().substringBefore("\n---").replace(Regex("(-> scrypt \\S+) 4"), "$1 $factor")
             val greedy = header.toByteArray() + locks.password.copyOfRange(header.length - (factor.toString().length - 1), locks.password.size)
-            assertEquals(BackupProblem.DAMAGED_ZIP, assertFailsWith<BackupFormatException> { quickLock.open(greedy, greedy, PASSWORD) }.problem)
+            assertEquals(BackupLockProblem.DAMAGED, assertFailsWith<BackupLockException> { quickLock.open(greedy, greedy, PASSWORD) }.problem)
         }
     }
 
@@ -134,7 +132,7 @@ class BackupLockTest {
         for ((what, lock) in broken) {
             assertNotEquals(text, lock, what)
             val given = runCatching { quickLock.open(lock.toByteArray(Charsets.ISO_8859_1), locks.recoveryCode, PASSWORD) }
-            assertIs<BackupFormatException>(given.exceptionOrNull(), "$what gave $given")
+            assertIs<BackupLockException>(given.exceptionOrNull(), "$what gave $given")
         }
     }
 
@@ -145,7 +143,7 @@ class BackupLockTest {
     @Test fun aLockHoldingSomethingElseIsDamaged() {
         val out = ByteArrayOutputStream()
         Age.encryptStream(listOf(ScryptRecipient(PASSWORD.toByteArray(), 4)), out).use { it.write("not a key".toByteArray()) }
-        assertFailsWith<BackupFormatException> { quickLock.open(out.toByteArray(), locks.recoveryCode, PASSWORD) }
+        assertFailsWith<BackupLockException> { quickLock.open(out.toByteArray(), locks.recoveryCode, PASSWORD) }
     }
 
     @Test fun aPublicHalfIsKnownFromATornOne() {

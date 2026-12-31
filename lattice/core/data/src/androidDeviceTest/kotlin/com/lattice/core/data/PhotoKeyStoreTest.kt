@@ -13,8 +13,6 @@ import com.lattice.core.data.backup.EntryRow
 import com.lattice.core.data.backup.PhotoRow
 import com.lattice.core.data.backup.PreparedImport
 import com.lattice.core.data.backup.ZipBackupTransfer
-import com.lattice.core.data.backup.lock.BackupLocks
-import com.lattice.core.data.backup.lock.ExportLocks
 import com.lattice.core.data.db.EntryKind
 import com.lattice.core.data.db.WrappedKeyFile
 import com.lattice.core.data.photos.BitmapPhotoProcessor
@@ -46,6 +44,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import shared.backup.BackupLocks
+import shared.backup.ExportLocks
 import shared.base.result.DataResult
 
 /** Uses a test-only alias and file; the app's real `photo.key`, `db.key` and `lattice.db` are untouched. */
