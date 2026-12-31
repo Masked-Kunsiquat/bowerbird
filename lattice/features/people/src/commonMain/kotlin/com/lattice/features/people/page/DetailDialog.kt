@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.lattice.core.data.model.DetailCategory
-import com.lattice.core.ui.components.ConfirmDialog
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.cancel
 import com.lattice.features.people.resources.delete
@@ -32,6 +31,7 @@ import com.lattice.features.people.resources.detail_delete_title
 import com.lattice.features.people.resources.detail_open_entry
 import com.lattice.features.people.resources.save
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.ConfirmDialog
 
 /**
  * Adds or edits a detail. The category chips move it between visible categories. [onDelete] is

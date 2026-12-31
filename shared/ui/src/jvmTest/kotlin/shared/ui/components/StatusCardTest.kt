@@ -1,4 +1,4 @@
-package com.lattice.core.ui.components
+package shared.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
@@ -16,16 +16,16 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import com.lattice.core.ui.theme.LatticeTheme
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import shared.ui.testing.TestTheme
 
 /** A status in a bordered card (#171): the photo-recovery card and the notifications-off banner. */
 @OptIn(ExperimentalTestApi::class)
 class StatusCardTest {
     @Test fun showsItsLineAndAction() = runComposeUiTest {
         setContent {
-            LatticeTheme {
+            TestTheme {
                 StatusCard(StatusKind.Attention, "Some photos are still being restored.") {
                     TextButton(onClick = {}) { Text("Open settings") }
                 }
@@ -40,7 +40,7 @@ class StatusCardTest {
         setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
-                LatticeTheme {
+                TestTheme {
                     Box(Modifier.width(360.dp)) {
                         StatusCard(StatusKind.Attention, "Notifications are off for Lattice, so no reminder can reach you today") {
                             TextButton(onClick = {}, modifier = Modifier.testTag("action")) { Text("Open settings") }

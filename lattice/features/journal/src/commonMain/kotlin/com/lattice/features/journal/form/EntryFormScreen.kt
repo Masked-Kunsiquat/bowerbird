@@ -43,11 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.lattice.core.ui.components.AddButton
-import com.lattice.core.ui.components.ConfirmDialog
 import com.lattice.core.ui.components.MoodFaces
-import com.lattice.core.ui.components.PinnedSaveBar
-import com.lattice.core.ui.components.SectionCard
 import com.lattice.core.ui.photos.rememberPhotoPicks
 import com.lattice.core.ui.platform.NotificationAccess
 import com.lattice.core.ui.text.text
@@ -74,6 +70,10 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import shared.ui.components.AddButton
+import shared.ui.components.ConfirmDialog
+import shared.ui.components.PinnedSaveBar
+import shared.ui.components.SectionCard
 import shared.ui.platform.reducedMotion
 import shared.ui.theme.Spacing
 

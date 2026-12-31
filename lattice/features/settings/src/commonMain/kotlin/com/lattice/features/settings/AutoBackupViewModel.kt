@@ -3,7 +3,6 @@ package com.lattice.features.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.ui.components.StatusKind
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.formatShortDate
 import com.lattice.core.ui.text.uiPlural
@@ -39,6 +38,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import shared.ui.components.StatusKind
 
 /** The "Automatic backup" card: the folder, how backups are doing, and what went wrong. */
 data class AutoBackupUiState(

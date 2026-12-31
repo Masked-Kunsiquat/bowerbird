@@ -58,10 +58,7 @@ import com.lattice.core.data.reminders.DateItem
 import com.lattice.core.data.reminders.DateMath
 import com.lattice.core.data.reminders.TodayItem
 import com.lattice.core.data.reminders.TouchItem
-import com.lattice.core.ui.components.EmptyState
-import com.lattice.core.ui.components.FoldButton
 import com.lattice.core.ui.components.PersonFace
-import com.lattice.core.ui.components.SectionCard
 import com.lattice.core.ui.text.formatShortDate
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.people_add
@@ -92,6 +89,9 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.EmptyState
+import shared.ui.components.FoldButton
+import shared.ui.components.SectionCard
 import shared.ui.icons.AppIcons
 import shared.ui.theme.Spacing
 

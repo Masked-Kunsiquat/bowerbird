@@ -2,7 +2,6 @@ package com.lattice.features.settings
 
 import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.ui.components.StatusKind
 import com.lattice.core.ui.testing.english
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -19,6 +18,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZoneContext
+import shared.ui.components.StatusKind
 
 /** Which state applies is [BackupHealthTest]'s; this is the card's words and what its buttons do. */
 @OptIn(ExperimentalCoroutinesApi::class)

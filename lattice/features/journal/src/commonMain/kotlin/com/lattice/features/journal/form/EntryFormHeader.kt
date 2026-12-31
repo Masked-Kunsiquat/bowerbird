@@ -30,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.lattice.core.data.time.ENTRY_YEARS
 import com.lattice.core.data.time.instantIn
-import com.lattice.core.ui.components.FormHeader
 import com.lattice.core.ui.components.rememberClockTimePickerState
 import com.lattice.core.ui.text.formatWeekdayDate
 import com.lattice.core.ui.text.timeText
@@ -48,6 +47,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.FormHeader
 import shared.ui.icons.AppIcons
 import shared.ui.theme.Spacing
 

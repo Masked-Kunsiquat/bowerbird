@@ -41,9 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lattice.core.data.search.DateRange
 import com.lattice.core.data.search.PersonFilter
 import com.lattice.core.data.search.SearchFilter
-import com.lattice.core.ui.components.EmptyState
 import com.lattice.core.ui.components.MoodFaces
-import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.cancel
 import com.lattice.features.journal.resources.chip_remove
@@ -86,6 +84,8 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.EmptyState
+import shared.ui.components.SubPageScaffold
 import shared.ui.icons.AppIcons
 import shared.ui.theme.Spacing
 

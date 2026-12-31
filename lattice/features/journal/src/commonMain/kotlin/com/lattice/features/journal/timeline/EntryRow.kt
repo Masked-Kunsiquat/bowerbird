@@ -31,7 +31,6 @@ import com.lattice.core.data.mood.Face
 import com.lattice.core.data.search.Highlighted
 import com.lattice.core.data.tokens.renderTokens
 import com.lattice.core.data.tokens.spaced
-import com.lattice.core.ui.components.TagChip
 import com.lattice.core.ui.components.formatTrackerValue
 import com.lattice.core.ui.components.label
 import com.lattice.core.ui.text.formatWeekdayDate
@@ -43,6 +42,7 @@ import com.lattice.features.journal.photos.TimelinePhotos
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import shared.ui.components.TagChip
 import shared.ui.theme.Spacing
 
 /**

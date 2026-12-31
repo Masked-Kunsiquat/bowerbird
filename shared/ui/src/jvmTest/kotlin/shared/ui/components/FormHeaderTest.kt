@@ -1,13 +1,13 @@
-package com.lattice.core.ui.components
+package shared.ui.components
 
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
-import com.lattice.core.ui.theme.LatticeTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import shared.ui.testing.TestTheme
 
 /** The Close-and-trailing row of a form (#165). */
 @OptIn(ExperimentalTestApi::class)
@@ -15,7 +15,7 @@ class FormHeaderTest {
     @Test fun closeCallsOnCloseAndTrailingShows() = runComposeUiTest {
         var closed = 0
         setContent {
-            LatticeTheme {
+            TestTheme {
                 FormHeader(closeText = "Close", onClose = { closed++ }) { Text("22:10") }
             }
         }

@@ -18,13 +18,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.lattice.core.ui.components.CardEdge
-import com.lattice.core.ui.components.TagChip
-import com.lattice.core.ui.components.cardPart
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.built_in
 import com.lattice.features.people.resources.rename
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.CardEdge
+import shared.ui.components.TagChip
+import shared.ui.components.cardPart
 import shared.ui.theme.Spacing
 
 /**

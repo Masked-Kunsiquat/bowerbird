@@ -13,7 +13,6 @@ import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.repository.PersonPhotoRepository
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.util.findCause
-import com.lattice.core.ui.components.StatusKind
 import com.lattice.core.ui.photos.PhotoMemory
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.formatShortDate
@@ -72,6 +71,7 @@ import kotlinx.datetime.toLocalDateTime
 import shared.backup.BackupEncryption
 import shared.backup.EncryptionState
 import shared.base.result.DataResult
+import shared.ui.components.StatusKind
 
 /** Which photos a file lacks altogether, so an import would remove what is here now. */
 enum class PhotoLoss {

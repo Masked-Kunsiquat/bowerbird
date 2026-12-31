@@ -37,9 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lattice.core.data.model.PersonSummary
 import com.lattice.core.data.search.PersonFilter
 import com.lattice.core.data.search.SearchFilter
-import com.lattice.core.ui.components.EmptyState
 import com.lattice.core.ui.components.PersonSuggestionRows
-import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.components.atWord
 import com.lattice.features.journal.photos.PhotoSlot
 import com.lattice.features.journal.photos.ThumbnailSlot
@@ -54,6 +52,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.EmptyState
+import shared.ui.components.SubPageScaffold
 import shared.ui.theme.Spacing
 
 /** Journal search (#39, screen A): a search box, filter chips and the matching entries. */

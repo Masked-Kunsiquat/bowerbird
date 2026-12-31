@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import com.lattice.core.data.db.TrackerKind
-import com.lattice.core.ui.components.SectionCard
 import com.lattice.core.ui.components.TRACKERS_SHOWN
 import com.lattice.core.ui.components.TrackerTile
 import com.lattice.core.ui.components.formatTrackerValue
@@ -32,6 +31,7 @@ import com.lattice.features.journal.resources.form_trackers_more
 import com.lattice.features.journal.resources.form_trackers_title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.SectionCard
 import shared.ui.theme.Spacing
 
 /** The tracker tiles, two a row: the first [TRACKERS_SHOWN], then "N more". A value tracker's field opens under its row. */

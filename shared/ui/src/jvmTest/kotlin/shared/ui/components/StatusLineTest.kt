@@ -1,4 +1,4 @@
-package com.lattice.core.ui.components
+package shared.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
@@ -14,10 +14,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
-import com.lattice.core.ui.theme.LatticeTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import shared.ui.testing.TestTheme
 
 /** A status (#168): an icon per kind beside the words, and TalkBack reads only the words. */
 @OptIn(ExperimentalTestApi::class)
@@ -26,7 +26,7 @@ class StatusLineTest {
         for (kind in StatusKind.entries) {
             runComposeUiTest {
                 // As inside a clickable row: everything the line exposes merges into one item.
-                setContent { LatticeTheme { Box(Modifier.semantics(mergeDescendants = true) {}) { StatusLine(kind, "Ready") } } }
+                setContent { TestTheme { Box(Modifier.semantics(mergeDescendants = true) {}) { StatusLine(kind, "Ready") } } }
                 onNodeWithTag("status-icon-${kind.name.lowercase()}", useUnmergedTree = true).assertExists()
                 val node = onNodeWithText("Ready")
                     .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
@@ -40,7 +40,7 @@ class StatusLineTest {
     /** A line that wraps keeps its icon beside the first line, not halfway down the text. */
     @Test fun aWrappedLineKeepsItsIconOnTheFirstLine() = runComposeUiTest {
         setContent {
-            LatticeTheme {
+            TestTheme {
                 Box(Modifier.width(160.dp)) {
                     StatusLine(StatusKind.Attention, "The file is not encrypted. Anyone who opens it can read your journal.")
                 }

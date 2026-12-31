@@ -37,7 +37,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lattice.core.data.mood.Face
-import com.lattice.core.ui.components.EmptyState
 import com.lattice.core.ui.platform.NotificationAccess
 import com.lattice.core.ui.text.formatWeekdayDate
 import com.lattice.core.ui.text.monthTitle
@@ -61,6 +60,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.EmptyState
 import shared.ui.icons.AppIcons
 import shared.ui.platform.reducedMotion
 import shared.ui.theme.Spacing

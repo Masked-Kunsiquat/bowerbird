@@ -27,7 +27,6 @@ import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.data.util.AppError
-import com.lattice.core.ui.components.StatusKind
 import com.lattice.core.ui.testing.english
 import com.lattice.features.settings.encryption.FakeBackupEncryption
 import kotlin.test.AfterTest
@@ -52,6 +51,7 @@ import shared.backup.BackupLocks
 import shared.backup.EncryptionState
 import shared.backup.EncryptionUnreadableException
 import shared.base.result.DataResult
+import shared.ui.components.StatusKind
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DataViewModelTest {

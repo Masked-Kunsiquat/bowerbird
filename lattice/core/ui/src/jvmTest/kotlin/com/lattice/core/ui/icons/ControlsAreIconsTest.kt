@@ -5,11 +5,11 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import com.lattice.core.ui.components.AddButton
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import shared.ui.components.AddButton
 
 /** The icons themselves are tested in `shared/ui`. */
 @OptIn(ExperimentalTestApi::class)

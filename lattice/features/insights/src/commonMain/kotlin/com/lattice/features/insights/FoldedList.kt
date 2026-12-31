@@ -7,11 +7,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.lattice.core.ui.components.FoldedSection
 import com.lattice.features.insights.resources.Res
 import com.lattice.features.insights.resources.insights_hide_list
 import com.lattice.features.insights.resources.insights_show_list
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.FoldedSection
 import shared.ui.theme.Spacing
 
 /** One item of a folded list: its label on the left, its number on the right. */

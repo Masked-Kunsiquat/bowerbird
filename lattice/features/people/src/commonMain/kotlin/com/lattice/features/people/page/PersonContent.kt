@@ -38,10 +38,7 @@ import com.lattice.core.data.db.GiftStatus
 import com.lattice.core.data.insights.PersonLine
 import com.lattice.core.data.search.PersonFilter
 import com.lattice.core.data.search.SearchFilter
-import com.lattice.core.ui.components.ConfirmDialog
 import com.lattice.core.ui.components.LocalPersonPhotos
-import com.lattice.core.ui.components.ShowMessage
-import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
 import com.lattice.features.people.DialogSaves
@@ -77,6 +74,9 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.ConfirmDialog
+import shared.ui.components.ShowMessage
+import shared.ui.components.SubPageScaffold
 import shared.ui.icons.AppIcons
 import shared.ui.theme.Spacing
 

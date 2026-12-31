@@ -33,8 +33,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lattice.core.data.repository.NameInEntry
 import com.lattice.core.data.repository.NamedPerson
-import com.lattice.core.ui.components.EmptyState
-import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.text.formatShortDate
 import com.lattice.core.ui.text.resolve
 import com.lattice.core.ui.text.tokenText
@@ -57,6 +55,8 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import shared.ui.components.EmptyState
+import shared.ui.components.SubPageScaffold
 import shared.ui.icons.AppIcons
 import shared.ui.theme.Spacing
 

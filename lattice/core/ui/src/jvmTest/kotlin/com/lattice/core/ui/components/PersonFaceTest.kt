@@ -137,4 +137,11 @@ class PersonFaceTest {
         waitForIdle()
         onNodeWithText("SL", useUnmergedTree = true).assertExists()
     }
+
+    /** The face is decorative: the name beside it says who it is. */
+    @Test fun theFaceIsDecorative() = runComposeUiTest {
+        setContent { InitialsFace("Sam Lee", seed = 1) }
+        // The merged tree is what accessibility services read; the unmerged test tree keeps every node.
+        onNodeWithText("SL").assertDoesNotExist()
+    }
 }

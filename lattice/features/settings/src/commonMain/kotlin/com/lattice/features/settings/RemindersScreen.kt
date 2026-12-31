@@ -41,11 +41,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.lattice.core.ui.components.SectionCard
-import com.lattice.core.ui.components.ShowMessage
-import com.lattice.core.ui.components.StatusCard
-import com.lattice.core.ui.components.StatusKind
-import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.components.rememberClockTimePickerState
 import com.lattice.core.ui.platform.AlwaysGrantedNotifications
 import com.lattice.core.ui.platform.NotificationAccess
@@ -76,6 +71,11 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.SectionCard
+import shared.ui.components.ShowMessage
+import shared.ui.components.StatusCard
+import shared.ui.components.StatusKind
+import shared.ui.components.SubPageScaffold
 import shared.ui.theme.Spacing
 
 /** A minute of the day as this phone shows times: 1140 is "7:00 PM", or "19:00". */
