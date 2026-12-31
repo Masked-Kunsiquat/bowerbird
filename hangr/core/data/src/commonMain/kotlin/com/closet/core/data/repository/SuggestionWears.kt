@@ -1,7 +1,6 @@
 package com.closet.core.data.repository
 
 import com.closet.core.data.time.AppClock
-import com.closet.core.data.time.days
 import com.closet.core.data.util.DataResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -13,6 +12,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import shared.base.time.days
 
 /** What "Wear today" did. */
 sealed interface WearResult {

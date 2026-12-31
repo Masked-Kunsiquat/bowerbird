@@ -2,7 +2,6 @@ package com.closet.core.data.repository
 
 import com.closet.core.data.dao.NewOrExistingLog
 import com.closet.core.data.time.AppClock
-import com.closet.core.data.time.days
 import com.closet.core.data.util.AppError
 import com.closet.core.data.util.DataResult
 import io.mockk.coEvery
@@ -28,6 +27,7 @@ import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import shared.base.time.days
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SuggestionWearsTest {

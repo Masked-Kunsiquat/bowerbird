@@ -29,7 +29,8 @@ class HouseRulesTest {
     /** Without this, a rule over files that were never found would pass. */
     @Test fun everyModuleIsRead() {
         val modules = listOf("lattice/app", "lattice/shared") + listOf("ai", "data", "sample", "ui").map { "lattice/core/$it" } +
-            listOf("insights", "journal", "people", "settings").map { "lattice/features/$it" } + listOf("core", "lab", "mlkit").map { "shared/nano/$it" }
+            listOf("insights", "journal", "people", "settings").map { "lattice/features/$it" } +
+            listOf("base", "nano/core", "nano/lab", "nano/mlkit").map { "shared/$it" }
         assertEquals(emptyList(), modules.filter { m -> files.none { it.place.startsWith("$m/src/") } })
     }
 
@@ -38,7 +39,12 @@ class HouseRulesTest {
             """Clock\.System|currentSystemDefault\(\)|currentTimeZone\(\)|System\.currentTimeMillis\(\)|Instant\.now\(\)|LocalDate(Time)?\.now\(\)|""" +
                 """java\.util\.Date\(|Calendar\.getInstance|SystemClock\.""",
         )
-        assertNone("Read now and today through AppClock:", files.filter { it.name != "AppClock" }.linesWith(reads))
+        assertNone(
+            "Read now and today through AppClock:",
+            files.filterNot {
+                it.place == "shared/base/src/commonMain/kotlin/shared/base/time/AppClock.kt"
+            }.linesWith(reads),
+        )
     }
 
     /** Repositories the app's screens and workers call. BackupRepository serves only the backup code, which works with exceptions. */
@@ -97,15 +103,15 @@ class HouseRulesTest {
     }
 
     @Test fun theAiContractsUseNoAndroidAndNoCompose() = assertNone(
-        "core/ai and nano/core stay plain Kotlin; the ML Kit code is in nano/mlkit and app:",
-        files.filter { it.place.startsWith("lattice/core/ai/") || it.place.startsWith("shared/nano/core/") }
+        "core/ai, shared/base and nano/core stay plain Kotlin; the ML Kit code is in nano/mlkit and app:",
+        files.filter { it.place.startsWith("lattice/core/ai/") || it.place.startsWith("shared/nano/core/") || it.place.startsWith("shared/base/") }
             .linesWith(Regex("""^import (android|androidx|org\.jetbrains\.compose|com\.google)\.""")),
     )
 
-    /** `shared/nano/` is in hangr too, so it can know neither app. */
-    @Test fun theSharedNanoCodeKnowsNoApp() {
-        val shared = files.filter { it.place.startsWith("shared/nano/") }
-        assertNone("nano/ is in both apps:", shared.linesWith(Regex("""\bcom\.(lattice|closet)\.""")))
+    /** `shared/` is in Hangr too, so it can know neither app. */
+    @Test fun theSharedCodeKnowsNoApp() {
+        val shared = files.filter { it.place.startsWith("shared/") }
+        assertNone("shared/ is in both apps:", shared.linesWith(Regex("""\bcom\.(lattice|closet)\.""")))
         assertNone(
             "Only app brings in Google's library, through nano/mlkit (and nano/lab in debug builds):",
             files.filterNot { it.place.startsWith("lattice/app/") || it.place.startsWith("shared/nano/mlkit/") || it.place.startsWith("shared/nano/lab/") }

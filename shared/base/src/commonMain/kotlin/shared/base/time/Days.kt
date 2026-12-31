@@ -1,4 +1,4 @@
-package com.lattice.core.data.time
+package shared.base.time
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -6,6 +6,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -16,14 +17,14 @@ import kotlinx.datetime.toLocalDateTime
 
 /**
  * Today, for a screen that shows it while it stays open: at once, then at each midnight and at least
- * every minute ([untilDayCheck]). It may repeat a day.
+ * every minute ([untilDayCheck]). Only a new day is passed on.
  */
 fun AppClock.days(): Flow<LocalDate> = flow {
     while (true) {
         emit(today())
         delay(untilDayCheck(now(), timeZone()))
     }
-}
+}.distinctUntilChanged()
 
 /**
  * How long [days] sleeps from [now]: until the next midnight in [zone], at most a

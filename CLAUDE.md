@@ -10,19 +10,20 @@ The Gradle root is the repo root. Package root `com.lattice`; applicationId `com
 
 ## Modules
 
-Lattice is in the folder `lattice/`: in this file and in `.claude/rules/`, `core/data` means `lattice/core/data`, and so on. `shared/nano/` is at the root.
+Lattice is in the folder `lattice/`: in this file and in `.claude/rules/`, `core/data` means `lattice/core/data`, and so on. `shared/base/` and `shared/nano/` are at the root.
 
 ```
 app/          Android start-up: LatticeApp (startKoin), MainActivity (reads the stored mood face style in the wait that opens the database and hands it to `App(initialMoodFaces)`), appearance/AppearanceStore (`AppearanceSettings`: the mood face style and the people sort, DataStore `appearance`, not exported), names/OldNamesStore (`OldNamesSettings`, not exported), di/AppKoinModule (allModules; binds settings' optional `AppInfo` from `BuildConfig.VERSION_NAME`)
 shared/       KMP/CMP root: App()
 architecture/ JVM, tests only: the house rules as tests (HouseRulesTest); nothing of it ships
 core/ai/      KMP: DetailSuggester contract, DetailPrompt, grounding (no Compose, no Android APIs)
-core/data/    KMP: AppClock (and `days()`: today for a screen that stays open, read again at midnight and at least every minute), DataResult, AppError, Room, export/import, photo storage, mood/ (`Face`, `Face.ofDay`: a day's face, a tie going to its last mood), daylio/ (Daylio import), search/ (SearchFilter, SearchRepository, highlight), insights/ (per-day facts and statistics), tokens/ (the `@ # ~ +` tokens in a text, and rendering them), reminders/ (what the digest says and when), settings/ (the settings contracts the app implements), Koin data module (dataModule = commonDataModule + androidDataModule)
+core/data/    KMP: DataResult, AppError, Room, export/import, photo storage, mood/ (`Face`, `Face.ofDay`: a day's face, a tie going to its last mood), daylio/ (Daylio import), search/ (SearchFilter, SearchRepository, highlight), insights/ (per-day facts and statistics), tokens/ (the `@ # ~ +` tokens in a text, and rendering them), reminders/ (what the digest says and when), settings/ (the settings contracts the app implements), Koin data module (dataModule = commonDataModule + androidDataModule)
 core/sample/  KMP: debug-only sample-data seeder (seedSampleData, SeedClock): 8 weeks of invented history through the real repositories; app depends on it with debugImplementation only
 core/ui/      KMP/CMP: LatticeTheme, the shared components, icons, text and date helpers (details: core-ui.md)
 features/journal/  KMP/CMP: the timeline and its composer, search, the entry form and read view (journal.md)
 features/insights/ KMP/CMP: InsightsDestination (tab): span and metric pickers, the "tends to go with" rows (RowCard, a tracker row opens search on its "with" side), MoodCalendar, TrendChart; InsightsViewModel, insightsModule
 features/people/   KMP/CMP: the people list and picker, the person page, labels and categories, Today (people.md)
+shared/base/   KMP, also in Hangr: the basic code both apps build on (#325), package `shared.base`: the clock (`AppClock`, and `days()`: today for a screen that stays open, read again at midnight and at least every minute). Each app names it in its own `core/data/time`
 shared/nano/core/   KMP, also in Hangr: whether the phone has Gemini Nano, setting it up, and why it failed (codes only; package `shared.nano`)
 shared/nano/mlkit/  Android only, also in Hangr: the same with Google's library (`MlKitNanoInitializer`, `GenAiErrors`)
 shared/nano/lab/    Android only, also in Hangr, debug builds only: runs a round of invented examples against Nano, started by adb (tools/nano/README.md)
@@ -114,7 +115,7 @@ When a second screen needs the same piece (a row, a chip, a picker), move it int
 
 **Checked by tests (#151):** `architecture/` reads every module's source with Konsist and fails when one of these is broken: the clock, `DataResult` from repositories, what each module may import, no database access outside core/data, no network imports, no exception logged where journal text is held, who writes contact, American spelling in what people read (strings, the guide, the README, the changelog), and **every table and column being in the backup**. An exception is named in `HouseRulesTest`, with its reason. A new rule is broken on purpose once, to see it fail. Ignoring a repository's answer is a compile error (`@MustUseReturnValues`, `-Xreturn-value-checker` in the root build file); `val _ = …` says it is meant.
 
-- **Clock:** read now and today through `AppClock` (`com.lattice.core.data.time`; `SystemAppClock` in production, `FixedAppClock` in tests), never `Clock.System`, `currentSystemDefault()`, `currentTimeZone()`, `System.currentTimeMillis()`, `Instant.now()`, `LocalDate(Time).now()`, `java.util.Date(`, `Calendar.getInstance` or `SystemClock.`. The only exception is `AppClock.kt`. A local time becomes a moment through `instantIn(zone)`, which decides the nights the clocks change.
+- **Clock:** read now and today through `AppClock` (`com.lattice.core.data.time`, a name for the one in `shared/base`; `SystemAppClock` in production, `FixedAppClock` in tests), never `Clock.System`, `currentSystemDefault()`, `currentTimeZone()`, `System.currentTimeMillis()`, `Instant.now()`, `LocalDate(Time).now()`, `java.util.Date(`, `Calendar.getInstance` or `SystemClock.`. The only exception is `AppClock.kt`. A local time becomes a moment through `instantIn(zone)`, which decides the nights the clocks change.
 - **A mention is never contact.** `@person` in any text writes only `entry_mentions`. Only an explicit "with" tap in the entry form writes `entry_contacts`.
 - **Text is the source of truth.** Mentions, contexts and places are derived from entry text and rebuilt on save.
 - **Local only:** no INTERNET permission, no network library, no analytics. Android's own backup and phone-to-phone transfer may take only the encrypted backups in `files/phone-backup` (`PhoneBackupRulesTest`, `automatic-backup.md`). ML Kit GenAI (Gemini Nano in `app/.../ai`) brings INTERNET and ACCESS_NETWORK_STATE in through its transport library; the app manifest removes both with `tools:node="remove"` and CI checks the debug APK.

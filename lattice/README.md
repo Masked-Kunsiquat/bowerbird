@@ -34,6 +34,7 @@ shared/             App() and navigation
 core/data           database, repositories, backup, search, insights, Daylio import
 core/ui             theme and shared components
 core/ai             what suggestions ask, and how answers are checked
+../shared/base/     the clock, shared with Hangr
 ../shared/nano/     finding and setting up Gemini Nano, shared with Hangr
 core/sample         debug-only sample data
 features/journal    timeline, entry form, search, photos
