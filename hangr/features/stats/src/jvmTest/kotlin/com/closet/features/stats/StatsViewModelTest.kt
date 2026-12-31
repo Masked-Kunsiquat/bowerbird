@@ -1,5 +1,6 @@
 package com.closet.features.stats
 
+import androidx.lifecycle.viewModelScope
 import app.cash.turbine.test
 import com.closet.core.data.dao.BreakdownRow
 import com.closet.core.data.dao.CategorySubcategoryRow
@@ -12,14 +13,20 @@ import com.closet.core.data.time.FixedAppClock
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.TimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -65,6 +72,31 @@ class StatsViewModelTest {
         imagePathResolver: ImagePathResolver = ImagePathResolver { "/root/$it" },
         clock: AppClock = fixedClock,
     ) = StatsViewModel(statsRepo, imagePathResolver, clock)
+
+    // ─── The day ──────────────────────────────────────────────────────────────
+
+    @Test
+    fun `last 30 days moves on at midnight while the screen is open`() = runTest(testDispatcher) {
+        val start = Instant.parse("2031-06-30T23:59:30Z")
+        val clock = object : AppClock {
+            override fun now() = start + testDispatcher.scheduler.currentTime.milliseconds
+            override fun timeZone() = TimeZone.UTC
+        }
+        val repo = stubStatsRepo()
+        val vm = buildViewModel(statsRepo = repo, clock = clock)
+        backgroundScope.launch { vm.uiState.collect {} }
+        vm.selectPeriod(StatPeriod.LAST_30)
+        verify(exactly = 1) { repo.getStatsOverview("2031-05-31") }
+
+        testScheduler.advanceTimeBy(31.seconds)
+        verify(exactly = 1) { repo.getStatsOverview("2031-06-01") }
+
+        // All time has no start, so the next midnight reads nothing again.
+        vm.selectPeriod(StatPeriod.ALL_TIME)
+        testScheduler.advanceTimeBy(25.hours)
+        verify(exactly = 2) { repo.getStatsOverview(null) }
+        vm.viewModelScope.cancel()
+    }
 
     // ─── Initial state ────────────────────────────────────────────────────────
 

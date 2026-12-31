@@ -15,11 +15,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
+import shared.base.time.days
 
 /** Time window used to filter wear-based statistics. */
 enum class StatPeriod {
@@ -87,8 +89,10 @@ class StatsViewModel(
 
     private val _selectedPeriod = MutableStateFlow(StatPeriod.ALL_TIME)
 
-    private val periodData = _selectedPeriod.flatMapLatest { period ->
-        val fromDate = period.toFromDate(clock.today())
+    // The start moves on at midnight while the screen is open; a period without one is not read again.
+    private val periodData = combine(_selectedPeriod, clock.days()) { period, today ->
+        period to period.toFromDate(today)
+    }.distinctUntilChanged().flatMapLatest { (period, fromDate) ->
         combine(
             statsRepository.getStatsOverview(fromDate),
             statsRepository.getMostWornItems(fromDate),

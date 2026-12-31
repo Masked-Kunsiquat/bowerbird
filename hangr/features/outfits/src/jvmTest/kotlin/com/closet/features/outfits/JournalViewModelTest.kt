@@ -1,6 +1,7 @@
 package com.closet.features.outfits
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import com.closet.core.data.dao.OutfitLogWithMeta
 import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.TemperatureUnit
@@ -11,6 +12,7 @@ import com.closet.core.data.repository.OutfitRepository
 import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.repository.WeatherRepository
 import com.closet.core.data.shortcuts.ShortcutUsageReporter
+import com.closet.core.data.time.AppClock
 import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.AppError
 import com.closet.core.data.util.DataResult
@@ -24,14 +26,20 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.toKotlinLocalDate
 
@@ -90,7 +98,7 @@ class JournalViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun buildViewModel(savedState: SavedStateHandle = SavedStateHandle()) = JournalViewModel(
+    private fun buildViewModel(savedState: SavedStateHandle = SavedStateHandle(), clock: AppClock = this.clock) = JournalViewModel(
         shortcutUsageReporter = reporter,
         logRepository = logRepository,
         outfitRepository = outfitRepository,
@@ -107,6 +115,23 @@ class JournalViewModelTest {
         backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
 
         assertEquals(todayForecast, vm.uiState.value.todayForecast)
+    }
+
+    @Test
+    fun `a journal left open past midnight shows the new day, on the month it was on`() = runTest(testDispatcher) {
+        val start = Instant.parse("2031-06-30T23:59:30Z")
+        val clock = object : AppClock {
+            override fun now() = start + testDispatcher.scheduler.currentTime.milliseconds
+            override fun timeZone() = TimeZone.UTC
+        }
+        val vm = buildViewModel(clock = clock)
+        backgroundScope.launch { vm.uiState.collect {} }
+        assertEquals(LocalDate(2031, 6, 30), vm.uiState.value.today)
+
+        testScheduler.advanceTimeBy(31.seconds)
+        assertEquals(LocalDate(2031, 7, 1), vm.uiState.value.today)
+        assertEquals(YearMonth(2031, 6), vm.uiState.value.currentYearMonth)
+        vm.viewModelScope.cancel()
     }
 
     @Test
