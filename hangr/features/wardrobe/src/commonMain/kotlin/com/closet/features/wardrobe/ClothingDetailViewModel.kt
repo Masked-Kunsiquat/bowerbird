@@ -21,7 +21,6 @@ import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LogRepository
 import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.util.AppError
-import com.closet.core.data.util.DataResult
 import com.closet.core.data.util.fold
 import com.closet.core.ui.util.UserMessage
 import com.closet.core.ui.util.asUserMessage
@@ -42,6 +41,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import shared.base.result.DataResult
 
 /**
  * ViewModel for the Clothing Detail screen.
@@ -134,7 +134,6 @@ class ClothingDetailViewModel(
             if (currentState is ClothingDetailUiState.Success) {
                 val newFavorite = currentState.item.item.isFavorite == 0
                 clothingRepository.updateFavoriteStatus(itemId, newFavorite).fold(
-                    onLoading = {},
                     onSuccess = { /* Flow will update automatically */ },
                     onError = { handleActionError(it) },
                 )
@@ -146,7 +145,6 @@ class ClothingDetailViewModel(
     fun updateStatus(status: ClothingStatus) {
         viewModelScope.launch {
             clothingRepository.updateStatus(itemId, status).fold(
-                onLoading = {},
                 onSuccess = {},
                 onError = { handleActionError(it) },
             )
@@ -164,7 +162,6 @@ class ClothingDetailViewModel(
                     WashStatus.Clean
                 }
                 clothingRepository.updateWashStatus(itemId, newStatus).fold(
-                    onLoading = {},
                     onSuccess = { /* Flow will update */ },
                     onError = { handleActionError(it) },
                 )
@@ -184,7 +181,6 @@ class ClothingDetailViewModel(
             }
 
             clothingRepository.deleteItem(itemId).fold(
-                onLoading = {},
                 onSuccess = { onDeleted() },
                 onError = { handleActionError(it) },
             )
@@ -203,7 +199,6 @@ class ClothingDetailViewModel(
     fun updateColors(colorIds: List<Long>) {
         viewModelScope.launch {
             clothingRepository.updateColorsAsUser(itemId, colorIds).fold(
-                onLoading = {},
                 onSuccess = {},
                 onError = { handleActionError(it) },
             )
@@ -214,7 +209,6 @@ class ClothingDetailViewModel(
     fun updateMaterials(materialIds: List<Long>) {
         viewModelScope.launch {
             clothingRepository.updateItemMaterials(itemId, materialIds).fold(
-                onLoading = {},
                 onSuccess = {},
                 onError = { handleActionError(it) },
             )
@@ -225,7 +219,6 @@ class ClothingDetailViewModel(
     fun updateSeasons(seasonIds: List<Long>) {
         viewModelScope.launch {
             clothingRepository.updateItemSeasons(itemId, seasonIds).fold(
-                onLoading = {},
                 onSuccess = {},
                 onError = { handleActionError(it) },
             )
@@ -236,7 +229,6 @@ class ClothingDetailViewModel(
     fun updateOccasions(occasionIds: List<Long>) {
         viewModelScope.launch {
             clothingRepository.updateItemOccasions(itemId, occasionIds).fold(
-                onLoading = {},
                 onSuccess = {},
                 onError = { handleActionError(it) },
             )
@@ -247,7 +239,6 @@ class ClothingDetailViewModel(
     fun updatePatterns(patternIds: List<Long>) {
         viewModelScope.launch {
             clothingRepository.updateItemPatterns(itemId, patternIds).fold(
-                onLoading = {},
                 onSuccess = {},
                 onError = { handleActionError(it) },
             )
@@ -262,7 +253,6 @@ class ClothingDetailViewModel(
     fun logWearToday() {
         viewModelScope.launch {
             logRepository.wearItemsToday(listOf(itemId)).fold(
-                onLoading = {},
                 onSuccess = { _logWearSuccess.tryEmit(Unit) },
                 onError = { handleActionError(it) },
             )
@@ -352,7 +342,6 @@ class ClothingDetailViewModel(
         _redetectState.value = RedetectState.Idle
         viewModelScope.launch {
             colorRedetector.apply(itemId, pending.colors, pending.measuredImagePath).fold(
-                onLoading = {},
                 onSuccess = { written -> if (written) clothingRepository.revectorizeItem(itemId) },
                 onError = { handleActionError(it) },
             )

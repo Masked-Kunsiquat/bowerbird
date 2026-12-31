@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.android.lint)
 }
 
-// The basic code both apps build on, in plain Kotlin (#325): the clock. No journal, no wardrobe.
+// The basic code both apps build on, in plain Kotlin (#325): the clock and the result type. No journal, no wardrobe.
 kotlin {
     android {
         namespace = "shared.base"

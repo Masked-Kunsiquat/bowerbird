@@ -13,10 +13,10 @@ import com.closet.core.data.model.OutfitWithMeta
 import com.closet.core.data.model.toDomain
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.util.AppError
-import com.closet.core.data.util.DataResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import shared.base.result.DataResult
 
 /**
  * Domain model for an Outfit with its constituent items and layout metadata.
@@ -137,7 +137,7 @@ class OutfitRepository(
         }
         DataResult.Success(Unit)
     } catch (e: AppError) {
-        // AppError extends Throwable, not Exception, so it needs its own catch clause.
+        // Before Exception, which would wrap the NotFound above in a QueryError.
         Logger.withTag("OutfitRepository").e(e) { "Error updating outfit: $outfitId" }
         DataResult.Error(e)
     } catch (e: Exception) {

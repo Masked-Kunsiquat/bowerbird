@@ -67,7 +67,7 @@ kotlin {
         commonMain.dependencies {
             // api: the clock is in the repositories' and view models' signatures.
             api(project(":shared:base"))
-            // Flow and CancellationException (DataResult)
+            // Flow and CancellationException
             implementation(libs.kotlinx.coroutines.core)
             // Instant, TimeZone and LocalDate; AppClock's signatures expose its types.
             api(libs.kotlinx.datetime)

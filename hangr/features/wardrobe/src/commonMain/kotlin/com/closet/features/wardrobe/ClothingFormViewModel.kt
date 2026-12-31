@@ -27,7 +27,6 @@ import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.time.AppClock
-import com.closet.core.data.util.DataResult
 import com.closet.core.data.weather.ItemWarmth
 import com.closet.core.data.weather.WarmthLevel
 import com.closet.core.ui.resources.Res as CoreRes
@@ -63,6 +62,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
+import shared.base.result.DataResult
 
 /**
  * UI state for the Clothing Form (Add/Edit).
@@ -443,20 +443,23 @@ class ClothingFormViewModel(
             _form.update { it.copy(isLoading = true) }
             try {
                 val entityResult = clothingRepository.getItemEntityById(id)
+                // Deleted meanwhile, or unreadable: without this the form would load forever.
+                if (entityResult is DataResult.Error) throw entityResult.throwable
                 // A failed detail read must fail the load (#126): treating it as "no colours, seasons,
                 // occasions, materials or patterns" would let a save wipe them.
                 val detail = when (val result = clothingRepository.getItemDetailOnce(id)) {
                     is DataResult.Success -> result.data
                     is DataResult.Error -> throw result.throwable
-                    DataResult.Loading -> null
                 }
 
                 if (entityResult is DataResult.Success) {
                     val entity = entityResult.data
 
                     val brandName = if (entity.brandId != null) {
-                        (brandRepository.getAllBrands().first { it is DataResult.Success } as DataResult.Success).data
-                            .find { it.id == entity.brandId }?.name ?: ""
+                        when (val brands = brandRepository.getAllBrands().first()) {
+                            is DataResult.Success -> brands.data.find { it.id == entity.brandId }?.name ?: ""
+                            is DataResult.Error -> throw brands.throwable
+                        }
                     } else {
                         ""
                     }
@@ -480,7 +483,6 @@ class ClothingFormViewModel(
                     val colorRows = when (val rows = clothingRepository.getItemColorRows(id)) {
                         is DataResult.Success -> rows.data
                         is DataResult.Error -> throw rows.throwable
-                        DataResult.Loading -> emptyList()
                     }
                     val measured = colorRows.associate {
                         it.colorId to TaggedColor(it.colorId, hex = it.hex, share = it.share, source = it.source)
@@ -909,8 +911,6 @@ class ClothingFormViewModel(
                 log.w(result.throwable) { "reference shades failed to load; colour extraction skipped" }
                 null
             }
-
-            DataResult.Loading -> null
         }
     }
 

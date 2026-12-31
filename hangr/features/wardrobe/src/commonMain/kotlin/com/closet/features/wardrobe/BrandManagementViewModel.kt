@@ -5,13 +5,13 @@ import androidx.lifecycle.viewModelScope
 import com.closet.core.data.model.BrandEntity
 import com.closet.core.data.repository.BrandRepository
 import com.closet.core.data.util.AppError
-import com.closet.core.data.util.DataResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import shared.base.result.DataResult
 
 /**
  * Dialog state shown on the Brand Management screen.
@@ -47,15 +47,13 @@ class BrandManagementViewModel(
 
     private val _brands = MutableStateFlow<List<BrandEntity>>(emptyList())
     private val _dialog = MutableStateFlow<BrandManagementDialog?>(null)
-    private val _isLoading = MutableStateFlow(false)
+    private val _isLoading = MutableStateFlow(true) // until the brands are read
     private val _errorMessage = MutableStateFlow<String?>(null)
 
     init {
         viewModelScope.launch {
             brandRepository.getAllBrands().collect { result ->
                 when (result) {
-                    is DataResult.Loading -> _isLoading.value = true
-
                     is DataResult.Success -> {
                         _isLoading.value = false
                         _brands.value = result.data
@@ -85,7 +83,7 @@ class BrandManagementViewModel(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = BrandManagementUiState(),
+        initialValue = BrandManagementUiState(isLoading = true),
     )
 
     /**

@@ -15,7 +15,6 @@ import com.closet.core.data.repository.SuggestionWearer
 import com.closet.core.data.repository.WeatherRepository
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.time.FixedAppClock
-import com.closet.core.data.util.DataResult
 import com.closet.features.recommendations.engine.CoWearStats
 import com.closet.features.recommendations.engine.ColorHex
 import com.closet.features.recommendations.engine.EngineInput
@@ -53,6 +52,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecommendationViewModelSessionTest {

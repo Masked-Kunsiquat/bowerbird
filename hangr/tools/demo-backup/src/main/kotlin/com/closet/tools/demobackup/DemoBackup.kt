@@ -11,7 +11,6 @@ import com.closet.core.data.repository.BrandRepository
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.OutfitRepository
 import com.closet.core.data.time.SystemAppClock
-import com.closet.core.data.util.DataResult
 import java.io.File
 import java.nio.file.Files
 import java.time.LocalDate
@@ -23,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import shared.base.result.DataResult
 
 data class BackupOptions(
     val count: Int = 300,
@@ -294,5 +294,4 @@ object DemoBackup {
 internal fun <T> DataResult<T>.unwrap(what: String): T = when (this) {
     is DataResult.Success -> data
     is DataResult.Error -> throw IllegalStateException("Failed to $what", throwable)
-    DataResult.Loading -> error("Unexpected Loading result for $what")
 }

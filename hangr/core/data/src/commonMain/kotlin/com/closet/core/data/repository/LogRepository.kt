@@ -11,10 +11,10 @@ import com.closet.core.data.model.OutfitLogEntity
 import com.closet.core.data.model.WeatherCondition
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.util.AppError
-import com.closet.core.data.util.DataResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 /**
  * Repository for Outfit Log (Journal) operations.

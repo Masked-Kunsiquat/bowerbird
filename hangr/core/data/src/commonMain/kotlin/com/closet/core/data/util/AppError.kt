@@ -3,8 +3,10 @@ package com.closet.core.data.util
 /**
  * A sealed class hierarchy representing structured application errors.
  * Replaces raw strings/throwables with domain-specific error objects.
+ *
+ * An [Exception], not a bare Throwable: code that throws a failed result catches `Exception`.
  */
-sealed class AppError : Throwable() {
+sealed class AppError : Exception() {
 
     sealed class DatabaseError : AppError() {
         class NotFound : DatabaseError()

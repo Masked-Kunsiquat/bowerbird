@@ -9,7 +9,6 @@ import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.OutfitItem
 import com.closet.core.data.repository.OutfitRepository
-import com.closet.core.data.util.DataResult
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,6 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import shared.base.result.DataResult
 
 /**
  * UI state for the Outfit Builder screen.
@@ -197,7 +197,6 @@ class OutfitBuilderViewModel(
             when (result) {
                 is DataResult.Success -> _events.send(OutfitBuilderEvent.SaveSuccess)
                 is DataResult.Error -> _events.send(OutfitBuilderEvent.SaveError)
-                DataResult.Loading -> Unit
             }
         }
     }

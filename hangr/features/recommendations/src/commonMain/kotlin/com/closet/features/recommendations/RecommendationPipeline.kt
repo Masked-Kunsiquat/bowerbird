@@ -9,7 +9,6 @@ import com.closet.core.data.dao.ItemTempPercentiles
 import com.closet.core.data.dao.ItemWindSuitability
 import com.closet.core.data.model.WashStatus
 import com.closet.core.data.repository.RecommendationRepository
-import com.closet.core.data.util.DataResult
 import com.closet.features.recommendations.engine.CoWearStats
 import com.closet.features.recommendations.engine.ColorHex
 import com.closet.features.recommendations.engine.EngineInput
@@ -29,6 +28,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 /** One pipeline run: what to recommend for, how many, what to skip, and the selection jitter. */
 internal data class PipelineRequest(
@@ -314,8 +314,7 @@ private fun <K> MutableMap<K, Double>.addTo(key: K, amount: Double) {
 
 /**
  * Unwraps a [DataResult.Success] payload or throws an [IllegalStateException] with
- * a message that includes [operationName]. [DataResult.Loading] is treated as an
- * impossible state for suspend functions and also throws.
+ * a message that includes [operationName].
  */
 internal fun <T> DataResult<T>.unwrapOrThrow(operationName: String): T = when (this) {
     is DataResult.Success -> data
@@ -323,10 +322,6 @@ internal fun <T> DataResult<T>.unwrapOrThrow(operationName: String): T = when (t
     is DataResult.Error -> throw IllegalStateException(
         "RecommendationViewModel: $operationName failed",
         throwable,
-    )
-
-    DataResult.Loading -> throw IllegalStateException(
-        "RecommendationViewModel: $operationName returned Loading — this should never happen for suspend calls",
     )
 }
 

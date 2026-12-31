@@ -13,7 +13,6 @@ import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LogRepository
 import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.util.AppError
-import com.closet.core.data.util.DataResult
 import com.closet.core.ui.util.UserMessage
 import com.closet.core.ui.util.asUserMessage
 import com.closet.features.wardrobe.resources.Res
@@ -42,6 +41,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import shared.base.result.DataResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClothingDetailViewModelTest {
@@ -310,20 +310,6 @@ class ClothingDetailViewModelTest {
         assertEquals(listOf(AppError.Unexpected(cause).asUserMessage()), errors)
         assertEquals(RedetectState.Idle, vm.redetectState.value)
         coVerify(exactly = 0) { clothingRepository.applyRedetectedColors(any(), any(), any()) }
-    }
-
-    @Test
-    fun `shades not loaded shows the generic error snackbar`() = runTest {
-        givenItem()
-        coEvery { lookupRepository.getReferenceShades() } returns DataResult.Loading
-        val vm = subscribedViewModel()
-        val errors = mutableListOf<UserMessage>()
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.actionError.toList(errors) }
-
-        vm.onRedetectColors()
-
-        assertEquals(listOf(AppError.Unexpected(null).asUserMessage()), errors)
-        assertEquals(RedetectState.Idle, vm.redetectState.value)
     }
 
     @Test

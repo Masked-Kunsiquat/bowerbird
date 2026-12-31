@@ -7,7 +7,6 @@ import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.OutfitEntity
 import com.closet.core.data.model.WeatherCondition
 import com.closet.core.data.time.FixedAppClock
-import com.closet.core.data.util.DataResult
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -19,6 +18,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
+import shared.base.result.DataResult
 
 class LogRepositoryTest {
     private lateinit var testDb: TestDatabase

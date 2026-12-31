@@ -21,12 +21,12 @@ import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.StorageRepository
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.util.BitmapUtils
-import com.closet.core.data.util.DataResult
 import com.closet.core.data.util.toArgbPixels
 import com.closet.core.data.worker.BatchSegmentationWork
 import com.closet.features.wardrobe.repository.SubjectSegmenter
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
+import shared.base.result.DataResult
 
 /**
  * Background worker that removes the background from all wardrobe items whose stored image is

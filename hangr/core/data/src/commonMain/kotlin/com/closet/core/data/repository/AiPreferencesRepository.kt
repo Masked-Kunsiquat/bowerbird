@@ -10,12 +10,12 @@ import com.closet.core.data.ai.NanoAvailability
 import com.closet.core.data.model.AiProvider
 import com.closet.core.data.model.StyleVibe
 import com.closet.core.data.util.AppError
-import com.closet.core.data.util.DataResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import shared.base.result.DataResult
 
 /**
  * Repository for persisting AI provider preferences.

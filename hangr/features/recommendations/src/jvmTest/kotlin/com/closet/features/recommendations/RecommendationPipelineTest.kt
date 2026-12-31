@@ -4,7 +4,6 @@ import com.closet.core.data.dao.CandidateItem
 import com.closet.core.data.dao.ItemSeasonName
 import com.closet.core.data.dao.ItemTempPercentiles
 import com.closet.core.data.repository.RecommendationRepository
-import com.closet.core.data.util.DataResult
 import com.closet.core.data.weather.WarmthLevel
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
 import com.closet.features.recommendations.engine.Requirement
@@ -22,6 +21,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecommendationPipelineTest {

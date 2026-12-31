@@ -1,10 +1,10 @@
 package com.closet.core.data.repository
 
 import com.closet.core.data.dao.NewOrExistingLog
-import com.closet.core.data.util.DataResult
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 /** "Wear today" on a suggested outfit, for the suggestions and the assistant: the journal entry, and taking it back. */
 @MustUseReturnValues
