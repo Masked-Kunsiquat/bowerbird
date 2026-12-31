@@ -8,7 +8,6 @@ import com.lattice.core.data.model.EntryDraft
 import com.lattice.core.data.model.TrackerTap
 import com.lattice.core.data.mood.Mood
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -19,6 +18,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import shared.base.result.DataResult
 
 class TrackerRepositoryTest {
 

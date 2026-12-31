@@ -2,7 +2,6 @@ package com.lattice.core.data.photos
 
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import java.io.File
 import java.nio.file.Files
@@ -15,6 +14,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import shared.base.result.DataResult
 
 class AndroidPhotoStoreTest {
     private val root: File = Files.createTempDirectory("store-test").toFile()

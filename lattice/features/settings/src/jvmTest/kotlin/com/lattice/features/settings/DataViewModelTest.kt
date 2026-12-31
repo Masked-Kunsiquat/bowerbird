@@ -30,7 +30,6 @@ import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.components.StatusKind
 import com.lattice.core.ui.testing.english
 import com.lattice.features.settings.encryption.FakeBackupEncryption
@@ -52,6 +51,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZoneContext
+import shared.base.result.DataResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DataViewModelTest {

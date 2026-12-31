@@ -17,7 +17,6 @@ import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.repository.PersonMemoryRepository
 import com.lattice.core.data.settings.SuggestionSettings
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.refusalText
@@ -37,6 +36,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import shared.base.result.DataResult
 import shared.nano.NanoInitializer
 
 /**

@@ -24,7 +24,6 @@ import com.lattice.core.data.db.TrackerKind
 import com.lattice.core.data.db.entities.TrackerEntity
 import com.lattice.core.data.repository.TrackerRepository
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.findCause
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
@@ -52,6 +51,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import shared.base.result.DataResult
 
 /** The Daylio import screen's steps. */
 sealed interface DaylioImportState {

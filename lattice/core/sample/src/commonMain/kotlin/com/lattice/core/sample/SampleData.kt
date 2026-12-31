@@ -17,8 +17,6 @@ import com.lattice.core.data.repository.PersonMemoryRepository
 import com.lattice.core.data.repository.RelationshipRepository
 import com.lattice.core.data.repository.ReminderRepository
 import com.lattice.core.data.repository.TrackerRepository
-import com.lattice.core.data.util.DataResult
-import com.lattice.core.data.util.getOrThrow
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -34,6 +32,8 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import shared.base.result.DataResult
+import shared.base.result.getOrThrow
 
 /** What [seedSampleData] did. */
 sealed interface SampleDataResult {

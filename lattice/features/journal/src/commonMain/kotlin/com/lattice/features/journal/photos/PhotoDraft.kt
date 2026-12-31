@@ -2,7 +2,6 @@ package com.lattice.features.journal.photos
 
 import com.lattice.core.data.model.PhotoRef
 import com.lattice.core.data.photos.PhotoStore
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
@@ -10,6 +9,7 @@ import com.lattice.core.ui.text.uiText
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.message_photos_while_saving
 import kotlinx.coroutines.CancellationException
+import shared.base.result.DataResult
 
 internal val PHOTO_ADD_ERROR: UiText = InputProblem.PHOTO_CANT_ADD.text()
 

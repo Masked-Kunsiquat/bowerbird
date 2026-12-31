@@ -85,7 +85,7 @@ class PhotoImageTest {
 
     @Test fun storedPhotoLoadsThroughTheStore() = runBlocking<Unit> {
         val store = InMemoryPhotoStore()
-        val name = (store.add(png()) as com.lattice.core.data.util.DataResult.Success).data.fileName
+        val name = (store.add(png()) as shared.base.result.DataResult.Success).data.fileName
         val loader = createPhotoImageLoader(PlatformContext.INSTANCE, store)
         val result = loader.execute(ImageRequest.Builder(PlatformContext.INSTANCE).data(PhotoSource(name, PhotoVariant.FULL)).build())
         assertIs<SuccessResult>(result)
@@ -117,7 +117,7 @@ class PhotoImageTest {
 
     @Test fun aPhotoThatFailsForAMomentLoadsOnARetry() = runComposeUiTest {
         val inner = InMemoryPhotoStore()
-        val name = runBlocking { (inner.add(png()) as com.lattice.core.data.util.DataResult.Success).data.fileName }
+        val name = runBlocking { (inner.add(png()) as shared.base.result.DataResult.Success).data.fileName }
         val store = FlakyReads(inner)
         val successes = java.util.concurrent.atomic.AtomicInteger()
         val loader = createPhotoImageLoader(PlatformContext.INSTANCE, store).newBuilder()

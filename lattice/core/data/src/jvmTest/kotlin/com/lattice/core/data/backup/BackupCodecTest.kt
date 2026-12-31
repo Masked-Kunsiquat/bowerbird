@@ -14,7 +14,6 @@ import com.lattice.core.data.repository.RepoFixture
 import com.lattice.core.data.repository.ok
 import com.lattice.core.data.time.ENTRY_YEARS
 import com.lattice.core.data.time.instantIn
-import com.lattice.core.data.util.DataResult
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -30,6 +29,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZoneContext
+import shared.base.result.DataResult
 
 class BackupCodecTest {
     private lateinit var f: RepoFixture

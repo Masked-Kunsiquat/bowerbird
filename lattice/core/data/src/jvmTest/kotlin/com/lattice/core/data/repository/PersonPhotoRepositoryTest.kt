@@ -7,7 +7,6 @@ import com.lattice.core.data.photos.SquareCrop
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -16,6 +15,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import shared.base.result.DataResult
 
 class PersonPhotoRepositoryTest {
     private val store = InMemoryPhotoStore()

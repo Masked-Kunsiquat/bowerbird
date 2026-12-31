@@ -24,7 +24,6 @@ import com.lattice.core.data.settings.SuggestionSettings
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.testing.TestViewModels
 import com.lattice.core.ui.testing.english
 import kotlin.coroutines.cancellation.CancellationException
@@ -53,6 +52,7 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import shared.base.result.DataResult
 import shared.nano.NanoInitResult
 import shared.nano.NanoInitializer
 import shared.nano.OnDeviceAiException

@@ -10,12 +10,12 @@ import com.lattice.core.data.reminders.TodayItem
 import com.lattice.core.data.reminders.decideDigest
 import com.lattice.core.data.repository.ReminderRepository
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.util.getOrThrow
 import com.lattice.features.people.today.digestLine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
+import shared.base.result.getOrThrow
 
 private const val TAG = "DigestWorker"
 

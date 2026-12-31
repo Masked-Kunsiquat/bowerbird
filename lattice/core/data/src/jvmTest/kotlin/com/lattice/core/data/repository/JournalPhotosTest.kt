@@ -6,7 +6,6 @@ import com.lattice.core.data.mood.Mood
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -19,6 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeoutOrNull
+import shared.base.result.DataResult
 
 class JournalPhotosTest {
     private val store = InMemoryPhotoStore()

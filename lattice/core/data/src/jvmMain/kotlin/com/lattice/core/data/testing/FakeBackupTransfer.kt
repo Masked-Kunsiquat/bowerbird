@@ -6,7 +6,7 @@ import com.lattice.core.data.backup.BackupTransfer
 import com.lattice.core.data.backup.ExportForm
 import com.lattice.core.data.backup.ExportReport
 import com.lattice.core.data.backup.PreparedImport
-import com.lattice.core.data.util.DataResult
+import shared.base.result.DataResult
 
 /**
  * A [BackupTransfer] with scripted results. [export] writes [exportBytes] to the sink and

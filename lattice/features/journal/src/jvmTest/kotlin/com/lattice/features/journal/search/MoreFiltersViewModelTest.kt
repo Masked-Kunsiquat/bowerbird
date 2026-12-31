@@ -18,7 +18,6 @@ import com.lattice.core.data.search.SearchRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.testing.TestViewModels
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -37,6 +36,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
+import shared.base.result.DataResult
 
 private val ANY_DAY = DateRange(LocalDate(2020, 1, 1), LocalDate(2030, 12, 31))
 private val MOODY = MoodRange(Face.AWFUL, Face.GREAT)

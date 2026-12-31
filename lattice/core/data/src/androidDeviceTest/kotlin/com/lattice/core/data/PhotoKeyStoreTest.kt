@@ -25,7 +25,6 @@ import com.lattice.core.data.photos.PhotoKeyStore
 import com.lattice.core.data.photos.PhotoSwap
 import com.lattice.core.data.photos.PhotoVariant
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -47,6 +46,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import shared.base.result.DataResult
 
 /** Uses a test-only alias and file; the app's real `photo.key`, `db.key` and `lattice.db` are untouched. */
 class PhotoKeyStoreTest {

@@ -4,10 +4,10 @@ import com.lattice.core.data.db.LatticeDatabase
 import com.lattice.core.data.db.inMemoryTestDb
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import kotlin.test.fail
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
+import shared.base.result.DataResult
 
 /** Noon UTC on 2026-12-04. */
 val NOON: Instant = Instant.parse("2026-12-04T12:00:00Z")

@@ -6,7 +6,6 @@ import com.lattice.core.data.mood.Mood
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -20,6 +19,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 class PeopleRepositoryTest {
 

@@ -8,7 +8,6 @@ import com.lattice.core.data.reminders.dateKey
 import com.lattice.core.data.reminders.touchKey
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -20,6 +19,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 class ReminderRepositoryTest {
     private lateinit var f: RepoFixture

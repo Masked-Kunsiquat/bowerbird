@@ -19,7 +19,6 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import com.lattice.core.data.model.PhotoRef
 import com.lattice.core.data.testing.InMemoryPhotoStore
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.photos.createPhotoImageLoader
 import com.lattice.core.ui.theme.LatticeTheme
 import java.awt.image.BufferedImage
@@ -33,6 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import shared.base.result.DataResult
 
 @OptIn(ExperimentalTestApi::class)
 class PersonFaceTest {

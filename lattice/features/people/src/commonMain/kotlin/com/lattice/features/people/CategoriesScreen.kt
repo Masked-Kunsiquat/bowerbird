@@ -34,7 +34,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.model.DetailCategory
 import com.lattice.core.data.repository.PersonMemoryRepository
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.components.AddButton
 import com.lattice.core.ui.components.CardBottom
 import com.lattice.core.ui.components.CardEdge
@@ -83,6 +82,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import shared.base.result.DataResult
 
 /** What the categories tab can do. [CategoriesViewModel] implements it; tests pass a fake. */
 interface CategoriesActions {

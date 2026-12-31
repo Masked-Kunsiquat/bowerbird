@@ -13,7 +13,6 @@ import com.lattice.core.data.photos.ProcessedPhoto
 import com.lattice.core.data.photos.SquareCrop
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -34,6 +33,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import shared.base.result.DataResult
 
 class ZipBackupTransferTest {
     private val root: File = Files.createTempDirectory("transfer-test").toFile()

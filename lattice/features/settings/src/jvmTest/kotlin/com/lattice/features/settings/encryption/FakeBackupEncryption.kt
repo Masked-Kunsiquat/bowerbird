@@ -3,10 +3,10 @@ package com.lattice.features.settings.encryption
 import com.lattice.core.data.backup.BackupEncryption
 import com.lattice.core.data.backup.EncryptionState
 import com.lattice.core.data.backup.SecretCheck
-import com.lattice.core.data.util.DataResult
 import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
+import shared.base.result.DataResult
 
 /** Encryption with [password] and [code] in memory. [gate] holds every slow call; [failure] is what they give instead. */
 class FakeBackupEncryption(on: Boolean = false, private val now: Instant = Instant.parse("2026-12-04T12:00:00Z")) : BackupEncryption {

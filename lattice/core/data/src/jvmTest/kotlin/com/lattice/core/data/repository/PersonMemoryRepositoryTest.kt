@@ -3,7 +3,6 @@ package com.lattice.core.data.repository
 import com.lattice.core.data.db.GiftStatus
 import com.lattice.core.data.model.EntryDraft
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -15,6 +14,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 class PersonMemoryRepositoryTest {
     private lateinit var f: RepoFixture

@@ -7,9 +7,9 @@ import androidx.work.WorkerParameters
 import com.lattice.core.data.reminders.decideCheckInReminder
 import com.lattice.core.data.repository.ReminderRepository
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.util.getOrThrow
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
+import shared.base.result.getOrThrow
 
 /**
  * The daily check-in reminder (unique work [ReminderScheduler.CHECK_IN_WORK]): one [DailyReminderRun]

@@ -8,7 +8,6 @@ import com.lattice.core.data.backup.EncryptionUnreadableException
 import com.lattice.core.data.backup.SecretCheck
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.file.Files
@@ -29,6 +28,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import shared.base.result.DataResult
 
 /** What an export asks and an import gives, beside [BackupEncryption] for the screens. */
 interface ExportLocks {

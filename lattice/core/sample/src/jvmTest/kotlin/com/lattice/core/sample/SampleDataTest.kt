@@ -11,7 +11,6 @@ import com.lattice.core.data.repository.RelationshipRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -30,6 +29,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
+import shared.base.result.DataResult
 
 class SampleDataTest {
     private val now = Instant.parse("2026-12-11T06:00:00Z")

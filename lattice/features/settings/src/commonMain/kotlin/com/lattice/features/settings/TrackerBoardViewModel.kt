@@ -7,9 +7,7 @@ import com.lattice.core.data.db.entities.TrackerEntity
 import com.lattice.core.data.repository.TrackerRepository
 import com.lattice.core.data.repository.isTokenName
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
-import com.lattice.core.data.util.getOrThrow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,6 +19,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import shared.base.result.DataResult
+import shared.base.result.getOrThrow
 
 /** What the add/edit form holds. [tag] is used only when adding; an edit never renames a tag. */
 data class TrackerDraft(
