@@ -143,6 +143,14 @@ class KitTest {
         assertEquals(1, clicks)
     }
 
+    @Test fun addButtonShowsItsTextAndClicks() = runComposeUiTest {
+        var clicks = 0
+        setContent { AddButton("Add item", onClick = { clicks++ }) }
+        onNodeWithText("Add item").performClick()
+        assertEquals(1, clicks)
+        assertEquals(0, onAllNodesWithText("+", substring = true).fetchSemanticsNodes().size)
+    }
+
     @Test fun emptyStateShowsText() = runComposeUiTest {
         setContent { EmptyState("Nothing here yet.") }
         onNodeWithText("Nothing here yet.").assertExists()

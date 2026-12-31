@@ -42,7 +42,7 @@ class StatusCardTest {
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
                 TestTheme {
                     Box(Modifier.width(360.dp)) {
-                        StatusCard(StatusKind.Attention, "Notifications are off for Lattice, so no reminder can reach you today") {
+                        StatusCard(StatusKind.Attention, "Notifications are off for this app, so no reminder can reach you today") {
                             TextButton(onClick = {}, modifier = Modifier.testTag("action")) { Text("Open settings") }
                         }
                     }

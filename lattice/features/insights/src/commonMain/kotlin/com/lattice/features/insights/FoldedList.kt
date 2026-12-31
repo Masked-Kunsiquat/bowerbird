@@ -19,7 +19,7 @@ internal data class FoldedItem(val label: String, val value: String)
 
 /**
  * "No clear difference" or "Not enough days yet": a [title] with the count that opens, on a tap, to
- * one item per line (core/ui's [FoldedSection]), so the rows that hold up lead the screen. With no
+ * one item per line (shared/ui's [FoldedSection]), so the rows that hold up lead the screen. With no
  * items it reads [empty].
  */
 @Composable

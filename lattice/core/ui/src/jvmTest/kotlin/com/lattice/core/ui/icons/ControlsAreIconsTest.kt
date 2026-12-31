@@ -1,18 +1,11 @@
 package com.lattice.core.ui.icons
 
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.v2.runComposeUiTest
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import shared.ui.components.AddButton
 
 /** The icons themselves are tested in `shared/ui`. */
-@OptIn(ExperimentalTestApi::class)
 class ControlsAreIconsTest {
     /**
      * No control is drawn as a bare symbol (#123): a symbol-only literal in a `Text(` line (`Text("+")`,
@@ -61,13 +54,5 @@ class ControlsAreIconsTest {
                 .map { "${file.parentFile.parentFile.parentFile.parentFile.parentFile.name}/strings.xml $it" }.toList()
         }
         assertEquals(emptyList(), inCode + inStrings)
-    }
-
-    @Test fun addButtonShowsItsTextAndClicks() = runComposeUiTest {
-        var clicks = 0
-        setContent { AddButton("Add tracker", onClick = { clicks++ }) }
-        onNodeWithText("Add tracker").performClick()
-        assertEquals(1, clicks)
-        assertEquals(0, onAllNodesWithText("+", substring = true).fetchSemanticsNodes().size)
     }
 }

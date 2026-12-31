@@ -19,7 +19,7 @@ A radio row per `MoodFaceStyle`, with its five faces drawn in that style. A tap 
 - "Not <name>" is kept in `OldNamesSettings` (`NotThem`: entry id, its created time and person id; the app's `names/OldNamesStore`, DataStore `old_names`), not in the database and not exported. The row is hidden where that is unbound. The app doesn't know pronouns: never "her" or "him".
 
 ## Tracker board (#169)
-- "On the entry page" is dragged with core/ui's `Reorder`, one `reorder` of the board's ids on release; the dropped order shows until the stored board catches up. TalkBack has Move up and Move down. A dashed divider follows the `TRACKERS_SHOWN`th row.
+- "On the entry page" is dragged with shared/ui's `Reorder`, one `reorder` of the board's ids on release; the dropped order shows until the stored board catches up. TalkBack has Move up and Move down. A dashed divider follows the `TRACKERS_SHOWN`th row.
 - ⊖ is `setOnBoard(id, false)`; ⊕ and the sheet's `on-board-switch` put a tracker at the end of the board.
 - `trackers/TrackerSheet`: the tag is editable only when adding, the unit only for counts and values. The kind is a segmented button, or stacked radio rows when a label would not fit one line (#186). Archive shows a snackbar with Undo.
 - **Emoji picker** (#37), `platformEmojiPicker()`: a sheet of its own with `sheetGesturesEnabled = false`. Android's is AndroidX `EmojiPickerView` in a `ContextThemeWrapper` over an AppCompat theme, chosen by the luminance of `colorScheme.surface`, because it reads `?attr/colorAccent`. JVM and iOS return null and keep the text field.

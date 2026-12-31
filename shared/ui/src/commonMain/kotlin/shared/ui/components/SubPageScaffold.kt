@@ -64,7 +64,8 @@ fun SubPageScaffold(
 
 /**
  * [SubPageScaffold] with any [title] content: a search field, or nothing (`{}`) for a bare bar.
- * A screen with a text field in it adds `imePadding()` itself, since the frame applies no insets.
+ * The frame applies no insets: a screen with a text field in it adds `imePadding()` itself, unless the
+ * app already does around its screens (Hangr does).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
