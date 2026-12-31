@@ -18,7 +18,6 @@ import com.lattice.core.data.repository.ReminderRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.testing.TestViewModels
 import com.lattice.core.ui.testing.english
 import kotlin.test.AfterTest
@@ -41,6 +40,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PersonViewModelTest {

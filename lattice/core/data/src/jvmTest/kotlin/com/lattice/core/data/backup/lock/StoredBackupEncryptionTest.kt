@@ -4,7 +4,6 @@ import com.lattice.core.data.backup.EncryptionState
 import com.lattice.core.data.backup.EncryptionUnreadableException
 import com.lattice.core.data.backup.SecretCheck
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
@@ -25,6 +24,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import shared.base.result.DataResult
 
 class StoredBackupEncryptionTest {
     private val folder = Files.createTempDirectory("encryption-test").toFile()

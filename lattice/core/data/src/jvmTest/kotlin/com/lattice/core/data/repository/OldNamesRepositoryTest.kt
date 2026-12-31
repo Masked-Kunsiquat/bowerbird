@@ -7,7 +7,6 @@ import com.lattice.core.data.mood.Mood
 import com.lattice.core.data.search.SearchFilter
 import com.lattice.core.data.search.SearchRepository
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -18,6 +17,7 @@ import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 /** Invented people and entries. */
 class OldNamesRepositoryTest {

@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.photos.PhotoPreview
 import com.lattice.core.data.photos.SquareCrop
 import com.lattice.core.data.repository.PersonPhotoRepository
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import com.lattice.core.ui.photos.PickedPhotos
 import com.lattice.core.ui.text.UiText
@@ -23,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import shared.base.result.DataResult
 
 /** Where a person's new photo is: not picked, being read, or open on the crop ([saving] while it is stored). */
 sealed interface Stage {

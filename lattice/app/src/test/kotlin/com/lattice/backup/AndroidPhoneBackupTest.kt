@@ -10,7 +10,6 @@ import com.lattice.core.data.backup.ExportForm
 import com.lattice.core.data.backup.ExportReport
 import com.lattice.core.data.backup.PreparedImport
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineStart
@@ -28,6 +27,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import shared.base.result.DataResult
 
 /** Nothing anyone could read is ever put where Android copies from (#195). */
 class AndroidPhoneBackupTest {

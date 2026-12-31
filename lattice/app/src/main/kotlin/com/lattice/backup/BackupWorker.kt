@@ -15,7 +15,6 @@ import com.lattice.core.data.backup.EncryptionState
 import com.lattice.core.data.backup.EncryptionUnreadableException
 import com.lattice.core.data.photos.PhotoMaintenance
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.util.DataResult
 import com.lattice.data.openForWriting
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -26,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import shared.base.result.DataResult
 
 private const val TAG = "BackupWorker"
 private const val MAX_ATTEMPTS = 3

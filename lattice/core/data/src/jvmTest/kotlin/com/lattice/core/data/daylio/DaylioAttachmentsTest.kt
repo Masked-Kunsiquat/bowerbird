@@ -74,7 +74,7 @@ class DaylioAttachmentsTest {
         val first = LinkedHashMap<String, Saved>()
         val record = recorder(first)
         val full: CreateFile = { name, mime, write -> if (first.size == 1) throw java.io.IOException("the folder is full") else record(name, mime, write) }
-        assertTrue(saveOtherAttachments(backup, open, walker, full, done) is com.lattice.core.data.util.DataResult.Error)
+        assertTrue(saveOtherAttachments(backup, open, walker, full, done) is shared.base.result.DataResult.Error)
         assertEquals(setOf("daylio-2022-04-15-1.m4a"), first.keys)
 
         val second = LinkedHashMap<String, Saved>()
@@ -105,7 +105,7 @@ class DaylioAttachmentsTest {
         val open = openBytes(zip(doc, mapOf("v/${checksum('v')}" to big)))
         val saved = LinkedHashMap<String, Saved>()
         val result = saveOtherAttachments(readDaylio(open, walker), open, walker, recorder(saved), cap = 1000)
-        assertEquals(AppError.ValidationError.DaylioRefused(DaylioProblem.DAMAGED), (result as com.lattice.core.data.util.DataResult.Error).throwable)
+        assertEquals(AppError.ValidationError.DaylioRefused(DaylioProblem.DAMAGED), (result as shared.base.result.DataResult.Error).throwable)
         assertTrue(saved.values.all { it.bytes.size() <= 1000 })
     }
 
@@ -166,7 +166,7 @@ class DaylioAttachmentsTest {
         val backup = readDaylio(openBytes(zip(doc, mapOf("a/${checksum('m')}" to ftyp("M4A ")))), walker)
         // The picked file changed since it was read: the attachment is gone.
         val result = saveOtherAttachments(backup, openBytes(zip(doc)), walker, recorder(LinkedHashMap()))
-        assertEquals(AppError.ValidationError.DaylioRefused(DaylioProblem.DAMAGED), (result as com.lattice.core.data.util.DataResult.Error).throwable)
+        assertEquals(AppError.ValidationError.DaylioRefused(DaylioProblem.DAMAGED), (result as shared.base.result.DataResult.Error).throwable)
     }
 
     /** #102: what saveOtherAttachments would write, counted without the journal. */

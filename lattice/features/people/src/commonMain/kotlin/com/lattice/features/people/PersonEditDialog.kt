@@ -20,7 +20,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.lattice.core.data.repository.isTokenName
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.cancel
 import com.lattice.features.people.resources.edit_error_handle
@@ -31,6 +30,7 @@ import com.lattice.features.people.resources.handle
 import com.lattice.features.people.resources.name
 import com.lattice.features.people.resources.save
 import org.jetbrains.compose.resources.stringResource
+import shared.base.result.DataResult
 
 /** Why an add or edit was rejected. */
 sealed interface EditError {

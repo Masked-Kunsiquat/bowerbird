@@ -11,7 +11,6 @@ import com.lattice.core.data.repository.TrackerRepository
 import com.lattice.core.data.search.SearchFilter
 import com.lattice.core.data.search.SearchRepository
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.util.DataResult
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,6 +23,7 @@ import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
+import shared.base.result.DataResult
 
 /** The route argument: screen A's whole filter as JSON, its text included, so the count is right. */
 internal const val MORE_FILTERS_ARG = "filter"

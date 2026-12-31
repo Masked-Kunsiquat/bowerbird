@@ -19,7 +19,6 @@ import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.repository.RelationshipRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.theme.LatticeTheme
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -28,6 +27,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 /** The check-in's people picker (#199). */
 @OptIn(ExperimentalTestApi::class)

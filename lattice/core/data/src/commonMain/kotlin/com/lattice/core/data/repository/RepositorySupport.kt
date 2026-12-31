@@ -9,8 +9,8 @@ import com.lattice.core.data.db.TrackerKind
 import com.lattice.core.data.db.dao.TrackerDao
 import com.lattice.core.data.db.entities.TrackerEntity
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import kotlin.coroutines.cancellation.CancellationException
+import shared.base.result.DataResult
 
 /**
  * Runs [block] in one immediate write transaction. DAO calls made inside it on the same coroutine

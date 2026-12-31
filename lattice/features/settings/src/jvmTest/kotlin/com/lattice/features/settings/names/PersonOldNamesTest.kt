@@ -19,7 +19,6 @@ import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.testing.InMemoryOldNamesSettings
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.testing.TestViewModels
 import com.lattice.core.ui.theme.LatticeTheme
 import kotlin.test.AfterTest
@@ -31,6 +30,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import shared.base.result.DataResult
 
 /** The two pages over the real repositories (#48), with invented entries. */
 @OptIn(ExperimentalTestApi::class)

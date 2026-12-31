@@ -14,11 +14,11 @@ import com.lattice.core.data.repository.journalPhotoLock
 import com.lattice.core.data.repository.writeTransaction
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import shared.base.result.DataResult
 
 /** The largest photo member read for `PhotoStore.add`, which refuses anything bigger anyway. */
 const val DAYLIO_PHOTO_CAP: Int = 50 * 1024 * 1024

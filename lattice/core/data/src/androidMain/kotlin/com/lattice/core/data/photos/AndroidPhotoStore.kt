@@ -1,7 +1,6 @@
 package com.lattice.core.data.photos
 
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.uuid.ExperimentalUuidApi
@@ -11,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import shared.base.result.DataResult
 
 /** A photo ready to store: both encodings and the stored pixel size. */
 class ProcessedPhoto(val full: ByteArray, val thumb: ByteArray, val width: Int, val height: Int)

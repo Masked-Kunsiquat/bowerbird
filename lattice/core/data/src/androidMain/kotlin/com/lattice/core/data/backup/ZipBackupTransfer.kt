@@ -16,7 +16,6 @@ import com.lattice.core.data.photos.SquareCrop
 import com.lattice.core.data.photos.isPhotoName
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
 import java.io.EOFException
@@ -41,6 +40,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import shared.base.result.DataResult
 
 /**
  * Export and import (format [BACKUP_FORMAT_VERSION]): a zip of `backup.json` and `photos/<file_name>.jpg` (each full image,

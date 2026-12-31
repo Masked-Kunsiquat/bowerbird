@@ -3,7 +3,6 @@ package com.lattice.features.journal.form
 import com.lattice.core.data.mood.Face
 import com.lattice.core.data.testing.await
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import com.lattice.core.ui.testing.english
 import kotlin.test.Test
@@ -13,6 +12,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
+import shared.base.result.DataResult
 
 /** "Add people?" after a save whose text has handles that belong to no one yet, whichever way the form was opened. */
 class EntryFormPeoplePromptTest : EntryFormTest() {

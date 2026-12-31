@@ -11,7 +11,6 @@ import com.lattice.core.data.repository.PersonPhotoRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.testing.TestViewModels
 import com.lattice.core.ui.testing.english
 import java.io.IOException
@@ -33,6 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
+import shared.base.result.DataResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PersonPhotoViewModelTest {

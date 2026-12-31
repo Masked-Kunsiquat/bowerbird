@@ -15,7 +15,6 @@ import com.lattice.core.data.search.SearchFilter
 import com.lattice.core.data.search.SearchRepository
 import com.lattice.core.data.search.highlightRendered
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.components.peopleMatching
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +28,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
+import shared.base.result.DataResult
 
 /** The saved-state key holding the filter as JSON, so it survives process death. */
 internal const val SEARCH_FILTER_KEY = "search_filter"

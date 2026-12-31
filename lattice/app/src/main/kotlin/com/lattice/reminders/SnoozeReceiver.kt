@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import com.lattice.core.data.repository.ReminderRepository
-import com.lattice.core.data.util.DataResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import shared.base.result.DataResult
 
 private const val TAG = "SnoozeReceiver"
 

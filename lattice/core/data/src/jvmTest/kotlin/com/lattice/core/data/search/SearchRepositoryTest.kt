@@ -14,7 +14,6 @@ import com.lattice.core.data.repository.ok
 import com.lattice.core.data.repository.writeTransaction
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,6 +22,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 class SearchRepositoryTest {
     private val f = RepoFixture()

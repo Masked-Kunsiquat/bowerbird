@@ -6,9 +6,9 @@ import com.lattice.core.data.photos.PhotoVariant
 import com.lattice.core.data.photos.SquareCrop
 import com.lattice.core.data.photos.StoredPhoto
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import java.util.UUID
+import shared.base.result.DataResult
 
 /** A [PhotoStore] that keeps bytes in a map. [deleted] records every name passed to [delete]. */
 class InMemoryPhotoStore : PhotoStore {

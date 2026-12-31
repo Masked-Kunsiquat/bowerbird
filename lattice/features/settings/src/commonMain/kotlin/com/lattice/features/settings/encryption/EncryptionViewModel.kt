@@ -6,7 +6,6 @@ import com.lattice.core.data.backup.BackupEncryption
 import com.lattice.core.data.backup.BackupFormatException
 import com.lattice.core.data.backup.BackupProblem
 import com.lattice.core.data.backup.SecretCheck
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.findCause
 import com.lattice.core.ui.photos.PhotoMemory
 import com.lattice.core.ui.text.UiText
@@ -27,6 +26,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import shared.base.result.DataResult
 
 /** What the encryption pages were opened for (#195). */
 enum class EncryptionPurpose { SET_UP, NEW_CODE, CHANGE_PASSWORD, CHECK }

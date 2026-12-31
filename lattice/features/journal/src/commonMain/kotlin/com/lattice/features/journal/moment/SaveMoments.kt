@@ -7,7 +7,6 @@ import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.settings.ReminderScheduleException
 import com.lattice.core.data.settings.ReminderSettings
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.components.MomentUi
 import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
@@ -17,6 +16,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toLocalDateTime
+import shared.base.result.DataResult
 
 private val log = Logger.withTag("SaveMoment")
 

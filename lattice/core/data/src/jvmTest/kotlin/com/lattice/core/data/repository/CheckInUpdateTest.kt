@@ -11,7 +11,6 @@ import com.lattice.core.data.mood.Mood
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -27,6 +26,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
+import shared.base.result.DataResult
 
 /** `JournalRepository.saveEntry` with taps and people, on an existing entry (#162): only tap events and contacts are replaced, text rows rebuilt. */
 class CheckInUpdateTest {

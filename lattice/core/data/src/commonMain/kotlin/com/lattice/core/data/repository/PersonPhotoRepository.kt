@@ -7,13 +7,13 @@ import com.lattice.core.data.photos.PhotoPreview
 import com.lattice.core.data.photos.PhotoStore
 import com.lattice.core.data.photos.SquareCrop
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
-import com.lattice.core.data.util.getOrThrow
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import shared.base.result.DataResult
+import shared.base.result.getOrThrow
 
 /**
  * The one writer of `person_photos`: one photo per person. It shares the journal's photo lock and

@@ -23,9 +23,7 @@ import com.lattice.core.data.repository.PersonMemoryRepository
 import com.lattice.core.data.settings.SuggestionSettings
 import com.lattice.core.data.tokens.TokenParser
 import com.lattice.core.data.tokens.renderTokens
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
-import com.lattice.core.data.util.getOrThrow
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.text.uiText
@@ -47,6 +45,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toLocalDateTime
+import shared.base.result.DataResult
+import shared.base.result.getOrThrow
 import shared.nano.NanoInitResult
 import shared.nano.NanoInitializer
 import shared.nano.OnDeviceAiException

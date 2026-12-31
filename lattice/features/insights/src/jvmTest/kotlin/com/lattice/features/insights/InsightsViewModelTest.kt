@@ -14,7 +14,6 @@ import com.lattice.core.data.mood.Mood
 import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import kotlin.coroutines.CoroutineContext
@@ -37,6 +36,7 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
+import shared.base.result.DataResult
 
 class InsightsViewModelTest {
     private val mainThread = Executors.newSingleThreadExecutor()

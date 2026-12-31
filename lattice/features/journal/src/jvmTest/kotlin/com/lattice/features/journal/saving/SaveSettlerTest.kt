@@ -10,7 +10,6 @@ import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.util.DataResult
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -26,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.datetime.TimeZone
+import shared.base.result.DataResult
 
 private const val KEY = "form_saving"
 

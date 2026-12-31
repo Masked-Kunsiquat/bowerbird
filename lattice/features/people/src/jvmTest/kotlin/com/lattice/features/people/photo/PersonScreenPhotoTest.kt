@@ -24,7 +24,6 @@ import com.lattice.core.data.repository.RelationshipRepository
 import com.lattice.core.data.repository.ReminderRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.photos.LocalPhotoPicker
 import com.lattice.core.ui.photos.PhotoPicker
 import com.lattice.core.ui.photos.PickedPhotoInbox
@@ -43,6 +42,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
+import shared.base.result.DataResult
 
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class PersonScreenPhotoTest {

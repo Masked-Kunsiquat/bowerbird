@@ -8,12 +8,12 @@ import com.lattice.core.data.backup.EncryptionUnreadableException
 import com.lattice.core.data.backup.ExportForm
 import com.lattice.core.data.backup.ExportReport
 import com.lattice.core.data.backup.PreparedImport
-import com.lattice.core.data.util.DataResult
 import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import shared.base.result.DataResult
 
 /** The daily backup must never write a readable file for someone who asked for encrypted ones (#195). */
 class EncryptedDailyBackupTest {

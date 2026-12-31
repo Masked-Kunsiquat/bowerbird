@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.reminders.TodayPlan
 import com.lattice.core.data.repository.ReminderRepository
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.uiText
 import com.lattice.features.people.resources.Res
@@ -21,6 +20,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 /** A Today plan and the day it was made for (from the same clock read, so they never disagree). */
 data class TodayView(val plan: TodayPlan, val today: LocalDate)

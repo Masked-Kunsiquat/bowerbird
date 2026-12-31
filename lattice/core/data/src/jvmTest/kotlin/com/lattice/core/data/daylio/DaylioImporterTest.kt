@@ -17,7 +17,6 @@ import com.lattice.core.data.repository.RepoFixture
 import com.lattice.core.data.repository.ok
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.AfterTest
@@ -29,6 +28,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
+import shared.base.result.DataResult
 
 class DaylioImporterTest {
     /** Records what it is handed; can refuse or cancel. */

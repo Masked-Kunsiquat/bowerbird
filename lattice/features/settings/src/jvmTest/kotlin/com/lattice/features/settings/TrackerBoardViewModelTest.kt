@@ -8,7 +8,6 @@ import com.lattice.core.data.db.testing.inMemoryLatticeDatabase
 import com.lattice.core.data.repository.TrackerRepository
 import com.lattice.core.data.testing.await
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import com.lattice.core.ui.testing.TestViewModels
 import kotlin.test.AfterTest
@@ -27,6 +26,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import shared.base.result.DataResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrackerBoardViewModelTest {

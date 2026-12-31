@@ -15,7 +15,6 @@ import com.lattice.core.data.testing.InMemoryReminderSettings
 import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.time.FixedAppClock
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.testing.TestViewModels
 import com.lattice.features.journal.moment.SaveMoments
 import kotlin.test.AfterTest
@@ -31,6 +30,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import shared.base.result.DataResult
 
 /** What the entry form's view model tests share: a journal in memory at noon on 4 December 2026, and forms opened on it. */
 @OptIn(ExperimentalCoroutinesApi::class)

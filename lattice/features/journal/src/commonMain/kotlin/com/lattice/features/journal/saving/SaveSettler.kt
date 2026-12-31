@@ -3,7 +3,6 @@ package com.lattice.features.journal.saving
 import androidx.lifecycle.SavedStateHandle
 import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.uiText
 import com.lattice.features.journal.resources.Res
@@ -13,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import shared.base.result.DataResult
 
 /** The message while a restored form can't tell whether its last save went through. */
 internal val SETTLE_ERROR: UiText = uiText(Res.string.message_settle_failed)
