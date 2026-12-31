@@ -52,7 +52,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            // api: the clock is in the repositories' and view models' signatures.
+            // api: the clock and the result type are in the repositories' and view models' signatures.
             api(project(":shared:base"))
             // api: the features bind and collect its NanoInitializer.
             api(project(":shared:nano:core"))

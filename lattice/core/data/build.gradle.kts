@@ -65,7 +65,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            // api: the clock is in the repositories' and view models' signatures.
+            // api: the clock and the result type are in the repositories' and view models' signatures.
             api(project(":shared:base"))
             // Flow and CancellationException
             implementation(libs.kotlinx.coroutines.core)
