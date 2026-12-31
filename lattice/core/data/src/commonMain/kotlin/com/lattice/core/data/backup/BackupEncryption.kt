@@ -1,8 +1,8 @@
 package com.lattice.core.data.backup
 
-import com.lattice.core.data.util.DataResult
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
+import shared.base.result.DataResult
 
 /** Whether backups are encrypted (#195). */
 sealed interface EncryptionState {

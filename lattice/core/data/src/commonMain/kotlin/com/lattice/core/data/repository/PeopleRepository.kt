@@ -8,13 +8,13 @@ import com.lattice.core.data.model.PersonSummary
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.tokens.TokenParser
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 /**
  * People and their handles. A handle is lowercase letters, digits and `_` (what the token parser

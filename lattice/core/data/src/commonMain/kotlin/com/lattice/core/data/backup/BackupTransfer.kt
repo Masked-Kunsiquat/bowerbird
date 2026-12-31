@@ -1,7 +1,7 @@
 package com.lattice.core.data.backup
 
 import com.lattice.core.data.backup.lock.BackupLocks
-import com.lattice.core.data.util.DataResult
+import shared.base.result.DataResult
 
 /** Where an export is written: the platform wraps its output stream (a SAF document, a file). */
 fun interface BackupSink {

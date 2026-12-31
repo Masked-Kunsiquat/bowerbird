@@ -27,7 +27,6 @@ import com.lattice.core.data.photos.PhotoStore
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.tokens.TokenParser
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Instant
@@ -42,6 +41,7 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
+import shared.base.result.DataResult
 
 /**
  * The journal's entries. Every save runs in one transaction: write the entry row, delete the

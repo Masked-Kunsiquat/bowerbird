@@ -3,9 +3,9 @@ package com.lattice.core.data.repository
 import com.lattice.core.data.db.LatticeDatabase
 import com.lattice.core.data.db.entities.TrackerEntity
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import kotlinx.coroutines.flow.Flow
+import shared.base.result.DataResult
 
 /** Trackers. Archiving hides a tracker from the board; its events keep resolving in history. */
 @MustUseReturnValues

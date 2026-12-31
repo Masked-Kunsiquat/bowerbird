@@ -13,7 +13,6 @@ import com.lattice.core.data.reminders.touchDueOn
 import com.lattice.core.data.reminders.touchKey
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.util.AppError
-import com.lattice.core.data.util.DataResult
 import com.lattice.core.data.util.InputProblem
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -25,6 +24,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import shared.base.result.DataResult
 
 data class StayInTouchView(val everyWeeks: Int, val lastWith: LocalDate?, val dueOn: LocalDate, val due: Boolean)
 

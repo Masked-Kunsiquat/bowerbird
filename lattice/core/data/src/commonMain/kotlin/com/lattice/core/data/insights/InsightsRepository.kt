@@ -3,8 +3,8 @@ package com.lattice.core.data.insights
 import com.lattice.core.data.db.LatticeDatabase
 import com.lattice.core.data.repository.dataCall
 import com.lattice.core.data.repository.readTransaction
-import com.lattice.core.data.util.DataResult
 import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 /** Insights (#58): per-day facts for a range. Never logs what it reads. */
 @MustUseReturnValues
