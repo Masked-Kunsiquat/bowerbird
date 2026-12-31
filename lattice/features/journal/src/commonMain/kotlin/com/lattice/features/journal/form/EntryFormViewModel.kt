@@ -23,7 +23,6 @@ import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.repository.TrackerRepository
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.time.days
 import com.lattice.core.data.util.DataResult
 import com.lattice.core.ui.components.MomentUi
 import com.lattice.core.ui.text.UiText
@@ -63,6 +62,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toLocalDateTime
+import shared.base.time.days
 
 private const val RECENT_PEOPLE = 3
 

@@ -17,6 +17,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 - **A piece with a category but no subcategory** (#362) can't be saved, and the form now says so. Before, it showed "A database error occurred."
 - **Your AI keys go only where they are used** (#362). Opening Settings used to send every key you had saved to its company, to list the models. Now only the key of the provider you chose is sent, and only when you open AI & Image Tools.
+- **Today changes at midnight** (#325) in the journal and in Stats' "last 30 days", "last 90 days" and "this year", also while the screen stays open. Before, they could stay on yesterday until you left the screen or changed something on it. After midnight, the forecast no longer lists yesterday, and the suggestions' weather is filled in from today's forecast.
 
 ---
 

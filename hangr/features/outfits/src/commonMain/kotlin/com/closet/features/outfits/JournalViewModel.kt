@@ -43,6 +43,7 @@ import kotlinx.datetime.YearMonth
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
+import shared.base.time.days
 
 private val logger = Logger.withTag("JournalViewModel")
 
@@ -69,7 +70,10 @@ data class JournalUiState(
     val forecastDays: List<DailyForecast> = emptyList(),
     val showForecastSheet: Boolean = false,
     val temperatureUnit: TemperatureUnit = TemperatureUnit.Celsius,
-)
+) {
+    /** [forecastDays] from today on: a forecast fetched before midnight still holds yesterday. */
+    val upcomingForecast: List<DailyForecast> get() = forecastDays.filter { it.date >= today }
+}
 
 /** The "Log Fit" request already acted on, in the saved state. */
 private const val HANDLED_PICK = "handled_pick"
@@ -165,13 +169,10 @@ class JournalViewModel(
     }.combine(_showForecastSheet) { state, show ->
         state.copy(showForecastSheet = show)
     }.combine(temperatureUnit) { state, unit ->
-        // Read the date on every emission so the "Today"/"Tomorrow" labels refresh across midnight.
-        val today = clock.today()
-        state.copy(
-            temperatureUnit = unit,
-            today = today,
-            todayForecast = state.forecastDays.find { it.date == today },
-        )
+        state.copy(temperatureUnit = unit)
+    }.combine(clock.days()) { state, today ->
+        // The day follows midnight while the screen is open. The month shown stays the one picked.
+        state.copy(today = today, todayForecast = state.forecastDays.find { it.date == today })
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),

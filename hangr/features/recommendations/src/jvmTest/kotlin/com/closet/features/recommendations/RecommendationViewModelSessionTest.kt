@@ -6,10 +6,13 @@ import com.closet.core.data.dao.ItemCount
 import com.closet.core.data.dao.ItemOccasionName
 import com.closet.core.data.dao.ItemPair
 import com.closet.core.data.dao.NewOrExistingLog
+import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.TemperatureUnit
+import com.closet.core.data.model.WeatherCondition
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.RecommendationRepository
 import com.closet.core.data.repository.SuggestionWearer
+import com.closet.core.data.repository.WeatherRepository
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.DataResult
@@ -49,6 +52,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecommendationViewModelSessionTest {
@@ -82,6 +86,7 @@ class RecommendationViewModelSessionTest {
         repo: RecommendationRepository = mockk<RecommendationRepository>(),
         engine: OutfitRecommendationEngine = OutfitRecommendationEngine(),
         temperatureUnit: Flow<TemperatureUnit> = flowOf(TemperatureUnit.Fahrenheit),
+        weatherRepository: WeatherRepository = mockk(relaxed = true),
     ): RecommendationViewModel {
         coEvery { repo.getCandidates() } returns DataResult.Success(
             listOf(candidate(1, "Top"), candidate(2, "Top"), candidate(3, "Bottom"), candidate(4, "Bottom")),
@@ -116,7 +121,7 @@ class RecommendationViewModelSessionTest {
         return RecommendationViewModel(
             recommendationRepository = repo,
             engine = engine,
-            weatherRepository = mockk(relaxed = true),
+            weatherRepository = weatherRepository,
             weatherPrefsRepo = mockk { every { getTemperatureUnit() } returns temperatureUnit },
             outfitRepository = mockk(relaxed = true),
             suggestionWearer = wearer,
@@ -351,6 +356,18 @@ class RecommendationViewModelSessionTest {
     @Test fun `the weather sheet opens in the unit from Settings`() {
         viewModel.onOccasionSkipped()
         assertEquals(TemperatureUnit.Fahrenheit, assertIs<RecommendationUiState.WeatherSheet>(viewModel.uiState.value).unit)
+    }
+
+    @Test fun `the weather sheet is filled in from today, not from the first day of an older forecast`() {
+        val yesterday =
+            DailyForecast(LocalDate(2031, 7, 9), 30.0, 38.0, WeatherCondition.Sunny, precipitationMm = 0.0, windSpeedKmh = 5.0, uvIndex = null, humidity = null)
+        val today = yesterday.copy(date = LocalDate(2031, 7, 10), tempLow = 4.0, tempHigh = 9.0)
+        val vm = buildViewModel(
+            clock = FixedAppClock(Instant.parse("2031-07-10T00:30:00Z")),
+            weatherRepository = mockk { coEvery { getForecast() } returns DataResult.Success(listOf(yesterday, today)) },
+        )
+        vm.onOccasionSkipped()
+        assertEquals(4.0, assertIs<RecommendationUiState.WeatherSheet>(vm.uiState.value).prefill?.tempLowC)
     }
 
     // Learned taste is paused (#142): stored weights are ignored and nothing is trained,

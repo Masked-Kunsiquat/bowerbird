@@ -6,7 +6,6 @@ import com.lattice.core.data.model.TimelineItem
 import com.lattice.core.data.mood.Face
 import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.time.days
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,6 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import shared.base.time.days
 
 /** One calendar day of the timeline. [averageValence] is null when no item that day has a mood. */
 data class DaySection(

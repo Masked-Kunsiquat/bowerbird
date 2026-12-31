@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 /**
  * The rules in Hangr's CLAUDE.md that a program can check (#324), over every module's shipped and debug
  * code. A rule that needs an exception names it here, with the reason. Lattice has its own, in
- * `lattice/architecture`; the shared Nano code is checked there.
+ * `lattice/architecture`; the code in `shared/` is checked there.
  */
 class HouseRulesTest {
     private val files: List<KoFileDeclaration> = Konsist.scopeFromProduction().files
@@ -37,7 +37,6 @@ class HouseRulesTest {
     }
 
     private val readsTheClock = setOf(
-        "core/data/time/AppClock", // the clock itself
         "core/data/model/ClothingItemEntity", // the default of a new row's created_at and updated_at
         "core/data/model/OutfitEntities", // the same
     )

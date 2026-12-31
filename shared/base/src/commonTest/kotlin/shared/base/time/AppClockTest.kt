@@ -1,4 +1,4 @@
-package com.closet.core.data.time
+package shared.base.time
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
