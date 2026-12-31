@@ -18,8 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import com.lattice.core.ui.theme.Spacing
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /**
  * A card that holds one part of a page: an optional [title] (a heading) and, when [onAdd] is set,

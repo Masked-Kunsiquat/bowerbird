@@ -26,13 +26,13 @@ import com.lattice.core.ui.components.TrackerTile
 import com.lattice.core.ui.components.formatTrackerValue
 import com.lattice.core.ui.components.trackerTileDetail
 import com.lattice.core.ui.components.trackerTileLabel
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.form_today_so_far
 import com.lattice.features.journal.resources.form_trackers_more
 import com.lattice.features.journal.resources.form_trackers_title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 /** The tracker tiles, two a row: the first [TRACKERS_SHOWN], then "N more". A value tracker's field opens under its row. */
 @Composable

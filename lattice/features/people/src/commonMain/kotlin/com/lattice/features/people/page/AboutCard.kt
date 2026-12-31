@@ -32,7 +32,6 @@ import com.lattice.core.data.model.PersonDate
 import com.lattice.core.data.model.PersonDateView
 import com.lattice.core.ui.components.SectionCard
 import com.lattice.core.ui.text.formatShortDate
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.people.formatDateRow
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.about_add_date
@@ -46,6 +45,7 @@ import com.lattice.features.people.resources.section_add_to
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /** The built-in categories shown as chips; every other category (Notes, custom ones) shows lines. */
 private val CHIP_CATEGORIES = setOf("likes", "dislikes")

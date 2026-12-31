@@ -38,7 +38,7 @@ Lattice is in the folder `lattice/`:
 
 Features don't depend on each other. `shared` joins them.
 
-Beside `lattice/`, the folder `shared/` holds what both apps use: `shared/base` the clock and the result type, `shared/backup` the encryption of backups, `shared/ui` the icons, `shared/nano` finding and setting up Gemini Nano. The other app is [Hangr](https://github.com/Masked-Kunsiquat/bowerbird/tree/main/hangr).
+Beside `lattice/`, the folder `shared/` holds what both apps use: `shared/base` the clock and the result type, `shared/backup` the encryption of backups, `shared/ui` the icons and spacing, `shared/nano` finding and setting up Gemini Nano. The other app is [Hangr](https://github.com/Masked-Kunsiquat/bowerbird/tree/main/hangr).
 
 ## Rules that shape the code
 

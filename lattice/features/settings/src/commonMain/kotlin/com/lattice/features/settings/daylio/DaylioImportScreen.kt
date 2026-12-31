@@ -65,7 +65,6 @@ import com.lattice.core.ui.components.StatusLine
 import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.components.formatTrackerValue
 import com.lattice.core.ui.text.text
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.DocumentActions
 import com.lattice.features.settings.Muted
 import com.lattice.features.settings.announced
@@ -114,6 +113,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /** Import from a Daylio backup (reached from the Data screen). */
 @Serializable

@@ -4,8 +4,8 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
-import com.closet.core.ui.navigation.leave
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.navigation.leave
 
 /** Navigates to the Outfits gallery, applying [navOptions] for back-stack management. */
 fun NavController.navigateToOutfits(navOptions: NavOptions? = null) {

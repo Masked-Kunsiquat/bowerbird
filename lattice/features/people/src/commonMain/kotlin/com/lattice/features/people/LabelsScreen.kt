@@ -29,7 +29,6 @@ import com.lattice.core.ui.components.ShowMessage
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.text.uiText
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.delete
 import com.lattice.features.people.resources.labels_add
@@ -47,6 +46,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /** What the labels tab can do. [LabelsViewModel] implements it; tests pass a fake. */
 interface LabelsActions {

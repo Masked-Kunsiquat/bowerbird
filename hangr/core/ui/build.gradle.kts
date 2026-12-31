@@ -43,6 +43,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":hangr:core:data"))
+            // api: the screens use the look both apps share (#323) through this module.
+            api(project(":shared:ui"))
 
             implementation(libs.compose.mp.runtime)
             implementation(libs.compose.mp.foundation)
@@ -50,9 +52,6 @@ kotlin {
             implementation(libs.compose.mp.material3)
             // api: feature modules call painterResource/stringResource/getString on Res.* values.
             api(libs.compose.mp.components.resources)
-
-            // api: leave() is inlined into the feature modules.
-            api(libs.jetbrains.navigation.compose)
 
             // Image loading
             implementation(libs.coil.compose)

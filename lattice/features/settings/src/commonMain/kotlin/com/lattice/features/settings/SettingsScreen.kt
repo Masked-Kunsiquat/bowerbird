@@ -24,7 +24,6 @@ import com.lattice.core.ui.components.SectionCard
 import com.lattice.core.ui.components.StatusKind
 import com.lattice.core.ui.components.StatusLine
 import com.lattice.core.ui.text.formatShortDate
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.faces.label
 import com.lattice.features.settings.home.LabelsSummary
 import com.lattice.features.settings.home.RemindersSummary
@@ -76,6 +75,7 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /** The Settings tab: [viewModel]'s live subtitles over links to each page. The route refreshes it on resume. */
 @Composable

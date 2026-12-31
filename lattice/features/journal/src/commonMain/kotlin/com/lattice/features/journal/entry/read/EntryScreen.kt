@@ -72,7 +72,6 @@ import com.lattice.core.ui.text.timeText
 import com.lattice.core.ui.text.tokenText
 import com.lattice.core.ui.theme.LocalMoodColors
 import com.lattice.core.ui.theme.LocalMoodFaceStyle
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.photos.PhotoGrid
 import com.lattice.features.journal.photos.PhotoSlot
 import com.lattice.features.journal.photos.ThumbnailSlot
@@ -101,6 +100,7 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /**
  * The read view of entry [id]. [suggest] comes from the route; [suggestAgain] is set by the form

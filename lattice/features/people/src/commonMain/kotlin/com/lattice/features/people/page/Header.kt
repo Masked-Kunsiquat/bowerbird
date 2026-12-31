@@ -44,7 +44,6 @@ import com.lattice.core.data.model.PersonLinkView
 import com.lattice.core.data.model.PersonPage
 import com.lattice.core.data.model.RelationshipLabel
 import com.lattice.core.ui.components.PersonFace
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.handles_also
 import com.lattice.features.people.resources.label_add
@@ -63,6 +62,7 @@ import com.lattice.features.people.resources.photo_view
 import com.lattice.features.people.resources.unlink
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /**
  * What the profile face does (#128). With a photo, a tap views it and holding offers View, Replace

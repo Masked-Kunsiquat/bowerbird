@@ -16,7 +16,6 @@ import com.lattice.core.data.model.Gift
 import com.lattice.core.data.repository.StayInTouchView
 import com.lattice.core.ui.components.FoldedSection
 import com.lattice.core.ui.components.SectionCard
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.people.formatGiftRow
 import com.lattice.features.people.formatStayInTouch
 import com.lattice.features.people.resources.Res
@@ -27,6 +26,7 @@ import com.lattice.features.people.resources.gifts_title
 import com.lattice.features.people.resources.section_add_to
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 /**
  * Gift ideas (#129), shown only when there are gifts: open ones as rows with their next step,

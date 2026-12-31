@@ -63,7 +63,6 @@ import com.lattice.core.ui.components.FoldButton
 import com.lattice.core.ui.components.PersonFace
 import com.lattice.core.ui.components.SectionCard
 import com.lattice.core.ui.text.formatShortDate
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.people_add
 import com.lattice.features.people.resources.people_all
@@ -94,6 +93,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /**
  * The People tab: a search field, label chips, a Today card when reminders are due, and everyone

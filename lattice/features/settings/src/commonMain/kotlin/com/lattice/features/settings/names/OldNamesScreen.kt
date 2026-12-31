@@ -38,7 +38,6 @@ import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.text.formatShortDate
 import com.lattice.core.ui.text.resolve
 import com.lattice.core.ui.text.tokenText
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.Muted
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.old_names_about
@@ -59,6 +58,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /** "Find people in old entries" (#48): everyone an entry names without a link. */
 @Composable

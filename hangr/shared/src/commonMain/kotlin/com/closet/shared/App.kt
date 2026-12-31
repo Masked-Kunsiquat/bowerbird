@@ -23,7 +23,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.closet.core.ui.navigation.leave
 import com.closet.core.ui.preferences.PreferencesRepository
 import com.closet.core.ui.resources.Res as UiRes
 import com.closet.core.ui.resources.ic_icon_calendar_dots
@@ -78,6 +77,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import shared.ui.navigation.leave
 
 // ─── Bottom nav items ─────────────────────────────────────────────────────────
 

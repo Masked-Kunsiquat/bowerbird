@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import com.lattice.core.data.insights.InsightRow
 import com.lattice.core.data.insights.Metric
 import com.lattice.core.ui.text.signedFigures
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.insights.resources.Res
 import com.lattice.features.insights.resources.insights_estimate_energy
 import com.lattice.features.insights.resources.insights_estimate_mood
@@ -29,6 +28,7 @@ import com.lattice.features.insights.resources.insights_read_these_days
 import com.lattice.features.insights.resources.insights_row_days
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 /**
  * One row in style A: label, "about +0.6 of a face (likely +0.3 to +0.9)", the range bar, and the

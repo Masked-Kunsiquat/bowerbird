@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import com.lattice.core.data.mood.Face
 import com.lattice.core.ui.components.label
 import com.lattice.core.ui.theme.LocalMoodColors
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.insights.resources.Res
 import com.lattice.features.insights.resources.insights_calendar
 import com.lattice.features.insights.resources.insights_calendar_described
@@ -47,6 +46,7 @@ import kotlinx.datetime.plus
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 private val CELL_HEIGHT = 11.dp
 private val CELL_GAP = 2.dp

@@ -34,7 +34,6 @@ import com.lattice.core.ui.components.FormHeader
 import com.lattice.core.ui.components.rememberClockTimePickerState
 import com.lattice.core.ui.text.formatWeekdayDate
 import com.lattice.core.ui.text.timeText
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.cancel
 import com.lattice.features.journal.resources.delete
@@ -50,6 +49,7 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /**
  * The form's header (#162): Close, the date and time chips (`entry-date`,

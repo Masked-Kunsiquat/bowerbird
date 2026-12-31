@@ -29,8 +29,8 @@ import com.lattice.core.ui.components.MomentUi
 import com.lattice.core.ui.components.momentLineText
 import com.lattice.core.ui.platform.AlwaysGrantedNotifications
 import com.lattice.core.ui.platform.NotificationAccess
-import com.lattice.core.ui.theme.Spacing
 import kotlinx.coroutines.delay
+import shared.ui.theme.Spacing
 
 /** How long the moment's line stays above the composer, in ms (longer when the accessibility manager asks). */
 const val COMPOSER_LINE_MS = 2_000L

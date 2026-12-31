@@ -30,7 +30,6 @@ import com.lattice.core.ui.components.ConfirmDialog
 import com.lattice.core.ui.components.StatusKind
 import com.lattice.core.ui.components.StatusLine
 import com.lattice.core.ui.text.formatShortDate
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.arrived_empty
 import com.lattice.features.settings.resources.arrived_empty_confirm
@@ -47,6 +46,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 /** The first page on a phone a backup came along to (#195). [onDone] once nothing waits any more. */
 @Composable

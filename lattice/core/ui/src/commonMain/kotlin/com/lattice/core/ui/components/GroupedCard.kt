@@ -20,7 +20,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.lattice.core.ui.theme.Spacing
+import shared.ui.theme.Spacing
 
 /** Which part of a card drawn as separate lazy items one item is: only [Top] and [Bottom] are rounded and closed. */
 enum class CardEdge { Top, Middle, Bottom }

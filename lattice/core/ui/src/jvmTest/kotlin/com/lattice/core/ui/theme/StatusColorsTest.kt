@@ -6,6 +6,9 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import shared.ui.theme.StatusColors
+import shared.ui.theme.darkStatusColors
+import shared.ui.theme.lightStatusColors
 
 /** The status tones (#168) stay readable on the cards that show them and distinct from each other and from `error`. */
 class StatusColorsTest {

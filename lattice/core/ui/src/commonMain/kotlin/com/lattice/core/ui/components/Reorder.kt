@@ -24,11 +24,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.lattice.core.ui.platform.reducedMotion
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import shared.ui.platform.reducedMotion
 
 /** A finished drag: [key] went from index [from] to index [to] of its section's keys. */
 data class ReorderMove<K>(val key: K, val from: Int, val to: Int)

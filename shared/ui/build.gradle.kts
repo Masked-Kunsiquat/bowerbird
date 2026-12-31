@@ -44,6 +44,8 @@ kotlin {
             // api: composables, and Painter in their signatures.
             api(libs.compose.mp.runtime)
             api(libs.compose.mp.ui)
+            // api: leave() is inlined into the modules that call it.
+            api(libs.jetbrains.navigation.compose)
             implementation(libs.compose.mp.foundation)
             implementation(libs.compose.mp.material3)
             implementation(libs.compose.mp.components.resources)

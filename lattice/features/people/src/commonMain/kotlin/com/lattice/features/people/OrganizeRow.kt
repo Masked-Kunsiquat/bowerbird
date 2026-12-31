@@ -21,11 +21,11 @@ import androidx.compose.ui.unit.dp
 import com.lattice.core.ui.components.CardEdge
 import com.lattice.core.ui.components.TagChip
 import com.lattice.core.ui.components.cardPart
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.built_in
 import com.lattice.features.people.resources.rename
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.theme.Spacing
 
 /**
  * One label or category in its card (#170): the name, a "Built-in" tag for a built-in, then

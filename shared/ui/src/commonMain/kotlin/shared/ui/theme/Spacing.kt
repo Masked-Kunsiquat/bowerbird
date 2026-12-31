@@ -1,8 +1,8 @@
-package com.lattice.core.ui.theme
+package shared.ui.theme
 
 import androidx.compose.ui.unit.dp
 
-/** The app's spacing steps. New code uses these instead of literal dp values. */
+/** The spacing steps. New code uses these instead of literal dp values. */
 object Spacing {
     /** A screen's edge padding. */
     val screen = 16.dp

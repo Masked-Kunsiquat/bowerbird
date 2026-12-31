@@ -5,6 +5,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import com.lattice.core.data.mood.MoodFaceStyle
+import shared.ui.theme.LocalStatusColors
+import shared.ui.theme.darkStatusColors
+import shared.ui.theme.lightStatusColors
 
 /**
  * Root Material 3 theme. Dark-first: the dark scheme is the reference design. Where the platform

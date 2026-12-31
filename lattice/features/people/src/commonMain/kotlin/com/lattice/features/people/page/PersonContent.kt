@@ -44,7 +44,6 @@ import com.lattice.core.ui.components.ShowMessage
 import com.lattice.core.ui.components.SubPageScaffold
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.people.DialogSaves
 import com.lattice.features.people.EditError
 import com.lattice.features.people.PersonEditDialog
@@ -79,6 +78,7 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /**
  * What the person page can do. [PersonViewModel][com.lattice.features.people.PersonViewModel]

@@ -27,7 +27,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
 import com.lattice.core.data.mood.MoodFaceStyle
 import com.lattice.core.ui.components.ProvidePersonPhotos
-import com.lattice.core.ui.navigation.leave
 import com.lattice.core.ui.photos.LocalPhotoPicker
 import com.lattice.core.ui.photos.PhotoPicker
 import com.lattice.core.ui.platform.NotificationAccess
@@ -78,6 +77,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.navigation.leave
 
 /**
  * The shared root: theme, a [Scaffold] with the bottom bar (shown on top-level tabs only) and the

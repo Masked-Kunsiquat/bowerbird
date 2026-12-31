@@ -6,7 +6,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.lattice.core.ui.theme.Spacing
+import shared.ui.theme.Spacing
 
 /**
  * A small pill of text: a row's tracker ("☕ coffee 2") or "with" person (#129). It is never a

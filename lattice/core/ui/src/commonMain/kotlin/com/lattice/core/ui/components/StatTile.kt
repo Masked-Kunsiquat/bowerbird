@@ -18,7 +18,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.style.TextAlign
-import com.lattice.core.ui.theme.Spacing
+import shared.ui.theme.Spacing
 
 /**
  * A number at a glance: [value] over its [caption] ("Yesterday" / "Last with"), one item that reads

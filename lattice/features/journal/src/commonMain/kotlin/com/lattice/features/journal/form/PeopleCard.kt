@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import com.lattice.core.data.db.ContactMode
 import com.lattice.core.ui.components.PersonFace
 import com.lattice.core.ui.components.SectionCard
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.contact_call
 import com.lattice.features.journal.resources.contact_in_person
@@ -34,6 +33,7 @@ import com.lattice.features.journal.resources.form_someone_else
 import com.lattice.features.journal.resources.form_who_with
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /** "Who were you with?": the only part of the form that writes contact. [onPickPeople] opens the people picker. */
 @OptIn(ExperimentalLayoutApi::class)

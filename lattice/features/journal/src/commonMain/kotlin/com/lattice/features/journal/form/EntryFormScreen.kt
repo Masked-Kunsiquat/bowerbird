@@ -50,9 +50,7 @@ import com.lattice.core.ui.components.PinnedSaveBar
 import com.lattice.core.ui.components.SectionCard
 import com.lattice.core.ui.photos.rememberPhotoPicks
 import com.lattice.core.ui.platform.NotificationAccess
-import com.lattice.core.ui.platform.reducedMotion
 import com.lattice.core.ui.text.text
-import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.entry.UnknownHandlesSheet
 import com.lattice.features.journal.moment.MomentOverlay
 import com.lattice.features.journal.photos.PhotoRow
@@ -76,6 +74,8 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import shared.ui.platform.reducedMotion
+import shared.ui.theme.Spacing
 
 /**
  * The form for an entry, new or saved before, opened as [start] says. [onSaved] runs after a save with the

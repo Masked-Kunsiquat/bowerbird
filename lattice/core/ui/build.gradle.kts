@@ -59,8 +59,6 @@ kotlin {
             // Photos are decrypted in memory and handed to Coil; coil-compose only, no coil-network module.
             // api: PhotoImage's public signature takes Coil's ImageLoader (Kotlin 2.5 checks callers see it).
             api(libs.coil.compose)
-            // api: leave() is inlined into the modules that call it.
-            api(libs.jetbrains.navigation.compose)
             implementation(libs.kotlinx.coroutines.core)
         }
         commonTest.dependencies {
