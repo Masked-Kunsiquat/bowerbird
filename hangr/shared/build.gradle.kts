@@ -63,10 +63,6 @@ kotlin {
             implementation(libs.compose.mp.ui)
             implementation(libs.compose.mp.material3)
 
-            implementation(project.dependencies.platform(libs.koin.bom))
-            implementation(libs.koin.core)
-            implementation(libs.koin.compose.viewmodel)
-
             // Lifecycle
             implementation(libs.jetbrains.lifecycle.viewmodel)
             implementation(libs.jetbrains.lifecycle.runtime.compose)

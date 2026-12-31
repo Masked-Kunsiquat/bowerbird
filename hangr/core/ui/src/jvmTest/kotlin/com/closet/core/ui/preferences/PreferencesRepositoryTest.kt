@@ -2,6 +2,9 @@ package com.closet.core.ui.preferences
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.closet.core.data.repository.createPreferencesDataStore
 import java.nio.file.Files
 import kotlin.test.AfterTest
@@ -34,6 +37,18 @@ class PreferencesRepositoryTest {
     @Test fun lastHandledBatchIdRoundTrips() = runBlocking {
         assertTrue(repo.setLastHandledBatchId("b1").isSuccess)
         assertEquals("b1", repo.lastHandledBatchId.first())
+    }
+
+    /** What versions before #323 stored for the look, also in an old backup, is ignored and harms nothing. */
+    @Test fun anOldAccentAndSwitchDoNoHarm() = runBlocking {
+        dataStore.edit {
+            it[stringPreferencesKey("accent")] = "Coral"
+            it[booleanPreferencesKey("dynamic_color")] = false
+            it[stringPreferencesKey("last_handled_batch_id")] = "b1"
+        }
+        assertEquals("b1", repo.lastHandledBatchId.first())
+        assertTrue(repo.setLastHandledBatchId("b2").isSuccess)
+        assertEquals("b2", repo.lastHandledBatchId.first())
     }
 
     @Test fun lastHandledColorRedetectIdRoundTripsSeparatelyFromBatch() = runBlocking {

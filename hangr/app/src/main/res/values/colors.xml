@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Parity with tokens.ts Palette.surface0 -->
-    <color name="surface_0">#0A0A0A</color>
-    <color name="surface_1">#111111</color>
-    <color name="text_primary">#F5F5F5</color>
+    <!-- defaultBackgroundLight (shared/ui DefaultColors.kt); the wallpaper's in values-v31. -->
+    <color name="window_background">#FFF8F4</color>
+    <bool name="light_window">true</bool>
 
     <!-- Shortcut icon background, the same amber as Lattice's shortcut.
          Shown on non-themed launchers; themed launchers (Pixel, API 33+) ignore this

@@ -10,7 +10,7 @@ import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherService
 import com.closet.core.ui.theme.ClosetTheme
 
-@Preview(showBackground = true, name = "Default — Dark")
+@Preview(showBackground = true, name = "Default")
 @Composable
 private fun SettingsContentDefaultPreview() {
     ClosetTheme {
@@ -32,7 +32,7 @@ private fun SettingsContentDefaultPreview() {
     }
 }
 
-@Preview(showBackground = true, name = "Weather on / Open-Meteo — Dark")
+@Preview(showBackground = true, name = "Weather on / Open-Meteo")
 @Composable
 private fun SettingsContentWeatherOpenMeteoPreview() {
     ClosetTheme {
@@ -54,7 +54,7 @@ private fun SettingsContentWeatherOpenMeteoPreview() {
     }
 }
 
-@Preview(showBackground = true, name = "Weather on / Google + API key — Dark")
+@Preview(showBackground = true, name = "Weather on / Google + API key")
 @Composable
 private fun SettingsContentWeatherGooglePreview() {
     ClosetTheme {

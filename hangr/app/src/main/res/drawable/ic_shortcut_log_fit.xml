@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Adaptive icon for the "Log Fit" shortcut.
-    - background: amber accent (shown on non-themed launchers)
+    - background: amber (shown on non-themed launchers)
     - foreground: inset t-shirt vector (15% padding for adaptive icon safe zone)
     - monochrome: same vector, tinted by the launcher on API 33+ themed icon launchers
 -->

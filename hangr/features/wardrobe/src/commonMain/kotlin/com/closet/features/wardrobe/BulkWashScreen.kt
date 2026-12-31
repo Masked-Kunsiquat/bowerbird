@@ -58,6 +58,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.theme.LocalStatusColors
 
 @Composable
 fun BulkWashScreen(
@@ -280,7 +281,8 @@ private fun BulkWashItemRow(
                 color = if (item.washStatus == WashStatus.Dirty) {
                     MaterialTheme.colorScheme.error
                 } else {
-                    MaterialTheme.colorScheme.primary
+                    // Fixed, not the primary: a red wallpaper would make clean look like dirty.
+                    LocalStatusColors.current.good
                 },
             )
         }

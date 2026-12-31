@@ -75,9 +75,6 @@ kotlin {
             implementation(libs.compose.mp.ui)
             implementation(libs.kotlinx.coroutines.swing)
         }
-        androidMain.dependencies {
-            implementation(libs.androidx.core.ktx)
-        }
     }
 }
 

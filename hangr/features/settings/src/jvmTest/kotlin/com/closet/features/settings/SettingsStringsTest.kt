@@ -29,10 +29,6 @@ class SettingsStringsTest {
     }
 
     @Test
-    fun accentSelectedUsesPositionalString() = runTest {
-    }
-
-    @Test
     fun nanoFailedUsesPositionalString() = runTest {
         assertEquals("Setup failed: boom", getString(Res.string.settings_ai_nano_failed, "boom"))
     }

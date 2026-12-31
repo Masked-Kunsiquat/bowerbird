@@ -17,6 +17,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 ### Fixed
 
 - **The "+2" on an outfit's last photo can be read in dark mode** (#323).
+- **Opening the app in light mode no longer flashes black** (#323).
 - **A piece with a category but no subcategory** (#362) can't be saved, and the form now says so. Before, it showed "A database error occurred."
 - **Your AI keys go only where they are used** (#362). Opening Settings used to send every key you had saved to its company, to list the models. Now only the key of the provider you chose is sent, and only when you open AI & Image Tools.
 - **Opening a piece to edit it no longer crashes the app, or loads forever, when it can't be read** (#325). The form says that something went wrong instead.

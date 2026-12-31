@@ -31,5 +31,5 @@ val lightStatusColors = StatusColors(
     attention = Color(0xFF8A5300),
 )
 
-/** The status tones of the current theme. Each app's theme provides them, or light mode gets the dark tones. */
+/** The status tones of the current theme. [SharedTheme] provides them; without it, light mode gets the dark tones. */
 val LocalStatusColors = staticCompositionLocalOf { darkStatusColors }

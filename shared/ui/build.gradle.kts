@@ -50,6 +50,10 @@ kotlin {
             api(libs.compose.mp.material3)
             implementation(libs.compose.mp.components.resources)
         }
+        androidMain.dependencies {
+            // The system bars' icons (WindowCompat).
+            implementation(libs.androidx.core.ktx)
+        }
         jvmTest.dependencies {
             implementation(kotlin("test"))
             // Headless Compose UI tests (runComposeUiTest) on the desktop JVM.
