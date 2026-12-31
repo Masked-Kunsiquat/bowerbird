@@ -160,7 +160,7 @@ internal fun BrandManagementContent(
                 }
             }
 
-            if (uiState.brands.isEmpty() && editorState !is BrandEditorState.Adding) {
+            if (uiState.brands.isEmpty() && !uiState.isLoading && editorState !is BrandEditorState.Adding) {
                 item {
                     Box(
                         modifier = Modifier

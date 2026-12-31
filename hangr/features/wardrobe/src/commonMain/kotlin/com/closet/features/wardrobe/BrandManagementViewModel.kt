@@ -83,7 +83,7 @@ class BrandManagementViewModel(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = BrandManagementUiState(),
+        initialValue = BrandManagementUiState(isLoading = true),
     )
 
     /**
