@@ -3,4 +3,6 @@ gradlew text eol=lf
 *.sh text eol=lf
 
 # Read byte for byte by a test: its first line is a checksum of the rest.
-lattice/core/data/src/jvmTest/resources/backup-lock/backup.locks -text
+shared/backup/src/jvmTest/resources/backup-lock/backup.locks -text
+# Compared byte for byte with what an encrypted backup holds.
+lattice/core/data/src/jvmTest/resources/backup-format/lattice-encrypted-backup.txt -text

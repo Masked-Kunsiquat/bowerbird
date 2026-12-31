@@ -1,11 +1,11 @@
 package com.lattice.features.settings.encryption
 
-import com.lattice.core.data.backup.BackupEncryption
-import com.lattice.core.data.backup.EncryptionState
-import com.lattice.core.data.backup.SecretCheck
 import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
+import shared.backup.BackupEncryption
+import shared.backup.EncryptionState
+import shared.backup.SecretCheck
 import shared.base.result.DataResult
 
 /** Encryption with [password] and [code] in memory. [gate] holds every slow call; [failure] is what they give instead. */

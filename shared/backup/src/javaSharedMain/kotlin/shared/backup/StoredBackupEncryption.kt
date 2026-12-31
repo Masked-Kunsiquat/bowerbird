@@ -1,13 +1,5 @@
-package com.lattice.core.data.backup.lock
+package shared.backup
 
-import com.lattice.core.data.backup.BackupEncryption
-import com.lattice.core.data.backup.BackupFormatException
-import com.lattice.core.data.backup.BackupProblem
-import com.lattice.core.data.backup.EncryptionState
-import com.lattice.core.data.backup.EncryptionUnreadableException
-import com.lattice.core.data.backup.SecretCheck
-import com.lattice.core.data.time.AppClock
-import com.lattice.core.data.util.AppError
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.file.Files
@@ -29,6 +21,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import shared.base.result.DataResult
+import shared.base.time.AppClock
 
 /** What an export asks and an import gives, beside [BackupEncryption] for the screens. */
 interface ExportLocks {
@@ -127,9 +120,9 @@ class StoredBackupEncryption(private val file: File, private val clock: AppClock
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                DataResult.Error(e as? AppError ?: AppError.Unexpected(e))
+                DataResult.Error(e)
             } catch (e: OutOfMemoryError) {
-                DataResult.Error(BackupFormatException(BackupProblem.NOT_ENOUGH_MEMORY, cause = e))
+                DataResult.Error(BackupLockException(BackupLockProblem.NOT_ENOUGH_MEMORY, cause = e))
             }
         }
     }

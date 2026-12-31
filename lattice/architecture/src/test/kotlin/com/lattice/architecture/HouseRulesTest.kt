@@ -30,7 +30,7 @@ class HouseRulesTest {
     @Test fun everyModuleIsRead() {
         val modules = listOf("lattice/app", "lattice/shared") + listOf("ai", "data", "sample", "ui").map { "lattice/core/$it" } +
             listOf("insights", "journal", "people", "settings").map { "lattice/features/$it" } +
-            listOf("base", "nano/core", "nano/lab", "nano/mlkit").map { "shared/$it" }
+            listOf("backup", "base", "nano/core", "nano/lab", "nano/mlkit").map { "shared/$it" }
         assertEquals(emptyList(), modules.filter { m -> files.none { it.place.startsWith("$m/src/") } })
     }
 
@@ -105,8 +105,8 @@ class HouseRulesTest {
     }
 
     @Test fun theAiContractsUseNoAndroidAndNoCompose() = assertNone(
-        "core/ai, shared/base and nano/core stay plain Kotlin; the ML Kit code is in nano/mlkit and app:",
-        files.filter { it.place.startsWith("lattice/core/ai/") || it.place.startsWith("shared/nano/core/") || it.place.startsWith("shared/base/") }
+        "core/ai, shared/base, shared/backup and nano/core stay plain Kotlin; the ML Kit code is in nano/mlkit and app:",
+        files.filter { file -> listOf("lattice/core/ai/", "shared/nano/core/", "shared/base/", "shared/backup/").any { file.place.startsWith(it) } }
             .linesWith(Regex("""^import (android|androidx|org\.jetbrains\.compose|com\.google)\.""")),
     )
 

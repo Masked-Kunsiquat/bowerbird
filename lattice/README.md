@@ -35,6 +35,7 @@ core/data           database, repositories, backup, search, insights, Daylio imp
 core/ui             theme and shared components
 core/ai             what suggestions ask, and how answers are checked
 ../shared/base/     the clock and the result type, shared with Hangr
+../shared/backup/   encrypted backups: the lock, its settings and its file
 ../shared/nano/     finding and setting up Gemini Nano, shared with Hangr
 core/sample         debug-only sample data
 features/journal    timeline, entry form, search, photos

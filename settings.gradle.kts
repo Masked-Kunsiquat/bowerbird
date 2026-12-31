@@ -48,6 +48,7 @@ include(":hangr:tools:demo-backup")
 
 // In both apps.
 include(":shared:base")
+include(":shared:backup")
 include(":shared:nano:core")
 include(":shared:nano:mlkit")
 include(":shared:nano:lab")

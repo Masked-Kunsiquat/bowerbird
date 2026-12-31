@@ -1,11 +1,5 @@
 package com.lattice.core.data.backup
 
-import com.lattice.core.data.backup.lock.BackupKey
-import com.lattice.core.data.backup.lock.BackupLock
-import com.lattice.core.data.backup.lock.BackupLocks
-import com.lattice.core.data.backup.lock.ExportLocks
-import com.lattice.core.data.backup.lock.LockedBackup
-import com.lattice.core.data.backup.lock.Unlocking
 import com.lattice.core.data.photos.BitmapPhotoProcessor
 import com.lattice.core.data.photos.PhotoCipher
 import com.lattice.core.data.photos.PhotoFiles
@@ -40,6 +34,14 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import shared.backup.BackupKey
+import shared.backup.BackupLock
+import shared.backup.BackupLockException
+import shared.backup.BackupLocks
+import shared.backup.EncryptionUnreadableException
+import shared.backup.ExportLocks
+import shared.backup.LockedBackup
+import shared.backup.Unlocking
 import shared.base.result.DataResult
 
 /**
@@ -130,7 +132,7 @@ class ZipBackupTransfer(
         var out: CappedOutputStream? = null
         return try {
             // The cap is on the ordinary backup, encrypted or not: that is what an import holds to it.
-            val capped = CappedOutputStream(if (encryptWith == null) file else LockedBackup.write(file, encryptWith), zipCap).also { out = it }
+            val capped = CappedOutputStream(if (encryptWith == null) file else latticeBackupFormat.write(file, encryptWith), zipCap).also { out = it }
             val doc = rows.snapshot().let { if (photos) it else it.copy(photos = emptyList(), personPhotos = emptyList()) }
             var leftOut = 0
             val kept = HashSet<String>()
@@ -200,8 +202,8 @@ class ZipBackupTransfer(
             val file = SourceStream(source).buffered(BUFFER_SIZE)
             var counted = CappedInputStream(file, zipCap)
             try {
-                if (LockedBackup.isLocked(file)) {
-                    val backup = LockedBackup.read(CappedInputStream(file, zipCap + LOCKED_EXTRA).also { counted = it })
+                if (latticeBackupFormat.isLocked(file)) {
+                    val backup = latticeBackupFormat.read(CappedInputStream(file, zipCap + LOCKED_EXTRA).also { counted = it })
                     val key = keyOf(backup, secret)
                     return@withContext DataResult.Success(prepareLocked(backup, key) { counted = it })
                 }
@@ -221,6 +223,8 @@ class ZipBackupTransfer(
                 throw e
             } catch (e: BackupFormatException) {
                 DataResult.Error(e)
+            } catch (e: BackupLockException) {
+                DataResult.Error(e.asRefusal())
             } catch (e: Exception) {
                 DataResult.Error(
                     when {

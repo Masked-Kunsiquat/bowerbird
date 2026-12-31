@@ -12,8 +12,8 @@ spotless = "8.12.0"
 ktlint = "1.8.0"
 # House rules as tests (#151): test-only.
 konsist = "0.18.1"
-# The age file format, for encrypted backups (#195). A new version must pass every test in core/data's
-# `backup/lock` package, the ones against the official age program included.
+# The age file format, for encrypted backups (#195). A new version must pass every test in shared/backup,
+# and core/data's OfficialAgeTest against the official age program.
 kage = "0.8.0"
 androidxCore = "1.20.0"
 # Its Android variant is the androidx.lifecycle release of the same number.

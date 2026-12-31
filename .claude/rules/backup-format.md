@@ -2,6 +2,7 @@
 paths:
   - "lattice/core/data/**/backup/**"
   - "lattice/core/data/**/db/**"
+  - "shared/backup/**"
   - "lattice/core/data/**/photos/**"
   - "lattice/features/settings/**/Data*.kt"
   - "lattice/app/**/data/**"
@@ -51,14 +52,16 @@ paths:
 - The Data screen says to restart (`PhotoRecoveryStatus`, bound in `AppKoinModule`).
 
 ## Encrypted backups (#195, design `2026-12-25-encrypted-backups-design.md`)
-`backup/lock` in `javaSharedMain`; the screens use only `BackupEncryption` (commonMain).
+The module `shared/backup` (#325), which knows neither app; the screens use only its `BackupEncryption`.
+- **What is Lattice's:** `latticeBackupFormat` (core/data) gives the format its name, `lattice-encrypted-backup`, and the readable text. The name never changes, or older backups no longer open (`LatticeBackupFormatTest`). Another app's encrypted backup is not taken for one of ours.
+- **Its refusals are codes of its own** (`BackupLockException`: `DAMAGED`, `NEWER_VERSION`, `NOT_ENOUGH_MEMORY`). `asRefusal()` turns one into Lattice's `BackupFormatException`: `prepareImport` does it, and settings' `reasonText` for the rest.
 - **It fails closed.** `StoredBackupEncryption` keeps the settings in `noBackupFilesDir/backup.locks`: no file means off, a file that can't be read means **on and broken** (`EncryptionState.Unreadable`), never off. An export or a daily backup then fails and says so. A readable file is only ever written with encryption off, or for `ExportForm.PLAIN`, which only the export dialog asks for.
 - **A restore** opens the file with the secret given to `prepareImport` (none: `LOCKED`; another's: `WRONG_SECRET`), then runs every check of an ordinary import on what is inside. The size cap is on the inside. A phone with encryption off or broken takes over the backup's locks just before the rows are replaced, under the commit lock (they are put back if that fails), so no export in between is readable.
 - **What is typed** lives only in the view models: never in a `SavedStateHandle`, `rememberSaveable`, a log or a `toString`. The pages that show it call `PrivateScreen()`.
 - **One key, two locks.** `BackupLock.make` makes an age key and locks its secret half with the password and with the recovery code. `BackupLocks` (the public half and the two locked copies) is all that may be stored: it can only lock.
-- **The file** (`LockedBackup`) is a zip of four members in a fixed order: a readable text whose first line is `lattice-encrypted-backup 1`, the two locks, and `backup.zip.age`, an ordinary backup inside. Anything missing, extra, moved or repeated is refused.
+- **The file** (`LockedBackupFormat` writes and reads it, `LockedBackup` is one being read) is a zip of four members in a fixed order: a readable text whose first line is `lattice-encrypted-backup 1`, the two locks, and `backup.zip.age`, an ordinary backup inside. Anything missing, extra, moved or repeated is refused.
 - **`LockedBackup.open` returns only for a whole file:** a missing end shows at the end, so it reads to it. Act on the result after `open`, never inside its block.
-- **`BackupLock` and `LockedBackup` are the only users of the age library** (`kage`). A new version of it must pass the whole `backup/lock` test package: the settings file of a 0.6.0 phone (`resources/backup-lock`, never written again), the published test files, the official age program both ways (`OfficialAgeTest`; CI sets `AGE_HOME`, set it locally to a folder with age 1.3 or newer), and `BackupLockDeviceTest` on a phone.
+- **`BackupLock` and `LockedBackup` are the only users of the age library** (`kage`). A new version of it must pass every test of `shared/backup`, with the settings file of a 0.6.0 phone (`resources/backup-lock`, never written again) and the published test files, and in core/data the official age program both ways (`OfficialAgeTest`; CI sets `AGE_HOME`, set it locally to a folder with age 1.3 or newer), and `BackupLockDeviceTest` on a phone.
 - A password costs scrypt 2^17: 128 MB and about a second. Never call it on the main thread, nor in the daily backup, which needs only the public half. More than 2^17 in a file is refused.
 - Never log or save the password, the code or a `BackupKey`.
 

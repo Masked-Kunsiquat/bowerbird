@@ -5,8 +5,8 @@ import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.lattice.core.data.backup.BackupTooLargeException
-import com.lattice.core.data.backup.EncryptionUnreadableException
 import kotlinx.coroutines.CancellationException
+import shared.backup.EncryptionUnreadableException
 
 private const val TAG = "PhoneBackupWorker"
 private const val MAX_ATTEMPTS = 3

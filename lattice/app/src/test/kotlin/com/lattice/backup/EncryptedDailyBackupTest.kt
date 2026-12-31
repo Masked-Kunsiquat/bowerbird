@@ -3,8 +3,6 @@ package com.lattice.backup
 import com.lattice.core.data.backup.BackupSink
 import com.lattice.core.data.backup.BackupSource
 import com.lattice.core.data.backup.BackupTransfer
-import com.lattice.core.data.backup.EncryptionState
-import com.lattice.core.data.backup.EncryptionUnreadableException
 import com.lattice.core.data.backup.ExportForm
 import com.lattice.core.data.backup.ExportReport
 import com.lattice.core.data.backup.PreparedImport
@@ -13,6 +11,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import shared.backup.EncryptionState
+import shared.backup.EncryptionUnreadableException
 import shared.base.result.DataResult
 
 /** The daily backup must never write a readable file for someone who asked for encrypted ones (#195). */

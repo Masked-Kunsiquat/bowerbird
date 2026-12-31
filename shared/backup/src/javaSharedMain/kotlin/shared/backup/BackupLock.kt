@@ -1,7 +1,5 @@
-package com.lattice.core.data.backup.lock
+package shared.backup
 
-import com.lattice.core.data.backup.BackupFormatException
-import com.lattice.core.data.backup.BackupProblem
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.security.SecureRandom
@@ -66,7 +64,7 @@ class BackupLock(private val workFactor: Int = WORK_FACTOR) {
 
     /**
      * Tries [secret] as the recovery code if it can be one (any case, dashes or not, O for 0, I or L
-     * for 1), then as the password. Throws [BackupFormatException] if the copies themselves are damaged.
+     * for 1), then as the password. Throws [BackupLockException] if the copies themselves are damaged.
      */
     fun open(password: ByteArray, recoveryCode: ByteArray, secret: String): Unlocking =
         opening { recoveryCodeOf(secret)?.let { unlock(recoveryCode, it) } ?: unlock(password, normalized(secret)) }
@@ -112,7 +110,7 @@ class BackupLock(private val workFactor: Int = WORK_FACTOR) {
             Age.decryptStream(listOf(ScryptIdentity(secret.toByteArray(), MAX_WORK_FACTOR)), ByteArrayInputStream(locked), plain)
             val identity = Age.parseIdentities(ByteArrayInputStream(plain.toByteArray()).bufferedReader()).single()
             return BackupKey(identity as? MlKem768X25519Identity ?: throw damaged())
-        } catch (e: BackupFormatException) {
+        } catch (e: BackupLockException) {
             throw e
         } catch (e: Exception) {
             if (e.isWrongSecret()) return null
@@ -122,7 +120,7 @@ class BackupLock(private val workFactor: Int = WORK_FACTOR) {
 
     /**
      * The library calls a misshapen lock a wrong password, so its shape is checked first. A lock asking
-     * for more work than Lattice ever writes is refused too, not obeyed.
+     * for more work than this ever writes is refused too, not obeyed.
      */
     private fun requireWholeLock(locked: ByteArray) {
         if (!isWholeLock(locked)) throw damaged()
@@ -135,7 +133,7 @@ class BackupLock(private val workFactor: Int = WORK_FACTOR) {
         /** 2^17: 128 MB and about a second on a 2019 phone. OWASP's first choice for scrypt. */
         const val WORK_FACTOR = 17
 
-        /** The most Lattice writes, so the most it reads. */
+        /** The most this writes, so the most it reads. */
         internal const val MAX_WORK_FACTOR = 17
 
         /** Digits and capitals without I, L, O and U: none is read as another. */
@@ -172,7 +170,7 @@ class BackupLock(private val workFactor: Int = WORK_FACTOR) {
             false
         }
 
-        /** True when [locked] is shaped like a lock Lattice makes. Only the right secret can tell whether it opens. */
+        /** True when [locked] is shaped like a lock made here. Only the right secret can tell whether it opens. */
         internal fun isWholeLock(locked: ByteArray): Boolean = try {
             val header = Age.extractHeader(ByteArrayInputStream(locked)).decodeToString()
             val factor = SCRYPT_LINE.find(header)?.groupValues?.get(1)?.toIntOrNull()
@@ -186,6 +184,6 @@ class BackupLock(private val workFactor: Int = WORK_FACTOR) {
         /** One spelling for letters with accents, however the keyboard sends them. */
         private fun normalized(password: String): String = Normalizer.normalize(password, Normalizer.Form.NFC)
 
-        internal fun damaged(cause: Throwable? = null) = BackupFormatException(BackupProblem.DAMAGED_ZIP, cause = cause)
+        internal fun damaged(cause: Throwable? = null) = BackupLockException(BackupLockProblem.DAMAGED, cause = cause)
     }
 }

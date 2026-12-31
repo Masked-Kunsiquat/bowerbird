@@ -3,13 +3,9 @@ package com.lattice.di
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.work.WorkerParameters
-import com.lattice.core.data.backup.BackupEncryption
 import com.lattice.core.data.backup.BackupRows
 import com.lattice.core.data.backup.BackupTransfer
 import com.lattice.core.data.backup.ZipBackupTransfer
-import com.lattice.core.data.backup.lock.BackupLock
-import com.lattice.core.data.backup.lock.ExportLocks
-import com.lattice.core.data.backup.lock.StoredBackupEncryption
 import com.lattice.core.data.photos.PhotoFiles
 import com.lattice.core.data.photos.PhotoKeyStore
 import com.lattice.core.data.photos.PhotoMaintenance
@@ -37,6 +33,10 @@ import org.koin.dsl.module
 import org.koin.test.verify.definition
 import org.koin.test.verify.injectedParameters
 import org.koin.test.verify.verify
+import shared.backup.BackupEncryption
+import shared.backup.BackupLock
+import shared.backup.ExportLocks
+import shared.backup.StoredBackupEncryption
 
 class AppKoinGraphTest {
     /**

@@ -26,7 +26,7 @@ class SettingsKoinModuleTest {
                 TrackerRepository::class,
                 BackupRepository::class,
                 BackupTransfer::class,
-                com.lattice.core.data.backup.BackupEncryption::class,
+                shared.backup.BackupEncryption::class,
                 com.lattice.core.ui.photos.PhotoMemory::class,
                 com.lattice.features.settings.encryption.EncryptionPurpose::class,
                 JournalRepository::class,

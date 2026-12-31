@@ -7,12 +7,9 @@ import android.provider.DocumentsContract
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.lattice.core.data.backup.BackupEncryption
 import com.lattice.core.data.backup.BackupSink
 import com.lattice.core.data.backup.BackupTooLargeException
 import com.lattice.core.data.backup.BackupTransfer
-import com.lattice.core.data.backup.EncryptionState
-import com.lattice.core.data.backup.EncryptionUnreadableException
 import com.lattice.core.data.photos.PhotoMaintenance
 import com.lattice.core.data.time.AppClock
 import com.lattice.data.openForWriting
@@ -25,6 +22,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import shared.backup.BackupEncryption
+import shared.backup.EncryptionState
+import shared.backup.EncryptionUnreadableException
 import shared.base.result.DataResult
 
 private const val TAG = "BackupWorker"

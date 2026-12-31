@@ -2,13 +2,11 @@ package com.lattice.features.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.lattice.core.data.backup.BackupEncryption
 import com.lattice.core.data.backup.BackupFormatException
 import com.lattice.core.data.backup.BackupProblem
 import com.lattice.core.data.backup.BackupSink
 import com.lattice.core.data.backup.BackupSource
 import com.lattice.core.data.backup.BackupTransfer
-import com.lattice.core.data.backup.EncryptionState
 import com.lattice.core.data.backup.ExportForm
 import com.lattice.core.data.backup.PreparedImport
 import com.lattice.core.data.repository.JournalRepository
@@ -71,6 +69,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toLocalDateTime
+import shared.backup.BackupEncryption
+import shared.backup.EncryptionState
 import shared.base.result.DataResult
 
 /** Which photos a file lacks altogether, so an import would remove what is here now. */

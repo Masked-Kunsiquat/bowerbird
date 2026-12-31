@@ -1,9 +1,5 @@
 package com.lattice.core.data.backup
 
-import com.lattice.core.data.backup.lock.BackupLock
-import com.lattice.core.data.backup.lock.BackupLocks
-import com.lattice.core.data.backup.lock.ExportLocks
-import com.lattice.core.data.backup.lock.Unlocking
 import com.lattice.core.data.db.EntryKind
 import com.lattice.core.data.photos.PhotoCipher
 import com.lattice.core.data.photos.PhotoFiles
@@ -33,6 +29,11 @@ import kotlin.time.Instant
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import shared.backup.BackupLock
+import shared.backup.BackupLocks
+import shared.backup.EncryptionUnreadableException
+import shared.backup.ExportLocks
+import shared.backup.Unlocking
 import shared.base.result.DataResult
 
 class ZipBackupTransferTest {

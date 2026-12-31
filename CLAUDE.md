@@ -10,7 +10,7 @@ The Gradle root is the repo root. Package root `com.lattice`; applicationId `com
 
 ## Modules
 
-Lattice is in the folder `lattice/`: in this file and in `.claude/rules/`, `core/data` means `lattice/core/data`, and so on. `shared/base/` and `shared/nano/` are at the root.
+Lattice is in the folder `lattice/`: in this file and in `.claude/rules/`, `core/data` means `lattice/core/data`, and so on. `shared/base/`, `shared/backup/` and `shared/nano/` are at the root.
 
 ```
 app/          Android start-up: LatticeApp (startKoin), MainActivity (reads the stored mood face style in the wait that opens the database and hands it to `App(initialMoodFaces)`), appearance/AppearanceStore (`AppearanceSettings`: the mood face style and the people sort, DataStore `appearance`, not exported), names/OldNamesStore (`OldNamesSettings`, not exported), di/AppKoinModule (allModules; binds settings' optional `AppInfo` from `BuildConfig.VERSION_NAME`)
@@ -24,6 +24,7 @@ features/journal/  KMP/CMP: the timeline and its composer, search, the entry for
 features/insights/ KMP/CMP: InsightsDestination (tab): span and metric pickers, the "tends to go with" rows (RowCard, a tracker row opens search on its "with" side), MoodCalendar, TrendChart; InsightsViewModel, insightsModule
 features/people/   KMP/CMP: the people list and picker, the person page, labels and categories, Today (people.md)
 shared/base/   KMP, also in Hangr: the basic code both apps build on (#325), package `shared.base.time`: the clock (`AppClock`, and `days()`: today for a screen that stays open, read again at midnight and at least every minute; each app names it in its own `core/data/time`), and `DataResult` (`shared.base.result`)
+shared/backup/ KMP, made for both apps (#325; Hangr does not use it yet): encrypted backups, package `shared.backup`: the password and recovery code, the settings kept on the phone, and the file (`LockedBackupFormat`, given each app's name and words). It reports codes (`BackupLockProblem`), which each app words. The only module with the age library
 shared/nano/core/   KMP, also in Hangr: whether the phone has Gemini Nano, setting it up, and why it failed (codes only; package `shared.nano`)
 shared/nano/mlkit/  Android only, also in Hangr: the same with Google's library (`MlKitNanoInitializer`, `GenAiErrors`)
 shared/nano/lab/    Android only, also in Hangr, debug builds only: runs a round of invented examples against Nano, started by adb (tools/nano/README.md)
@@ -68,7 +69,7 @@ Releases are signed with the same key as Hangr (alias `hangr`): the planned cros
 CI runs the full verification: open a **draft** PR and mark it ready when CI is green (the machine here has 16 GB, and CI is faster). Locally, run the affected modules' tests, and `:lattice:core:data:assembleAndroidDeviceTest` when device tests change (CI does not compile them). The full list, for a run without CI:
 
 ```bash
-./gradlew -p lattice :spotlessCheck test lint assembleDebug :lattice:core:ai:compileCommonMainKotlinMetadata :lattice:core:data:compileCommonMainKotlinMetadata :lattice:core:sample:compileCommonMainKotlinMetadata :lattice:core:ui:compileCommonMainKotlinMetadata :lattice:features:insights:compileCommonMainKotlinMetadata :lattice:features:journal:compileCommonMainKotlinMetadata :lattice:features:people:compileCommonMainKotlinMetadata :lattice:features:settings:compileCommonMainKotlinMetadata :shared:base:compileCommonMainKotlinMetadata :shared:nano:core:compileCommonMainKotlinMetadata :lattice:shared:compileCommonMainKotlinMetadata
+./gradlew -p lattice :spotlessCheck test lint assembleDebug :lattice:core:ai:compileCommonMainKotlinMetadata :lattice:core:data:compileCommonMainKotlinMetadata :lattice:core:sample:compileCommonMainKotlinMetadata :lattice:core:ui:compileCommonMainKotlinMetadata :lattice:features:insights:compileCommonMainKotlinMetadata :lattice:features:journal:compileCommonMainKotlinMetadata :lattice:features:people:compileCommonMainKotlinMetadata :lattice:features:settings:compileCommonMainKotlinMetadata :shared:base:compileCommonMainKotlinMetadata :shared:backup:compileCommonMainKotlinMetadata :shared:nano:core:compileCommonMainKotlinMetadata :lattice:shared:compileCommonMainKotlinMetadata
 ```
 
 Then check that the debug APK requests no network permission (no output and exit 0 expected; it fails if the APK or aapt2 is missing; CI's `build` job runs the same check; the subshell keeps `set -e` out of your shell):

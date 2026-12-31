@@ -2,10 +2,6 @@ package com.lattice.features.settings.encryption
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.lattice.core.data.backup.BackupEncryption
-import com.lattice.core.data.backup.BackupFormatException
-import com.lattice.core.data.backup.BackupProblem
-import com.lattice.core.data.backup.SecretCheck
 import com.lattice.core.data.util.findCause
 import com.lattice.core.ui.photos.PhotoMemory
 import com.lattice.core.ui.text.UiText
@@ -26,6 +22,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import shared.backup.BackupEncryption
+import shared.backup.BackupLockException
+import shared.backup.BackupLockProblem
+import shared.backup.SecretCheck
 import shared.base.result.DataResult
 
 /** What the encryption pages were opened for (#195). */
@@ -182,7 +182,7 @@ class EncryptionViewModel(
                     SecretCheck.NOT_ENOUGH_MEMORY -> uiText(Res.string.backup_not_enough_memory)
                 }
 
-                is DataResult.Error -> if (done.throwable.findCause<BackupFormatException>()?.problem == BackupProblem.NOT_ENOUGH_MEMORY) {
+                is DataResult.Error -> if (done.throwable.findCause<BackupLockException>()?.problem == BackupLockProblem.NOT_ENOUGH_MEMORY) {
                     uiText(Res.string.backup_not_enough_memory)
                 } else {
                     uiText(Res.string.encryption_failed, done.throwable.reasonText(uiText(Res.string.data_unknown_error)))
