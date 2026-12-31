@@ -26,7 +26,6 @@ import com.lattice.core.ui.components.CardBottom
 import com.lattice.core.ui.components.CardTop
 import com.lattice.core.ui.components.ConfirmDialog
 import com.lattice.core.ui.components.ShowMessage
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.text.uiText
@@ -47,6 +46,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 /** What the labels tab can do. [LabelsViewModel] implements it; tests pass a fake. */
 interface LabelsActions {
@@ -140,7 +140,7 @@ fun LabelsContent(
         item(key = "top") { CardTop(null) }
         items(labels, key = { it.id }) { label ->
             OrganizeRow(label.name, builtIn = label.builtinKey != null, tag = "label-${label.id}", onEdit = { open(LabelDialog.Rename(label)) }) {
-                Icon(LatticeIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(AppIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item(key = "bottom") { CardBottom() }

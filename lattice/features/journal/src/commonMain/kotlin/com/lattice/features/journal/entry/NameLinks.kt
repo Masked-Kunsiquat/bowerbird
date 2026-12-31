@@ -20,12 +20,12 @@ import androidx.compose.ui.text.TextRange
 import com.lattice.core.data.model.PersonSummary
 import com.lattice.core.data.tokens.FoundName
 import com.lattice.core.data.tokens.NameFinder
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.link_name
 import com.lattice.features.journal.resources.link_name_dismiss
 import com.lattice.features.journal.resources.link_name_which
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 /**
  * "Link Mira Calder?" by a text box (#38): the first name in [field] that is written out and not linked, one name at a
@@ -67,7 +67,7 @@ internal fun NameLinks(
             }
         }
         val dismiss = stringResource(Res.string.link_name_dismiss, found.people.singleOrNull()?.displayName ?: text.substring(found.start, found.end))
-        IconButton(onClick = { turnedDown = turnedDown + found.people.map { it.id } }) { Icon(LatticeIcons.Close, contentDescription = dismiss) }
+        IconButton(onClick = { turnedDown = turnedDown + found.people.map { it.id } }) { Icon(AppIcons.Close, contentDescription = dismiss) }
     }
 }
 

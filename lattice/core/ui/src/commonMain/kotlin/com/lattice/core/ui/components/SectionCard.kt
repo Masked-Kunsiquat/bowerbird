@@ -18,8 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.theme.Spacing
+import shared.ui.icons.AppIcons
 
 /**
  * A card that holds one part of a page: an optional [title] (a heading) and, when [onAdd] is set,
@@ -65,7 +65,7 @@ fun SectionCard(
                     )
                     if (onAdd != null) {
                         Box {
-                            IconButton(onClick = onAdd, modifier = addModifier) { Icon(LatticeIcons.Add, contentDescription = addDescription) }
+                            IconButton(onClick = onAdd, modifier = addModifier) { Icon(AppIcons.Add, contentDescription = addDescription) }
                             addMenu()
                         }
                     }

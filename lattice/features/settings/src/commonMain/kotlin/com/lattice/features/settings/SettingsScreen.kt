@@ -23,7 +23,6 @@ import androidx.compose.ui.text.style.TextAlign
 import com.lattice.core.ui.components.SectionCard
 import com.lattice.core.ui.components.StatusKind
 import com.lattice.core.ui.components.StatusLine
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.formatShortDate
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.faces.label
@@ -76,6 +75,7 @@ import com.lattice.features.settings.resources.suggestions_title
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 /** The Settings tab: [viewModel]'s live subtitles over links to each page. The route refreshes it on resume. */
 @Composable
@@ -235,7 +235,7 @@ private fun SettingsRow(title: String, tag: String, onClick: () -> Unit, subtitl
             subtitle()
         }
         Icon(
-            LatticeIcons.ChevronRight,
+            AppIcons.ChevronRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("settings-row-chevron"),

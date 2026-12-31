@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.lattice.core.data.model.PhotoRef
 import com.lattice.core.data.photos.PhotoVariant
 import com.lattice.core.ui.components.ConfirmDialog
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.photos.PhotoImage
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.photo
@@ -41,6 +40,7 @@ import com.lattice.features.journal.resources.photos_add
 import com.lattice.features.journal.resources.remove
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 private val ThumbSize = 96.dp
 
@@ -84,7 +84,7 @@ internal fun PhotoRow(
                         modifier = Modifier.align(Alignment.TopEnd).semantics { contentDescription = removeLabel },
                     ) {
                         Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)) {
-                            Icon(LatticeIcons.Close, contentDescription = null, modifier = Modifier.padding(4.dp).size(16.dp))
+                            Icon(AppIcons.Close, contentDescription = null, modifier = Modifier.padding(4.dp).size(16.dp))
                         }
                     }
                 }
@@ -102,7 +102,7 @@ internal fun PhotoRow(
                         if (adding) {
                             CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                         } else {
-                            Icon(LatticeIcons.Add, contentDescription = null)
+                            Icon(AppIcons.Add, contentDescription = null)
                         }
                     }
                 }

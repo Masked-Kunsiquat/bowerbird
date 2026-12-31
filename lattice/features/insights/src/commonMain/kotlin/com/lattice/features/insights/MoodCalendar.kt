@@ -30,7 +30,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lattice.core.data.mood.Face
 import com.lattice.core.ui.components.label
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.theme.LocalMoodColors
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.insights.resources.Res
@@ -47,6 +46,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 private val CELL_HEIGHT = 11.dp
 private val CELL_GAP = 2.dp
@@ -74,9 +74,9 @@ internal fun MoodCalendar(year: Int, years: IntRange, calendar: Map<LocalDate, F
             )
             val previous = stringResource(Res.string.insights_previous_year)
             val next = stringResource(Res.string.insights_next_year)
-            IconButton(onClick = { onYear(year - 1) }, enabled = year > years.first) { Icon(LatticeIcons.ChevronLeft, contentDescription = previous) }
+            IconButton(onClick = { onYear(year - 1) }, enabled = year > years.first) { Icon(AppIcons.ChevronLeft, contentDescription = previous) }
             Text("$year", style = MaterialTheme.typography.titleMedium)
-            IconButton(onClick = { onYear(year + 1) }, enabled = year < years.last) { Icon(LatticeIcons.ChevronRight, contentDescription = next) }
+            IconButton(onClick = { onYear(year + 1) }, enabled = year < years.last) { Icon(AppIcons.ChevronRight, contentDescription = next) }
         }
         Row(Modifier.fillMaxWidth()) {
             for (initial in stringArrayResource(Res.array.insights_month_initials)) {

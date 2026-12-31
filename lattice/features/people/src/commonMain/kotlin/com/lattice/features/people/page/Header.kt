@@ -44,7 +44,6 @@ import com.lattice.core.data.model.PersonLinkView
 import com.lattice.core.data.model.PersonPage
 import com.lattice.core.data.model.RelationshipLabel
 import com.lattice.core.ui.components.PersonFace
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.handles_also
@@ -63,6 +62,7 @@ import com.lattice.features.people.resources.photo_title
 import com.lattice.features.people.resources.photo_view
 import com.lattice.features.people.resources.unlink
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 /**
  * What the profile face does (#128). With a photo, a tap views it and holding offers View, Replace
@@ -211,7 +211,7 @@ private fun AddLabelChip(onClick: () -> Unit) {
     AssistChip(
         onClick = onClick,
         label = { Text(stringResource(Res.string.label_add_chip)) },
-        leadingIcon = { Icon(LatticeIcons.Add, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+        leadingIcon = { Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
         border = null,
         modifier = Modifier.testTag("add-label").semantics { contentDescription = description }.drawBehind {
             // If the chip sits centered in a larger touch area, outline the chip, not the area.
@@ -241,7 +241,7 @@ private fun LinkChip(
             onClick = { open = true },
             // "Jo's child" on Sam's page when Jo is Sam's mom: the possessive takes what this person is to them.
             label = { Text(stringResource(Res.string.link_chip, link.otherName, link.personIs)) },
-            trailingIcon = { Icon(LatticeIcons.ChevronRight, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+            trailingIcon = { Icon(AppIcons.ChevronRight, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
             modifier = Modifier.testTag("person-link-${link.linkId}"),
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

@@ -35,7 +35,6 @@ import com.lattice.core.data.search.PersonFilter
 import com.lattice.core.data.search.SearchFilter
 import com.lattice.core.ui.components.face.MoodFace
 import com.lattice.core.ui.components.label
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.formatShortDate
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.resources.Res
@@ -56,6 +55,7 @@ import com.lattice.features.journal.resources.filter_place
 import com.lattice.features.journal.resources.more_filters
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 /** One active filter as a chip: its label, and the filter without it. */
 internal data class FilterChip(val label: String, val without: SearchFilter, val mood: MoodRange? = null)
@@ -125,7 +125,7 @@ internal fun SearchChips(
                 onClick = { onFilter(chip.without) },
                 label = { chip.mood?.let { MoodChipLabel(it, chip.label) } ?: Text(chip.label) },
                 // Read as "Remove …", not "times".
-                trailingIcon = { Icon(LatticeIcons.Close, contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize)) },
+                trailingIcon = { Icon(AppIcons.Close, contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize)) },
                 modifier = Modifier.semantics {
                     onClick(label = remove) {
                         onFilter(chip.without)
@@ -138,7 +138,7 @@ internal fun SearchChips(
             AssistChip(
                 onClick = { menu = true },
                 label = { Text(stringResource(Res.string.chip_add_filter)) },
-                leadingIcon = { Icon(LatticeIcons.Add, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+                leadingIcon = { Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
             )
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 listOf(

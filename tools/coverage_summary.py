@@ -27,8 +27,8 @@ def module_of(package):
     # shared/nano, shared/nano/mlkit and shared/nano/lab: the folder shared/nano/, which is in hangr too.
     if parts[:2] == ["shared", "nano"]:
         return "nano/" + (parts[2] if len(parts) > 2 else "core")
-    # shared/base and shared/backup: the folders of that name.
-    if parts[:2] in (["shared", "base"], ["shared", "backup"]):
+    # shared/base, shared/backup and shared/ui: the folders of that name.
+    if parts[:2] in (["shared", "base"], ["shared", "backup"], ["shared", "ui"]):
         return "/".join(parts[:2])
     # com/lattice/<group>/<module>/...: shared has no group.
     if parts[:2] == ["com", "lattice"] and len(parts) > 2:

@@ -30,7 +30,7 @@ class HouseRulesTest {
     @Test fun everyModuleIsRead() {
         val modules = listOf("lattice/app", "lattice/shared") + listOf("ai", "data", "sample", "ui").map { "lattice/core/$it" } +
             listOf("insights", "journal", "people", "settings").map { "lattice/features/$it" } +
-            listOf("backup", "base", "nano/core", "nano/lab", "nano/mlkit").map { "shared/$it" }
+            listOf("backup", "base", "nano/core", "nano/lab", "nano/mlkit", "ui").map { "shared/$it" }
         assertEquals(emptyList(), modules.filter { m -> files.none { it.place.startsWith("$m/src/") } })
     }
 

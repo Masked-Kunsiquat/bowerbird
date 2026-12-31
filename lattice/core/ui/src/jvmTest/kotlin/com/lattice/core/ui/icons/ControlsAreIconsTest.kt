@@ -1,75 +1,19 @@
 package com.lattice.core.ui.icons
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Icon
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.lattice.core.ui.components.AddButton
-import com.lattice.core.ui.resources.Res
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlinx.coroutines.runBlocking
 
+/** The icons themselves are tested in `shared/ui`. */
 @OptIn(ExperimentalTestApi::class)
-class LatticeIconsTest {
-    private val icons: List<Pair<String, @Composable () -> Painter>> = listOf(
-        "Back" to { LatticeIcons.Back },
-        "Close" to { LatticeIcons.Close },
-        "More" to { LatticeIcons.More },
-        "Search" to { LatticeIcons.Search },
-        "Edit" to { LatticeIcons.Edit },
-        "Add" to { LatticeIcons.Add },
-        "Info" to { LatticeIcons.Info },
-        "ExpandMore" to { LatticeIcons.ExpandMore },
-        "ChevronLeft" to { LatticeIcons.ChevronLeft },
-        "ChevronRight" to { LatticeIcons.ChevronRight },
-        "FromElsewhere" to { LatticeIcons.FromElsewhere },
-        "Journal" to { LatticeIcons.Journal },
-        "JournalFilled" to { LatticeIcons.JournalFilled },
-        "People" to { LatticeIcons.People },
-        "PeopleFilled" to { LatticeIcons.PeopleFilled },
-        "Insights" to { LatticeIcons.Insights },
-        "InsightsFilled" to { LatticeIcons.InsightsFilled },
-        "Settings" to { LatticeIcons.Settings },
-        "SettingsFilled" to { LatticeIcons.SettingsFilled },
-        "Send" to { LatticeIcons.Send },
-        "OpenInFull" to { LatticeIcons.OpenInFull },
-        "CheckCircle" to { LatticeIcons.CheckCircle },
-        "Warning" to { LatticeIcons.Warning },
-        "Error" to { LatticeIcons.Error },
-        "CircleMinus" to { LatticeIcons.CircleMinus },
-        "CirclePlus" to { LatticeIcons.CirclePlus },
-        "DragHandle" to { LatticeIcons.DragHandle },
-        "Sort" to { LatticeIcons.Sort },
-        "InPerson" to { LatticeIcons.InPerson },
-        "Call" to { LatticeIcons.Call },
-        "Messages" to { LatticeIcons.Messages },
-    )
-
-    /** A color, drawable or attr reference builds, then crashes on Android at first draw (#123). */
-    @Test fun iconFilesArePlain() {
-        val folder = File("src/commonMain/composeResources/drawable")
-        val files = folder.listFiles().orEmpty().filter { it.extension == "xml" }
-        assertEquals(31, files.size)
-        for (file in files) {
-            val xml = file.readText()
-            assertTrue("android:fillColor=\"#000000\"" in xml, file.name)
-            assertTrue("=\"@" !in xml && "=\"?" !in xml && "android:tint" !in xml, file.name)
-        }
-        // Right to left, the back arrow and the chevrons point the other way.
-        for (name in listOf("arrow_back", "chevron_left", "chevron_right")) {
-            assertTrue("android:autoMirrored=\"true\"" in File(folder, "$name.xml").readText(), name)
-        }
-    }
-
+class ControlsAreIconsTest {
     /**
      * No control is drawn as a bare symbol (#123): a symbol-only literal in a `Text(` line (`Text("+")`,
      * `Text(if (open) "⌄" else "›")`, `Text(text = "✎")`) or a string resource that starts with one ("↑ Up")
@@ -89,7 +33,10 @@ class LatticeIconsTest {
         val root = File("../..")
         val sep = File.separator
         // Never into a build folder: they hold thirty times as many files as the sources (#161).
-        val all = listOf("features", "core", "shared", "app").flatMap { dir -> File(root, dir).walk().onEnter { it.name != "build" }.toList() }
+        val all = (listOf("features", "core", "shared", "app").map { File(root, it) } + File(root, "../shared/ui")).flatMap { dir ->
+            assertTrue(dir.isDirectory, dir.path)
+            dir.walk().onEnter { it.name != "build" }.toList()
+        }
         val code = all.filter { f -> f.extension == "kt" && listOf("commonMain", "androidMain", "main").any { "${sep}src$sep$it$sep" in f.path } }
         val strings = all.filter { it.name == "strings.xml" && "${sep}values$sep" in it.path }
         assertTrue(code.size > 50 && strings.size >= 6, "found ${code.size} sources, ${strings.size} string files")
@@ -114,17 +61,6 @@ class LatticeIconsTest {
                 .map { "${file.parentFile.parentFile.parentFile.parentFile.parentFile.name}/strings.xml $it" }.toList()
         }
         assertEquals(emptyList(), inCode + inStrings)
-    }
-
-    /** Apache 2.0 4(a): the license travels with the icons, as a Compose resource packaged into the APK. */
-    @Test fun theIconLicenseShipsAsAResource() = runBlocking {
-        val text = Res.readBytes("files/licenses/material-symbols-LICENSE.txt").decodeToString()
-        assertTrue(text.contains("Apache License") && text.contains("Version 2.0, January 2004") && text.contains("END OF TERMS AND CONDITIONS"))
-    }
-
-    @Test fun everyIconDraws() = runComposeUiTest {
-        setContent { Column { icons.forEach { (name, painter) -> Icon(painter(), contentDescription = name) } } }
-        icons.forEach { (name, _) -> onNodeWithContentDescription(name).assertExists() }
     }
 
     @Test fun addButtonShowsItsTextAndClicks() = runComposeUiTest {

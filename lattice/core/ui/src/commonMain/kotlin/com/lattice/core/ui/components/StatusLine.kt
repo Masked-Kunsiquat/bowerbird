@@ -18,10 +18,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.platform.reducedMotion
 import com.lattice.core.ui.theme.LocalStatusColors
 import com.lattice.core.ui.theme.Spacing
+import shared.ui.icons.AppIcons
 
 /** The state a [StatusLine] reports: each has its own color and icon. */
 enum class StatusKind { Good, Working, Attention, Problem }
@@ -61,9 +61,9 @@ fun StatusLine(kind: StatusKind, text: String, modifier: Modifier = Modifier) {
 
                 else -> Icon(
                     when (kind) {
-                        StatusKind.Good -> LatticeIcons.CheckCircle
-                        StatusKind.Attention -> LatticeIcons.Warning
-                        else -> LatticeIcons.Error
+                        StatusKind.Good -> AppIcons.CheckCircle
+                        StatusKind.Attention -> AppIcons.Warning
+                        else -> AppIcons.Error
                     },
                     contentDescription = null,
                     tint = color,

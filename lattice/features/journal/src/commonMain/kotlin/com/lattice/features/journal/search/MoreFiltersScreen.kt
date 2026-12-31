@@ -44,7 +44,6 @@ import com.lattice.core.data.search.SearchFilter
 import com.lattice.core.ui.components.EmptyState
 import com.lattice.core.ui.components.MoodFaces
 import com.lattice.core.ui.components.SubPageScaffold
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.cancel
@@ -88,6 +87,7 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.icons.AppIcons
 
 /** Screen B, "More filters" (#39): every filter at once; [onShow] hands the draft back to screen A. */
 @Composable
@@ -201,7 +201,7 @@ internal fun MoreFiltersContent(
                         selected = true,
                         onClick = { onEdit { it.minusTracker(c.trackerId) } },
                         label = { Text(label) },
-                        trailingIcon = { Icon(LatticeIcons.Close, contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize)) },
+                        trailingIcon = { Icon(AppIcons.Close, contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize)) },
                         // Read as "Remove …", like the search chips.
                         modifier = Modifier.semantics {
                             onClick(label = remove) {
@@ -214,7 +214,7 @@ internal fun MoreFiltersContent(
                 AssistChip(
                     onClick = { addingTracker = true },
                     label = { Text(stringResource(Res.string.tracker_add_button)) },
-                    leadingIcon = { Icon(LatticeIcons.Add, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+                    leadingIcon = { Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
                 )
             }
 

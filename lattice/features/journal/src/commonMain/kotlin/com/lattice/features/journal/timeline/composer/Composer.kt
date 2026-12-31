@@ -30,7 +30,6 @@ import com.lattice.core.ui.components.PersonSuggestionRows
 import com.lattice.core.ui.components.atPickText
 import com.lattice.core.ui.components.atWord
 import com.lattice.core.ui.components.peopleMatching
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.text
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.journal.entry.NameLinks
@@ -43,6 +42,7 @@ import com.lattice.features.journal.saving.DRAFT_TEXT_CAP
 import com.lattice.features.journal.saving.escapedLength
 import kotlinx.coroutines.flow.drop
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 /**
  * The timeline's composer (#129): five faces, a box, and two buttons (open the full editor, save). The
@@ -102,10 +102,10 @@ internal fun Composer(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onOpen, enabled = !state.locked) {
-                    Icon(LatticeIcons.OpenInFull, contentDescription = stringResource(Res.string.composer_open))
+                    Icon(AppIcons.OpenInFull, contentDescription = stringResource(Res.string.composer_open))
                 }
                 IconButton(onClick = onSend, enabled = state.canSend) {
-                    Icon(LatticeIcons.Send, contentDescription = stringResource(Res.string.composer_send))
+                    Icon(AppIcons.Send, contentDescription = stringResource(Res.string.composer_send))
                 }
             }
             state.error?.let { Text(it.text(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }

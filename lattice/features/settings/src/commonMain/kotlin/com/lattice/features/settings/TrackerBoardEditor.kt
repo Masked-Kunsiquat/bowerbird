@@ -61,7 +61,6 @@ import com.lattice.core.ui.components.moved
 import com.lattice.core.ui.components.rememberReorderState
 import com.lattice.core.ui.components.reorderHandle
 import com.lattice.core.ui.components.reorderItem
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.theme.Spacing
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.settings_tracker_board
@@ -91,6 +90,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.icons.AppIcons
 
 /** The tracker board (#169): what the check-in shows and in what order. See [TrackerBoardContent]. */
 @Composable
@@ -153,7 +153,7 @@ internal fun TrackerBoardContent(
                     adding = true
                 },
                 text = { Text(stringResource(Res.string.tracker_add)) },
-                icon = { Icon(LatticeIcons.Add, contentDescription = null) },
+                icon = { Icon(AppIcons.Add, contentDescription = null) },
                 modifier = Modifier.testTag("tracker-add"),
             )
         },
@@ -226,7 +226,7 @@ internal fun TrackerBoardContent(
                     ) {
                         IconButton(onClick = { actions.setOnBoard(t.id, false) }) {
                             Icon(
-                                LatticeIcons.CircleMinus,
+                                AppIcons.CircleMinus,
                                 contentDescription = stringResource(Res.string.tracker_take_off, t.label),
                                 tint = MaterialTheme.colorScheme.primary,
                             )
@@ -253,7 +253,7 @@ internal fun TrackerBoardContent(
                                 .testTag("tracker-handle-${t.id}"),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(LatticeIcons.DragHandle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(AppIcons.DragHandle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -269,7 +269,7 @@ internal fun TrackerBoardContent(
                         }) {
                             IconButton(onClick = { actions.setOnBoard(t.id, true) }) {
                                 Icon(
-                                    LatticeIcons.CirclePlus,
+                                    AppIcons.CirclePlus,
                                     contentDescription = stringResource(Res.string.tracker_put_on, t.label),
                                     tint = MaterialTheme.colorScheme.primary,
                                 )

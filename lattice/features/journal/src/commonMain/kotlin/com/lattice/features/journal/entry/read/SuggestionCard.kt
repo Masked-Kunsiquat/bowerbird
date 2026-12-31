@@ -38,7 +38,6 @@ import com.lattice.core.data.reminders.DateMath
 import com.lattice.core.data.reminders.FoundDate
 import com.lattice.core.data.util.InputProblem
 import com.lattice.core.ui.components.DateDialog
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.formatMonthDay
 import com.lattice.core.ui.text.text
 import com.lattice.features.journal.resources.Res
@@ -58,6 +57,7 @@ import com.lattice.features.journal.resources.suggestions_title
 import com.lattice.features.journal.resources.try_again
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 /** What the card's buttons do; the read view passes the ViewModel's functions. */
 internal class SuggestionCardActions(
@@ -87,7 +87,7 @@ internal fun SuggestionCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(Res.string.suggestions_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                 IconButton(onClick = actions.onDismissCard, modifier = Modifier.testTag("suggestion-card-dismiss")) {
-                    Icon(LatticeIcons.Close, contentDescription = dismissAll)
+                    Icon(AppIcons.Close, contentDescription = dismissAll)
                 }
             }
             when (state) {
@@ -181,7 +181,7 @@ private fun SuggestionRow(
             }
             val dismissOne = stringResource(Res.string.suggestion_dismiss)
             IconButton(onClick = { actions.onDismiss(personId, item) }, modifier = Modifier.testTag("$tag-dismiss")) {
-                Icon(LatticeIcons.Close, contentDescription = dismissOne)
+                Icon(AppIcons.Close, contentDescription = dismissOne)
             }
         }
     }
@@ -206,7 +206,7 @@ private fun DateRow(personId: Long, item: DateSuggestion, actions: SuggestionCar
             TextButton(onClick = { editing = true }, modifier = Modifier.testTag("$tag-edit")) { Text(stringResource(Res.string.edit)) }
             val dismissOne = stringResource(Res.string.suggestion_dismiss)
             IconButton(onClick = { actions.onDismissDate(personId, item) }, modifier = Modifier.testTag("$tag-dismiss")) {
-                Icon(LatticeIcons.Close, contentDescription = dismissOne)
+                Icon(AppIcons.Close, contentDescription = dismissOne)
             }
         }
     }

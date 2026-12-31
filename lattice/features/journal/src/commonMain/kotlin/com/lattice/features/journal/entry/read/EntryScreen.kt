@@ -65,7 +65,6 @@ import com.lattice.core.ui.components.face.MoodFace
 import com.lattice.core.ui.components.face.carriesColor
 import com.lattice.core.ui.components.formatTrackerValue
 import com.lattice.core.ui.components.label
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.formatWeekdayDate
 import com.lattice.core.ui.text.loggedWhen
 import com.lattice.core.ui.text.text
@@ -101,6 +100,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.icons.AppIcons
 
 /**
  * The read view of entry [id]. [suggest] comes from the route; [suggestAgain] is set by the form
@@ -224,7 +224,7 @@ internal fun EntryContent(
                 ) { Text(stringResource(Res.string.find_details)) }
             }
             IconButton(onClick = onEdit, enabled = state.entry != null, modifier = Modifier.testTag("edit")) {
-                Icon(LatticeIcons.Edit, contentDescription = editLabel)
+                Icon(AppIcons.Edit, contentDescription = editLabel)
             }
         },
     ) { padding ->

@@ -32,7 +32,6 @@ import com.lattice.core.data.time.ENTRY_YEARS
 import com.lattice.core.data.time.instantIn
 import com.lattice.core.ui.components.FormHeader
 import com.lattice.core.ui.components.rememberClockTimePickerState
-import com.lattice.core.ui.icons.LatticeIcons
 import com.lattice.core.ui.text.formatWeekdayDate
 import com.lattice.core.ui.text.timeText
 import com.lattice.core.ui.theme.Spacing
@@ -50,6 +49,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.icons.AppIcons
 
 /**
  * The form's header (#162): Close, the date and time chips (`entry-date`,
@@ -105,7 +105,7 @@ internal fun EntryFormHeader(
             var menuOpen by remember { mutableStateOf(false) }
             Box {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("form-more")) {
-                    Icon(LatticeIcons.More, contentDescription = stringResource(Res.string.more_options))
+                    Icon(AppIcons.More, contentDescription = stringResource(Res.string.more_options))
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
