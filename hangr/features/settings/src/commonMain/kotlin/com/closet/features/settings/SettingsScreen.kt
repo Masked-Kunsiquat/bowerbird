@@ -1,19 +1,11 @@
 package com.closet.features.settings
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -38,14 +30,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -55,26 +41,13 @@ import com.closet.core.data.model.WeatherService
 import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.core.ui.resources.ic_symbol_arrow_back
 import com.closet.core.ui.resources.ic_symbol_chevron_right
-import com.closet.core.ui.theme.ClosetAccent
-import com.closet.core.ui.theme.supportsDynamicColor
 import com.closet.features.settings.resources.Res
-import com.closet.features.settings.resources.settings_accent_amber
-import com.closet.features.settings.resources.settings_accent_color
-import com.closet.features.settings.resources.settings_accent_coral
-import com.closet.features.settings.resources.settings_accent_lavender
-import com.closet.features.settings.resources.settings_accent_rose
-import com.closet.features.settings.resources.settings_accent_sage
-import com.closet.features.settings.resources.settings_accent_selected
-import com.closet.features.settings.resources.settings_accent_sky
-import com.closet.features.settings.resources.settings_accent_unselected
 import com.closet.features.settings.resources.settings_ai_tools_navigate
 import com.closet.features.settings.resources.settings_ai_tools_summary
 import com.closet.features.settings.resources.settings_backup_navigate
 import com.closet.features.settings.resources.settings_backup_summary
 import com.closet.features.settings.resources.settings_clear_cache
 import com.closet.features.settings.resources.settings_clear_cache_summary
-import com.closet.features.settings.resources.settings_dynamic_color
-import com.closet.features.settings.resources.settings_dynamic_color_summary
 import com.closet.features.settings.resources.settings_location_dialog_cancel
 import com.closet.features.settings.resources.settings_location_dialog_message
 import com.closet.features.settings.resources.settings_location_dialog_open_settings
@@ -82,7 +55,6 @@ import com.closet.features.settings.resources.settings_location_dialog_title
 import com.closet.features.settings.resources.settings_location_snackbar
 import com.closet.features.settings.resources.settings_navigate_up
 import com.closet.features.settings.resources.settings_section_ai_tools
-import com.closet.features.settings.resources.settings_section_appearance
 import com.closet.features.settings.resources.settings_section_backup
 import com.closet.features.settings.resources.settings_section_wardrobe
 import com.closet.features.settings.resources.settings_section_weather
@@ -117,8 +89,6 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val accent = uiState.accent
-    val dynamicColor = uiState.dynamicColor
     val weatherEnabled = uiState.weatherEnabled
     val weatherService = uiState.weatherService
     val googleApiKey = uiState.googleApiKey
@@ -154,10 +124,6 @@ fun SettingsScreen(
     }
 
     SettingsContent(
-        currentAccent = accent,
-        dynamicColor = dynamicColor,
-        onSetAccent = viewModel::setAccent,
-        onSetDynamicColor = viewModel::setDynamicColor,
         weatherEnabled = weatherEnabled,
         weatherService = weatherService,
         googleApiKey = googleApiKey,
@@ -179,7 +145,6 @@ fun SettingsScreen(
  * Stateless rendering of the Settings screen.
  *
  * Sections:
- * - **Appearance**: dynamic color toggle (API 31+) + accent color picker.
  * - **Weather**: forecast toggle; when on — service picker, optional API key
  *   field (Google only), temperature unit picker, and a clear-cache action.
  * - **Wardrobe**: laundry day shortcut.
@@ -188,10 +153,6 @@ fun SettingsScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SettingsContent(
-    currentAccent: ClosetAccent,
-    dynamicColor: Boolean,
-    onSetAccent: (ClosetAccent) -> Unit,
-    onSetDynamicColor: (Boolean) -> Unit,
     weatherEnabled: Boolean,
     weatherService: WeatherService,
     googleApiKey: String,
@@ -230,26 +191,6 @@ internal fun SettingsContent(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            // ── Appearance ────────────────────────────────────────────────────
-            item {
-                SettingsSectionHeader(stringResource(Res.string.settings_section_appearance))
-            }
-            if (supportsDynamicColor) {
-                item {
-                    DynamicColorItem(
-                        enabled = dynamicColor,
-                        onCheckedChange = onSetDynamicColor,
-                    )
-                }
-            }
-            item {
-                AccentColorItem(
-                    currentAccent = currentAccent,
-                    onSetAccent = onSetAccent,
-                    enabled = !dynamicColor,
-                )
-            }
-
             // ── Weather ───────────────────────────────────────────────────────
             item {
                 SettingsSectionHeader(stringResource(Res.string.settings_section_weather))
@@ -323,110 +264,6 @@ internal fun SettingsSectionHeader(title: String) {
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
     )
-}
-
-// ── Appearance items ──────────────────────────────────────────────────────────
-
-@Composable
-private fun DynamicColorItem(
-    enabled: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    ListItem(
-        headlineContent = { Text(stringResource(Res.string.settings_dynamic_color)) },
-        supportingContent = { Text(stringResource(Res.string.settings_dynamic_color_summary)) },
-        trailingContent = {
-            Switch(
-                checked = enabled,
-                onCheckedChange = onCheckedChange,
-            )
-        },
-    )
-}
-
-@Composable
-private fun AccentColorItem(
-    currentAccent: ClosetAccent,
-    onSetAccent: (ClosetAccent) -> Unit,
-    enabled: Boolean = true,
-) {
-    val alpha = if (enabled) 1f else 0.38f
-    ListItem(
-        modifier = Modifier.alpha(alpha),
-        headlineContent = {
-            Text(stringResource(Res.string.settings_accent_color))
-        },
-        supportingContent = {
-            Row(
-                modifier = Modifier
-                    .horizontalScroll(rememberScrollState())
-                    .padding(top = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                ClosetAccent.entries.forEach { accent ->
-                    AccentSwatch(
-                        accent = accent,
-                        selected = accent == currentAccent,
-                        enabled = enabled,
-                        onClick = { onSetAccent(accent) },
-                    )
-                }
-            }
-        },
-    )
-}
-
-@Composable
-private fun AccentSwatch(
-    accent: ClosetAccent,
-    selected: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val accentLabel = accentLabel(accent)
-    val cd = if (selected) {
-        stringResource(Res.string.settings_accent_selected, accentLabel)
-    } else {
-        stringResource(Res.string.settings_accent_unselected, accentLabel)
-    }
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .clickable(enabled = enabled, onClick = onClick)
-            .semantics {
-                contentDescription = cd
-                role = Role.Button
-            },
-    ) {
-        if (selected) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .border(2.dp, accent.muted, CircleShape),
-            )
-        }
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(accent.primary),
-        )
-    }
-}
-
-@Composable
-private fun accentLabel(accent: ClosetAccent): String = when (accent) {
-    ClosetAccent.Amber -> stringResource(Res.string.settings_accent_amber)
-    ClosetAccent.Coral -> stringResource(Res.string.settings_accent_coral)
-    ClosetAccent.Sage -> stringResource(Res.string.settings_accent_sage)
-    ClosetAccent.Sky -> stringResource(Res.string.settings_accent_sky)
-    ClosetAccent.Lavender -> stringResource(Res.string.settings_accent_lavender)
-    ClosetAccent.Rose -> stringResource(Res.string.settings_accent_rose)
 }
 
 // ── Weather items ─────────────────────────────────────────────────────────────

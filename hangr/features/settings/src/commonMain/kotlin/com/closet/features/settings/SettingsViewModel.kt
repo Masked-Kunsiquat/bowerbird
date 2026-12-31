@@ -20,7 +20,6 @@ import com.closet.core.data.worker.ImageCompressionScheduler
 import com.closet.core.data.worker.WorkState
 import com.closet.core.data.worker.WorkStatus
 import com.closet.core.ui.preferences.PreferencesRepository
-import com.closet.core.ui.theme.ClosetAccent
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
@@ -46,8 +45,6 @@ import shared.nano.NanoInitializer
 private val log = Logger.withTag("SettingsViewModel")
 
 private data class AppPrefs(
-    val accent: ClosetAccent,
-    val dynamicColor: Boolean,
     val weatherEnabled: Boolean,
     val weatherService: WeatherService,
     val googleApiKey: String,
@@ -146,19 +143,12 @@ class SettingsViewModel(
     // ── Intermediate flows (private, used to build uiState) ───────────────────
 
     private val appPrefsFlow = combine(
-        combine(
-            preferencesRepository.getAccent(),
-            preferencesRepository.getDynamicColor(),
-            weatherPreferencesRepository.getWeatherEnabled(),
-        ) { accent, dynamic, weatherEnabled -> Triple(accent, dynamic, weatherEnabled) },
-        combine(
-            weatherPreferencesRepository.getWeatherService(),
-            weatherPreferencesRepository.getGoogleApiKey(),
-            weatherPreferencesRepository.getTemperatureUnit(),
-        ) { service, apiKey, unit -> Triple(service, apiKey, unit) },
-    ) { (accent, dynamic, weatherEnabled), (service, apiKey, unit) ->
-        AppPrefs(accent, dynamic, weatherEnabled, service, apiKey, unit)
-    }
+        weatherPreferencesRepository.getWeatherEnabled(),
+        weatherPreferencesRepository.getWeatherService(),
+        weatherPreferencesRepository.getGoogleApiKey(),
+        weatherPreferencesRepository.getTemperatureUnit(),
+        ::AppPrefs,
+    )
 
     private val aiCorePrefsFlow = combine(
         aiPreferencesRepository.getAiEnabled(),
@@ -235,8 +225,6 @@ class SettingsViewModel(
         storageStateFlow,
     ) { (app, ai, openAi), (anth, gem, emb), (cap, seg, color), storage ->
         SettingsUiState(
-            accent = app.accent,
-            dynamicColor = app.dynamicColor,
             weatherEnabled = app.weatherEnabled,
             weatherService = app.weatherService,
             googleApiKey = app.googleApiKey,
@@ -393,14 +381,6 @@ class SettingsViewModel(
     }
 
     // ── App settings event handlers ───────────────────────────────────────────
-
-    fun setAccent(accent: ClosetAccent) {
-        viewModelScope.launch { preferencesRepository.setAccent(accent) }
-    }
-
-    fun setDynamicColor(enabled: Boolean) {
-        viewModelScope.launch { preferencesRepository.setDynamicColor(enabled) }
-    }
 
     fun setWeatherEnabled(enabled: Boolean) {
         viewModelScope.launch { weatherPreferencesRepository.setWeatherEnabled(enabled) }

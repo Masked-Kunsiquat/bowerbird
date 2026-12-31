@@ -1,19 +1,12 @@
 package com.lattice.core.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import com.lattice.core.data.mood.MoodFaceStyle
-import shared.ui.theme.LocalStatusColors
-import shared.ui.theme.darkStatusColors
-import shared.ui.theme.lightStatusColors
+import shared.ui.theme.SharedTheme
 
-/**
- * Root Material 3 theme. Dark-first: the dark scheme is the reference design. Where the platform
- * has dynamic color (Android 12+) and [dynamicColor] is true, the wallpaper-derived scheme wins;
- * otherwise the single Lattice accent scheme applies.
- */
+/** Lattice's theme: the look both apps share ([SharedTheme]) and the colors of the moods and their faces. */
 @Composable
 fun LatticeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -21,20 +14,11 @@ fun LatticeTheme(
     moodFaces: MoodFaceStyle = MoodFaceStyle.DEFAULT,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = (if (dynamicColor) platformDynamicColorScheme(darkTheme) else null)
-        ?: if (darkTheme) latticeDarkScheme else latticeLightScheme
-
-    SystemBarAppearance(darkTheme)
-
-    CompositionLocalProvider(
-        LocalMoodColors provides if (darkTheme) darkMoodColors else lightMoodColors,
-        LocalMoodFaceColors provides if (darkTheme) darkMoodFaceColors else lightMoodFaceColors,
-        LocalMoodFaceStyle provides moodFaces,
-        LocalStatusColors provides if (darkTheme) darkStatusColors else lightStatusColors,
-    ) {
-        MaterialTheme(
-            colorScheme = colorScheme,
-            typography = Typography,
+    SharedTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
+        CompositionLocalProvider(
+            LocalMoodColors provides if (darkTheme) darkMoodColors else lightMoodColors,
+            LocalMoodFaceColors provides if (darkTheme) darkMoodFaceColors else lightMoodFaceColors,
+            LocalMoodFaceStyle provides moodFaces,
             content = content,
         )
     }

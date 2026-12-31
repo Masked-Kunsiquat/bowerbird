@@ -6,7 +6,6 @@ import com.closet.core.data.model.AiProvider
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherService
 import com.closet.core.data.worker.WorkStatus
-import com.closet.core.ui.theme.ClosetAccent
 import kotlin.uuid.Uuid
 
 /**
@@ -17,8 +16,6 @@ import kotlin.uuid.Uuid
  */
 data class SettingsUiState(
     // ── App ──────────────────────────────────────────────────────────────────
-    val accent: ClosetAccent = ClosetAccent.Amber,
-    val dynamicColor: Boolean = false,
     val weatherEnabled: Boolean = false,
     val weatherService: WeatherService = WeatherService.OpenMeteo,
     val googleApiKey: String = "",

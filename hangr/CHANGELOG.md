@@ -12,9 +12,11 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 - **The app is called Hangr now, everywhere** (#347). On your phone it said "Closet". It is the same app: updates, backups and your wardrobe stay as they are.
 - **A new app icon**: an H with a hanger as its crossbar. It belongs with Lattice's new icon, and it still follows your wallpaper colors when your phone uses themed icons.
+- **Hangr takes its colors from your wallpaper, as Lattice does** (#323). The six accent colors and the "Use system colors" switch are gone from Settings, and a color you chose before is no longer used. Phones before Android 12 get one fixed set of colors.
 
 ### Fixed
 
+- **The "+2" on an outfit's last photo can be read in dark mode** (#323).
 - **A piece with a category but no subcategory** (#362) can't be saved, and the form now says so. Before, it showed "A database error occurred."
 - **Your AI keys go only where they are used** (#362). Opening Settings used to send every key you had saved to its company, to list the models. Now only the key of the provider you chose is sent, and only when you open AI & Image Tools.
 - **Opening a piece to edit it no longer crashes the app, or loads forever, when it can't be read** (#325). The form says that something went wrong instead.

@@ -20,7 +20,7 @@
     <!-- Wardrobe images — UUID-named JPG/PNG files referenced by relative path in closet.db -->
     <include domain="file" path="closet_images" />
 
-    <!-- App preferences: accent colour, dynamic color -->
+    <!-- App preferences: which finished jobs were already shown -->
     <include domain="file" path="datastore/closet_prefs.preferences_pb" />
 
     <!-- AI preferences: selected provider, model names, style vibe (no API keys) -->

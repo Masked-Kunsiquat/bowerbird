@@ -20,7 +20,6 @@ import com.closet.core.data.worker.ImageCompressionScheduler
 import com.closet.core.data.worker.WorkState
 import com.closet.core.data.worker.WorkStatus
 import com.closet.core.ui.preferences.PreferencesRepository
-import com.closet.core.ui.theme.ClosetAccent
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -97,8 +96,6 @@ class SettingsViewModelTest {
     }
 
     private fun buildViewModel(): SettingsViewModel {
-        every { prefs.getAccent() } returns flowOf(ClosetAccent.Amber)
-        every { prefs.getDynamicColor() } returns flowOf(false)
         every { prefs.lastHandledBatchId } returns flowOf(null)
 
         val weather = mockk<WeatherPreferencesRepository>()

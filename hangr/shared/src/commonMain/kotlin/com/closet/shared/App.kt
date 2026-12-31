@@ -23,14 +23,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.closet.core.ui.preferences.PreferencesRepository
 import com.closet.core.ui.resources.Res as UiRes
 import com.closet.core.ui.resources.ic_icon_calendar_dots
 import com.closet.core.ui.resources.ic_icon_chart_bar
 import com.closet.core.ui.resources.ic_icon_chat_circle
 import com.closet.core.ui.resources.ic_icon_coat_hanger
 import com.closet.core.ui.resources.ic_icon_t_shirt
-import com.closet.core.ui.theme.ClosetAccent
 import com.closet.core.ui.theme.ClosetTheme
 import com.closet.features.chat.ChatRoute
 import com.closet.features.chat.chatScreen
@@ -76,7 +74,6 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.koinInject
 import shared.ui.navigation.leave
 
 // ─── Bottom nav items ─────────────────────────────────────────────────────────
@@ -122,13 +119,7 @@ fun App(
     platformDestinations: NavGraphBuilder.(NavHostController) -> Unit = {},
     overlay: @Composable () -> Unit = {},
 ) {
-    val preferencesRepository: PreferencesRepository = koinInject()
-    val accent = preferencesRepository.getAccent()
-        .collectAsStateWithLifecycle(initialValue = ClosetAccent.Amber)
-    val dynamicColor = preferencesRepository.getDynamicColor()
-        .collectAsStateWithLifecycle(initialValue = false)
-
-    ClosetTheme(accent = accent.value, dynamicColor = dynamicColor.value) {
+    ClosetTheme {
         AppContent(
             modifier = modifier,
             navController = navController,

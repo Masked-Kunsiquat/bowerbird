@@ -1,4 +1,4 @@
-package com.lattice.core.ui.theme
+package shared.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import kotlin.math.cbrt
@@ -6,9 +6,6 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertTrue
-import shared.ui.theme.StatusColors
-import shared.ui.theme.darkStatusColors
-import shared.ui.theme.lightStatusColors
 
 /** The status tones (#168) stay readable on the cards that show them and distinct from each other and from `error`. */
 class StatusColorsTest {
@@ -40,8 +37,8 @@ class StatusColorsTest {
     }
 
     private val palettes = listOf(
-        Triple("dark", darkStatusColors, listOf(latticeSurfaceDark, latticeSurfaceContainerLowDark) to latticeErrorDark),
-        Triple("light", lightStatusColors, listOf(latticeSurfaceLight, latticeSurfaceContainerLowLight) to latticeErrorLight),
+        Triple("dark", darkStatusColors, listOf(defaultSurfaceDark, defaultSurfaceContainerLowDark) to defaultErrorDark),
+        Triple("light", lightStatusColors, listOf(defaultSurfaceLight, defaultSurfaceContainerLowLight) to defaultErrorLight),
     )
 
     private fun StatusColors.tones() = listOf("good" to good, "working" to working, "attention" to attention)

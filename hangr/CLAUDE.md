@@ -86,7 +86,7 @@ features/settings/     — KMP module: Settings screen, AI settings sub-screen, 
 features/chat/         — KMP module: wardrobe chat (commonMain repository, providers, routers, UI, ViewModel, navigation and Koin; androidMain previews)
 platform/gms/          — GMS/ML Kit implementations of feature capability interfaces (full flavor only)
 ../shared/base/               — KMP, shared with Lattice: the clock (`AppClock`, `days()`; package `shared.base.time`) and `DataResult` (`shared.base.result`)
-../shared/ui/                 — KMP/CMP, shared with Lattice (#323): the components (`SubPageScaffold`, `ConfirmDialog`, `EmptyState`, cards, status lines; Hangr's screens move to them one group at a time), `leave()`, `AppIcons`, `Spacing`, `StatusColors`, `reducedMotion` (package `shared.ui`; the screens reach it through `core/ui`)
+../shared/ui/                 — KMP/CMP, shared with Lattice (#323): `SharedTheme`, the components (`SubPageScaffold`, `ConfirmDialog`, `EmptyState`, cards, status lines; Hangr's screens move to them one group at a time), `leave()`, `AppIcons`, `Spacing`, `StatusColors`, `reducedMotion` (package `shared.ui`; the screens reach it through `core/ui`)
 ../shared/nano/core/          — KMP, shared with Lattice: `NanoInitializer`, `NanoInitResult`, `NanoSetupProblem`, `OnDeviceAiException` (codes only)
 ../shared/nano/mlkit/         — Android, shared with Lattice: `MlKitNanoInitializer`, `GenAiErrors` (full flavor only, through platform/gms)
 ../shared/nano/lab/           — Android, shared with Lattice, full debug builds only: rounds of invented questions against Nano (../tools/nano/README.md)
@@ -148,7 +148,7 @@ Type-safe navigation on JetBrains `navigation-compose` (`libs.jetbrains.navigati
 
 ### Design system
 
-Material 3 with a dark-first palette. Accent palettes: Amber (default), Coral, Sage, Sky, Lavender, Rose. Dynamic color (Material You) enabled on Android 12+. All color/theme tokens live in `core/ui/src/commonMain/.../theme/`; dynamic color is Android-only, in `PlatformTheme.android.kt`. Never hardcode colors; use the theme.
+Material 3, the look shared with Lattice (#323): `ClosetTheme` is `SharedTheme` (`shared/ui`), whose colors come from the wallpaper on Android 12+ and are its default colors before that. Hangr has no colors of its own; to give it some, pass `ThemeColors` (and `dynamicColor = false`) there. Never hardcode colors; use the theme.
 
 **Resources.** Shared drawables and strings live in `core/ui/src/commonMain/composeResources/` and are referenced through the generated `com.closet.core.ui.resources.Res` (e.g. `Res.drawable.ic_icon_sun`, `Res.string.error_unexpected`; import each accessor from `com.closet.core.ui.resources`). Use `org.jetbrains.compose.resources.painterResource`/`stringResource`/`getString` for them; string placeholders are positional (`%1$s`). `core/ui` exposes `components-resources` as `api`. A feature's own strings live in its `composeResources` with an internal generated `Res` (`com.closet.features.<name>.resources`; `features/stats`, `features/settings`, `features/outfits`, `features/recommendations`, `features/chat` and `features/wardrobe`). Shared icons are Material Symbols named `ic_symbol_*` in `core/ui` (e.g. `Res.drawable.ic_symbol_checkroom`); every feature module uses Compose resources (no feature keeps its own Android `R` strings). JVM tests that call Compose resources (`getString`) need a Skiko native runtime: apply `gradle/skiko-jvm-test-runtime.gradle.kts` after the `kotlin { }` block (it adds the host's catalog `skiko-awt-runtime-*` to `jvmTestImplementation`), never the `compose.*` accessors. Launcher shortcut icons are copies in `app/` and `features/wardrobe` `res/drawable/` (the shortcut XMLs reference `@drawable/...`).
 
@@ -207,7 +207,6 @@ Two distinct MLKit namespaces — do not confuse them. Both are used only from `
 | `core/data/src/.../util/AppError.kt` | Domain error hierarchy |
 | `core/data/src/.../di/DataKoinModule.kt` | `dataModule` = `commonDataModule` (DAOs, repositories, HTTP clients, weather) + `androidDataModule` (DB, WorkManager, schedulers, workers, OkHttp engine, `OnnxEmbeddingEncoder`, `AndroidLocationProvider`, DataStores, `EncryptedKeyStore`) |
 | `app/src/.../di/AppKoinModule.kt` | `appModule` and `allModules` (the list passed to `startKoin`) |
-| `core/ui/src/.../theme/Color.kt` | Palette constants and accent enums |
 | `gradle/libs.versions.toml` (repository root) | Centralized version catalog (all deps here) |
 | `core/data/src/.../migrations/AGENTS.md` | Full migration conventions and checklist |
 | `core/data/src/.../dao/StatsDao.kt` | Stats queries (wear counts, breakdowns by category/color/occasion) |

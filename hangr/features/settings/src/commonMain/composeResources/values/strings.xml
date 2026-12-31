@@ -4,23 +4,9 @@
     <string name="settings_navigate_up">Navigate up</string>
 
     <!-- Section headers -->
-    <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_weather">Weather</string>
 
-    <!-- Appearance preferences -->
-    <string name="settings_dynamic_color">Use system colors</string>
-    <string name="settings_dynamic_color_summary">Apply your wallpaper colors (Android 12+)</string>
-    <string name="settings_accent_color">Accent color</string>
 
-    <!-- Accent swatch accessibility labels -->
-    <string name="settings_accent_amber">Amber</string>
-    <string name="settings_accent_coral">Coral</string>
-    <string name="settings_accent_sage">Sage</string>
-    <string name="settings_accent_sky">Sky</string>
-    <string name="settings_accent_lavender">Lavender</string>
-    <string name="settings_accent_rose">Rose</string>
-    <string name="settings_accent_selected">%1$s, selected</string>
-    <string name="settings_accent_unselected">%1$s</string>
 
     <!-- Weather preferences -->
     <string name="settings_weather_enabled">Show weather forecast</string>
