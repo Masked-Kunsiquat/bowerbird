@@ -3,7 +3,6 @@ package com.closet.core.data.repository
 import com.closet.core.data.dao.LogDao
 import com.closet.core.data.time.SystemAppClock
 import com.closet.core.data.util.AppError
-import com.closet.core.data.util.DataResult
 import io.mockk.coEvery
 import io.mockk.coJustRun
 import io.mockk.coVerify
@@ -14,6 +13,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
+import shared.base.result.DataResult
 
 /** A write to the journal that fails is an answer, never an exception; being cancelled is not a failure. */
 class LogRepositoryFailureTest {

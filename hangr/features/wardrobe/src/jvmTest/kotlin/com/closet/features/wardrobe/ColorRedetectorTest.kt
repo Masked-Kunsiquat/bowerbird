@@ -4,7 +4,6 @@ import com.closet.core.data.color.ExtractedColor
 import com.closet.core.data.color.ReferenceShade
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.LookupRepository
-import com.closet.core.data.util.DataResult
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -14,6 +13,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
+import shared.base.result.DataResult
 
 class ColorRedetectorTest {
 
@@ -50,15 +50,6 @@ class ColorRedetectorTest {
         photoProcessor.colorsByPath["item.png"] = extracted
 
         assertEquals(ColorRedetector.Proposal.Failed(cause), redetector().propose("item.png"))
-        assertTrue(photoProcessor.extractCalls.isEmpty())
-    }
-
-    @Test
-    fun `shades not loaded fails without a cause`() = runTest {
-        coEvery { lookupRepository.getReferenceShades() } returns DataResult.Loading
-        photoProcessor.colorsByPath["item.png"] = extracted
-
-        assertEquals(ColorRedetector.Proposal.Failed(null), redetector().propose("item.png"))
         assertTrue(photoProcessor.extractCalls.isEmpty())
     }
 

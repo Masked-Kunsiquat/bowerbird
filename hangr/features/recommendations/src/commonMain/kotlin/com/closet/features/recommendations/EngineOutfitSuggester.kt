@@ -10,7 +10,6 @@ import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.repository.RecommendationRepository
 import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.repository.WeatherRepository
-import com.closet.core.data.util.DataResult
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
 import com.closet.features.recommendations.engine.Requirement
 import com.closet.features.recommendations.engine.learning.TasteWeights
@@ -23,6 +22,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import shared.base.result.DataResult
 
 /**
  * One outfit for a day from the page the suggestions screen shows first: the best of those that

@@ -5,11 +5,11 @@ import com.closet.core.data.color.ExtractedColor
 import com.closet.core.data.color.ReferenceShade
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.LookupRepository
-import com.closet.core.data.util.DataResult
 import com.closet.features.wardrobe.photo.ItemPhotoProcessor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import shared.base.result.DataResult
 
 /**
  * Re-detects an item's colours from its photo: [propose] measures, [apply] writes. Shared by the
@@ -35,7 +35,7 @@ class ColorRedetector(
         data object Empty : Proposal
 
         /** The measurement could not run: the reference shades failed to load, or the photo could not be measured. */
-        data class Failed(val cause: Throwable?) : Proposal
+        data class Failed(val cause: Throwable) : Proposal
     }
 
     /**
@@ -80,7 +80,7 @@ class ColorRedetector(
 
     private sealed interface ShadesResult {
         data class Loaded(val shades: List<ReferenceShade>) : ShadesResult
-        data class Unavailable(val cause: Throwable?) : ShadesResult
+        data class Unavailable(val cause: Throwable) : ShadesResult
     }
 
     /** The reference shades, loaded once per instance; [ShadesResult.Unavailable] when the load fails (retried next call). */
@@ -92,11 +92,6 @@ class ColorRedetector(
             is DataResult.Error -> {
                 log.w(result.throwable) { "reference shades failed to load; colour re-detection skipped" }
                 ShadesResult.Unavailable(result.throwable)
-            }
-
-            DataResult.Loading -> {
-                log.w { "reference shades not loaded; colour re-detection skipped" }
-                ShadesResult.Unavailable(null)
             }
         }
     }

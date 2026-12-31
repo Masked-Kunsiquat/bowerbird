@@ -15,7 +15,6 @@ import com.closet.core.data.repository.SuggestionWears
 import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.repository.WeatherRepository
 import com.closet.core.data.time.AppClock
-import com.closet.core.data.util.DataResult
 import com.closet.features.recommendations.engine.EngineInput
 import com.closet.features.recommendations.engine.EngineItem
 import com.closet.features.recommendations.engine.EngineResult
@@ -58,6 +57,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import shared.base.result.DataResult
 
 private val logger = Logger.withTag("RecommendationViewModel")
 
@@ -240,8 +240,6 @@ class RecommendationViewModel(
                     logger.e("RecommendationViewModel: failed to save outfit", result.throwable)
                     _saveResult.emit(SaveResult.Failed(result.throwable.message ?: "Failed to save outfit"))
                 }
-
-                DataResult.Loading -> Unit // createOutfit is suspend — Loading is unreachable here
             }
         }
     }

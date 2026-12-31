@@ -6,7 +6,6 @@ import com.closet.core.data.model.OutfitWithItems
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LogRepository
 import com.closet.core.data.repository.OutfitRepository
-import com.closet.core.data.util.DataResult
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import shared.base.result.DataResult
 
 /**
  * One-time events emitted by [OutfitsViewModel] after a wear-log or delete operation completes.

@@ -16,9 +16,9 @@ import androidx.work.workDataOf
 import co.touchlab.kermit.Logger
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.repository.ClothingRepository
-import com.closet.core.data.util.DataResult
 import com.closet.core.data.worker.ColorRedetectWork
 import kotlinx.coroutines.CancellationException
+import shared.base.result.DataResult
 
 private val log = Logger.withTag("ColorRedetectWorker")
 
@@ -94,8 +94,6 @@ class ColorRedetectWorker(
                             log.w(result.throwable) { "colour write failed for item ${item.id}" }
                             failed++
                         }
-
-                        DataResult.Loading -> unchanged++
                     }
                 }
             } catch (e: CancellationException) {

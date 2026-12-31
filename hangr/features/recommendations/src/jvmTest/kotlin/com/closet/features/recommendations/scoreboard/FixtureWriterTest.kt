@@ -5,13 +5,13 @@ import com.closet.core.data.color.Oklab
 import com.closet.core.data.color.ReferenceShade
 import com.closet.core.data.model.WashStatus
 import com.closet.core.data.repository.RecommendationRepository
-import com.closet.core.data.util.DataResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import shared.base.result.DataResult
 
 class FixtureWriterTest {
 

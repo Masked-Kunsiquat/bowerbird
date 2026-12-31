@@ -4,7 +4,6 @@ import com.closet.core.data.model.WashStatus
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.shortcuts.ShortcutUsageReporter
-import com.closet.core.data.util.DataResult
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -24,6 +23,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import shared.base.result.DataResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BulkWashViewModelTest {

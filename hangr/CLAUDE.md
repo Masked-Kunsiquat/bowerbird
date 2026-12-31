@@ -85,7 +85,7 @@ features/recommendations/ — KMP module: outfit recommendations (commonMain eng
 features/settings/     — KMP module: Settings screen, AI settings sub-screen, SettingsViewModel (commonMain UI, ViewModel, navigation and Koin; androidMain previews and the permission / keep-screen-on actuals)
 features/chat/         — KMP module: wardrobe chat (commonMain repository, providers, routers, UI, ViewModel, navigation and Koin; androidMain previews)
 platform/gms/          — GMS/ML Kit implementations of feature capability interfaces (full flavor only)
-../shared/base/               — KMP, shared with Lattice: the clock (`AppClock`, `days()`); package `shared.base.time`
+../shared/base/               — KMP, shared with Lattice: the clock (`AppClock`, `days()`; package `shared.base.time`) and `DataResult` (`shared.base.result`)
 ../shared/nano/core/          — KMP, shared with Lattice: `NanoInitializer`, `NanoInitResult`, `NanoSetupProblem`, `OnDeviceAiException` (codes only)
 ../shared/nano/mlkit/         — Android, shared with Lattice: `MlKitNanoInitializer`, `GenAiErrors` (full flavor only, through platform/gms)
 ../shared/nano/lab/           — Android, shared with Lattice, full debug builds only: rounds of invented questions against Nano (../tools/nano/README.md)
@@ -143,7 +143,7 @@ Type-safe navigation on JetBrains `navigation-compose` (`libs.jetbrains.navigati
 
 ### Error handling
 
-`DataResult<T>` sealed interface (`Loading | Success | Error`) for all repository returns. `AppError` sealed class hierarchy (`DatabaseError`, `ValidationError`, `Unexpected`) for domain errors. ViewModels map errors to UI state; never surface raw exceptions in UI.
+`DataResult<T>` sealed interface (`Success | Error`, from `../shared/base`, which Lattice uses too) for all repository returns. `AppError` sealed class hierarchy (`DatabaseError`, `ValidationError`, `Unexpected`) for domain errors. ViewModels map errors to UI state; never surface raw exceptions in UI.
 
 ### Design system
 
@@ -203,7 +203,6 @@ Two distinct MLKit namespaces — do not confuse them. Both are used only from `
 | `core/data/src/commonMain/.../ClothingDatabase.kt` | Room DB, `configureClosetDatabase()` (driver, callbacks, migrations), `DatabaseSeeder` invocation |
 | `core/data/src/.../dao/ClothingDao.kt` | Clothing queries with `wear_count` join |
 | `core/data/src/.../repository/ClothingRepository.kt` | CRUD, junction helpers, `DataResult` wrapping |
-| `core/data/src/.../util/DataResult.kt` | `Loading / Success / Error` sealed interface |
 | `core/data/src/.../util/AppError.kt` | Domain error hierarchy |
 | `core/data/src/.../di/DataKoinModule.kt` | `dataModule` = `commonDataModule` (DAOs, repositories, HTTP clients, weather) + `androidDataModule` (DB, WorkManager, schedulers, workers, OkHttp engine, `OnnxEmbeddingEncoder`, `AndroidLocationProvider`, DataStores, `EncryptedKeyStore`) |
 | `app/src/.../di/AppKoinModule.kt` | `appModule` and `allModules` (the list passed to `startKoin`) |

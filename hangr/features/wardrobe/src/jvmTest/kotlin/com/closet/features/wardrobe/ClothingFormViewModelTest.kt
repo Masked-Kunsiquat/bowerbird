@@ -20,7 +20,7 @@ import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.time.FixedAppClock
-import com.closet.core.data.util.DataResult
+import com.closet.core.data.util.AppError
 import com.closet.core.data.weather.WarmthLevel
 import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.core.ui.resources.error_database_query
@@ -55,6 +55,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import shared.base.result.DataResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClothingFormViewModelTest {
@@ -965,10 +966,13 @@ class ClothingFormViewModelTest {
         assertEquals(listOf(TaggedColor(red.id, hex = null, share = null, source = ColorSource.AUTO)), saved)
     }
 
+    // The error the repository really gives: it must be caught, not crash the app.
+    private val databaseError = AppError.DatabaseError.QueryError(RuntimeException("db"))
+
     @Test
     fun `the edit load fails when the colour rows cannot be read`() = runTest {
         stubEditItem(rows = emptyList())
-        coEvery { clothingRepository.getItemColorRows(7) } returns DataResult.Error(RuntimeException("db"))
+        coEvery { clothingRepository.getItemColorRows(7) } returns DataResult.Error(databaseError)
         val viewModel = subscribed(buildViewModel(SavedStateHandle(mapOf("itemId" to 7L))))
         advanceUntilIdle()
 
@@ -978,7 +982,7 @@ class ClothingFormViewModelTest {
     @Test
     fun `the edit load fails when the item detail cannot be read`() = runTest {
         stubEditItem(rows = emptyList())
-        coEvery { clothingRepository.getItemDetailOnce(7) } returns DataResult.Error(RuntimeException("db"))
+        coEvery { clothingRepository.getItemDetailOnce(7) } returns DataResult.Error(databaseError)
         val viewModel = subscribed(buildViewModel(SavedStateHandle(mapOf("itemId" to 7L))))
         advanceUntilIdle()
 

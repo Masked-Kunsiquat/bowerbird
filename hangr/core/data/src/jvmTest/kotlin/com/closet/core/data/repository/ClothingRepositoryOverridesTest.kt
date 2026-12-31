@@ -3,7 +3,6 @@ package com.closet.core.data.repository
 import com.closet.core.data.TestDatabase
 import com.closet.core.data.model.ClothingItemEntity
 import com.closet.core.data.time.FixedAppClock
-import com.closet.core.data.util.DataResult
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -14,6 +13,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.TimeZone
+import shared.base.result.DataResult
 
 /** The item warmth and rain-ready overrides (#147) through the repository save path and the candidate query. */
 class ClothingRepositoryOverridesTest {

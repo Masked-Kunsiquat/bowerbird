@@ -15,7 +15,6 @@ import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.AppError
-import com.closet.core.data.util.DataResult
 import com.closet.core.ui.util.UserMessage
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -42,6 +41,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.toKotlinLocalDate
+import shared.base.result.DataResult
 
 /**
  * Forecast lookups in [JournalViewModel] match core/data's kotlinx [DailyForecast.date]

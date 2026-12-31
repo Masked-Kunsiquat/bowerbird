@@ -4,7 +4,6 @@ import com.closet.core.data.location.LocationProvider
 import com.closet.core.data.model.WeatherService
 import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.AppError
-import com.closet.core.data.util.DataResult
 import com.closet.core.data.weather.GoogleWeatherClient
 import com.closet.core.data.weather.NwsClient
 import com.closet.core.data.weather.OpenMeteoClient
@@ -16,6 +15,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import shared.base.result.DataResult
 
 /**
  * The 3-hour cache boundary, read through a [FixedAppClock]. The cache is Google-service with no

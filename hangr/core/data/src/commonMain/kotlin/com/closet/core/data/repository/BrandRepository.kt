@@ -5,13 +5,12 @@ import co.touchlab.kermit.Logger
 import com.closet.core.data.dao.BrandDao
 import com.closet.core.data.model.BrandEntity
 import com.closet.core.data.util.AppError
-import com.closet.core.data.util.DataResult
 import com.closet.core.data.util.isConstraintViolation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
+import shared.base.result.DataResult
 
 /**
  * Repository for brand CRUD operations.
@@ -27,7 +26,6 @@ class BrandRepository(
     /** Returns all brands ordered alphabetically as a live [DataResult] [Flow]. */
     fun getAllBrands(): Flow<DataResult<List<BrandEntity>>> = brandDao.getAllBrands()
         .map<List<BrandEntity>, DataResult<List<BrandEntity>>> { DataResult.Success(it) }
-        .onStart { emit(DataResult.Loading) }
         .catch { throwable ->
             if (throwable is CancellationException) throw throwable
             Logger.withTag("BrandRepository").e(throwable) { "Error loading brands" }

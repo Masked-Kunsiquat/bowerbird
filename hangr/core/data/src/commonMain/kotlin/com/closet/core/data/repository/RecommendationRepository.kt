@@ -18,10 +18,10 @@ import com.closet.core.data.dao.TrainingItemRow
 import com.closet.core.data.dao.TrainingWearLogItemRow
 import com.closet.core.data.dao.TrainingWearLogRow
 import com.closet.core.data.util.AppError
-import com.closet.core.data.util.DataResult
 import com.closet.core.data.util.toFloatArrayLE
 import com.closet.core.data.worker.EmbeddingWork
 import kotlinx.coroutines.CancellationException
+import shared.base.result.DataResult
 
 /**
  * Repository for the outfit recommendation data layer.

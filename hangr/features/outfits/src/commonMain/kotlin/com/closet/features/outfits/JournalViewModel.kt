@@ -18,7 +18,6 @@ import com.closet.core.data.repository.WeatherRepository
 import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.util.AppError
-import com.closet.core.data.util.DataResult
 import com.closet.core.ui.util.UserMessage
 import com.closet.core.ui.util.asUserMessage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -43,6 +42,7 @@ import kotlinx.datetime.YearMonth
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
+import shared.base.result.DataResult
 import shared.base.time.days
 
 private val logger = Logger.withTag("JournalViewModel")
@@ -116,7 +116,6 @@ class JournalViewModel(
                     when (val result = weatherRepository.getForecast()) {
                         is DataResult.Success -> emit(result.data)
                         is DataResult.Error -> logger.w(result.throwable) { "forecast unavailable" }
-                        DataResult.Loading -> Unit
                     }
                 }
             }
@@ -314,8 +313,6 @@ class JournalViewModel(
                     logger.e(result.throwable) { "logOutfitOnDate: failed to log outfit $outfitId on $date" }
                     handleActionError(result.throwable)
                 }
-
-                DataResult.Loading -> Unit
             }
         }
     }

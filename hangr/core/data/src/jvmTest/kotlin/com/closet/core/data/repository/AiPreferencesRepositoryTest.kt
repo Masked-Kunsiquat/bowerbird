@@ -99,7 +99,7 @@ class AiPreferencesRepositoryTest {
         withDataStore { store ->
             val repository = AiPreferencesRepository(store, InMemorySecretStore())
             val res = repository.setTasteWeights("1.0,0.8,0.9,1.1,1.0,1.4,1.0,1.0", "v1:25:42")
-            assertEquals(com.closet.core.data.util.DataResult.Success(Unit), res)
+            assertEquals(shared.base.result.DataResult.Success(Unit), res)
         }
         withDataStore { store ->
             val repository = AiPreferencesRepository(store, InMemorySecretStore())

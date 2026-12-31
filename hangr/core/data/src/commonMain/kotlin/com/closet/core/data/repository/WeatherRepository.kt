@@ -9,7 +9,6 @@ import com.closet.core.data.model.toCached
 import com.closet.core.data.model.toDomain
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.util.AppError
-import com.closet.core.data.util.DataResult
 import com.closet.core.data.weather.GoogleWeatherClient
 import com.closet.core.data.weather.NwsClient
 import com.closet.core.data.weather.OpenMeteoClient
@@ -17,6 +16,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import shared.base.result.DataResult
 
 /** Cache is considered fresh for this many milliseconds after it was written. */
 private const val FORECAST_CACHE_TTL_MS = 3L * 60 * 60 * 1000 // 3 hours

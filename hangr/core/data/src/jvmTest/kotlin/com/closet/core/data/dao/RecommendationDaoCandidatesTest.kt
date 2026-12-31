@@ -6,7 +6,6 @@ import com.closet.core.data.model.ClothingStatus
 import com.closet.core.data.model.WashStatus
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.time.FixedAppClock
-import com.closet.core.data.util.DataResult
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -17,6 +16,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.TimeZone
+import shared.base.result.DataResult
 
 /** The candidate query returns every Active item; wash, occasion and season ride along for the engine (#147). */
 class RecommendationDaoCandidatesTest {

@@ -9,7 +9,6 @@ import com.closet.core.data.model.ClothingItemEntity
 import com.closet.core.data.model.ColorSource
 import com.closet.core.data.model.TaggedColor
 import com.closet.core.data.time.FixedAppClock
-import com.closet.core.data.util.DataResult
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -20,6 +19,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.TimeZone
+import shared.base.result.DataResult
 
 class ClothingRepositoryColorsTest {
     private lateinit var testDb: TestDatabase

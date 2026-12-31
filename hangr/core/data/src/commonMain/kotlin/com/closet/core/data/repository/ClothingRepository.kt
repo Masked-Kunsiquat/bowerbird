@@ -19,11 +19,11 @@ import com.closet.core.data.model.TaggedColor
 import com.closet.core.data.model.WashStatus
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.util.AppError
-import com.closet.core.data.util.DataResult
 import com.closet.core.data.util.ItemVectorizer
 import com.closet.core.data.util.isConstraintViolation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import shared.base.result.DataResult
 
 /**
  * Repository providing access to clothing items.

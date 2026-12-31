@@ -3,7 +3,6 @@ package com.closet.core.data.repository
 import com.closet.core.data.TestDatabase
 import com.closet.core.data.model.ClothingItemEntity
 import com.closet.core.data.time.FixedAppClock
-import com.closet.core.data.util.DataResult
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -12,6 +11,7 @@ import kotlin.test.assertNotNull
 import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.TimeZone
+import shared.base.result.DataResult
 
 /**
  * #140: the semantic description is written before a save returns. No vectorize work may outlive

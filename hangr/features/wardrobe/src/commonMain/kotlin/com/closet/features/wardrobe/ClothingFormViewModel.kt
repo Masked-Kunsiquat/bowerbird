@@ -27,7 +27,6 @@ import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.time.AppClock
-import com.closet.core.data.util.DataResult
 import com.closet.core.data.weather.ItemWarmth
 import com.closet.core.data.weather.WarmthLevel
 import com.closet.core.ui.resources.Res as CoreRes
@@ -63,6 +62,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
+import shared.base.result.DataResult
 
 /**
  * UI state for the Clothing Form (Add/Edit).
@@ -448,7 +448,6 @@ class ClothingFormViewModel(
                 val detail = when (val result = clothingRepository.getItemDetailOnce(id)) {
                     is DataResult.Success -> result.data
                     is DataResult.Error -> throw result.throwable
-                    DataResult.Loading -> null
                 }
 
                 if (entityResult is DataResult.Success) {
@@ -480,7 +479,6 @@ class ClothingFormViewModel(
                     val colorRows = when (val rows = clothingRepository.getItemColorRows(id)) {
                         is DataResult.Success -> rows.data
                         is DataResult.Error -> throw rows.throwable
-                        DataResult.Loading -> emptyList()
                     }
                     val measured = colorRows.associate {
                         it.colorId to TaggedColor(it.colorId, hex = it.hex, share = it.share, source = it.source)
@@ -909,8 +907,6 @@ class ClothingFormViewModel(
                 log.w(result.throwable) { "reference shades failed to load; colour extraction skipped" }
                 null
             }
-
-            DataResult.Loading -> null
         }
     }
 

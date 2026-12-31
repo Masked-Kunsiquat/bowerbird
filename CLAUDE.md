@@ -23,7 +23,7 @@ core/ui/      KMP/CMP: LatticeTheme, the shared components, icons, text and date
 features/journal/  KMP/CMP: the timeline and its composer, search, the entry form and read view (journal.md)
 features/insights/ KMP/CMP: InsightsDestination (tab): span and metric pickers, the "tends to go with" rows (RowCard, a tracker row opens search on its "with" side), MoodCalendar, TrendChart; InsightsViewModel, insightsModule
 features/people/   KMP/CMP: the people list and picker, the person page, labels and categories, Today (people.md)
-shared/base/   KMP, also in Hangr: the basic code both apps build on (#325), package `shared.base.time`: the clock (`AppClock`, and `days()`: today for a screen that stays open, read again at midnight and at least every minute). Each app names it in its own `core/data/time`
+shared/base/   KMP, also in Hangr: the basic code both apps build on (#325), package `shared.base.time`: the clock (`AppClock`, and `days()`: today for a screen that stays open, read again at midnight and at least every minute; each app names it in its own `core/data/time`), and `DataResult` (`shared.base.result`; Hangr uses it, Lattice still has its own, the same)
 shared/nano/core/   KMP, also in Hangr: whether the phone has Gemini Nano, setting it up, and why it failed (codes only; package `shared.nano`)
 shared/nano/mlkit/  Android only, also in Hangr: the same with Google's library (`MlKitNanoInitializer`, `GenAiErrors`)
 shared/nano/lab/    Android only, also in Hangr, debug builds only: runs a round of invented examples against Nano, started by adb (tools/nano/README.md)
