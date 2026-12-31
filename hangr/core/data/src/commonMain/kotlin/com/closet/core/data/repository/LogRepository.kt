@@ -21,6 +21,7 @@ import kotlinx.datetime.LocalDate
  * Manages the history of what was worn and when, including weather data and notes.
  * Parity: This is the native equivalent of Outfit logs section in hangr/db/queries.ts.
  */
+@MustUseReturnValues
 class LogRepository(
     private val logDao: LogDao,
     private val clock: AppClock,
@@ -32,14 +33,6 @@ class LogRepository(
      */
     fun getLogsByDate(date: String): Flow<List<OutfitLogWithMeta>> =
         logDao.getLogsByDate(date)
-
-    /**
-     * Creates a new outfit log entry and snapshots its item membership.
-     * @param log The [OutfitLogEntity] to insert.
-     * @return The row ID of the newly created log.
-     */
-    suspend fun insertLog(log: OutfitLogEntity): Long =
-        logDao.insertLogAndSnapshot(log)
 
     /**
      * Logs an outfit as worn on today's date (device local time, YYYY-MM-DD).
@@ -126,16 +119,15 @@ class LogRepository(
     }
 
     /** Saves an edited log: its notes and weather condition. Everything else about it stays. */
-    suspend fun updateNotesAndCondition(logId: Long, notes: String?, weatherCondition: WeatherCondition?) =
-        logDao.updateNotesAndCondition(logId, notes, weatherCondition)
+    suspend fun updateNotesAndCondition(logId: Long, notes: String?, weatherCondition: WeatherCondition?): DataResult<Unit> =
+        write("saving log $logId") { logDao.updateNotesAndCondition(logId, notes, weatherCondition) }
 
     /**
      * Deletes an outfit log entry by its unique ID.
      * @param logId The ID of the log entry to remove.
      */
-    suspend fun deleteLog(logId: Long) {
-        logDao.deleteLogById(logId)
-    }
+    suspend fun deleteLog(logId: Long): DataResult<Unit> =
+        write("deleting log $logId") { logDao.deleteLogById(logId) }
 
     /**
      * Marks a specific log entry as the "Outfit of the Day" (OOTD) for its date.
@@ -143,15 +135,15 @@ class LogRepository(
      * @param logId The ID of the log entry.
      * @param date The date string (YYYY-MM-DD).
      */
-    suspend fun setOotd(logId: Long, date: String) =
-        logDao.setOotd(logId, date)
+    suspend fun setOotd(logId: Long, date: String): DataResult<Unit> =
+        write("marking log $logId as the outfit of the day") { logDao.setOotd(logId, date) }
 
     /**
      * Clears the "Outfit of the Day" status for all logs on a specific date.
      * @param date The date string (YYYY-MM-DD).
      */
-    suspend fun clearOotd(date: String) =
-        logDao.clearOotdForDate(date)
+    suspend fun clearOotd(date: String): DataResult<Unit> =
+        write("clearing the outfit of the day on $date") { logDao.clearOotdForDate(date) }
 
     /**
      * Returns a chronological (most-recent-first) list of every log in which [itemId] was worn.
@@ -196,6 +188,16 @@ class LogRepository(
     } catch (e: Exception) {
         if (e is CancellationException) throw e
         Logger.withTag("LogRepository").e(e) { "Error logging a suggested outfit" }
+        DataResult.Error(AppError.DatabaseError.QueryError(e))
+    }
+
+    /** Runs a write that has nothing to give back. [what] is for the log: ids and dates, never a note's text. */
+    private suspend fun write(what: String, block: suspend () -> Unit): DataResult<Unit> = try {
+        block()
+        DataResult.Success(Unit)
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        Logger.withTag("LogRepository").e(e) { "Error $what" }
         DataResult.Error(AppError.DatabaseError.QueryError(e))
     }
 

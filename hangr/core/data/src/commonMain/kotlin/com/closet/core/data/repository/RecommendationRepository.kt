@@ -33,6 +33,7 @@ import kotlinx.coroutines.CancellationException
  * This repository does not call WeatherRepository — callers (ViewModels) are
  * responsible for resolving weather data and passing it in as plain parameters.
  */
+@MustUseReturnValues
 class RecommendationRepository(
     private val recommendationDao: RecommendationDao,
 ) {

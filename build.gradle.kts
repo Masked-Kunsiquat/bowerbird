@@ -62,9 +62,7 @@ subprojects {
             dependsOn(subproject.tasks.matching { it.name in names })
         }
     }
-    // What follows is Lattice's and nano's. Hangr takes on each rule in a change of its own (#322).
-    if (subproject.path.startsWith(":hangr")) return@subprojects
-    // Ignoring the answer of a function in a class marked @MustUseReturnValues is an error (#151): the
+    // Ignoring the answer of a function in a class marked @MustUseReturnValues is an error (#151, #324): the
     // repositories report a failed save through theirs. `val _ = ...` says it is on purpose. Kotlin 2.5
     // has the check on by default. Not in tests, whose set-up may ignore an id.
     tasks.withType<KotlinCompilationTask<*>>().matching { "Test" !in it.name }.configureEach {
@@ -74,6 +72,8 @@ subprojects {
             "-Xwarning-level=RETURN_VALUE_NOT_USED_COERCION:error",
         )
     }
+    // What follows is Lattice's and nano's: Hangr's modules make their own `test` task, and have no coverage report.
+    if (subproject.path.startsWith(":hangr")) return@subprojects
     plugins.withId("org.jetbrains.kotlin.multiplatform") {
         // KMP makes no `test` task, so the root `./gradlew test` would skip these modules.
         tasks.register("test") {

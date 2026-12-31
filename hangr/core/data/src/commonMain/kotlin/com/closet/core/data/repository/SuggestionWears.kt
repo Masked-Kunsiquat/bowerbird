@@ -1,10 +1,8 @@
 package com.closet.core.data.repository
 
-import co.touchlab.kermit.Logger
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.time.days
 import com.closet.core.data.util.DataResult
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -63,21 +61,13 @@ class SuggestionWears(
     fun undo(worn: WearResult.Worn) {
         val logId = worn.logId ?: return
         scope.launch {
-            try {
-                wearer.undo(logId)
-                forget(worn.itemIds, worn.day)
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                log.w(e) { "undoing a wear failed" }
-                _results.send(WearResult.Failed)
+            when (wearer.undo(logId)) {
+                is DataResult.Success -> forget(worn.itemIds, worn.day)
+                else -> _results.send(WearResult.Failed)
             }
         }
     }
 
     /** Not when the same outfit was worn again on a later day. */
     private fun forget(itemIds: Set<Long>, day: LocalDate) = _worn.update { if (it[itemIds] == day) it - setOf(itemIds) else it }
-
-    private companion object {
-        val log = Logger.withTag("SuggestionWears")
-    }
 }

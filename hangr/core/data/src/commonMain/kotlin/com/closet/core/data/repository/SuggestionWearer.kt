@@ -7,6 +7,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.LocalDate
 
 /** "Wear today" on a suggested outfit, for the suggestions and the assistant: the journal entry, and taking it back. */
+@MustUseReturnValues
 class SuggestionWearer(
     private val logRepository: LogRepository,
     private val weatherRepository: WeatherRepository,
@@ -17,7 +18,7 @@ class SuggestionWearer(
         return logRepository.wearSuggestion(itemIds, day, (forecast as? DataResult.Success)?.data.orEmpty())
     }
 
-    suspend fun undo(logId: Long) = logRepository.deleteLog(logId)
+    suspend fun undo(logId: Long): DataResult<Unit> = logRepository.deleteLog(logId)
 
     private companion object {
         val FORECAST_WAIT = 3.seconds

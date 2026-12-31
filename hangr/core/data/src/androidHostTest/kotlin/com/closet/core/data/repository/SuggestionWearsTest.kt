@@ -33,6 +33,7 @@ import kotlinx.datetime.TimeZone
 class SuggestionWearsTest {
     private val wearer: SuggestionWearer = mockk(relaxed = true) {
         coEvery { wear(any(), any()) } returns DataResult.Success(NewOrExistingLog(5, isNew = true))
+        coEvery { undo(any()) } returns DataResult.Success(Unit)
     }
     private val clock = object : AppClock {
         var instant = Instant.parse("2031-06-15T22:30:00Z")
@@ -55,6 +56,16 @@ class SuggestionWearsTest {
         wears.undo(wears.results.first() as WearResult.Worn)
         coVerify { wearer.undo(5) }
         assertTrue(wears.worn.value.isEmpty())
+    }
+
+    @Test
+    fun `an undo that fails says so, and the outfit still counts as worn`() = runTest {
+        coEvery { wearer.undo(any()) } returns DataResult.Error(AppError.DatabaseError.QueryError(IllegalStateException()))
+        val wears = wears()
+        wears.wear(outfit)
+        wears.undo(wears.results.first() as WearResult.Worn)
+        assertEquals(WearResult.Failed, wears.results.first())
+        assertEquals(mapOf(outfit to today), wears.worn.value)
     }
 
     @Test

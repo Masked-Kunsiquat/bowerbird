@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.onStart
  * All suspend operations wrap results in [DataResult] and re-throw [kotlinx.coroutines.CancellationException]
  * so callers never need to handle raw exceptions.
  */
+@MustUseReturnValues
 class BrandRepository(
     private val brandDao: BrandDao,
 ) {

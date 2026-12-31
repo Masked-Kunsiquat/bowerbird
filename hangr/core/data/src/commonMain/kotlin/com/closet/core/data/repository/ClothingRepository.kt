@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.Flow
  * Parity: This is the native equivalent of hooks/useClothingItems.ts.
  * Built Well: Uses database transactions for atomic junction updates and wraps results in [DataResult].
  */
+@MustUseReturnValues
 class ClothingRepository(
     private val database: ClothingDatabase,
     private val clothingDao: ClothingDao,

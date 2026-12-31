@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
  * Provides high-level insights into wardrobe composition and usage.
  * Parity: This is the native equivalent of Stats section in hangr/db/queries.ts.
  */
+@MustUseReturnValues
 class StatsRepository(
     private val statsDao: StatsDao,
 ) {
