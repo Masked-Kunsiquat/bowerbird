@@ -67,7 +67,7 @@ import shared.base.result.DataResult
  *   stays pending ([PhotoSwap.hasPendingSwap]) and the app says so. The fresh names make the decision sound: a staged name is in
  *   the rows only if this import's transaction committed.
  *
- * - **Encryption** (#195): when it is set up, what is written goes through [LockedBackup]. An encrypted
+ * - **Encryption** (#195): when it is set up, what is written goes through [latticeBackupFormat]. An encrypted
  *   file is opened with its password or code and then treated exactly as an ordinary one.
  *
  * Nothing here logs a file name, document content or photo bytes.

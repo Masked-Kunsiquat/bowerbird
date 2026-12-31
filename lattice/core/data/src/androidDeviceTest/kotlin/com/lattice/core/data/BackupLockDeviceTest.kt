@@ -11,7 +11,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
 import shared.backup.BackupLock
-import shared.backup.LockedBackup
 import shared.backup.Unlocking
 
 /** An encrypted backup made and opened on a phone, at the real cost of a password (#195): 128 MB must fit. */

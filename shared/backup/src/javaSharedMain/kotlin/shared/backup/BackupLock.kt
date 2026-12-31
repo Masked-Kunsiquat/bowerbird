@@ -9,7 +9,6 @@ import kage.crypto.mlkem.MlKem768X25519Identity
 import kage.crypto.mlkem.MlKem768X25519Recipient
 import kage.crypto.scrypt.ScryptIdentity
 import kage.crypto.scrypt.ScryptRecipient
-import kage.errors.CryptoException
 import kage.errors.IncorrectIdentityException
 import kage.errors.NoIdentitiesException
 import kage.errors.ScryptIdentityException
@@ -35,7 +34,7 @@ sealed interface Unlocking {
 /**
  * Makes and opens the locks of an encrypted backup, in the age format (design:
  * `docs/superpowers/specs/2026-12-25-encrypted-backups-design.md`). The one place that touches the
- * age library, with [LockedBackup]: the format is a published standard, so another library could
+ * age library, with the file ([LockedBackupFormat], [LockedBackup]): the format is a published standard, so another library could
  * take its place and still open every old backup.
  *
  * Every call here takes about a second and much memory, on purpose: that is what makes guessing slow.

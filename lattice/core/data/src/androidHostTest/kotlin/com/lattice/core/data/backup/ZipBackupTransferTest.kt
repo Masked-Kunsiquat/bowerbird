@@ -891,6 +891,17 @@ class ZipBackupTransferTest {
         assertTrue(rows.doc.photos.isEmpty())
     }
 
+    /** The number it names is the file's, not zero: the message shows it. */
+    @Test
+    fun anEncryptedBackupFromALaterVersionAsksForAnUpdate() = runTest {
+        val members = zipEntries(encryptedExport()).toList()
+        val later = members.map { (name, bytes) -> name to if (name.endsWith(".txt")) "lattice-encrypted-backup 2\n".toByteArray() else bytes }
+        val refused = assertIs<BackupFormatException>(
+            assertIs<DataResult.Error>(transfer().prepareImport(source(zip(*later.toTypedArray())), password)).throwable,
+        )
+        assertEquals(BackupProblem.NEWER_VERSION to 2, refused.problem to refused.version)
+    }
+
     /** Everything inside is whole and staged before the file proves not to be one Lattice made: the photos must go again. */
     @Test
     fun aBackupThatIsWrongOnlyAtItsEndLeavesNothing() = runTest {

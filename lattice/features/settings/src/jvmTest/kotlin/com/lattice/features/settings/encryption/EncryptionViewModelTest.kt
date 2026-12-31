@@ -149,6 +149,11 @@ class EncryptionViewModelTest {
         encryption.failure = java.io.IOException("disk full")
         vm.goOn()
         assertEquals("That didn't work: disk full. Nothing was changed.", vm.state.value.problem.english())
+        // In words, never the code's own name.
+        encryption.failure = BackupLockException(BackupLockProblem.DAMAGED)
+        vm.goOn()
+        val said = vm.state.value.problem.english().orEmpty()
+        assertTrue(said.startsWith("That didn't work: This zip file is damaged"), said)
         assertNull(vm.state.value.result)
         assertEquals(0, backups.backUpNowCalls)
         encryption.failure = null

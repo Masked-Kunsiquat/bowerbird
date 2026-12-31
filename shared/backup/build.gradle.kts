@@ -58,11 +58,13 @@ kotlin {
         commonMain.dependencies {
             // api: the result type and the clock are in the signatures.
             api(project(":shared:base"))
-            implementation(libs.kotlinx.coroutines.core)
+            // api: BackupEncryption.state is a Flow.
+            api(libs.kotlinx.coroutines.core)
         }
         getByName("javaSharedMain").dependencies {
-            // Used only by BackupLock and LockedBackup.
+            // Used only by BackupLock.kt and LockedBackup.kt.
             implementation(libs.kage)
+            // The settings file (StoredBackupEncryption).
             implementation(libs.kotlinx.serialization.json)
         }
         jvmTest.dependencies {
