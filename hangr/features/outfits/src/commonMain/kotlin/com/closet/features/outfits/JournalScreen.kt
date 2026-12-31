@@ -201,7 +201,7 @@ internal fun JournalContent(
 
     if (uiState.showForecastSheet) {
         ForecastSheet(
-            forecasts = uiState.forecastDays,
+            forecasts = uiState.upcomingForecast,
             temperatureUnit = uiState.temperatureUnit,
             today = today,
             onDismiss = onDismissForecastSheet,

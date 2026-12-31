@@ -85,7 +85,7 @@ features/recommendations/ — KMP module: outfit recommendations (commonMain eng
 features/settings/     — KMP module: Settings screen, AI settings sub-screen, SettingsViewModel (commonMain UI, ViewModel, navigation and Koin; androidMain previews and the permission / keep-screen-on actuals)
 features/chat/         — KMP module: wardrobe chat (commonMain repository, providers, routers, UI, ViewModel, navigation and Koin; androidMain previews)
 platform/gms/          — GMS/ML Kit implementations of feature capability interfaces (full flavor only)
-../shared/base/               — KMP, shared with Lattice: the clock (`AppClock`, `days()`); package `shared.base`
+../shared/base/               — KMP, shared with Lattice: the clock (`AppClock`, `days()`); package `shared.base.time`
 ../shared/nano/core/          — KMP, shared with Lattice: `NanoInitializer`, `NanoInitResult`, `NanoSetupProblem`, `OnDeviceAiException` (codes only)
 ../shared/nano/mlkit/         — Android, shared with Lattice: `MlKitNanoInitializer`, `GenAiErrors` (full flavor only, through platform/gms)
 ../shared/nano/lab/           — Android, shared with Lattice, full debug builds only: rounds of invented questions against Nano (../tools/nano/README.md)

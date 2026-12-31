@@ -13,7 +13,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
-import kotlinx.datetime.toLocalDateTime
 
 /**
  * Today, for a screen that shows it while it stays open: at once, then at each midnight and at least
@@ -21,17 +20,19 @@ import kotlinx.datetime.toLocalDateTime
  */
 fun AppClock.days(): Flow<LocalDate> = flow {
     while (true) {
-        emit(today())
-        delay(untilDayCheck(now(), timeZone()))
+        val day = today()
+        emit(day)
+        // Counted from the day passed on: midnight can come while the screen is still busy with it.
+        delay(untilDayCheck(day, now(), timeZone()))
     }
 }.distinctUntilChanged()
 
 /**
- * How long [days] sleeps from [now]: until the next midnight in [zone], at most a
+ * How long [days] sleeps from [now], after passing on [day]: until that day ends in [zone], at most a
  * minute (so a clock or zone change shows while the screen stays open) and at least 50 ms (so it
  * can't spin).
  */
-internal fun untilDayCheck(now: Instant, zone: TimeZone): Duration {
-    val midnight = now.toLocalDateTime(zone).date.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone)
+internal fun untilDayCheck(day: LocalDate, now: Instant, zone: TimeZone): Duration {
+    val midnight = day.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone)
     return (midnight - now).coerceIn(50.milliseconds, 1.minutes)
 }

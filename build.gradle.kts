@@ -72,7 +72,7 @@ subprojects {
             "-Xwarning-level=RETURN_VALUE_NOT_USED_COERCION:error",
         )
     }
-    // What follows is Lattice's and nano's: Hangr's modules make their own `test` task, and have no coverage report.
+    // What follows is for Lattice and `shared/`: Hangr's modules make their own `test` task, and have no coverage report.
     if (subproject.path.startsWith(":hangr")) return@subprojects
     plugins.withId("org.jetbrains.kotlin.multiplatform") {
         // KMP makes no `test` task, so the root `./gradlew test` would skip these modules.
@@ -117,7 +117,14 @@ kover {
 // One formatter for all Kotlin (#152): `./gradlew spotlessApply` formats, CI runs `spotlessCheck`.
 spotless {
     kotlin {
-        target("lattice/*/src/**/*.kt", "lattice/*/*/src/**/*.kt", "hangr/*/src/**/*.kt", "hangr/*/*/src/**/*.kt", "shared/*/*/src/**/*.kt")
+        target(
+            "lattice/*/src/**/*.kt",
+            "lattice/*/*/src/**/*.kt",
+            "hangr/*/src/**/*.kt",
+            "hangr/*/*/src/**/*.kt",
+            "shared/*/src/**/*.kt",
+            "shared/*/*/src/**/*.kt",
+        )
         // Written by tools/gen_index_chars.py, never by hand.
         targetExclude("**/build/**", "**/IndexChars.kt")
         ktlint(libs.versions.ktlint.get())
@@ -131,6 +138,7 @@ spotless {
             "hangr/*.gradle.kts",
             "hangr/*/*.gradle.kts",
             "hangr/*/*/*.gradle.kts",
+            "shared/*/*.gradle.kts",
             "shared/*/*/*.gradle.kts",
         )
         ktlint(libs.versions.ktlint.get())

@@ -124,12 +124,19 @@ class JournalViewModelTest {
             override fun now() = start + testDispatcher.scheduler.currentTime.milliseconds
             override fun timeZone() = TimeZone.UTC
         }
+        val lastOfJune = todayForecast.copy(date = LocalDate(2031, 6, 30))
+        val firstOfJuly = tomorrowForecast.copy(date = LocalDate(2031, 7, 1))
+        coEvery { weatherRepository.getForecast() } returns DataResult.Success(listOf(lastOfJune, firstOfJuly))
         val vm = buildViewModel(clock = clock)
         backgroundScope.launch { vm.uiState.collect {} }
         assertEquals(LocalDate(2031, 6, 30), vm.uiState.value.today)
+        assertEquals(lastOfJune, vm.uiState.value.todayForecast)
+        assertEquals(listOf(lastOfJune, firstOfJuly), vm.uiState.value.upcomingForecast)
 
         testScheduler.advanceTimeBy(31.seconds)
         assertEquals(LocalDate(2031, 7, 1), vm.uiState.value.today)
+        assertEquals(firstOfJuly, vm.uiState.value.todayForecast)
+        assertEquals(listOf(firstOfJuly), vm.uiState.value.upcomingForecast)
         assertEquals(YearMonth(2031, 6), vm.uiState.value.currentYearMonth)
         vm.viewModelScope.cancel()
     }

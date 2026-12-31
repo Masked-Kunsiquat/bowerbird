@@ -70,7 +70,10 @@ data class JournalUiState(
     val forecastDays: List<DailyForecast> = emptyList(),
     val showForecastSheet: Boolean = false,
     val temperatureUnit: TemperatureUnit = TemperatureUnit.Celsius,
-)
+) {
+    /** [forecastDays] from today on: a forecast fetched before midnight still holds yesterday. */
+    val upcomingForecast: List<DailyForecast> get() = forecastDays.filter { it.date >= today }
+}
 
 /** The "Log Fit" request already acted on, in the saved state. */
 private const val HANDLED_PICK = "handled_pick"

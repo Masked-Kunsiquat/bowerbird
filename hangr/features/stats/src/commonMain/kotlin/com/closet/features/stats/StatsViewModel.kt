@@ -76,8 +76,8 @@ private data class PeriodData(
 /**
  * ViewModel for the Stats screen.
  *
- * Wear-based queries are subscribed via [flatMapLatest] on [_selectedPeriod]: changing the
- * period cancels the previous subscriptions and re-subscribes all five filterable flows at once.
+ * Wear-based queries are subscribed via [flatMapLatest] on [_selectedPeriod] and today: changing
+ * the period, or a midnight that moves its start, cancels the previous subscriptions and re-subscribes all five filterable flows at once.
  * Period-independent flows (category, subcategory, color, occasion, wash status, never worn)
  * are folded in by the outer [combine] using nested combines to stay within the 5-flow limit.
  */

@@ -36,8 +36,10 @@ class HouseRulesTest {
 
     @Test fun onlyAppClockReadsTheSystemClock() {
         val reads = Regex(
-            """Clock\.System|currentSystemDefault\(\)|currentTimeZone\(\)|System\.currentTimeMillis\(\)|Instant\.now\(\)|LocalDate(Time)?\.now\(\)|""" +
-                """java\.util\.Date\(|Calendar\.getInstance|SystemClock\.""",
+            """Clock\.[Ss]ystem|currentSystemDefault\(|currentTimeZone\(|currentTimeMillis\b|""" +
+                """\b(Instant|LocalDate|LocalTime|LocalDateTime|ZonedDateTime|OffsetDateTime|Year|YearMonth|MonthDay)\.now\(|""" +
+                """ZoneId\.systemDefault|TimeZone\.getDefault|java\.util\.Date\b|Calendar\.getInstance|GregorianCalendar\(|SystemClock\.|""" +
+                """NSDate\(\)|NSDate\.(now|date)\b|NSTimeZone\.""",
         )
         assertNone(
             "Read now and today through AppClock:",
@@ -145,7 +147,7 @@ class HouseRulesTest {
     /** An exception's message can quote what was typed (a search the database refused does), so only its kind is logged. */
     @Test fun codeThatHoldsTheJournalNeverLogsAnException() = assertNone(
         "Log `e::class.simpleName`, never the exception or its message:",
-        files.filter { file -> listOf("lattice/features/", "lattice/core/", "shared/nano/").any { file.place.startsWith(it) } }.linesWith(logsTheException),
+        files.filter { file -> listOf("lattice/features/", "lattice/core/", "shared/").any { file.place.startsWith(it) } }.linesWith(logsTheException),
     )
 
     @Test fun theLogRuleKnowsEveryWayToLogAnException() {

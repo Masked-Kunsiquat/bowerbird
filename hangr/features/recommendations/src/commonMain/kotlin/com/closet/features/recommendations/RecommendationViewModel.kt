@@ -272,7 +272,8 @@ class RecommendationViewModel(
             _uiState.value = RecommendationUiState.WeatherSheet(occasionId = occasionId, prefill = null, unit = unit)
             val result = weatherRepository.getForecast()
             if (result is DataResult.Success) {
-                val today = result.data.firstOrNull()
+                // By date: a forecast fetched before midnight still starts with yesterday.
+                val today = result.data.find { it.date == clock.today() }
                 if (today != null) {
                     val prefill = today.toConditions()
                     // Only update if the user hasn't already moved on from WeatherSheet
