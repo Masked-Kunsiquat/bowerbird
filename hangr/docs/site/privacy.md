@@ -8,9 +8,9 @@ Unlike Lattice, Hangr can use the internet. This is everything it's used for.
 
 | What | Goes to | When | How to stop it |
 |---|---|---|---|
-| Your approximate location | The weather service you chose | When Hangr needs a new forecast | Turn off **Show weather forecast** |
+| Your approximate location | The weather service you chose | When Hangr needs a new forecast | Turn off **Weather forecast** |
 | Your question, the last few messages, and details of your clothes as text | The cloud AI you chose | When a question needs AI | Turn off **AI features**, or choose **On-device** |
-| Your API key | The company it belongs to | With each question. Also when you open **AI & Image Tools** with **AI features** on, to list the models of the provider you chose. A Google weather key goes with each Google forecast | Delete the key |
+| Your API key | The company it belongs to | With each question. Also when you open **AI & image tools** with **AI features** on, to list the models of the provider you chose. A Google weather key goes with each Google forecast | Delete the key |
 | Your clothes, photos, journal and settings | Your Google account | When Android backs up your phone, if you turned that on | Your phone's backup settings |
 
 **Hangr never sends your photos to a weather or AI service.** They leave the phone only in backups: Android's, or one you export.

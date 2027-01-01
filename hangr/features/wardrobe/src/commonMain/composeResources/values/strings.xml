@@ -124,7 +124,7 @@
     <string name="wardrobe_pin_category">Pin %1$s to home screen</string>
 
     <!-- Bulk Wash / Laundry Day screen -->
-    <string name="bulk_wash_title">Laundry Day</string>
+    <string name="bulk_wash_title">Laundry day</string>
     <string name="bulk_wash_select_all">Select all</string>
     <string name="bulk_wash_deselect_all">Deselect all</string>
     <plurals name="bulk_wash_selected_count">

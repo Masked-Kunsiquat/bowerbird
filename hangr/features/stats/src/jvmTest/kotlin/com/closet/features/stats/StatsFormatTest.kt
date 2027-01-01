@@ -30,4 +30,9 @@ class StatsFormatTest {
     fun formatCurrencyFormatsZero() {
         assertEquals("$0.00", formatCurrency(0.0))
     }
+
+    @Test
+    fun formatCurrencyCanLeaveOutTheCents() {
+        assertEquals("$4,893", formatCurrency(4893.16, fractionDigits = 0))
+    }
 }

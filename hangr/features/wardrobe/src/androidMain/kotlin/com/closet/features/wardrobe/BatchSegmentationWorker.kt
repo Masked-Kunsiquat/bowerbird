@@ -183,7 +183,8 @@ class BatchSegmentationWorker(
             setForeground(createForegroundInfo(done, total))
         }
 
-        return Result.success(workDataOf(KEY_DONE to done, KEY_FAILED to failed))
+        // While it runs, done counts every item passed; the result counts only those that worked.
+        return Result.success(workDataOf(KEY_DONE to done - failed, KEY_FAILED to failed))
     }
 
     private fun ensureNotificationChannel() {

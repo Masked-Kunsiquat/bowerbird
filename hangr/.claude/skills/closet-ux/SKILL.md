@@ -56,7 +56,7 @@ Additional screens reached via navigation: item detail, add/edit item form, sett
 - Empty days look intentionally empty, not broken
 
 ## Stats Dashboard
-- Vico column charts for wear breakdowns
+- Plain horizontal bars for wear breakdowns
 - Time range filter: All Time / This Month / Last 3 Months / This Year
 - Most/least/never worn lists
 - Breakdowns by category, colour, occasion

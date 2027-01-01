@@ -6,11 +6,13 @@ import co.touchlab.kermit.Logger
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.model.AiProvider
 import com.closet.core.data.model.TemperatureUnit
+import com.closet.core.data.model.WashStatus
 import com.closet.core.data.model.WeatherService
 import com.closet.core.data.repository.AiPreferencesRepository
 import com.closet.core.data.repository.BatchCaptioner
 import com.closet.core.data.repository.ImageStorageStats
 import com.closet.core.data.repository.ModelDiscoveryRepository
+import com.closet.core.data.repository.StatsRepository
 import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.util.EmbeddingIndex
 import com.closet.core.data.worker.BatchSegmentationScheduler
@@ -49,6 +51,7 @@ private data class AppPrefs(
     val weatherService: WeatherService,
     val googleApiKey: String,
     val temperatureUnit: TemperatureUnit,
+    val dirtyCount: Int,
 )
 
 private data class AiCorePrefs(
@@ -115,6 +118,7 @@ class SettingsViewModel(
     private val aiPreferencesRepository: AiPreferencesRepository,
     private val weatherPreferencesRepository: WeatherPreferencesRepository,
     private val clothingDao: ClothingDao,
+    private val statsRepository: StatsRepository,
     private val modelDiscovery: ModelDiscoveryRepository,
     private val nanoInitializer: NanoInitializer,
     private val embeddingScheduler: EmbeddingScheduler,
@@ -147,6 +151,7 @@ class SettingsViewModel(
         weatherPreferencesRepository.getWeatherService(),
         weatherPreferencesRepository.getGoogleApiKey(),
         weatherPreferencesRepository.getTemperatureUnit(),
+        statsRepository.getWashStatusBreakdown().map { rows -> rows.firstOrNull { it.label == WashStatus.Dirty.label }?.count ?: 0 },
         ::AppPrefs,
     )
 
@@ -229,6 +234,7 @@ class SettingsViewModel(
             weatherService = app.weatherService,
             googleApiKey = app.googleApiKey,
             temperatureUnit = app.temperatureUnit,
+            dirtyCount = app.dirtyCount,
             aiEnabled = ai.aiEnabled,
             selectedAiProvider = ai.selectedAiProvider,
             nanoStatus = ai.nanoStatus,

@@ -80,7 +80,7 @@ core/data/             — Database, DAOs, Repositories, entities, Koin data mod
 core/ui/               — KMP/CMP module: Material 3 theme, shared Composable components, Compose resources, preferences
 features/wardrobe/     — KMP module: Closet screen, item detail, add/edit form, bulk wash, brand management (commonMain UI, ViewModels, routes, navigation and Koin; androidMain previews, the photo processor and shortcut pinner, `BatchSegmentationWorker`, `ColorRedetectWorker`, the `expect` UI hooks' actuals and the `Bitmap`-typed flavor stubs)
 features/outfits/      — KMP module: Outfits screen, outfit builder, OOTD journal, wardrobe picker, day detail sheet (commonMain UI, ViewModels, routes, navigation and Koin)
-features/stats/        — KMP module: Stats screen, StatsViewModel, breakdown sections (commonMain UI, ViewModel and navigation; androidMain previews, Koin module)
+features/stats/        — KMP module: Stats tab, its full-list pages, StatsViewModel (commonMain UI, ViewModel and navigation; androidMain previews, Koin module)
 features/recommendations/ — KMP module: outfit recommendations (commonMain engine, no AI, UI, ViewModel, navigation and Koin; androidMain previews)
 features/settings/     — KMP module: Settings screen, AI settings sub-screen, SettingsViewModel (commonMain UI, ViewModel, navigation and Koin; androidMain previews and the permission / keep-screen-on actuals)
 features/chat/         — KMP module: wardrobe chat (commonMain repository, providers, routers, UI, ViewModel, navigation and Koin; androidMain previews)
@@ -158,7 +158,7 @@ Store only **relative paths** in the DB. Copy picked images into app-owned stora
 
 ### Charts
 
-Vico (`vico-compose-m3 3.0.3`) for column charts in `features/stats/` (`commonMain`). Import from `com.patrykandpatrick.vico.compose`.
+No chart library: Stats draws its bars itself (`CountBar`, `SegmentedBar`). A list that grows with the wardrobe shows its first `FIRST_ITEMS` rows on Stats and opens the rest as a lazy list on its own page (`StatsListScreens.kt`), so Stats never becomes an endless scroll.
 
 ### Logging
 

@@ -21,6 +21,10 @@ data class SettingsUiState(
     val googleApiKey: String = "",
     val temperatureUnit: TemperatureUnit = TemperatureUnit.Celsius,
 
+    // ── Wardrobe ──────────────────────────────────────────────────────────────
+    /** Items to wash; null until they are counted. */
+    val dirtyCount: Int? = null,
+
     // ── AI ───────────────────────────────────────────────────────────────────
     val aiEnabled: Boolean = false,
     val selectedAiProvider: AiProvider = AiProvider.Gemini,

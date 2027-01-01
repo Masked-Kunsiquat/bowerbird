@@ -1,26 +1,19 @@
 package com.closet.features.settings
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,43 +25,49 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherService
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_arrow_back
-import com.closet.core.ui.resources.ic_symbol_chevron_right
 import com.closet.features.settings.resources.Res
-import com.closet.features.settings.resources.settings_ai_tools_navigate
-import com.closet.features.settings.resources.settings_ai_tools_summary
-import com.closet.features.settings.resources.settings_backup_navigate
+import com.closet.features.settings.resources.settings_ai_off
+import com.closet.features.settings.resources.settings_ai_on
 import com.closet.features.settings.resources.settings_backup_summary
+import com.closet.features.settings.resources.settings_card_data
 import com.closet.features.settings.resources.settings_clear_cache
+import com.closet.features.settings.resources.settings_clear_cache_action
 import com.closet.features.settings.resources.settings_clear_cache_summary
+import com.closet.features.settings.resources.settings_laundry_clean
+import com.closet.features.settings.resources.settings_laundry_dirty
 import com.closet.features.settings.resources.settings_location_dialog_cancel
 import com.closet.features.settings.resources.settings_location_dialog_message
 import com.closet.features.settings.resources.settings_location_dialog_open_settings
 import com.closet.features.settings.resources.settings_location_dialog_title
 import com.closet.features.settings.resources.settings_location_snackbar
-import com.closet.features.settings.resources.settings_navigate_up
 import com.closet.features.settings.resources.settings_section_ai_tools
 import com.closet.features.settings.resources.settings_section_backup
 import com.closet.features.settings.resources.settings_section_wardrobe
 import com.closet.features.settings.resources.settings_section_weather
 import com.closet.features.settings.resources.settings_temperature_unit
 import com.closet.features.settings.resources.settings_title
+import com.closet.features.settings.resources.settings_version
 import com.closet.features.settings.resources.settings_wardrobe_laundry_day
-import com.closet.features.settings.resources.settings_wardrobe_laundry_day_summary
 import com.closet.features.settings.resources.settings_weather_api_key
 import com.closet.features.settings.resources.settings_weather_api_key_placeholder
 import com.closet.features.settings.resources.settings_weather_enabled
 import com.closet.features.settings.resources.settings_weather_enabled_summary
 import com.closet.features.settings.resources.settings_weather_service
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.ActionRow
+import shared.ui.components.ChoiceRow
+import shared.ui.components.SectionCard
+import shared.ui.components.SettingRow
+import shared.ui.components.SubPageScaffold
+import shared.ui.components.SwitchRow
+import shared.ui.theme.Spacing
 
 /**
  * Settings screen entry point.
@@ -76,6 +75,7 @@ import org.koin.compose.viewmodel.koinViewModel
  * Collects all [SettingsViewModel] state and delegates rendering to [SettingsContent].
  *
  * @param onNavigateUp Called when the user taps the back arrow.
+ * @param versionName The app's version for the last line; null shows none.
  * @param viewModel Koin-provided [SettingsViewModel]; override in tests.
  */
 @Composable
@@ -84,13 +84,10 @@ fun SettingsScreen(
     onNavigateToBulkWash: () -> Unit = {},
     onNavigateToAiSettings: () -> Unit = {},
     onNavigateToBackup: () -> Unit = {},
+    versionName: String? = null,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val weatherEnabled = uiState.weatherEnabled
-    val weatherService = uiState.weatherService
-    val googleApiKey = uiState.googleApiKey
-    val temperatureUnit = uiState.temperatureUnit
 
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -122,10 +119,7 @@ fun SettingsScreen(
     }
 
     SettingsContent(
-        weatherEnabled = weatherEnabled,
-        weatherService = weatherService,
-        googleApiKey = googleApiKey,
-        temperatureUnit = temperatureUnit,
+        state = uiState,
         onWeatherEnabledChange = onWeatherToggle,
         onWeatherServiceChange = viewModel::setWeatherService,
         onGoogleApiKeyChange = viewModel::setGoogleApiKey,
@@ -136,25 +130,17 @@ fun SettingsScreen(
         snackbarHostState = snackbarHostState,
         onNavigateUp = onNavigateUp,
         onNavigateToBulkWash = onNavigateToBulkWash,
+        versionName = versionName,
     )
 }
 
 /**
- * Stateless rendering of the Settings screen.
- *
- * Sections:
- * - **Weather**: forecast toggle; when on — service picker, optional API key
- *   field (Google only), temperature unit picker, and a clear-cache action.
- * - **Wardrobe**: laundry day shortcut.
- * - **AI & Image Tools**: single navigable row — opens [AiSettingsScreen].
+ * Stateless rendering of the Settings screen: the "Weather", "Wardrobe" and "Data" cards, laid out
+ * as Lattice's Settings, then the version. A row that opens a page says what it's set to now.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SettingsContent(
-    weatherEnabled: Boolean,
-    weatherService: WeatherService,
-    googleApiKey: String,
-    temperatureUnit: TemperatureUnit,
+    state: SettingsUiState,
     onWeatherEnabledChange: (Boolean) -> Unit,
     onWeatherServiceChange: (WeatherService) -> Unit,
     onGoogleApiKeyChange: (String) -> Unit,
@@ -164,154 +150,101 @@ internal fun SettingsContent(
     onNavigateToBackup: () -> Unit,
     snackbarHostState: SnackbarHostState,
     onNavigateUp: () -> Unit,
-    onNavigateToBulkWash: () -> Unit = {},
     modifier: Modifier = Modifier,
+    onNavigateToBulkWash: () -> Unit = {},
+    versionName: String? = null,
 ) {
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(stringResource(Res.string.settings_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateUp) {
-                        Icon(
-                            painter = painterResource(CoreRes.drawable.ic_symbol_arrow_back),
-                            contentDescription = stringResource(Res.string.settings_navigate_up),
-                        )
-                    }
-                },
+    SettingsPage(stringResource(Res.string.settings_title), onNavigateUp, snackbarHostState, modifier) {
+        SectionCard(stringResource(Res.string.settings_section_weather)) {
+            SwitchRow(
+                stringResource(Res.string.settings_weather_enabled),
+                state.weatherEnabled,
+                onWeatherEnabledChange,
+                summary = stringResource(Res.string.settings_weather_enabled_summary),
             )
-        },
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        ) {
-            // ── Weather ───────────────────────────────────────────────────────
-            item {
-                SettingsSectionHeader(stringResource(Res.string.settings_section_weather))
-            }
-            item {
-                WeatherToggleItem(
-                    enabled = weatherEnabled,
-                    onCheckedChange = onWeatherEnabledChange,
-                )
-            }
-            if (weatherEnabled) {
-                item {
-                    WeatherServiceItem(
-                        selected = weatherService,
-                        onSelect = onWeatherServiceChange,
-                    )
+            if (state.weatherEnabled) {
+                Labeled(stringResource(Res.string.settings_weather_service)) {
+                    ChoiceRow(WeatherService.entries, state.weatherService, { it.label }, onWeatherServiceChange, tick = false)
                 }
-                if (weatherService == WeatherService.Google) {
-                    item {
-                        ApiKeyItem(
-                            apiKey = googleApiKey,
-                            onApiKeyChange = onGoogleApiKeyChange,
-                        )
-                    }
-                }
-                item {
-                    TemperatureUnitItem(
-                        selected = temperatureUnit,
-                        onSelect = onTemperatureUnitChange,
-                    )
+                if (state.weatherService == WeatherService.Google) ApiKeyField(state.googleApiKey, onGoogleApiKeyChange)
+                Labeled(stringResource(Res.string.settings_temperature_unit)) {
+                    ChoiceRow(TemperatureUnit.entries, state.temperatureUnit, { it.label }, onTemperatureUnitChange)
                 }
             }
-            item {
-                ClearCacheItem(onClick = onClearCache)
-            }
-
-            // ── Backup & Restore ──────────────────────────────────────────────
-            item {
-                SettingsSectionHeader(stringResource(Res.string.settings_section_backup))
-            }
-            item {
-                BackupNavItem(onClick = onNavigateToBackup)
-            }
-
-            // ── Wardrobe ──────────────────────────────────────────────────────
-            item {
-                SettingsSectionHeader(stringResource(Res.string.settings_section_wardrobe))
-            }
-            item {
-                LaundryDayItem(onClick = onNavigateToBulkWash)
-            }
-
-            // ── AI & Image Tools ──────────────────────────────────────────────
-            item {
-                SettingsSectionHeader(stringResource(Res.string.settings_section_ai_tools))
-            }
-            item {
-                AiToolsNavItem(onClick = onNavigateToAiSettings)
-            }
+            // Also with the forecast off: it deletes the location the last one was for.
+            ActionRow(
+                stringResource(Res.string.settings_clear_cache),
+                stringResource(Res.string.settings_clear_cache_action),
+                onClearCache,
+                summary = stringResource(Res.string.settings_clear_cache_summary),
+            )
+        }
+        SectionCard(stringResource(Res.string.settings_section_wardrobe)) {
+            SettingRow(
+                stringResource(Res.string.settings_wardrobe_laundry_day),
+                summary = state.dirtyCount?.let {
+                    if (it == 0) stringResource(Res.string.settings_laundry_clean) else pluralStringResource(Res.plurals.settings_laundry_dirty, it, it)
+                },
+                onClick = onNavigateToBulkWash,
+            )
+            SettingRow(
+                stringResource(Res.string.settings_section_ai_tools),
+                summary = if (state.aiEnabled) {
+                    stringResource(Res.string.settings_ai_on, stringResource(state.selectedAiProvider.labelRes))
+                } else {
+                    stringResource(Res.string.settings_ai_off)
+                },
+                onClick = onNavigateToAiSettings,
+            )
+        }
+        SectionCard(stringResource(Res.string.settings_card_data)) {
+            SettingRow(
+                stringResource(Res.string.settings_section_backup),
+                summary = stringResource(Res.string.settings_backup_summary),
+                onClick = onNavigateToBackup,
+            )
+        }
+        versionName?.let {
+            Text(
+                stringResource(Res.string.settings_version, it),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
 
-// ── Shared ────────────────────────────────────────────────────────────────────
-
+/** The frame of both settings pages: a Back bar over one scrolling column of cards. */
 @Composable
-internal fun SettingsSectionHeader(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-    )
+internal fun SettingsPage(
+    title: String,
+    onBack: () -> Unit,
+    snackbarHostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    SubPageScaffold(title, onBack, modifier, snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(start = Spacing.screen, end = Spacing.screen, bottom = Spacing.screen),
+            verticalArrangement = Arrangement.spacedBy(Spacing.screen),
+            content = content,
+        )
+    }
 }
 
-// ── Weather items ─────────────────────────────────────────────────────────────
-
+/** A setting whose choices sit under its [label]. */
 @Composable
-private fun WeatherToggleItem(
-    enabled: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    ListItem(
-        headlineContent = { Text(stringResource(Res.string.settings_weather_enabled)) },
-        supportingContent = { Text(stringResource(Res.string.settings_weather_enabled_summary)) },
-        trailingContent = {
-            Switch(
-                checked = enabled,
-                onCheckedChange = onCheckedChange,
-            )
-        },
-    )
-}
-
-/**
- * Service picker using a [SingleChoiceSegmentedButtonRow].
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun WeatherServiceItem(
-    selected: WeatherService,
-    onSelect: (WeatherService) -> Unit,
-) {
-    val services = WeatherService.entries
-    ListItem(
-        headlineContent = { Text(stringResource(Res.string.settings_weather_service)) },
-        supportingContent = {
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-            ) {
-                services.forEachIndexed { index, service ->
-                    SegmentedButton(
-                        selected = service == selected,
-                        onClick = { onSelect(service) },
-                        shape = SegmentedButtonDefaults.itemShape(index, services.size),
-                        label = { Text(service.label) },
-                    )
-                }
-            }
-        },
-    )
+private fun Labeled(label: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.item)) {
+        Text(label, style = MaterialTheme.typography.titleMedium)
+        content()
+    }
 }
 
 /**
@@ -319,113 +252,22 @@ private fun WeatherServiceItem(
  * suggestions, but text is kept visible so the user can verify the key.
  */
 @Composable
-private fun ApiKeyItem(
-    apiKey: String,
-    onApiKeyChange: (String) -> Unit,
-) {
+private fun ApiKeyField(apiKey: String, onApiKeyChange: (String) -> Unit) {
     val field = rememberFieldText(apiKey)
-    ListItem(
-        headlineContent = {
-            OutlinedTextField(
-                value = field.text,
-                onValueChange = {
-                    field.onType(it)
-                    onApiKeyChange(it)
-                },
-                label = { Text(stringResource(Res.string.settings_weather_api_key)) },
-                placeholder = { Text(stringResource(Res.string.settings_weather_api_key_placeholder)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done,
-                ),
-                modifier = Modifier.fillMaxWidth().then(field.modifier),
-            )
+    OutlinedTextField(
+        value = field.text,
+        onValueChange = {
+            field.onType(it)
+            onApiKeyChange(it)
         },
-    )
-}
-
-/**
- * Temperature unit picker (°C / °F).
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TemperatureUnitItem(
-    selected: TemperatureUnit,
-    onSelect: (TemperatureUnit) -> Unit,
-) {
-    val units = TemperatureUnit.entries
-    ListItem(
-        headlineContent = { Text(stringResource(Res.string.settings_temperature_unit)) },
-        supportingContent = {
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(top = 8.dp)) {
-                units.forEachIndexed { index, unit ->
-                    SegmentedButton(
-                        selected = unit == selected,
-                        onClick = { onSelect(unit) },
-                        shape = SegmentedButtonDefaults.itemShape(index, units.size),
-                        label = { Text(unit.label) },
-                    )
-                }
-            }
-        },
-    )
-}
-
-/** Tappable list item that clears the cached forecast from DataStore. */
-@Composable
-private fun ClearCacheItem(onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(stringResource(Res.string.settings_clear_cache)) },
-        supportingContent = { Text(stringResource(Res.string.settings_clear_cache_summary)) },
-        modifier = Modifier.clickable(onClick = onClick),
-    )
-}
-
-// ── Wardrobe items + AI nav ───────────────────────────────────────────────────
-
-@Composable
-private fun LaundryDayItem(onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(stringResource(Res.string.settings_wardrobe_laundry_day)) },
-        supportingContent = { Text(stringResource(Res.string.settings_wardrobe_laundry_day_summary)) },
-        trailingContent = {
-            Icon(
-                painter = painterResource(CoreRes.drawable.ic_symbol_chevron_right),
-                contentDescription = null,
-            )
-        },
-        modifier = Modifier.clickable(onClick = onClick),
-    )
-}
-
-@Composable
-private fun BackupNavItem(onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(stringResource(Res.string.settings_section_backup)) },
-        supportingContent = { Text(stringResource(Res.string.settings_backup_summary)) },
-        trailingContent = {
-            Icon(
-                painter = painterResource(CoreRes.drawable.ic_symbol_chevron_right),
-                contentDescription = stringResource(Res.string.settings_backup_navigate),
-            )
-        },
-        modifier = Modifier.clickable(onClick = onClick),
-    )
-}
-
-@Composable
-private fun AiToolsNavItem(onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(stringResource(Res.string.settings_section_ai_tools)) },
-        supportingContent = { Text(stringResource(Res.string.settings_ai_tools_summary)) },
-        trailingContent = {
-            Icon(
-                painter = painterResource(CoreRes.drawable.ic_symbol_chevron_right),
-                contentDescription = stringResource(Res.string.settings_ai_tools_navigate),
-            )
-        },
-        modifier = Modifier.clickable(onClick = onClick),
+        label = { Text(stringResource(Res.string.settings_weather_api_key)) },
+        placeholder = { Text(stringResource(Res.string.settings_weather_api_key_placeholder)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Password,
+            imeAction = ImeAction.Done,
+        ),
+        modifier = Modifier.fillMaxWidth().then(field.modifier),
     )
 }
 

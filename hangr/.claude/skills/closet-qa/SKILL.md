@@ -40,7 +40,7 @@ Think about what breaks. Not just happy path — the weird states, empty data, f
 
 ## Stats
 - [ ] All stats with zero data — no division by zero, no empty chart crashes
-- [ ] Time range filter with no data in range — meaningful empty state, no Vico crash
+- [ ] Time range filter with no data in range — meaningful empty state
 - [ ] Item worn 0 times appears in "Never Worn" list
 - [ ] Cost per wear with 0 wears displays as `—` not `∞` or crash
 

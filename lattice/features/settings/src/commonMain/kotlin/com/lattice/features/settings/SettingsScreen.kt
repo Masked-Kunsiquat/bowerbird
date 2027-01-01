@@ -1,15 +1,12 @@
 package com.lattice.features.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,7 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import com.lattice.core.ui.text.formatShortDate
 import com.lattice.features.settings.faces.label
@@ -72,9 +68,9 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.components.SectionCard
+import shared.ui.components.SettingRow
 import shared.ui.components.StatusKind
 import shared.ui.components.StatusLine
-import shared.ui.icons.AppIcons
 import shared.ui.theme.Spacing
 
 /** The Settings tab: [viewModel]'s live subtitles over links to each page. The route refreshes it on resume. */
@@ -219,28 +215,10 @@ private fun BackupSubtitle(backup: BackupSummary?, today: LocalDate) {
     }
 }
 
-/**
- * One link: [title] over [subtitle] and a decorative ›, one tap target read as a button. The text
- * takes the room the › leaves, so a long subtitle wraps instead of pushing the › off the row.
- */
+/** One link: [title] over what it's set to now. */
 @Composable
 private fun SettingsRow(title: String, tag: String, onClick: () -> Unit, subtitle: @Composable () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().testTag("settings-row-$tag").clickable(role = Role.Button, onClick = onClick).padding(vertical = Spacing.tight),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.item),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            subtitle()
-        }
-        Icon(
-            AppIcons.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag("settings-row-chevron"),
-        )
-    }
+    SettingRow(title, Modifier.testTag("settings-row-$tag"), onClick = onClick) { subtitle() }
 }
 
 @Composable

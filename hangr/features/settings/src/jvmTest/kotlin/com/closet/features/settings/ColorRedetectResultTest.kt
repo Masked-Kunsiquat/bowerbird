@@ -34,6 +34,14 @@ class ColorRedetectResultTest {
         assertFalse(status(state = WorkState.FAILED).showsColorRedetectResult(lastHandledId = null))
     }
 
+    @Test fun `only a run started on this visit tells its result`() {
+        assertFalse(status(id = "old").finishedAfter(null))
+        assertFalse(status(id = "old").finishedAfter("old"))
+        assertFalse(status(id = "new", state = WorkState.RUNNING).finishedAfter("old"))
+        assertTrue(status(id = "new").finishedAfter("old"))
+        assertTrue(status(id = "first", state = WorkState.FAILED).finishedAfter(""))
+    }
+
     @Test fun `the result is acknowledged once its snackbar has shown`() = runTest {
         val events = mutableListOf<String>()
 

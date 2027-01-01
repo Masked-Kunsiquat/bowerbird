@@ -14,12 +14,18 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **A new app icon**: an H with a hanger as its crossbar. It belongs with Lattice's new icon, and it still follows your wallpaper colors when your phone uses themed icons.
 - **Hangr takes its colors from your wallpaper, as Lattice does** (#323). The six accent colors and the "Use system colors" switch are gone from Settings, and a color you chose before is no longer used. Phones before Android 12 get one fixed set of colors.
 
+- **Settings and Stats look like Lattice's** (#323), in cards, and so does Backup & restore. Settings says how many pieces there are to wash, whether AI is on, and which version you have.
+- **Stats is short now, however much you own** (#323). It used to list every piece with a price before you got to the rest. Now it shows the first three and opens the whole list on its own page, as it does for the pieces you never wore. "Worn by category" names each bar in full, and a category under "What you own" opens to its types.
+
 ### Fixed
 
+- **"Enrich descriptions" asks the right question** (#323). It warned that your photos would be replaced. They never were: it only describes them in words.
+- **The wardrobe tools in Settings each have a button that says what it does** (#323), and tell you what came of it: updating the search index used to end without a word, and the result of compressing photos came back each time you opened the page, as if it had run again. Photos that failed no longer count as "updated" or "skipped".
+- **Stats no longer says "Your wardrobe is empty" for a moment when it opens** (#323).
 - **The "+2" on an outfit's last photo can be read in dark mode** (#323).
 - **Opening the app in light mode no longer flashes black** (#323).
 - **A piece with a category but no subcategory** (#362) can't be saved, and the form now says so. Before, it showed "A database error occurred."
-- **Your AI keys go only where they are used** (#362). Opening Settings used to send every key you had saved to its company, to list the models. Now only the key of the provider you chose is sent, and only when you open AI & Image Tools.
+- **Your AI keys go only where they are used** (#362). Opening Settings used to send every key you had saved to its company, to list the models. Now only the key of the provider you chose is sent, and only when you open AI & image tools.
 - **Opening a piece to edit it no longer crashes the app, or loads forever, when it can't be read** (#325). The form says that something went wrong instead.
 - **Today changes at midnight** (#325) in the journal and in Stats' "last 30 days", "last 90 days" and "this year", also while the screen stays open. Before, they could stay on yesterday until you left the screen or changed something on it. After midnight, the forecast no longer lists yesterday, and the suggestions' weather is filled in from today's forecast.
 

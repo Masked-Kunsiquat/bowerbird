@@ -4,11 +4,11 @@ import platform.Foundation.NSNumber
 import platform.Foundation.NSNumberFormatter
 import platform.Foundation.NSNumberFormatterCurrencyStyle
 
-internal actual fun formatCurrency(amount: Double): String {
+internal actual fun formatCurrency(amount: Double, fractionDigits: Int): String {
     val formatter = NSNumberFormatter().apply {
         numberStyle = NSNumberFormatterCurrencyStyle
-        minimumFractionDigits = 2u
-        maximumFractionDigits = 2u
+        minimumFractionDigits = fractionDigits.toULong()
+        maximumFractionDigits = fractionDigits.toULong()
     }
     return formatter.stringFromNumber(NSNumber(double = amount)) ?: amount.toString()
 }

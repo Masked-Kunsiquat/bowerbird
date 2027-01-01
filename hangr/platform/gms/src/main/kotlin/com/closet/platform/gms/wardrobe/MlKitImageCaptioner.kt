@@ -192,7 +192,11 @@ class MlKitImageCaptioner(
                         if (reason != null) {
                             // OS-level block affects every remaining item — stop instead of failing them all.
                             Timber.w(e, "Caption batch stopped at item ${item.id}")
-                            stoppedReason = reason.userMessage
+                            stoppedReason = if (reason == OnDeviceAiException.Reason.NOT_AVAILABLE) {
+                                "The AI that describes photos isn't available on this phone."
+                            } else {
+                                reason.userMessage
+                            }
                             break
                         }
                         Timber.w(e, "Caption failed for item ${item.id}")
@@ -219,13 +223,16 @@ class MlKitImageCaptioner(
 
 /**
  * The [OnDeviceAiException.Reason] if this failure (or its [ExecutionException] cause) means the
- * whole batch should stop: on-device AI blocked in the background, or the daily quota is spent.
+ * whole batch should stop: on-device AI blocked in the background, its daily quota spent, or not on
+ * this phone.
  */
 private fun Throwable.stopReason(): OnDeviceAiException.Reason? {
     val genAi = (this as? GenAiException) ?: (cause as? GenAiException) ?: return null
     return when (val reason = mapGenAiErrorCode(genAi.errorCode)) {
         OnDeviceAiException.Reason.BACKGROUND_BLOCKED,
         OnDeviceAiException.Reason.QUOTA_EXCEEDED,
+        OnDeviceAiException.Reason.NOT_AVAILABLE,
+        OnDeviceAiException.Reason.NEEDS_UPDATE,
         -> reason
 
         else -> null

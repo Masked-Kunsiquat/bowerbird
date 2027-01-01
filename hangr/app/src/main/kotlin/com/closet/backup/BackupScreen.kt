@@ -3,41 +3,36 @@ package com.closet.backup
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.closet.R
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.ActionRow
+import shared.ui.components.ConfirmDialog
+import shared.ui.components.SectionCard
+import shared.ui.components.SubPageScaffold
+import shared.ui.theme.Spacing
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BackupScreen(
     onNavigateUp: () -> Unit,
@@ -48,7 +43,7 @@ fun BackupScreen(
 
     // Pending restore URI — set when the user picks a file, cleared when the dialog
     // is dismissed (user cancels) or after the service starts (user confirms).
-    var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingRestoreUri by rememberSaveable { mutableStateOf<Uri?>(null) }
 
     // SAF launcher: export — user picks where to save the .hangr file
     val exportLauncher = rememberLauncherForActivityResult(
@@ -65,24 +60,16 @@ fun BackupScreen(
     }
 
     // Restore confirm dialog
-    if (pendingRestoreUri != null) {
-        AlertDialog(
-            onDismissRequest = { pendingRestoreUri = null },
-            title = { Text(stringResource(R.string.backup_confirm_title)) },
-            text = { Text(stringResource(R.string.backup_confirm_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.startRestore(pendingRestoreUri!!)
-                    pendingRestoreUri = null
-                }) {
-                    Text(stringResource(R.string.backup_confirm_ok))
-                }
+    pendingRestoreUri?.let { uri ->
+        ConfirmDialog(
+            stringResource(R.string.backup_confirm_title),
+            stringResource(R.string.backup_confirm_message),
+            stringResource(R.string.backup_confirm_ok),
+            onConfirm = {
+                viewModel.startRestore(uri)
+                pendingRestoreUri = null
             },
-            dismissButton = {
-                TextButton(onClick = { pendingRestoreUri = null }) {
-                    Text(stringResource(R.string.backup_confirm_cancel))
-                }
-            },
+            onDismiss = { pendingRestoreUri = null },
         )
     }
 
@@ -100,72 +87,51 @@ fun BackupScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.backup_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateUp) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.backup_navigate_up))
-                    }
-                },
-            )
-        },
+    val isIdle = progress is BackupProgress.Idle
+    SubPageScaffold(
+        stringResource(R.string.backup_title),
+        onNavigateUp,
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         Column(
-            modifier = Modifier
+            Modifier
+                .fillMaxSize()
                 .padding(padding)
-                .fillMaxSize(),
+                .verticalScroll(rememberScrollState())
+                .padding(start = Spacing.screen, end = Spacing.screen, bottom = Spacing.screen),
+            verticalArrangement = Arrangement.spacedBy(Spacing.screen),
         ) {
-            // Progress bar — shown while an operation is running
-            if (progress is BackupProgress.Running) {
-                val running = progress as BackupProgress.Running
-                val hasCount = running.total > 0
-                if (hasCount) {
-                    LinearProgressIndicator(
-                        progress = { running.done.toFloat() / running.total },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                } else {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            // Shown while an operation is running
+            (progress as? BackupProgress.Running)?.let { running ->
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.tight)) {
+                    if (running.total > 0) {
+                        LinearProgressIndicator(
+                            progress = { running.done.toFloat() / running.total },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
+                    Text(running.step, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text(
-                    text = running.step,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
             }
 
-            val isIdle = progress is BackupProgress.Idle
-
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.backup_export)) },
-                supportingContent = { Text(stringResource(R.string.backup_export_summary)) },
-                modifier = if (isIdle) {
-                    Modifier.clickable {
-                        exportLauncher.launch(viewModel.exportFileName())
-                    }
-                } else {
-                    Modifier
-                },
-            )
-
-            HorizontalDivider()
-
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.backup_restore)) },
-                supportingContent = { Text(stringResource(R.string.backup_restore_summary)) },
-                modifier = if (isIdle) {
-                    Modifier.clickable {
-                        restoreLauncher.launch(arrayOf("application/octet-stream", "*/*"))
-                    }
-                } else {
-                    Modifier
-                },
-            )
+            SectionCard(null) {
+                ActionRow(
+                    stringResource(R.string.backup_export),
+                    stringResource(R.string.backup_export_action),
+                    { exportLauncher.launch(viewModel.exportFileName()) },
+                    summary = stringResource(R.string.backup_export_summary),
+                    enabled = isIdle,
+                )
+                ActionRow(
+                    stringResource(R.string.backup_restore),
+                    stringResource(R.string.backup_confirm_ok),
+                    { restoreLauncher.launch(arrayOf("application/octet-stream", "*/*")) },
+                    summary = stringResource(R.string.backup_restore_summary),
+                    enabled = isIdle,
+                )
+            }
         }
     }
 }

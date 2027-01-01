@@ -3,6 +3,7 @@ package com.closet.features.settings
 import com.closet.core.data.ai.BatchCaptionProgress
 import com.closet.core.data.ai.BatchCaptionResult
 import com.closet.core.data.ai.NanoAvailability
+import com.closet.core.data.dao.BreakdownRow
 import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.model.AiProvider
 import com.closet.core.data.model.TemperatureUnit
@@ -11,6 +12,7 @@ import com.closet.core.data.repository.AiPreferencesRepository
 import com.closet.core.data.repository.BatchCaptioner
 import com.closet.core.data.repository.ImageStorageStats
 import com.closet.core.data.repository.ModelDiscoveryRepository
+import com.closet.core.data.repository.StatsRepository
 import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.util.EmbeddingIndex
 import com.closet.core.data.worker.BatchSegmentationScheduler
@@ -63,6 +65,8 @@ class SettingsViewModelTest {
     private val colorRedetectStatus = MutableStateFlow<WorkStatus?>(null)
     private val lastHandledColorRedetectId = MutableStateFlow<String?>(null)
 
+    private val washStatus = MutableStateFlow(emptyList<BreakdownRow>())
+
     @BeforeTest fun setUp() {
         Dispatchers.setMain(dispatcher)
         every { aiPrefs.getAiEnabled() } returns flowOf(false)
@@ -110,6 +114,9 @@ class SettingsViewModelTest {
         every { dao.getColorRedetectEligibleCount(true) } returns flowOf(3)
         every { dao.getColorRedetectEligibleCount(false) } returns flowOf(7)
 
+        val stats = mockk<StatsRepository>()
+        every { stats.getWashStatusBreakdown() } returns washStatus
+
         val embeddingScheduler = mockk<EmbeddingScheduler>(relaxed = true)
         every { embeddingScheduler.workStatus } returns flowOf(null)
         val embeddingIndex = mockk<EmbeddingIndex>(relaxed = true)
@@ -127,6 +134,7 @@ class SettingsViewModelTest {
             aiPreferencesRepository = aiPrefs,
             weatherPreferencesRepository = weather,
             clothingDao = dao,
+            statsRepository = stats,
             modelDiscovery = modelDiscovery,
             nanoInitializer = nanoInitializer,
             embeddingScheduler = embeddingScheduler,
@@ -147,6 +155,16 @@ class SettingsViewModelTest {
     }
 
     private fun status(state: WorkState) = WorkStatus("id", state, 0, 0, 0, 0)
+
+    @Test fun `the laundry row counts the dirty items, none as zero`() = runTest(dispatcher) {
+        val vm = started(buildViewModel())
+        assertEquals(0, vm.uiState.value.dirtyCount)
+
+        washStatus.value = listOf(BreakdownRow("Clean", 82), BreakdownRow("Dirty", 3))
+        advanceUntilIdle()
+
+        assertEquals(3, vm.uiState.value.dirtyCount)
+    }
 
     @Test fun `storage is computed on start and after compression finishes`() = runTest(dispatcher) {
         val vm = started(buildViewModel())

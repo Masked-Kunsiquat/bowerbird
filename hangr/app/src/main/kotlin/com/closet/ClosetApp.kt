@@ -45,7 +45,7 @@ class ClosetApp : Application() {
         nm.createNotificationChannel(
             NotificationChannel(
                 BackupForegroundService.CHANNEL_ID,
-                "Backup & Restore",
+                "Backup & restore",
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
                 description = "Progress notifications for backup and restore operations"
