@@ -1,5 +1,8 @@
 package com.closet.features.recommendations
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
@@ -41,15 +44,19 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -65,12 +72,9 @@ private val logger = Logger.withTag("RecommendationViewModel")
  * ViewModel for the outfit recommendations flow.
  *
  * ### State machine
- * [RecommendationUiState.Idle] → [RecommendationUiState.OccasionSheet]
- *   → [RecommendationUiState.WeatherSheet] → [RecommendationUiState.Loading]
- *   → [RecommendationUiState.Results] or [RecommendationUiState.Error]
- *
- * The [Results] state can loop back to [Loading] on Regenerate.
- * Any state can return to [Idle] via [onDismiss].
+ * [RecommendationUiState.Asking] → [RecommendationUiState.Loading] → [RecommendationUiState.Results],
+ * [RecommendationUiState.NoResults] or [RecommendationUiState.Error]. "Show others" loads again with
+ * what was asked, and "Change" goes back to asking, with [form] as it was.
  *
  * ### Engine invocation
  * All four score queries run in parallel via [async]/[coroutineScope]. The results
@@ -104,12 +108,12 @@ class RecommendationViewModel(
     )
 
     // -------------------------------------------------------------------------
-    // Occasions list — loaded once, used by OccasionSheet
+    // Occasions list
     // -------------------------------------------------------------------------
 
     /**
      * Full list of occasions from the lookup table.
-     * Collected in [RecommendationScreen] and passed to [OccasionSheet].
+     * The chips of the page that asks.
      */
     val occasions: StateFlow<List<OccasionEntity>> = lookupRepository.getOccasions()
         .stateIn(
@@ -122,19 +126,20 @@ class RecommendationViewModel(
     // UI state
     // -------------------------------------------------------------------------
 
-    private val _uiState = MutableStateFlow<RecommendationUiState>(RecommendationUiState.Idle)
+    private val _uiState = MutableStateFlow<RecommendationUiState>(RecommendationUiState.Loading)
+    val uiState: StateFlow<RecommendationUiState> = _uiState.asStateFlow()
 
-    val uiState: StateFlow<RecommendationUiState> = _uiState
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = RecommendationUiState.Idle,
-        )
+    /** What is filled in. Compose state, not a flow: a text field fed by a flow can lose letters. */
+    var form by mutableStateOf(SuggestionForm())
+        private set
+
+    /** Once the weather was changed by hand, the forecast no longer fills it in. */
+    private var weatherTouched = false
 
     /**
-     * Keys of the outfits shown in the current suggestion session. Regenerate excludes them
-     * so it shows unseen outfits; cleared when a new session starts (weather confirmed or
-     * skipped) and reset when every outfit has been shown (the cycle restarts).
+     * Keys of the outfits shown in the current suggestion session. Show others excludes them
+     * so it shows unseen outfits; cleared when a new session starts ("Show outfits")
+     * and reset when every outfit has been shown (the cycle restarts).
      */
     private val shownComboKeys = mutableSetOf<Set<Long>>()
 
@@ -154,136 +159,84 @@ class RecommendationViewModel(
      * Emits a [SaveResult] when "Save" completes or fails.
      * The UI collects this to show a confirmation snackbar or an error message.
      */
-    private val _saveResult = MutableSharedFlow<SaveResult>()
-    val saveResult: SharedFlow<SaveResult> = _saveResult.asSharedFlow()
+    // A channel keeps the result while the screen is being turned.
+    private val _saveResult = Channel<SaveResult>(Channel.UNLIMITED)
+    val saveResult: Flow<SaveResult> = _saveResult.receiveAsFlow()
 
     // -------------------------------------------------------------------------
     // Event handlers
     // -------------------------------------------------------------------------
 
-    private var opened = false
-
-    /** The screen came up: go straight to the occasion, once, so not again after a rotation or a closed sheet. */
-    fun onOpened() {
-        if (opened) return
-        opened = true
-        onGetSuggestionsClicked()
+    init {
+        ask()
     }
 
-    /** User taps "Get suggestions" — open the occasion picker sheet. */
-    fun onGetSuggestionsClicked() {
-        _uiState.value = RecommendationUiState.OccasionSheet
+    /** Takes the change, not the changed form: a tap can come before the page shows a forecast that just arrived. */
+    fun onFormChange(change: (SuggestionForm) -> SuggestionForm) {
+        val changed = change(form)
+        if (!changed.sameWeather(form)) weatherTouched = true
+        form = changed
     }
 
-    /** User selects an occasion — move to weather sheet, carrying the occasion ID. */
-    fun onOccasionSelected(occasionId: Long) {
-        openWeatherSheet(occasionId)
+    /** "Show outfits", and "Try again" after an error: a new session with what is filled in. */
+    fun onShowOutfits() =
+        runEngine(occasionId = form.occasionId, weather = form.weather(), includeWash = form.includeWash, firstOfSession = true)
+
+    /** "Show others": outfits not shown yet, for what was asked. */
+    fun onShowOthers() {
+        val shown = _uiState.value as? RecommendationUiState.Results ?: return
+        runEngine(shown.occasionId, shown.weather, shown.includeWash, firstOfSession = false)
     }
 
-    /** User skips the occasion sheet — move to weather sheet with no occasion filter. */
-    fun onOccasionSkipped() {
-        openWeatherSheet(occasionId = null)
-    }
-
-    /**
-     * User confirms the weather sheet — extract the occasion from the current state,
-     * then run the engine with the supplied weather.
-     */
-    fun onWeatherConfirmed(weather: WeatherConditions, includeWash: Boolean = false) {
-        val occasionId = (uiState.value as? RecommendationUiState.WeatherSheet)?.occasionId
-        runEngine(occasionId = occasionId, weather = weather, includeWash = includeWash, firstOfSession = true)
-    }
-
-    /**
-     * User skips the weather sheet — run the engine with no weather input. [includeWash] is the
-     * sheet's "Include items in the wash" switch, which applies either way.
-     */
-    fun onWeatherSkipped(includeWash: Boolean = false) {
-        val occasionId = (uiState.value as? RecommendationUiState.WeatherSheet)?.occasionId
-        runEngine(occasionId = occasionId, weather = null, includeWash = includeWash, firstOfSession = true)
-    }
-
-    /**
-     * User taps "Regenerate" — re-run the engine with the same occasion and weather
-     * that produced the current [RecommendationUiState.Results] or [RecommendationUiState.NoResults].
-     */
-    fun onRegenerate() {
-        val (occasionId, weather, includeWash) = when (val s = uiState.value) {
-            is RecommendationUiState.Results -> Triple(s.occasionId, s.weather, s.includeWash)
-            is RecommendationUiState.NoResults -> Triple(s.occasionId, s.weather, s.includeWash)
-            else -> return
-        }
-        runEngine(occasionId = occasionId, weather = weather, includeWash = includeWash, firstOfSession = false)
+    /** "Change": back to the page that asks, filled in as it was. */
+    fun onChange() {
+        runJob?.cancel()
+        ask()
     }
 
     /** "Wear today": puts the combo in today's journal, and only there. */
     fun onWearToday(combo: OutfitCombo) = wears.wear(combo.key())
 
-    /**
-     * User taps "Save" — creates a named outfit from the combo.
-     *
-     * Uses [OutfitRepository.createOutfit] (existing outfit-saving infrastructure).
-     * Emits a [SaveResult] via [saveResult] when complete.
-     */
-    fun onSaveForLater(combo: OutfitCombo) {
+    private val _saved = MutableStateFlow<Set<Set<Long>>>(emptySet())
+
+    /** The outfits saved from here, or being saved, by their [key]: a second tap must not save another one. */
+    val saved: StateFlow<Set<Set<Long>>> = _saved.asStateFlow()
+
+    /** "Save outfit": keeps the combo in Outfits, without a name, and logs nothing. */
+    fun onSave(combo: OutfitCombo) {
+        val key = combo.key()
+        if (key in _saved.value) return
+        _saved.update { it + setOf(key) }
         viewModelScope.launch {
-            val itemIds = combo.items.map { it.id }
-            val result = outfitRepository.createOutfit(
-                name = null, // unnamed — user can rename in the outfit gallery
-                notes = null,
-                itemIds = itemIds,
-            )
-            when (result) {
-                is DataResult.Success -> _saveResult.emit(SaveResult.Saved(result.data))
+            when (val result = outfitRepository.createOutfit(name = null, notes = null, itemIds = combo.items.map { it.id })) {
+                is DataResult.Success -> _saveResult.send(SaveResult.Saved)
 
                 is DataResult.Error -> {
                     logger.e("RecommendationViewModel: failed to save outfit", result.throwable)
-                    _saveResult.emit(SaveResult.Failed(result.throwable.message ?: "Failed to save outfit"))
+                    _saved.update { it - setOf(key) }
+                    _saveResult.send(SaveResult.Failed)
                 }
             }
         }
-    }
-
-    /** User dismisses any sheet or the suggestions screen — return to Idle. */
-    fun onDismiss() {
-        weatherSheetJob?.cancel()
-        _uiState.value = RecommendationUiState.Idle
     }
 
     // -------------------------------------------------------------------------
     // Internal helpers
     // -------------------------------------------------------------------------
 
-    /** Reads what the weather sheet needs; canceled when the person dismisses the sheets. */
-    private var weatherSheetJob: Job? = null
+    private var askJob: Job? = null
 
-    /**
-     * Opens the weather sheet, then attempts to pre-populate it from the WeatherRepository
-     * cache. If a cached forecast is available, [RecommendationUiState.WeatherSheet.prefill]
-     * is set so the UI can show the "Pulled from location data" chip.
-     */
-    private fun openWeatherSheet(occasionId: Long?) {
-        weatherSheetJob?.cancel()
-        weatherSheetJob = viewModelScope.launch {
-            val unit = weatherPrefsRepo.getTemperatureUnit().first()
-            // Open with no prefill: the forecast can take a while.
-            _uiState.value = RecommendationUiState.WeatherSheet(occasionId = occasionId, prefill = null, unit = unit)
-            val result = weatherRepository.getForecast()
-            if (result is DataResult.Success) {
-                // By date: a forecast fetched before midnight still starts with yesterday.
-                val today = result.data.find { it.date == clock.today() }
-                if (today != null) {
-                    val prefill = today.toConditions()
-                    // Only update if the user hasn't already moved on from WeatherSheet
-                    val current = _uiState.value
-                    if (current is RecommendationUiState.WeatherSheet &&
-                        current.occasionId == occasionId
-                    ) {
-                        _uiState.value = current.copy(prefill = prefill)
-                    }
-                }
-            }
-            // If the forecast fetch fails, leave prefill = null — the user fills in manually.
+    /** Shows the page that asks once the unit is known, then fills in today's forecast, which can take a while. */
+    private fun ask() {
+        askJob?.cancel()
+        askJob = viewModelScope.launch {
+            form = form.copy(unit = weatherPrefsRepo.getTemperatureUnit().first())
+            _uiState.value = RecommendationUiState.Asking
+            if (weatherTouched) return@launch
+            val days = (weatherRepository.getForecast() as? DataResult.Success)?.data ?: return@launch
+            // By date: a forecast fetched before midnight still starts with yesterday.
+            val today = days.find { it.date == clock.today() } ?: return@launch
+            if (!weatherTouched && _uiState.value == RecommendationUiState.Asking) form = form.filledIn(today.toConditions())
         }
     }
 
@@ -307,6 +260,7 @@ class RecommendationViewModel(
         firstOfSession: Boolean,
     ) {
         runJob?.cancel()
+        askJob?.cancel()
         if (firstOfSession) { // new suggestion session
             shownComboKeys.clear()
             lastPageKeys = emptySet()
@@ -319,7 +273,7 @@ class RecommendationViewModel(
                 lastPageKeys = combos.map { it.key() }.toSet()
                 shownComboKeys.addAll(lastPageKeys)
                 _uiState.value = if (combos.isEmpty()) {
-                    RecommendationUiState.NoResults(occasionId = occasionId, weather = weather, includeWash = includeWash)
+                    RecommendationUiState.NoResults
                 } else {
                     RecommendationUiState.Results(
                         combos = combos,
@@ -333,9 +287,7 @@ class RecommendationViewModel(
                 throw e
             } catch (e: Exception) {
                 logger.e("RecommendationViewModel: engine pipeline failed", e)
-                _uiState.value = RecommendationUiState.Error(
-                    message = e.message ?: "Something went wrong. Please try again.",
-                )
+                _uiState.value = RecommendationUiState.Error(e.message)
             }
         }
     }
@@ -370,13 +322,13 @@ class RecommendationViewModel(
         )
         val input = pipeline.engineInput(baseRequest) ?: return RunOutcome(emptyList(), emptyList())
 
-        // 6. Run the pure engine. Regenerate excludes combos already shown
+        // 6. Run the pure engine. Show others excludes combos already shown
         //    this session. Only the session's first run seeds the engine's selection with the
         //    date (the day's first pick is stable within a day but varies between days);
-        //    Regenerate uses an unseeded Random.
+        //    Show others uses an unseeded Random.
         var lastResult: EngineResult? = null
         val runEngineOnce = { exclude: Set<Set<Long>> ->
-            // First pick of a session is seeded by the date; Regenerate is unseeded.
+            // First pick of a session is seeded by the date; Show others is unseeded.
             val jitter = if (firstOfSession) Random(today.toEpochDays()) else Random(Random.nextLong())
             pipeline.recommend(
                 input,
@@ -610,13 +562,5 @@ class RecommendationViewModel(
 // Save result
 // -------------------------------------------------------------------------
 
-/**
- * One-shot result for "Save" — emitted via [RecommendationViewModel.saveResult].
- */
-sealed interface SaveResult {
-    /** The outfit was saved successfully. [outfitId] is the new outfit's primary key. */
-    data class Saved(val outfitId: Long) : SaveResult
-
-    /** The save failed. [message] is a human-readable description. */
-    data class Failed(val message: String) : SaveResult
-}
+/** What "Save outfit" came to. */
+enum class SaveResult { Saved, Failed }

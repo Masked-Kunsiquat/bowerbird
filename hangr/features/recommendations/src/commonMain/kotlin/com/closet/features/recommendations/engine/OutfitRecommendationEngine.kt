@@ -24,7 +24,7 @@ import kotlinx.datetime.daysUntil
  *    outfits a [TOP_N] page gets with none kept; then, in priority order (OCCASION, FOOTWEAR,
  *    WARMTH, RAIN, NOT_TOO_WARM), each is kept when the page still reaches the floor with it
  *    added. Those passes run at the base beams with no exclusion and no jitter, so the kept set
- *    is the same for Regenerate and for a larger page. The rest are relaxed
+ *    is the same for "Show others" and for a larger page. The rest are relaxed
  *    ([EngineResult.relaxed]) and become mild preferences in step 7.
  * 1. Hard filter — wash status (dirty items only with [EngineInput.includeWash]; [usable]),
  *    nothing too bare for the weather ([DayPlan.isTooBare]: sandals and slippers in the cold or
@@ -219,7 +219,7 @@ class OutfitRecommendationEngine private constructor(
          * runs, clear winners stay. Tuned down from the spec's starting 0.15 by the session
          * tests (echo-chamber guard, 1,000s of seeds): at 0.15 a co-worn pair 21% above the
          * rest led the first page only ~34% of the time and missed it ~24%, and an unseeded
-         * Regenerate skipped every core without the dominant items ~6% of the time at 0.05 and
+         * "Show others" skipped every core without the dominant items ~6% of the time at 0.05 and
          * ~0.2% at 0.02; at 0.01, 0 of 120,000.
          */
         internal const val TEMPERATURE = 0.01
@@ -388,7 +388,7 @@ class OutfitRecommendationEngine private constructor(
      * outfits a page of [TOP_N] gets with nothing kept; then, through [Requirement.entries] in
      * priority order, each active requirement is kept when the page still gets at least the floor
      * with it added to those already kept. So the least important requirements are relaxed first.
-     * Every pass runs at the default beams, with no exclusion and no jitter, so Regenerate and a
+     * Every pass runs at the default beams, with no exclusion and no jitter, so "Show others" and a
      * larger page reuse the same set. [floor] is passed in so the wash check
      * ([EngineResult.washWouldKeep]) measures against the same page size.
      */

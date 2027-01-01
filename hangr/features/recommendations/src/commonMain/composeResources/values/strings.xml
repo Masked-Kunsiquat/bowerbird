@@ -1,59 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Shared sheet actions -->
-    <string name="recs_sheet_skip">Skip</string>
+    <!-- The page that asks -->
+    <string name="recs_ask_title">Get suggestions</string>
+    <string name="recs_ask_occasion">Occasion</string>
+    <string name="recs_ask_any">Any</string>
+    <string name="recs_ask_weather">Weather</string>
+    <string name="recs_ask_weather_empty">Leave it empty to ignore the weather</string>
+    <string name="recs_ask_from_forecast">Filled in from today's forecast</string>
+    <string name="recs_ask_needs_temperature">Rain and wind only count together with a temperature</string>
+    <string name="recs_ask_clear">Clear</string>
+    <string name="recs_ask_low">Low</string>
+    <string name="recs_ask_high">High</string>
+    <string name="recs_ask_raining">Raining</string>
+    <string name="recs_ask_windy">Windy</string>
+    <string name="recs_ask_wash">Include pieces in the wash</string>
+    <string name="recs_ask_show">Show outfits</string>
+    <string name="recs_ask_change">Change</string>
 
-    <!-- OccasionSheet -->
-    <string name="recs_occasion_sheet_title">What's the occasion?</string>
-    <string name="recs_occasion_sheet_prompt">Pick one to filter suggestions, or skip.</string>
-    <string name="recs_occasion_sheet_empty">No occasions available.</string>
+    <!-- What was asked, above the outfits -->
+    <string name="recs_asked_any">Any occasion</string>
+    <string name="recs_asked_range">%1$s to %2$s %3$s</string>
+    <string name="recs_asked_from">from %1$s %2$s</string>
+    <string name="recs_asked_up_to">up to %1$s %2$s</string>
+    <string name="recs_asked_rain">rain</string>
+    <string name="recs_asked_wind">wind</string>
+    <string name="recs_asked_wash">pieces in the wash too</string>
 
-    <!-- WeatherSheet -->
-    <string name="recs_weather_sheet_title">Today's weather</string>
-    <string name="recs_weather_autofill_chip">Pulled from location data</string>
-    <string name="recs_weather_section_temperature">Temperature range</string>
-    <string name="recs_weather_temp_low">Low</string>
-    <string name="recs_weather_temp_high">High</string>
-    <string name="recs_weather_section_condition">Condition</string>
-    <string name="recs_weather_condition_sunny">Sunny</string>
-    <string name="recs_weather_condition_cloudy">Cloudy</string>
-    <string name="recs_weather_condition_rainy">Rainy</string>
-    <string name="recs_weather_condition_snowy">Snowy</string>
-    <string name="recs_weather_condition_windy">Windy</string>
-    <string name="recs_weather_section_conditions">Active conditions</string>
-    <string name="recs_weather_toggle_raining">Raining</string>
-    <string name="recs_weather_toggle_windy">Windy</string>
-    <string name="recs_weather_confirm">Use these conditions</string>
-
-    <!-- Suggestions screen — idle -->
-    <string name="recs_get_suggestions">Get Suggestions</string>
-
-    <!-- Suggestions screen — no results (valid outcome, not an error) -->
-    <string name="recs_no_results_title">No matches found</string>
-    <string name="recs_no_results_body">Try broadening your filters, adding more items to your wardrobe, or marking items as clean.</string>
-
-    <!-- Suggestions screen — error -->
-    <string name="recs_error_title">Something went wrong</string>
-    <string name="recs_retry">Try Again</string>
-
-    <!-- Suggestions screen — results -->
-    <string name="recs_page_indicator_description">Page %1$d of %2$d</string>
-
-    <!-- OutfitComboCard -->
+    <!-- The outfits -->
+    <string name="recs_title">Suggestions</string>
+    <string name="recs_page_next">%1$d of %2$d, swipe for the next</string>
+    <string name="recs_page_last">%1$d of %2$d</string>
+    <string name="recs_in_the_wash">In the wash</string>
     <string name="recs_action_wear_today">Wear today</string>
     <string name="recs_action_worn_today">Worn today</string>
+    <string name="recs_action_save">Save outfit</string>
+    <string name="recs_action_saved">Saved</string>
+    <string name="recs_action_others">Show others</string>
     <string name="recs_worn_confirmation">In today's journal</string>
     <string name="recs_worn_undo">Undo</string>
     <string name="recs_worn_failed">Your journal couldn't be changed</string>
-    <string name="recs_action_save">Save</string>
-    <string name="recs_action_regenerate">Regenerate</string>
-    <string name="recs_combo_item_image_description">%1$s</string>
-
-    <!-- Save for later snackbar -->
     <string name="recs_saved_confirmation">Outfit saved</string>
+    <string name="recs_save_failed">The outfit couldn't be saved</string>
 
-    <string name="recs_weather_include_wash">Include items in the wash</string>
-    <string name="recs_needs_wash_label">Needs a quick wash</string>
+    <!-- No outfits, and errors -->
+    <string name="recs_no_results_title">No matches found</string>
+    <string name="recs_no_results_body">Try another occasion or other weather, add more pieces to your closet, or mark pieces as clean.</string>
+    <string name="recs_error_title">Something went wrong</string>
+    <string name="recs_retry">Try again</string>
+
+    <!-- What the closet couldn't meet -->
     <string name="recs_note_occasion_wash">Your “%1$s” pieces are in the wash. Showing other occasions.</string>
     <string name="recs_note_occasion_other">Not enough “%1$s” outfits today. Showing other occasions.</string>
     <string name="recs_note_footwear_wash">No suitable shoes are clean. These outfits skip shoes.</string>

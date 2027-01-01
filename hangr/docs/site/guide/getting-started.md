@@ -20,7 +20,7 @@ Suggestions rely most on the category and the occasions. You can fill in the res
 ## Get an outfit
 
 1. In **Outfits**, tap **What should I wear?**
-2. Pick an occasion. Then enter the weather and tap **Use these conditions**, or tap **Skip**.
+2. Pick an occasion, enter the weather, or leave both as they are. Then tap **Show outfits**.
 3. Swipe through the outfits, and tap **Wear today** on the one you like.
 
 It's now in your [journal](journal.md). [More about suggestions](suggestions.md).
