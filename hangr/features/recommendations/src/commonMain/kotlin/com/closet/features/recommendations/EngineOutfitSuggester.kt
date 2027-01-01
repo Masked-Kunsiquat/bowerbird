@@ -10,6 +10,7 @@ import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.repository.RecommendationRepository
 import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.repository.WeatherRepository
+import com.closet.features.recommendations.engine.DayPlan
 import com.closet.features.recommendations.engine.EngineInput
 import com.closet.features.recommendations.engine.EngineItem
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
@@ -59,21 +60,20 @@ class EngineOutfitSuggester(
         } ?: return SuggestedOutfit(emptyList(), weather)
         // A guessed temperature is no reason.
         val reasons = outfitReasons(found.items, all, engine, weatherPreferences.getTemperatureUnit().first())
-            .filterNot { it is OutfitReason.WarmEnough && weather?.guessed == true }
+            .filterNot { it is OutfitReason.WarmEnough && (weather?.guessed == true || Requirement.WARMTH in found.misses) }
         return SuggestedOutfit(found.items.map { it.id }, weather, found.misses.map { it.miss() }, reasons)
     }
 
     private class Found(val items: List<EngineItem>, val misses: List<Requirement>)
 
-    /** The outfit of the page that misses the least; only those with one of [having], when given. */
-    private fun best(input: EngineInput, run: PipelineRequest, having: Set<Long>? = null): Found? {
+    /** The outfit of the page that misses the least. */
+    private fun best(input: EngineInput, run: PipelineRequest): Found? {
         val result = pipeline.recommend(input, run)
         // A relaxed requirement is one the whole page can't meet; one of its outfits still may.
         // Each is checked with the kept ones, because a kept coat raises what counts as too warm.
         val plan = planDay(input)
         val kept = plan.active - result.relaxed
         return result.combos
-            .filter { combo -> having == null || combo.items.any { it.id in having } }
             .map { combo -> Found(combo.items, result.relaxed.sorted().filterNot { engine.meetsAll(combo.items, plan, kept + it) }) }
             .minByOrNull { it.misses.size }
     }
@@ -104,15 +104,31 @@ class EngineOutfitSuggester(
                 }
             },
         )
-        if (named.all(Slots::isMidLayer)) best(closet(underIt = true), run, having = ids)?.let { return it }
-        val input = closet(underIt = false)
-        best(input, run, having = ids)?.let { return it }
+        // What the day asks for goes by the whole closet: a blazer leaves out the coat, and the answer says so.
+        val plan = planDay(all)
+        fun outfits(underIt: Boolean) = pipeline.recommend(closet(underIt), run).combos.map { it.items }
+        fun List<List<EngineItem>>.best() = map { Found(it, misses(it, plan)) }.minByOrNull { it.misses.size }
+        fun List<List<EngineItem>>.withIt() = filter { items -> items.any { it.id in ids } }.best()
 
-        val without = best(input, run) ?: return null
-        val items = without.items.take(MAX_PIECES - 1) + named.maxBy { engine.itemScore(it, all) }
-        val plan = planDay(input)
-        val met = plan.active.filter { engine.meetsAll(items, plan, setOf(it)) }.toSet()
-        return Found(items, (plan.active - met).sorted())
+        if (named.all(Slots::isMidLayer)) outfits(underIt = true).withIt()?.let { return it }
+        val outfits = outfits(underIt = false)
+        return outfits.withIt() ?: outfits.map { it.take(MAX_PIECES - 1) + named.maxBy { piece -> engine.itemScore(piece, all) } }.best()
+    }
+
+    /** What [items] lack for the day. A piece the engine would never pick for it (sandals in the rain) was asked for, so it doesn't fail everything. */
+    private fun misses(items: List<EngineItem>, plan: DayPlan): List<Requirement> {
+        val (odd, usual) = items.partition { plan.isTooBare(it) || plan.isOffOccasion(it) }
+        fun meets(vararg kept: Requirement) = engine.meetsAll(usual, plan, kept.toSet())
+        // A coat raises what counts as too warm.
+        val coat = Requirement.COAT in plan.active && meets(Requirement.COAT)
+        return plan.active.sorted().filterNot { asked ->
+            when (asked) {
+                Requirement.FOOTWEAR -> items.any { it.outfitRole == "Footwear" }
+                Requirement.OCCASION -> odd.none(plan::isOffOccasion) && meets(asked)
+                Requirement.WARMTH -> odd.none(plan::isTooBare) && meets(asked)
+                else -> if (coat) meets(asked, Requirement.COAT) else meets(asked)
+            }
+        }
     }
 
     /** What was said, over the day's forecast. Said temperatures replace the forecast as a whole: they mean another day or place. */

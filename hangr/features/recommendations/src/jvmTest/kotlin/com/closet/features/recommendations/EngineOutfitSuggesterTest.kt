@@ -156,6 +156,11 @@ class EngineOutfitSuggesterTest {
                 assertTrue((roles["Footwear"] ?: 0) <= 1 && (roles["Outerwear"] ?: 0) <= 1, "$id with $said: $outfit")
             }
         }
+        // A piece the engine wouldn't pick for the day doesn't make everything else wrong.
+        val shoes = suggester.suggest(OutfitRequest(monday, "Work/Business", pieces = setOf(4)))
+        assertEquals(emptyList(), shoes.misses)
+        val casual = suggester.suggest(OutfitRequest(monday, "Work/Business", pieces = setOf(1)))
+        assertEquals(listOf(OutfitMiss.OCCASION), casual.misses)
         // One of several, and never the one in the wash.
         assertEquals(1, suggester.suggest(OutfitRequest(monday, pieces = setOf(3, 5, 10))).itemIds.count { it in setOf(3L, 5L) })
         assertEquals(emptyList(), suggester.suggest(OutfitRequest(monday, pieces = setOf(10))).itemIds)

@@ -7,6 +7,7 @@ import com.closet.core.data.ai.OutfitSuggester
 import com.closet.core.data.ai.OutfitWeather
 import com.closet.core.data.ai.SuggestedOutfit
 import com.closet.core.data.ai.tools.PieceFinder
+import com.closet.core.data.model.CategoryEntity
 import com.closet.core.data.model.ClothingItemDetail
 import com.closet.core.data.model.ClothingItemEntity
 import com.closet.core.data.model.TemperatureUnit
@@ -32,10 +33,16 @@ class OutfitAnswererTest {
         coEvery { find("black trousers", onePiece = true) } returns listOf(piece(7, WashStatus.Clean), piece(8, WashStatus.Dirty))
         coEvery { find("blue blazer", onePiece = true) } returns listOf(piece(9, WashStatus.Dirty))
         coEvery { find("green tie", onePiece = true) } returns emptyList()
+        coEvery { find("coat for rain", onePiece = true) } returns listOf(piece(10, WashStatus.Clean))
+        coEvery { find("running shorts", onePiece = true) } returns
+            listOf(piece(11, WashStatus.Clean, CategoryEntity(8, "Activewear", sortOrder = 8, outfitRole = "Other")))
     }
 
-    private fun piece(id: Long, wash: WashStatus) =
-        mockk<ClothingItemDetail> { every { item } returns ClothingItemEntity(id = id, name = "Piece $id", washStatus = wash) }
+    private fun piece(id: Long, wash: WashStatus, kind: CategoryEntity = CategoryEntity(1, "Bottoms", sortOrder = 1, outfitRole = "Bottom")) =
+        mockk<ClothingItemDetail> {
+            every { item } returns ClothingItemEntity(id = id, name = "Piece $id", washStatus = wash)
+            every { category } returns kind
+        }
 
     private suspend fun answer(text: String, outfit: SuggestedOutfit, unit: TemperatureUnit = TemperatureUnit.Celsius): ChatResponse? {
         val preferences = mockk<WeatherPreferencesRepository> { every { getTemperatureUnit() } returns flowOf(unit) }
@@ -98,6 +105,18 @@ class OutfitAnswererTest {
             answer("Make me an outfit with my blue blazer", outfit),
         )
         assertEquals(ChatResponse.Text("I can't find “green tie” in your closet."), answer("What goes with my green tie?", outfit))
+        assertNull(asked)
+    }
+
+    @Test
+    fun `the words around a piece are not taken for its name`() = runTest {
+        val outfit = SuggestedOutfit(listOf(1, 10))
+        answer("What goes with my coat for rain?", outfit)
+        assertEquals(OutfitRequest(LocalDate(2026, 12, 27), pieces = setOf(10)), asked)
+        answer("What should I wear around the house?", outfit)
+        assertEquals(OutfitRequest(LocalDate(2026, 12, 27), "Loungewear"), asked)
+        asked = null
+        assertNull(answer("What goes with my running shorts?", outfit))
         assertNull(asked)
     }
 

@@ -24,10 +24,11 @@ class PiecesQuestionTest {
     @Test
     fun `the clothes an outfit goes around`() {
         fun around(pieces: String, rest: String = "") = PiecesQuestion.Around(pieces, "what should i wear$rest")
-        assertEquals(around("black trousers"), PiecesQuestion.around("What goes with my black trousers?"))
-        assertEquals(around("grey cardigan", " tomorrow"), PiecesQuestion.around("what can I wear with my grey cardigan tomorrow"))
-        assertEquals(around("red dress", " to a wedding"), PiecesQuestion.around("Pick me an outfit with the red dress to a wedding"))
-        assertNull(PiecesQuestion.around("What should I wear?"))
-        assertNull(PiecesQuestion.around("Which shoes go with my black trousers?"))
+        assertEquals(listOf(around("black trousers")), PiecesQuestion.around("What goes with my black trousers?"))
+        assertEquals(
+            listOf(around("grey cardigan to work tomorrow"), around("grey cardigan to work", " tomorrow"), around("grey cardigan", " to work tomorrow")),
+            PiecesQuestion.around("what can I wear with my grey cardigan to work tomorrow"),
+        )
+        for (text in listOf("What should I wear?", "Which shoes go with my black trousers?")) assertEquals(emptyList(), PiecesQuestion.around(text), text)
     }
 }

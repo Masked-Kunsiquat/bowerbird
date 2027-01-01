@@ -34,18 +34,30 @@ class OutfitAnswerer(
     suspend fun answer(message: String): ChatResponse? {
         val today = clock.today()
         val unit = weatherPreferences.getTemperatureUnit().first()
-        val around = PiecesQuestion.around(message)
-        val plain = OutfitQuestion.read(around?.outfit ?: message, today, unit) ?: return null
-        val named = around?.let { finder.find(it.pieces, onePiece = true) ?: return null }.orEmpty()
-        if (around != null) {
-            if (named.isEmpty()) return ChatResponse.Text("I can't find “${around.pieces}” in your closet.")
-            if (named.none { it.item.washStatus == WashStatus.Clean }) {
-                return ChatResponse.Text("I'd build an outfit around your ${around.pieces}, but nothing like that is clean right now.")
+        OutfitQuestion.read(message, today, unit)?.let { return suggestion(it, today, unit) }
+        for (around in PiecesQuestion.around(message)) {
+            val request = OutfitQuestion.read(around.outfit, today, unit) ?: continue
+            val named = finder.find(around.pieces, onePiece = true) ?: continue
+            // The suggestions don't know how to dress gym or swim wear.
+            val usable = named.filter { it.category?.let { kind -> kind.outfitRole != "Other" || kind.name == "Bags" } ?: false }
+            return when {
+                named.isEmpty() -> ChatResponse.Text("I can't find “${around.pieces}” in your closet.")
+
+                usable.isEmpty() -> null
+
+                usable.none { it.item.washStatus == WashStatus.Clean } ->
+                    ChatResponse.Text("I'd build an outfit around your ${around.pieces}, but nothing like that is clean right now.")
+
+                else -> suggestion(request.copy(pieces = usable.map { it.item.id }.toSet()), today, unit, "with your ${around.pieces} ")
             }
         }
-        val request = plain.copy(pieces = named.map { it.item.id }.toSet())
+        return null
+    }
+
+    /** [around]: what the outfit was asked to go with, if anything. */
+    private suspend fun suggestion(request: OutfitRequest, today: LocalDate, unit: TemperatureUnit, around: String = ""): ChatResponse {
         val outfit = suggester.suggest(request)
-        val asked = listOfNotNull(around?.let { "with your ${it.pieces}" }, asked(request, today)).joinToString(" ")
+        val asked = around + asked(request, today)
         if (outfit.itemIds.isEmpty()) {
             return ChatResponse.Text("I can't put together an outfit $asked from your clean clothes. It takes a top and a bottom, or a dress.")
         }

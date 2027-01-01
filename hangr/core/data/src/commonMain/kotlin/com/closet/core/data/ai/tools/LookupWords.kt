@@ -22,7 +22,7 @@ internal fun stems(text: String): List<String> =
     text.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }.map(::stem)
 
 /** Plurals the endings below get wrong. A rule for "-ves" would break "olives" and "gloves". */
-private val IRREGULAR_PLURALS = mapOf("scarves" to "scarf")
+private val IRREGULAR_PLURALS = mapOf("scarves" to "scarf", "ties" to "tie")
 
 private fun stem(word: String): String = IRREGULAR_PLURALS[word] ?: when {
     word.length <= 3 || word.endsWith("ss") -> word

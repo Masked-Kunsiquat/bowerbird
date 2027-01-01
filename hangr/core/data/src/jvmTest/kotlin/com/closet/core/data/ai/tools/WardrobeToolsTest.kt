@@ -758,6 +758,31 @@ class WardrobeToolsTest {
     }
 
     @Test
+    fun aKindIsNeverMistakenForAnother() = runBlocking {
+        insertItem("Casual dress shoes", "Footwear", "Dress Shoes", listOf("Black"))
+        insertItem("Black boxer shorts", "Underwear & Intimates", "Underwear", listOf("Black"))
+        // Names that end in the word, filed elsewhere: then it isn't sure.
+        assertEquals(null, found("shirts"))
+        assertEquals(null, found("shorts"))
+        assertEquals(null, found("casual dresses"))
+        val oxford = insertItem("Oxford", "Tops", "Shirt", listOf("White"))
+        assertEquals(listOf(oxford), found("shirts"))
+        val trench = insertItem("Beige trench", "Outerwear", "Trench Coat", listOf("Beige"))
+        assertEquals(listOf(overcoatId, trench), found("coats"))
+        val tie = insertItem("Silk stripes", "Accessories", "Tie", listOf("Red"))
+        assertEquals(listOf(tie), found("red ties"))
+    }
+
+    @Test
+    fun aColorOrMaterialIsReadAsAWhole() = runBlocking {
+        insertItem("Faux leather jacket", "Outerwear", "Jacket", listOf("Black"))
+        assertEquals(emptyList(), found("leather jackets"))
+        assertEquals(1, found("faux leather jackets")?.size)
+        assertEquals(listOf(shirtId), found("royal blue t-shirts"))
+        for (phrase in listOf("faux suede jacket", "royal purple t-shirt", "other shoes", "light blue t-shirts")) assertEquals(null, found(phrase), phrase)
+    }
+
+    @Test
     fun staysSilentWhenItIsNotSure() = runBlocking {
         for (phrase in listOf("", "black", "warmest coat", "Northline shirts", "color shoes", "shoes and coats")) assertEquals(null, found(phrase), phrase)
         insertItem("Biker jacket", "Outerwear", "Jacket", listOf("Black"), description = "A jacket of black leather.")
