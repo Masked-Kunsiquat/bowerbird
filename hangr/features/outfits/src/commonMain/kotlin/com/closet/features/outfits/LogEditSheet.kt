@@ -24,7 +24,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,7 +61,7 @@ internal fun LogEditSheet(
 
     // Local form state, keyed on log.id so a different entry starts fresh.
     var notes by rememberSaveable(log.id) { mutableStateOf(log.notes ?: "") }
-    var selectedWeather by remember(log.id) {
+    var selectedWeather by rememberSaveable(log.id) {
         mutableStateOf(WeatherCondition.fromString(log.weatherCondition))
     }
 

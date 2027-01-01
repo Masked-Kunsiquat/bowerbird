@@ -4,6 +4,7 @@ import co.touchlab.kermit.Logger
 import com.closet.core.data.dao.CalendarDay
 import com.closet.core.data.dao.ItemWearLog
 import com.closet.core.data.dao.LogDao
+import com.closet.core.data.dao.LogPiece
 import com.closet.core.data.dao.NewOrExistingLog
 import com.closet.core.data.dao.OutfitLogWithMeta
 import com.closet.core.data.model.DailyForecast
@@ -33,6 +34,9 @@ class LogRepository(
      */
     fun getLogsByDate(date: String): Flow<List<OutfitLogWithMeta>> =
         logDao.getLogsByDate(date)
+
+    /** The clothes worn on [date], for showing each log's pieces. */
+    fun getLogPiecesByDate(date: String): Flow<List<LogPiece>> = logDao.getLogPiecesByDate(date)
 
     /**
      * Logs an outfit as worn on today's date (device local time, YYYY-MM-DD).

@@ -21,18 +21,13 @@ interface LogDao {
 
     companion object {
         // Shared by getLogsByDate (Flow) and getLogsForDateOnce (suspend) — maintain SQL in one place.
-        // Reads outfit_name, item_count, and cover_image from the outfit_log_items snapshot table
+        // Reads outfit_name and item_count from the outfit_log_items snapshot table
         // so that outfit renames and composition edits do not retroactively alter historical logs.
         const val LOGS_BY_DATE_QUERY = """
         SELECT
             ol.*,
             MAX(oli.outfit_name) AS outfit_name,
-            COUNT(oli.clothing_item_id) AS item_count,
-            (SELECT ci.image_path
-             FROM outfit_log_items oli2
-             JOIN clothing_items ci ON ci.id = oli2.clothing_item_id
-             WHERE oli2.outfit_log_id = ol.id AND ci.image_path IS NOT NULL
-             LIMIT 1) AS cover_image
+            COUNT(oli.clothing_item_id) AS item_count
         FROM outfit_logs ol
         LEFT JOIN outfit_log_items oli ON oli.outfit_log_id = ol.id
         WHERE ol.date = :date
@@ -49,6 +44,19 @@ interface LogDao {
     @Query(LOGS_BY_DATE_QUERY)
     fun getLogsByDate(date: String): Flow<List<OutfitLogWithMeta>>
 
+    /** The clothes in [date]'s logs, as they were snapshotted, in the order they were added. */
+    @Query(
+        """
+        SELECT oli.outfit_log_id, ci.name, ci.image_path
+        FROM outfit_log_items oli
+        JOIN outfit_logs ol ON ol.id = oli.outfit_log_id
+        JOIN clothing_items ci ON ci.id = oli.clothing_item_id
+        WHERE ol.date = :date
+        ORDER BY oli.rowid
+    """,
+    )
+    fun getLogPiecesByDate(date: String): Flow<List<LogPiece>>
+
     /**
      * Returns the single most recent outfit log entry, or null if nothing has been logged.
      * Reads from the [outfit_log_items] snapshot so the outfit name reflects what was logged,
@@ -60,12 +68,7 @@ interface LogDao {
         SELECT
             ol.*,
             MAX(oli.outfit_name) AS outfit_name,
-            COUNT(oli.clothing_item_id) AS item_count,
-            (SELECT ci.image_path
-             FROM outfit_log_items oli2
-             JOIN clothing_items ci ON ci.id = oli2.clothing_item_id
-             WHERE oli2.outfit_log_id = ol.id AND ci.image_path IS NOT NULL
-             LIMIT 1) AS cover_image
+            COUNT(oli.clothing_item_id) AS item_count
         FROM outfit_logs ol
         LEFT JOIN outfit_log_items oli ON oli.outfit_log_id = ol.id
         GROUP BY ol.id
@@ -328,7 +331,13 @@ data class OutfitLogWithMeta(
     @ColumnInfo(name = "created_at") val createdAt: String,
     @ColumnInfo(name = "outfit_name") val outfitName: String?,
     @ColumnInfo(name = "item_count") val itemCount: Int,
-    @ColumnInfo(name = "cover_image") val coverImage: String?,
+)
+
+/** One piece of clothing in a log: [logId] says which. */
+data class LogPiece(
+    @ColumnInfo(name = "outfit_log_id") val logId: Long,
+    val name: String,
+    @ColumnInfo(name = "image_path") val imagePath: String?,
 )
 
 /**

@@ -136,7 +136,7 @@ class PatternChatRouterTest {
 
     private fun log(id: Long, date: String) = OutfitLogWithMeta(
         id = id, outfitId = null, date = date, isOotd = 0, notes = null, temperatureLow = null, temperatureHigh = null,
-        weatherCondition = null, precipitationMm = null, windSpeedKmh = null, createdAt = "", outfitName = null, itemCount = 2, coverImage = null,
+        weatherCondition = null, precipitationMm = null, windSpeedKmh = null, createdAt = "", outfitName = null, itemCount = 2,
     )
 
     @Test fun lastFriday_isThatDay_notTheLastOutfit() = runTest {

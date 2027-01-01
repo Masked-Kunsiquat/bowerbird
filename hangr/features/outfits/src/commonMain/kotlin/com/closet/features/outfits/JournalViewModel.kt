@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import com.closet.core.data.dao.CalendarDay
+import com.closet.core.data.dao.LogPiece
 import com.closet.core.data.dao.OutfitLogWithMeta
 import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.OutfitWithItems
@@ -30,9 +31,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -53,9 +56,9 @@ private val logger = Logger.withTag("JournalViewModel")
  * @param currentYearMonth The month currently displayed in the calendar.
  * @param today The current date per the injected clock; drives the "today" marker and the next-month bound.
  * @param calendarDays Days in [currentYearMonth] that have at least one wear log.
- * @param selectedDate The ISO date string ("YYYY-MM-DD") the user has tapped, or null.
- * @param logsForSelectedDate Logs for the currently selected date (drives DayDetailSheet).
- * @param showOutfitPicker When true, the outfit picker sheet is shown instead of DayDetailSheet.
+ * @param selectedDate The day shown under the calendar ("YYYY-MM-DD"); null in a month without logs until one is tapped.
+ * @param logs What was worn on [selectedDate]; null until it has been read.
+ * @param pickerDate Non-null when the outfit picker sheet is open: the day it logs to.
  * @param editingLog Non-null when the log-edit sheet is open for this entry.
  */
 data class JournalUiState(
@@ -63,8 +66,8 @@ data class JournalUiState(
     val today: LocalDate,
     val calendarDays: List<CalendarDay> = emptyList(),
     val selectedDate: String? = null,
-    val logsForSelectedDate: List<OutfitLogWithMeta> = emptyList(),
-    val showOutfitPicker: Boolean = false,
+    val logs: List<JournalLog>? = null,
+    val pickerDate: String? = null,
     val editingLog: OutfitLogWithMeta? = null,
     val todayForecast: DailyForecast? = null,
     val forecastDays: List<DailyForecast> = emptyList(),
@@ -75,8 +78,26 @@ data class JournalUiState(
     val upcomingForecast: List<DailyForecast> get() = forecastDays.filter { it.date >= today }
 }
 
+/** An outfit worn on a day, with its clothes. */
+data class JournalLog(val log: OutfitLogWithMeta, val pieces: List<LogPiece>)
+
+/**
+ * The day shown under [month]'s calendar: the one [picked], or else today in the current month and
+ * the last day with a log ([days], in order) in an earlier one.
+ */
+internal fun shownDay(month: YearMonth, days: List<CalendarDay>, picked: String?, today: LocalDate): String? = when {
+    picked != null && parseIsoDateOrNull(picked)?.yearMonth == month -> picked
+    month == today.yearMonth -> today.toString()
+    else -> days.lastOrNull()?.date
+}
+
+private data class JournalMonth(val yearMonth: YearMonth, val days: List<CalendarDay>)
+
 /** The "Log Fit" request already acted on, in the saved state. */
 private const val HANDLED_PICK = "handled_pick"
+
+/** The day the user picked, in the saved state. */
+private const val PICKED_DATE = "picked_date"
 
 /**
  * ViewModel for the Journal screen.
@@ -98,9 +119,11 @@ class JournalViewModel(
 ) : ViewModel() {
 
     private val initialToday = clock.today()
-    private val _currentYearMonth = MutableStateFlow(initialToday.yearMonth)
-    private val _selectedDate = MutableStateFlow<String?>(null)
-    private val _showOutfitPicker = MutableStateFlow(false)
+
+    /** The day the user picked, also after Android closed the app; null shows the one [shownDay] chooses. */
+    private val pickedDate = savedState.getMutableStateFlow<String?>(PICKED_DATE, null)
+    private val _currentYearMonth = MutableStateFlow(pickedDate.value?.let(::parseIsoDateOrNull)?.yearMonth ?: initialToday.yearMonth)
+    private val _pickerDate = MutableStateFlow<String?>(null)
     private val _editingLog = MutableStateFlow<OutfitLogWithMeta?>(null)
     private val _showForecastSheet = MutableStateFlow(false)
 
@@ -133,34 +156,35 @@ class JournalViewModel(
     val actionError: SharedFlow<UserMessage> = _actionError.asSharedFlow()
 
     // Switches to the new month's flow whenever _currentYearMonth changes.
-    private val calendarDays = _currentYearMonth
-        .flatMapLatest { ym -> logRepository.getCalendarDaysForMonth(ym.toString()) }
+    private val month = _currentYearMonth
+        .flatMapLatest { ym -> logRepository.getCalendarDaysForMonth(ym.toString()).map { JournalMonth(ym, it) } }
 
-    // Switches to the selected date's log list; emits empty list when nothing is selected.
-    private val logsForSelectedDate = _selectedDate
-        .flatMapLatest { date ->
-            if (date != null) {
-                logRepository.getLogsByDate(date)
+    // The month, its day and that day's outfits arrive together: no day is ever shown under another month.
+    private val page = combine(month, pickedDate, clock.days()) { month, picked, today ->
+        JournalUiState(
+            currentYearMonth = month.yearMonth,
+            today = today,
+            calendarDays = month.days,
+            selectedDate = shownDay(month.yearMonth, month.days, picked, today),
+        )
+    }
+        .distinctUntilChanged()
+        .flatMapLatest { state ->
+            if (state.selectedDate == null) {
+                flowOf(state.copy(logs = emptyList()))
             } else {
-                flowOf(emptyList())
+                combine(
+                    logRepository.getLogsByDate(state.selectedDate),
+                    logRepository.getLogPiecesByDate(state.selectedDate),
+                ) { logs, pieces ->
+                    val byLog = pieces.groupBy { it.logId }
+                    state.copy(logs = logs.map { JournalLog(it, byLog[it.id].orEmpty()) })
+                }
             }
         }
 
-    val uiState: StateFlow<JournalUiState> = combine(
-        _currentYearMonth,
-        calendarDays,
-        _selectedDate,
-        logsForSelectedDate,
-        _showOutfitPicker,
-    ) { yearMonth, days, selectedDate, logs, showPicker ->
-        JournalUiState(
-            currentYearMonth = yearMonth,
-            today = initialToday,
-            calendarDays = days,
-            selectedDate = selectedDate,
-            logsForSelectedDate = logs,
-            showOutfitPicker = showPicker,
-        )
+    val uiState: StateFlow<JournalUiState> = combine(page, _pickerDate) { state, pickerDate ->
+        state.copy(pickerDate = pickerDate)
     }.combine(_editingLog) { state, editingLog ->
         state.copy(editingLog = editingLog)
     }.combine(forecastDays) { state, forecasts ->
@@ -169,9 +193,8 @@ class JournalViewModel(
         state.copy(showForecastSheet = show)
     }.combine(temperatureUnit) { state, unit ->
         state.copy(temperatureUnit = unit)
-    }.combine(clock.days()) { state, today ->
-        // The day follows midnight while the screen is open. The month shown stays the one picked.
-        state.copy(today = today, todayForecast = state.forecastDays.find { it.date == today })
+    }.map { state ->
+        state.copy(todayForecast = state.forecastDays.find { it.date == state.today })
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -189,21 +212,31 @@ class JournalViewModel(
             initialValue = emptyList(),
         )
 
-    fun previousMonth() = _currentYearMonth.update { it.minus(1, DateTimeUnit.MONTH) }
-
-    /** Advances to the next month. No-op if already on the current month. */
-    fun nextMonth() = _currentYearMonth.update { current ->
-        if (current < clock.today().yearMonth) current.plus(1, DateTimeUnit.MONTH) else current
+    fun previousMonth() {
+        pickedDate.value = null
+        _currentYearMonth.update { it.minus(1, DateTimeUnit.MONTH) }
     }
 
-    /** Opens the DayDetailSheet for [date], or pass null to close it. */
-    fun selectDate(date: String?) {
-        _showOutfitPicker.value = false
-        _selectedDate.value = date
+    /** Advances to the next month. No-op if already on the current month. */
+    fun nextMonth() {
+        if (_currentYearMonth.value >= clock.today().yearMonth) return
+        pickedDate.value = null
+        _currentYearMonth.update { it.plus(1, DateTimeUnit.MONTH) }
+    }
+
+    /** Shows [date] under the calendar. */
+    fun selectDate(date: String) {
+        _pickerDate.value = null
+        pick(date)
+    }
+
+    /** Today isn't pinned: left open past midnight, the journal moves on to the new day. */
+    private fun pick(date: String) {
+        pickedDate.value = date.takeIf { it != clock.today().toString() }
     }
 
     /**
-     * Jumps the calendar to [date]'s month and immediately opens the DayDetailSheet for it.
+     * Jumps the calendar to [date]'s month and shows that day.
      * Used when deep-linking from the item wear history section.
      */
     fun navigateToDate(date: String) {
@@ -214,47 +247,45 @@ class JournalViewModel(
         }
         if (localDate > clock.today()) return
         _currentYearMonth.value = localDate.yearMonth
-        _showOutfitPicker.value = false
+        _pickerDate.value = null
         _editingLog.value = null
-        _selectedDate.value = date
+        pick(date)
     }
 
     /** Opens the outfit picker for today, once per [request]: not again after a rotation, on coming back, or when Android restores the app. */
     fun pickOutfitForToday(request: String) {
         if (request == savedState.get<String>(HANDLED_PICK)) return
         savedState[HANDLED_PICK] = request
-        navigateToDate(clock.today().toString())
-        openOutfitPicker()
+        val today = clock.today().toString()
+        navigateToDate(today)
+        _pickerDate.value = today
     }
 
-    /**
-     * Toggles OOTD for a log entry. If [currentIsOotd] is true, clears the OOTD for that day.
-     * Otherwise sets this log as the day's OOTD (atomically clearing any previous one).
-     */
-    fun toggleOotd(logId: Long, currentIsOotd: Boolean) {
+    /** Makes [log] its day's outfit of the day (clearing any other), or no longer, if it is. */
+    fun toggleOotd(log: OutfitLogWithMeta) {
         viewModelScope.launch {
-            val date = _selectedDate.value ?: return@launch
-            val result = if (currentIsOotd) logRepository.clearOotd(date) else logRepository.setOotd(logId, date)
+            val result = if (log.isOotd == 1) logRepository.clearOotd(log.date) else logRepository.setOotd(log.id, log.date)
             if (result is DataResult.Error) handleActionError(result.throwable)
         }
     }
 
-    /** Deletes a log entry by ID. */
-    fun deleteLog(logId: Long) {
+    /** Deletes [log] and stays on its day, also when it was the day's only one. */
+    fun deleteLog(log: OutfitLogWithMeta) {
+        pick(log.date)
         viewModelScope.launch {
-            val result = logRepository.deleteLog(logId)
+            val result = logRepository.deleteLog(log.id)
             if (result is DataResult.Error) handleActionError(result.throwable)
         }
     }
 
-    /** Opens the outfit picker sheet for the currently selected date. */
+    /** Opens the outfit picker sheet for the day shown. */
     fun openOutfitPicker() {
-        _showOutfitPicker.value = true
+        _pickerDate.value = uiState.value.selectedDate
     }
 
-    /** Closes the outfit picker and returns to the day detail sheet. */
+    /** Closes the outfit picker without logging anything. */
     fun dismissOutfitPicker() {
-        _showOutfitPicker.value = false
+        _pickerDate.value = null
     }
 
     /** Opens the log-edit sheet for [log]. */
@@ -280,7 +311,7 @@ class JournalViewModel(
     }
 
     /**
-     * Logs [outfitId] as worn on the currently selected date, then closes the picker.
+     * Logs [outfitId] as worn on the day the picker was opened for, then closes it and shows that day.
      * Idempotent — no-op if the outfit was already logged for that date.
      *
      * If a cached forecast entry exists for the selected date, its temperature and
@@ -288,10 +319,10 @@ class JournalViewModel(
      * them via [openLogEdit].
      */
     fun logOutfitOnDate(outfitId: Long) {
+        val date = _pickerDate.value ?: return
+        val parsedDate = parseIsoDateOrNull(date) ?: return
+        if (parsedDate > clock.today()) return
         viewModelScope.launch {
-            val date = _selectedDate.value ?: return@launch
-            val parsedDate = parseIsoDateOrNull(date) ?: return@launch
-            if (parsedDate > clock.today()) return@launch
             val forecast = uiState.value.forecastDays.find { it.date == parsedDate }
             when (
                 val result = logRepository.wearOutfitOnDate(
@@ -306,7 +337,8 @@ class JournalViewModel(
             ) {
                 is DataResult.Success -> {
                     shortcutUsageReporter.reportUsed("log_fit")
-                    _showOutfitPicker.value = false
+                    _pickerDate.value = null
+                    pick(date)
                 }
 
                 is DataResult.Error -> {

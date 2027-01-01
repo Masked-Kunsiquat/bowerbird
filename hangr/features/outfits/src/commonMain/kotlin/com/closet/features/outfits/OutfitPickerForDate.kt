@@ -40,8 +40,8 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Bottom sheet that lets the user pick a saved outfit to log on [date].
  *
- * Opens from [DayDetailSheet] when the user taps "Log outfit". Dismissing it
- * (back gesture, tap-outside, or the back arrow) returns to the day detail sheet.
+ * Opens when the user taps "Log outfit". The back gesture, a tap outside or the back arrow
+ * closes it without logging anything.
  *
  * @param date ISO date string ("YYYY-MM-DD") for the day being logged.
  * @param outfits All saved outfits to pick from.

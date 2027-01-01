@@ -79,7 +79,7 @@ architecture/          — JVM, tests only: the house rules as tests (`HouseRule
 core/data/             — Database, DAOs, Repositories, entities, Koin data module
 core/ui/               — KMP/CMP module: Material 3 theme, shared Composable components, Compose resources, preferences
 features/wardrobe/     — KMP module: Closet screen, item detail, add/edit form, bulk wash, brand management (commonMain UI, ViewModels, routes, navigation and Koin; androidMain previews, the photo processor and shortcut pinner, `BatchSegmentationWorker`, `ColorRedetectWorker`, the `expect` UI hooks' actuals and the `Bitmap`-typed flavor stubs)
-features/outfits/      — KMP module: Outfits screen, outfit builder, OOTD journal, wardrobe picker, day detail sheet (commonMain UI, ViewModels, routes, navigation and Koin)
+features/outfits/      — KMP module: Outfits screen, outfit builder, OOTD journal, wardrobe picker (commonMain UI, ViewModels, routes, navigation and Koin)
 features/stats/        — KMP module: Stats tab, its full-list pages, StatsViewModel (commonMain UI, ViewModel and navigation; androidMain previews, Koin module)
 features/recommendations/ — KMP module: outfit recommendations (commonMain engine, no AI, UI, ViewModel, navigation and Koin; androidMain previews)
 features/settings/     — KMP module: Settings screen, AI settings sub-screen, SettingsViewModel (commonMain UI, ViewModel, navigation and Koin; androidMain previews and the permission / keep-screen-on actuals)

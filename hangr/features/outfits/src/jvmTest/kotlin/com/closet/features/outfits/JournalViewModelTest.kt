@@ -2,6 +2,8 @@ package com.closet.features.outfits
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.closet.core.data.dao.CalendarDay
+import com.closet.core.data.dao.LogPiece
 import com.closet.core.data.dao.OutfitLogWithMeta
 import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.TemperatureUnit
@@ -31,6 +33,8 @@ import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -83,6 +87,7 @@ class JournalViewModelTest {
         Dispatchers.setMain(testDispatcher)
         every { logRepository.getCalendarDaysForMonth(any()) } returns flowOf(emptyList())
         every { logRepository.getLogsByDate(any()) } returns flowOf(emptyList())
+        every { logRepository.getLogPiecesByDate(any()) } returns flowOf(emptyList())
         coEvery {
             logRepository.wearOutfitOnDate(any(), any(), any(), any(), any(), any(), any())
         } returns DataResult.Success(1L)
@@ -147,6 +152,7 @@ class JournalViewModelTest {
         backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
 
         vm.selectDate(todayJava.toString())
+        vm.openOutfitPicker()
         vm.logOutfitOnDate(outfitId = 7L)
 
         coVerify {
@@ -167,6 +173,7 @@ class JournalViewModelTest {
         val vm = buildViewModel()
         backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
         vm.selectDate(todayJava.toString())
+        vm.openOutfitPicker()
         vm.logOutfitOnDate(outfitId = 7L)
         verify { reporter.reportUsed("log_fit") }
     }
@@ -179,6 +186,7 @@ class JournalViewModelTest {
         val vm = buildViewModel()
         backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
         vm.selectDate(todayJava.toString())
+        vm.openOutfitPicker()
         vm.logOutfitOnDate(outfitId = 7L)
         verify(exactly = 0) { reporter.reportUsed(any()) }
     }
@@ -193,13 +201,13 @@ class JournalViewModelTest {
         val vm = buildViewModel()
         val errors = mutableListOf<UserMessage>()
         backgroundScope.launch(testDispatcher) { vm.actionError.collect { errors += it } }
-        vm.selectDate(todayJava.toString())
+        val day = todayJava.toString()
 
-        vm.toggleOotd(3L, currentIsOotd = false)
+        vm.toggleOotd(log(3, day))
         assertEquals(1, errors.size)
-        vm.toggleOotd(3L, currentIsOotd = true)
+        vm.toggleOotd(log(3, day, isOotd = 1))
         assertEquals(2, errors.size)
-        vm.deleteLog(3L)
+        vm.deleteLog(log(3, day))
         assertEquals(3, errors.size)
         vm.openLogEdit(mockk<OutfitLogWithMeta>(relaxed = true))
         vm.saveLogEdit("Cold feet", null)
@@ -219,10 +227,10 @@ class JournalViewModelTest {
         val day = todayJava.toString()
         vm.selectDate(day)
 
-        vm.toggleOotd(3L, currentIsOotd = false)
+        vm.toggleOotd(log(3, day))
         coVerify(exactly = 1) { logRepository.setOotd(3L, day) }
         coVerify(exactly = 0) { logRepository.clearOotd(any()) }
-        vm.toggleOotd(3L, currentIsOotd = true)
+        vm.toggleOotd(log(3, day, isOotd = 1))
         coVerify(exactly = 1) { logRepository.clearOotd(day) }
 
         vm.openLogEdit(mockk<OutfitLogWithMeta>(relaxed = true) { every { id } returns 3L })
@@ -238,6 +246,7 @@ class JournalViewModelTest {
         val vm = buildViewModel()
         backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
         vm.selectDate(todayJava.plusDays(1).toString())
+        vm.openOutfitPicker()
         vm.logOutfitOnDate(outfitId = 7L)
         coVerify(exactly = 0) {
             logRepository.wearOutfitOnDate(any(), any(), any(), any(), any(), any(), any())
@@ -262,6 +271,88 @@ class JournalViewModelTest {
         assertEquals("2024-03-09", vm.uiState.value.selectedDate)
     }
 
+    private fun log(logId: Long, day: String, isOotd: Int = 0) = mockk<OutfitLogWithMeta>(relaxed = true) {
+        every { id } returns logId
+        every { date } returns day
+        every { this@mockk.isOotd } returns isOotd
+    }
+
+    private fun logged(vararg dates: String) = flowOf(dates.map { CalendarDay(it, logCount = 1, hasOotd = 0) })
+
+    @Test
+    fun `it opens on today, and a past month on its last day with an outfit`() = runTest {
+        every { logRepository.getCalendarDaysForMonth("2031-05") } returns logged("2031-05-02", "2031-05-20")
+        val vm = buildViewModel()
+        backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
+        assertEquals("2031-06-15", vm.uiState.value.selectedDate)
+
+        vm.previousMonth()
+        assertEquals("2031-05-20", vm.uiState.value.selectedDate)
+        vm.selectDate("2031-05-03")
+        assertEquals("2031-05-03", vm.uiState.value.selectedDate)
+        // April has nothing logged, and the day picked in May doesn't stay under it.
+        vm.previousMonth()
+        assertEquals(null, vm.uiState.value.selectedDate)
+        repeat(2) { vm.nextMonth() }
+        assertEquals("2031-06-15", vm.uiState.value.selectedDate)
+    }
+
+    @Test
+    fun `a tap while the next month loads never lands on another day`() = runTest {
+        val may = MutableSharedFlow<List<CalendarDay>>()
+        every { logRepository.getCalendarDaysForMonth("2031-05") } returns may
+        coEvery { logRepository.setOotd(any(), any()) } returns DataResult.Success(Unit)
+        val vm = buildViewModel()
+        backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
+        vm.previousMonth()
+        // June is still on screen, and one of its days is tapped.
+        assertEquals(YearMonth(2031, 6) to "2031-06-15", vm.uiState.value.run { currentYearMonth to selectedDate })
+        vm.selectDate("2031-06-10")
+        may.emit(listOf(CalendarDay("2031-05-20", logCount = 1, hasOotd = 0)))
+        assertEquals(YearMonth(2031, 5) to "2031-05-20", vm.uiState.value.run { currentYearMonth to selectedDate })
+
+        vm.toggleOotd(log(4, "2031-05-20"))
+        coVerify { logRepository.setOotd(4L, "2031-05-20") }
+        vm.openOutfitPicker()
+        vm.logOutfitOnDate(7L)
+        coVerify { logRepository.wearOutfitOnDate(7L, "2031-05-20", any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `the day picked is still shown after Android closed the app`() = runTest {
+        val savedState = SavedStateHandle()
+        buildViewModel(savedState).navigateToDate("2031-03-09")
+        val restored = buildViewModel(savedState)
+        backgroundScope.launch(testDispatcher) { restored.uiState.collect {} }
+        assertEquals(YearMonth(2031, 3) to "2031-03-09", restored.uiState.value.run { currentYearMonth to selectedDate })
+    }
+
+    @Test
+    fun `deleting a day's only outfit stays on that day`() = runTest {
+        val may = MutableStateFlow(listOf("2031-05-02", "2031-05-20").map { CalendarDay(it, logCount = 1, hasOotd = 0) })
+        every { logRepository.getCalendarDaysForMonth("2031-05") } returns may
+        coEvery { logRepository.deleteLog(9L) } answers {
+            may.value = may.value.take(1)
+            DataResult.Success(Unit)
+        }
+        val vm = buildViewModel()
+        backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
+        vm.previousMonth()
+        vm.deleteLog(log(9, "2031-05-20"))
+        assertEquals("2031-05-20", vm.uiState.value.selectedDate)
+    }
+
+    @Test
+    fun `each outfit has its own pieces`() = runTest {
+        val logs = listOf(4L, 5L).map { logId -> mockk<OutfitLogWithMeta>(relaxed = true) { every { id } returns logId } }
+        every { logRepository.getLogsByDate("2031-06-15") } returns flowOf(logs)
+        val (tee, jeans, dress) = listOf(LogPiece(4, "Tee", null), LogPiece(4, "Jeans", null), LogPiece(5, "Dress", null))
+        every { logRepository.getLogPiecesByDate("2031-06-15") } returns flowOf(listOf(tee, jeans, dress))
+        val vm = buildViewModel()
+        backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
+        assertEquals(listOf(listOf(tee, jeans), listOf(dress)), vm.uiState.value.logs?.map { it.pieces })
+    }
+
     @Test
     fun `nextMonth at the current month stays put`() = runTest {
         val vm = buildViewModel()
@@ -278,17 +369,17 @@ class JournalViewModelTest {
         backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
         val request = "entry-1"
         vm.pickOutfitForToday(request)
-        assertEquals(todayJava.toString() to true, vm.uiState.value.selectedDate to vm.uiState.value.showOutfitPicker)
-        vm.selectDate(null)
+        assertEquals(todayJava.toString(), vm.uiState.value.pickerDate)
+        vm.dismissOutfitPicker()
         vm.pickOutfitForToday(request)
-        assertEquals(null to false, vm.uiState.value.selectedDate to vm.uiState.value.showOutfitPicker)
+        assertEquals(null, vm.uiState.value.pickerDate)
         vm.pickOutfitForToday("entry-2")
-        assertEquals(true, vm.uiState.value.showOutfitPicker)
+        assertEquals(todayJava.toString(), vm.uiState.value.pickerDate)
 
         // Android closed the app and brought the screen back.
         val restored = buildViewModel(savedState)
         backgroundScope.launch(testDispatcher) { restored.uiState.collect {} }
         restored.pickOutfitForToday("entry-2")
-        assertEquals(false, restored.uiState.value.showOutfitPicker)
+        assertEquals(null, restored.uiState.value.pickerDate)
     }
 }
