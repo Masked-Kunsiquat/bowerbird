@@ -1,5 +1,6 @@
 package com.lattice.core.data.photos
 
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -31,7 +32,43 @@ class UltraHdrJpegTest {
 
     @Test fun anHdrPhotoAsAndroidWritesItIsPlain() {
         assertTrue(isPlainJpeg(hdr))
-        assertTrue(isPlainJpeg(replaced("GainMapMax=\"2\"", "GainMapMax=\"3\"")), "another brightness")
+    }
+
+    /** The gain map's largest value, as text and as a fraction. */
+    private fun withMax(text: String, over: Int, number: Int = (text.toDouble() * over).roundToInt()): ByteArray {
+        val map = hdr.copyOfRange(second, hdr.size).toString(Charsets.ISO_8859_1).replace("GainMapMax=\"2\"", "GainMapMax=\"$text\"")
+        val grown = map.length - (hdr.size - second)
+        val bytes = map.toByteArray(Charsets.ISO_8859_1)
+        fun put(at: Int, value: Int, into: ByteArray) = repeat(4) { into[at + it] = (value ushr (24 - 8 * it)).toByte() }
+        val xmp = map.indexOf("http://ns.adobe.com/xap")
+        val size = ((bytes[xmp - 2].toInt() and 0xFF) shl 8 or (bytes[xmp - 1].toInt() and 0xFF)) + grown
+        bytes[xmp - 2] = (size shr 8).toByte()
+        bytes[xmp - 1] = size.toByte()
+        // After the name, the version, the flag, and four numbers: two capacities and the smallest value.
+        val max = map.indexOf("urn:iso:std:iso:ts:21496:-1") + 28 + 4 + 1 + 3 * 8
+        put(max, number, bytes)
+        put(max + 4, over, bytes)
+        val old = (hdr.size - second).toString()
+        assertEquals(old.length, bytes.size.toString().length)
+        val photo = replaced("Length=\"$old\"", "Length=\"${bytes.size}\"").copyOf(second)
+        put(find("MPF\u0000") + 4 + 50 + 16 + 4, bytes.size, photo)
+        return photo + bytes
+    }
+
+    @Test fun theNumbersMaySayAnyBrightness() {
+        assertTrue(isPlainJpeg(withMax("3", 1 shl 12)))
+        assertTrue(isPlainJpeg(withMax("2.3219281", 1 shl 12)))
+        assertTrue(isPlainJpeg(withMax("0.0010000181", 1 shl 28)), "10 digits")
+        assertTrue(isPlainJpeg(withMax("-0.00050003538", 1 shl 28)), "11 digits")
+    }
+
+    @Test fun theBinaryNumbersAreTheOnesInTheText() {
+        assertFalse(isPlainJpeg(withMax("3", 1 shl 12, number = 2 shl 12)), "another number")
+        assertFalse(isPlainJpeg(withMax("3", 1000)), "not a fraction Android writes")
+        val numbers = find("urn:iso:std:iso:ts:21496:-1", second) + 28 + 4 + 1
+        for (at in 0 until 56 step 4) {
+            assertFalse(isPlainJpeg(hdr.copyOf().also { "GPS5".encodeToByteArray().copyInto(it, numbers + at) }), "text at $at")
+        }
     }
 
     @Test fun nothingElseFitsIn() {
@@ -49,6 +86,19 @@ class UltraHdrJpegTest {
         assertFalse(isPlainJpeg(replaced("GainMapMax=\"2\"", "GainMapMax=\"x\"")), "no number")
         assertFalse(isPlainJpeg(hdr + 0), "a byte after the end")
         assertFalse(isPlainJpeg(hdr + hdr.copyOfRange(second, hdr.size)), "a third picture")
+    }
+
+    @Test fun theGainMapHasNoColorProfile() {
+        val profile = find("ICC_PROFILE")
+        val size = (hdr[profile - 2].toInt() and 0xFF shl 8 or (hdr[profile - 1].toInt() and 0xFF)) - 2
+        val content = hdr.copyOfRange(profile, profile + size)
+
+        // Knows every other part, so only the profile can be what it refuses.
+        fun end(bytes: ByteArray) = pictureEnd(bytes, second, gainMap = true) { marker, at, _ ->
+            marker == 0xE1 || (marker == 0xE2 && bytes[at] != 'I'.code.toByte())
+        }
+        assertEquals(hdr.size, end(hdr))
+        assertEquals(-1, end(with(0xE2, content, second)))
     }
 
     @Test fun theSizesHaveToBeTrue() {

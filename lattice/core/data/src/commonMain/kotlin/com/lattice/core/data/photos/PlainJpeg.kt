@@ -12,13 +12,13 @@ package com.lattice.core.data.photos
 internal fun isPlainJpeg(bytes: ByteArray): Boolean = pictureEnd(bytes, 0) == bytes.size || isUltraHdr(bytes)
 
 /**
- * Where the one picture that starts at [start] ends, or -1 when anything in it is unknown. [gray] also allows a picture
- * without color. [extra] says whether it knows a part that a plain picture doesn't have.
+ * Where the one picture that starts at [start] ends, or -1 when anything in it is unknown. A [gainMap] may be gray, with the
+ * tables of one color only, and has no color profile. [extra] says whether it knows a part that a plain picture doesn't have.
  */
 internal fun pictureEnd(
     bytes: ByteArray,
     start: Int,
-    gray: Boolean = false,
+    gainMap: Boolean = false,
     extra: (marker: Int, content: Int, size: Int) -> Boolean = { _, _, _ -> false },
 ): Int {
     fun byte(at: Int): Int = if (at in bytes.indices) bytes[at].toInt() and 0xFF else -1
@@ -47,12 +47,12 @@ internal fun pictureEnd(
             // First, without a small picture of its own.
             JFIF -> at == start + 2 && size == JFIF_SIZE && startsWith(content, "JFIF\u0000") && byte(content + 12) == 0 && byte(content + 13) == 0
 
-            COLOR_PROFILE -> ++profiles == 1 && size <= MAX_PROFILE && startsWith(content, "ICC_PROFILE\u0000\u0001\u0001") &&
+            COLOR_PROFILE -> !gainMap && ++profiles == 1 && size <= MAX_PROFILE && startsWith(content, "ICC_PROFILE\u0000\u0001\u0001") &&
                 isProfile(content + 14, size - 14)
 
             BASELINE_FRAME -> {
                 components = byte(content + 5)
-                ++frames == 1 && byte(content) == 8 && (components == 3 || (gray && components == 1)) && size == 6 + 3 * components
+                ++frames == 1 && byte(content) == 8 && (components == 3 || (gainMap && components == 1)) && size == 6 + 3 * components
             }
 
             // As much as the tables of one color picture take, so none are there only to carry something.
@@ -68,7 +68,8 @@ internal fun pictureEnd(
 
             RESTART_INTERVAL -> size == 2
 
-            START_OF_SCAN -> frames == 1 && byte(content) == components && size == 4 + 2 * components
+            START_OF_SCAN -> frames == 1 && byte(content) == components && size == 4 + 2 * components &&
+                (components == 3 || (quantization <= QUANTIZATION_TABLES / 2 && huffman <= HUFFMAN_TABLES / 2))
 
             else -> false
         }
