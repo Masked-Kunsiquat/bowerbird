@@ -18,6 +18,9 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **Stats is short now, however much you own** (#323). It used to list every piece with a price before you got to the rest. Now it shows the first three and opens the whole list on its own page, as it does for the pieces you never wore. "Worn by category" names each bar in full, and a category under "What you own" opens to its types.
 
 - **Outfits has room for names now** (#323): two across, with a **Wear today** button on each, a card for suggestions at the top and one button to add an outfit. Manage brands and Laundry day look like the rest of the app, and in Laundry day you can tap anywhere on a piece to pick it.
+- **Asking for an outfit is one page** (#323): the occasion, the weather and the wash together, instead of two sheets one after the other. Sunny, Cloudy and Snowy are gone, because they never changed an outfit.
+- **A suggested outfit has its buttons where you can see them** (#323), at the bottom of the screen, and the name of each piece under its photo. What you asked for stays at the top, and **Change** brings it back as you filled it in.
+- **You can see which piece is in the wash** (#290), instead of "Needs a quick wash" for the whole outfit.
 - **Screen readers say what the add buttons do.** They had no name before.
 
 - **The journal shows a day's outfits under the calendar** (#323), with every piece you wore, instead of in a sheet with one photo. It opens on today, and a past month on the last day you logged. Delete is in the ⋮ menu now, and days to come can't be tapped.
@@ -36,7 +39,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 ### Fixed
 
 - **The X that takes a piece out of an outfit can be seen on any photo** (#323), and the names of the pieces are no longer gray on gray. A piece without a photo shows a hanger.
-- **Tapping Save twice no longer makes an outfit twice** (#323).
+- **Tapping Save twice no longer makes an outfit twice** (#323), also on a suggestion.
 - **The chat stays where you left it** (#323) when you come back from a piece, and a new answer no longer pushes your question off the screen. An answer that arrives after you start a new chat no longer shows up in it.
 - **"Enrich descriptions" asks the right question** (#323). It warned that your photos would be replaced. They never were: it only describes them in words.
 - **The wardrobe tools in Settings each have a button that says what it does** (#323), and tell you what came of it: updating the search index used to end without a word, and the result of compressing photos came back each time you opened the page, as if it had run again. Photos that failed no longer count as "updated" or "skipped".

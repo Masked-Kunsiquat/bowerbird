@@ -2,16 +2,14 @@ package com.closet.features.recommendations
 
 import com.closet.core.data.model.TemperatureUnit.Celsius
 import com.closet.core.data.model.TemperatureUnit.Fahrenheit
-import com.closet.features.recommendations.ui.enteredTemp
-import com.closet.features.recommendations.ui.isTempSoFar
-import com.closet.features.recommendations.ui.shownTemp
+import com.closet.features.recommendations.model.WeatherConditions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class WeatherSheetTemperatureTest {
+class SuggestionFormTest {
     @Test
     fun `the forecast shows in the chosen unit`() {
         assertEquals(listOf("-0.7", "8"), listOf(-0.7, 8.0).map { shownTemp(it, Celsius) })
@@ -41,5 +39,15 @@ class WeatherSheetTemperatureTest {
             for (end in 0..typed.length) assertTrue(isTempSoFar(typed.take(end)), typed.take(end))
         }
         for (typed in listOf("1,2,3", "1,2.3", "12a", "1-")) assertFalse(isTempSoFar(typed), typed)
+    }
+
+    @Test
+    fun `nothing filled in means no weather, and a forecast left alone keeps its exact values`() {
+        assertNull(SuggestionForm(unit = Fahrenheit).weather())
+        val forecast = WeatherConditions(tempLowC = 4.4, tempHighC = 9.7, isRaining = false, isWindy = true)
+        val form = SuggestionForm(unit = Fahrenheit).filledIn(forecast)
+        assertEquals(forecast, form.weather())
+        assertEquals(forecast.copy(tempHighC = 10.0), form.copy(high = "50").weather())
+        assertNull(form.copy(low = "", high = "", isWindy = false).weather())
     }
 }

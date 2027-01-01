@@ -10,6 +10,7 @@ import com.closet.core.data.model.DailyForecast
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherCondition
 import com.closet.core.data.repository.ImagePathResolver
+import com.closet.core.data.repository.OutfitRepository
 import com.closet.core.data.repository.RecommendationRepository
 import com.closet.core.data.repository.SuggestionWearer
 import com.closet.core.data.repository.WeatherRepository
@@ -40,6 +41,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -87,6 +89,7 @@ class RecommendationViewModelSessionTest {
         engine: OutfitRecommendationEngine = OutfitRecommendationEngine(),
         temperatureUnit: Flow<TemperatureUnit> = flowOf(TemperatureUnit.Fahrenheit),
         weatherRepository: WeatherRepository = mockk(relaxed = true),
+        outfitRepository: OutfitRepository = mockk(relaxed = true),
     ): RecommendationViewModel {
         coEvery { repo.getCandidates() } returns DataResult.Success(
             listOf(candidate(1, "Top"), candidate(2, "Top"), candidate(3, "Bottom"), candidate(4, "Bottom")),
@@ -123,7 +126,7 @@ class RecommendationViewModelSessionTest {
             engine = engine,
             weatherRepository = weatherRepository,
             weatherPrefsRepo = mockk { every { getTemperatureUnit() } returns temperatureUnit },
-            outfitRepository = mockk(relaxed = true),
+            outfitRepository = outfitRepository,
             suggestionWearer = wearer,
             lookupRepository = mockk(relaxed = true),
             imagePathResolver = ImagePathResolver { it },
@@ -142,6 +145,16 @@ class RecommendationViewModelSessionTest {
         isRaining = false,
         isWindy = false,
     )
+
+    private fun RecommendationViewModel.ask(weather: WeatherConditions, includeWash: Boolean = false) {
+        onFormChange(form.filledIn(weather).copy(includeWash = includeWash))
+        onShowOutfits()
+    }
+
+    private fun RecommendationViewModel.askAnything(includeWash: Boolean = false) {
+        onFormChange(form.copy(includeWash = includeWash))
+        onShowOutfits()
+    }
 
     private fun results(vm: RecommendationViewModel = viewModel): List<OutfitCombo> {
         val state = vm.uiState.value
@@ -192,7 +205,7 @@ class RecommendationViewModelSessionTest {
             mapOf(1L to setOf("Wool", "Cashmere"), 3L to setOf("Denim")),
         )
 
-        vm.onWeatherConfirmed(weather)
+        vm.ask(weather)
 
         val input = captured.captured
         assertEquals(
@@ -242,7 +255,7 @@ class RecommendationViewModelSessionTest {
                 clock = FixedAppClock(Instant.parse(instant)),
                 repo = mockk<RecommendationRepository>(),
                 engine = engine,
-            ).onWeatherConfirmed(weather)
+            ).ask(weather)
             return captured.captured.calendarSeason
         }
         assertEquals("Winter", seasonFor("2031-01-10T12:00:00Z"))
@@ -250,19 +263,19 @@ class RecommendationViewModelSessionTest {
     }
 
     @Test fun regenerateShowsUnseenComboThenCycles() {
-        viewModel.onWeatherConfirmed(weather)
+        viewModel.ask(weather)
         val first = results()
         assertEquals(3, first.size)
 
-        viewModel.onRegenerate()
+        viewModel.onShowOthers()
         val second = results()
-        // Regenerate is unseeded: assert the property, not an order. Only the 4th combo is unseen.
+        // Show others is unseeded: assert the property, not an order. Only the 4th combo is unseen.
         assertEquals(1, second.size)
         assertNotEquals(keys(first).toSet(), keys(second).toSet())
         assertTrue(keys(second).none { it in keys(first) })
 
         // Every combo has now been shown; the cycle restarts instead of NoResults.
-        viewModel.onRegenerate()
+        viewModel.onShowOthers()
         assertTrue(results().isNotEmpty())
     }
 
@@ -293,29 +306,29 @@ class RecommendationViewModelSessionTest {
 
         // Habit: the same date seed without history leads with a different core.
         val cold = echoChamberViewModel(withHistory = false)
-        cold.onWeatherConfirmed(weather)
+        cold.ask(weather)
         assertNotEquals(dominant, results(cold).first().core(), "without history the seed leads elsewhere")
 
         val vm = echoChamberViewModel(withHistory = true)
-        vm.onWeatherConfirmed(weather)
+        vm.ask(weather)
         val first = results(vm)
         assertEquals(dominant, first.first().core(), "habit ranks the dominant pair first")
         assertEquals(3, first.map { it.core() }.toSet().size, "the page has three distinct cores")
         assertTrue(first.any(::usesNeither), "the first page has a core with neither dominant item")
 
-        vm.onRegenerate()
+        vm.onShowOthers()
         val second = results(vm)
         assertTrue(second.isNotEmpty())
-        assertTrue(second.none { it.core() == dominant }, "Regenerate does not repeat the dominant pair")
-        assertTrue(second.any(::usesNeither), "Regenerate surfaces a core with neither dominant item")
-        assertTrue(keys(second).none { it in keys(first) }, "Regenerate shows only unseen combos")
+        assertTrue(second.none { it.core() == dominant }, "Show others does not repeat the dominant pair")
+        assertTrue(second.any(::usesNeither), "Show others surfaces a core with neither dominant item")
+        assertTrue(keys(second).none { it in keys(first) }, "Show others shows only unseen combos")
     }
 
     @Test fun freshSessionRepeatsTheFirstRun() {
-        viewModel.onWeatherConfirmed(weather)
+        viewModel.ask(weather)
         val first = keys(results())
-        viewModel.onRegenerate()
-        viewModel.onWeatherConfirmed(weather)
+        viewModel.onShowOthers()
+        viewModel.ask(weather)
         assertEquals(first, keys(results()))
     }
 
@@ -333,41 +346,59 @@ class RecommendationViewModelSessionTest {
 
     @Test fun `the engine is asked for the page it shows`() {
         val calls = mutableListOf<Pair<Int, Boolean>>()
-        buildViewModel(engine = recordingEngine(emptyList(), calls)).onWeatherConfirmed(weather)
+        buildViewModel(engine = recordingEngine(emptyList(), calls)).ask(weather)
         assertEquals(listOf(OutfitRecommendationEngine.TOP_N to true), calls)
     }
 
-    @Test fun `the weather sheet waits for the unit and stays away once dismissed`() {
+    @Test fun `the page that asks waits for the unit from Settings`() {
         val unit = MutableSharedFlow<TemperatureUnit>()
         val vm = buildViewModel(temperatureUnit = unit)
-        vm.onGetSuggestionsClicked()
-        vm.onOccasionSkipped()
-        assertIs<RecommendationUiState.OccasionSheet>(vm.uiState.value)
-        vm.onDismiss()
-        vm.onGetSuggestionsClicked()
+        assertEquals(RecommendationUiState.Loading, vm.uiState.value)
         collectorScope.launch { unit.emit(TemperatureUnit.Fahrenheit) }
-        assertIs<RecommendationUiState.OccasionSheet>(vm.uiState.value)
-
-        vm.onOccasionSkipped()
-        collectorScope.launch { unit.emit(TemperatureUnit.Fahrenheit) }
-        assertEquals(TemperatureUnit.Fahrenheit, assertIs<RecommendationUiState.WeatherSheet>(vm.uiState.value).unit)
+        assertEquals(RecommendationUiState.Asking, vm.uiState.value)
+        assertEquals(TemperatureUnit.Fahrenheit, vm.form.unit)
     }
 
-    @Test fun `the weather sheet opens in the unit from Settings`() {
-        viewModel.onOccasionSkipped()
-        assertEquals(TemperatureUnit.Fahrenheit, assertIs<RecommendationUiState.WeatherSheet>(viewModel.uiState.value).unit)
-    }
+    private val yesterday =
+        DailyForecast(LocalDate(2031, 7, 9), 30.0, 38.0, WeatherCondition.Sunny, precipitationMm = 0.0, windSpeedKmh = 5.0, uvIndex = null, humidity = null)
+    private val cool = yesterday.copy(date = LocalDate(2031, 7, 10), tempLow = 4.0, tempHigh = 9.0)
 
-    @Test fun `the weather sheet is filled in from today, not from the first day of an older forecast`() {
-        val yesterday =
-            DailyForecast(LocalDate(2031, 7, 9), 30.0, 38.0, WeatherCondition.Sunny, precipitationMm = 0.0, windSpeedKmh = 5.0, uvIndex = null, humidity = null)
-        val today = yesterday.copy(date = LocalDate(2031, 7, 10), tempLow = 4.0, tempHigh = 9.0)
+    @Test fun `the weather is filled in from today, not from the first day of an older forecast`() {
         val vm = buildViewModel(
             clock = FixedAppClock(Instant.parse("2031-07-10T00:30:00Z")),
-            weatherRepository = mockk { coEvery { getForecast() } returns DataResult.Success(listOf(yesterday, today)) },
+            weatherRepository = mockk { coEvery { getForecast() } returns DataResult.Success(listOf(yesterday, cool)) },
         )
-        vm.onOccasionSkipped()
-        assertEquals(4.0, assertIs<RecommendationUiState.WeatherSheet>(vm.uiState.value).prefill?.tempLowC)
+        assertEquals(4.0, vm.form.weather()?.tempLowC)
+    }
+
+    @Test fun `a late forecast leaves typed weather alone, and a picked occasion doesn't stop it`() {
+        val forecast = CompletableDeferred<DataResult<List<DailyForecast>>>()
+        val repository = mockk<WeatherRepository> { coEvery { getForecast() } coAnswers { forecast.await() } }
+        val typed = buildViewModel(weatherRepository = repository)
+        val picked = buildViewModel(weatherRepository = repository)
+        typed.onFormChange(typed.form.copy(low = "60"))
+        picked.onFormChange(picked.form.copy(occasionId = 2))
+        forecast.complete(DataResult.Success(listOf(cool)))
+        assertEquals("60" to "", typed.form.low to typed.form.high)
+        assertEquals(2L to 4.0, picked.form.occasionId to picked.form.weather()?.tempLowC)
+    }
+
+    @Test fun `change goes back to the page as it was filled in`() {
+        viewModel.ask(weather, includeWash = true)
+        val asked = viewModel.form
+        viewModel.onChange()
+        assertEquals(RecommendationUiState.Asking, viewModel.uiState.value)
+        assertEquals(asked, viewModel.form)
+    }
+
+    @Test fun `a second tap on save doesn't save the outfit twice`() {
+        val outfits = mockk<OutfitRepository> { coEvery { createOutfit(any(), any(), any()) } returns DataResult.Success(1) }
+        val vm = buildViewModel(outfitRepository = outfits)
+        vm.askAnything()
+        val combo = results(vm).first()
+        vm.onSave(combo)
+        vm.onSave(combo)
+        coVerify(exactly = 1) { outfits.createOutfit(any(), any(), any()) }
     }
 
     // Learned taste is paused (#142): stored weights are ignored and nothing is trained,
@@ -401,7 +432,7 @@ class RecommendationViewModelSessionTest {
                 computationDispatcher = UnconfinedTestDispatcher(),
             ).also { v -> collectorScope.launch { v.uiState.collect { } } }
         }
-        vm.onWeatherConfirmed(weather)
+        vm.ask(weather)
         assertEquals(
             com.closet.features.recommendations.engine.learning.TasteWeights.DEFAULT,
             inputs.first().tasteWeights,
@@ -429,7 +460,7 @@ class RecommendationViewModelSessionTest {
     @Test fun `the wash choice reaches the pipeline`() {
         val inputs = mutableListOf<EngineInput>()
         val vm = buildViewModel(engine = washEngine(EngineResult(onePage, emptySet()), inputs))
-        vm.onWeatherConfirmed(weather, includeWash = true)
+        vm.ask(weather, includeWash = true)
         assertTrue(inputs.isNotEmpty() && inputs.all { it.includeWash }, "inputs ${inputs.map { it.includeWash }}")
         assertEquals(true, (vm.uiState.value as RecommendationUiState.Results).includeWash)
     }
@@ -437,49 +468,30 @@ class RecommendationViewModelSessionTest {
     @Test fun `regenerate keeps the wash choice`() {
         val inputs = mutableListOf<EngineInput>()
         val vm = buildViewModel(engine = washEngine(EngineResult(onePage, emptySet()), inputs))
-        vm.onWeatherConfirmed(weather, includeWash = true)
+        vm.ask(weather, includeWash = true)
         inputs.clear()
-        vm.onRegenerate()
+        vm.onShowOthers()
         assertTrue(inputs.isNotEmpty() && inputs.all { it.includeWash }, "inputs ${inputs.map { it.includeWash }}")
-    }
-
-    @Test fun `a new session starts with the wash off`() {
-        val inputs = mutableListOf<EngineInput>()
-        val vm = buildViewModel(engine = washEngine(EngineResult(onePage, emptySet()), inputs))
-        vm.onWeatherConfirmed(weather, includeWash = true)
-        inputs.clear()
-        vm.onGetSuggestionsClicked()
-        vm.onOccasionSkipped()
-        vm.onWeatherConfirmed(weather)
-        assertTrue(inputs.isNotEmpty() && inputs.none { it.includeWash }, "inputs ${inputs.map { it.includeWash }}")
     }
 
     @Test fun `skipping the weather keeps the wash choice`() {
         val inputs = mutableListOf<EngineInput>()
         val vm = buildViewModel(engine = washEngine(EngineResult(onePage, emptySet()), inputs))
-        vm.onWeatherSkipped(includeWash = true)
+        vm.askAnything(includeWash = true)
         assertTrue(inputs.isNotEmpty() && inputs.all { it.includeWash }, "inputs ${inputs.map { it.includeWash }}")
     }
 
     @Test fun `results carry the run's notes`() {
         val result = EngineResult(onePage, setOf(Requirement.RAIN), washWouldKeep = setOf(Requirement.RAIN))
         val vm = buildViewModel(engine = washEngine(result, mutableListOf()))
-        vm.onWeatherConfirmed(weather)
+        vm.ask(weather)
         val state = assertIs<RecommendationUiState.Results>(vm.uiState.value)
         assertEquals(listOf(RelaxationNote(Requirement.RAIN, inWash = true)), state.notes)
     }
 
-    @Test fun `opening goes straight to the occasion, once`() {
-        viewModel.onOpened()
-        assertEquals(RecommendationUiState.OccasionSheet, viewModel.uiState.value)
-        viewModel.onDismiss()
-        viewModel.onOpened()
-        assertEquals(RecommendationUiState.Idle, viewModel.uiState.value)
-    }
-
     @Test fun `wear today logs the combo's pieces`() {
         coEvery { wearer.wear(any(), any()) } returns DataResult.Success(NewOrExistingLog(5, isNew = true))
-        viewModel.onWeatherSkipped()
+        viewModel.askAnything()
         val combo = results().first()
         viewModel.onWearToday(combo)
         coVerify(exactly = 1) { wearer.wear(match { it.toSet() == combo.key() }, any()) }
