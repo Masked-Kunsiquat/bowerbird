@@ -44,7 +44,7 @@ The rules for using these (sub-pages, confirmations, colors, icons, text) are in
 ## Status and saving
 - `StatusLine`: the state of something (a setup, a backup, a permission), as an icon per `StatusKind` (Good, Working, Attention, Problem) and words in its color. The icon is decorative and the line does not merge itself, so inside a clickable row it reads as part of the row. Form errors stay plain `error` text.
 - `StatusCard`: a status line on its own card, with an optional action, for a state above a page's cards.
-- `FormHeader`: a Close text button and a trailing slot. `PinnedSaveBar`: an optional error line over a full-width Save.
+- `FormHeader`: a Close text button and a trailing slot. `PinnedSaveBar`: an optional error line over a full-width Save, which steps aside while the keyboard leaves less than 240 dp (a phone held sideways).
 - `ShowMessage`: a view model's message in the snackbar, once, cleared only after it was shown; while a dialog is open the dialog shows it instead.
 - `SaveMoment` and `MomentOfferCard`: the short confirmation after a new entry.
 

@@ -11,6 +11,9 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 ### Added
 - **Tap a tab again to start over.** The journal goes back to today, the other tabs to the top, and People clears its search and label.
 
+### Fixed
+- **You can see what you type with the phone held sideways** (#323). The keyboard and the Save button used to cover the field. Save comes back when you close the keyboard.
+
 ## [0.6.0] — 2026-12-29
 
 **Lattice notices more in what you write.** It can link the names you type, find people in your older entries, and offer dates like birthdays for someone's page. Nothing is linked or saved until you tap it, and it all still happens on your phone.
