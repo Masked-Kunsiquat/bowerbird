@@ -1,6 +1,6 @@
 # Weather
 
-With the forecast on, Hangr fills in the weather for suggestions. It also saves it with the outfit when you tap **Wear today** on a suggestion, or log an outfit for today in the journal. The check mark in **Outfits** and **Log wear** on a single piece don't save the weather. The forecast is off until you turn it on.
+With the forecast on, Hangr fills in the weather for suggestions. It also saves it with the outfit when you tap **Wear today** on a suggestion, or log an outfit for today in the journal. **Wear today** in **Outfits** and **Log wear** on a single piece don't save the weather. The forecast is off until you turn it on.
 
 1. Open **Settings** and turn on **Weather forecast**.
 2. Allow the approximate location. Hangr never asks for the exact one.

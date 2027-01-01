@@ -1,6 +1,6 @@
 # Suggestions
 
-Hangr chooses outfits itself, on your phone and without AI. In **Outfits**, tap **+**, then **Get suggestions**.
+Hangr chooses outfits itself, on your phone and without AI. In **Outfits**, tap **What should I wear?**
 
 1. **The occasion.** Pick one, or tap **Skip**.
 2. **The weather.** Enter the low and high, and whether it's raining or windy. If you turned on the [forecast](weather.md), it's filled in for you. Then tap **Use these conditions**, or **Skip**. The other conditions, such as Sunny, don't change the outfits.

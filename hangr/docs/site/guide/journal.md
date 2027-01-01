@@ -9,7 +9,7 @@ A day with two outfits
 
 ## Add an entry
 
-- **Today:** tap **Wear today** on a suggestion, the check mark on a saved outfit, or **Log wear** on a single piece.
+- **Today:** tap **Wear today** on a suggestion or a saved outfit, or **Log wear** on a single piece.
 - **An earlier day:** tap the day, then **Log outfit**, and choose a saved outfit.
 
 For an earlier day, the clothes have to be a saved outfit: [make one](outfits.md) first if you need to. You can't log days that haven't come yet.

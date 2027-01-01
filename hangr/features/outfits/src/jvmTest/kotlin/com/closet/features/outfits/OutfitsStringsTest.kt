@@ -2,7 +2,7 @@ package com.closet.features.outfits
 
 import com.closet.features.outfits.resources.Res
 import com.closet.features.outfits.resources.journal_forecast_temp_range
-import com.closet.features.outfits.resources.outfits_gallery_item_count
+import com.closet.features.outfits.resources.outfits_gallery_piece_count
 import com.closet.features.outfits.resources.outfits_picker_add
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,8 +19,9 @@ class OutfitsStringsTest {
     }
 
     @Test
-    fun galleryItemCountUsesPositionalArgument() = runTest {
-        assertEquals("4 items", getString(Res.string.outfits_gallery_item_count, 4))
+    fun anOutfitCountsItsPieces() = runTest {
+        assertEquals("1 piece", getPluralString(Res.plurals.outfits_gallery_piece_count, 1, 1))
+        assertEquals("4 pieces", getPluralString(Res.plurals.outfits_gallery_piece_count, 4, 4))
     }
 
     @Test

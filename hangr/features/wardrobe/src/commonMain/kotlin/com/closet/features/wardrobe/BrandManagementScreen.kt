@@ -1,42 +1,27 @@
 package com.closet.features.wardrobe
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.closet.core.data.model.BrandEntity
 import com.closet.core.ui.components.StringErrorSnackbarEffect
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_add
-import com.closet.core.ui.resources.ic_symbol_arrow_back
 import com.closet.core.ui.theme.ClosetTheme
 import com.closet.features.wardrobe.resources.Res
 import com.closet.features.wardrobe.resources.brand_management_add_brand
@@ -48,13 +33,16 @@ import com.closet.features.wardrobe.resources.brand_management_delete_confirm_ti
 import com.closet.features.wardrobe.resources.brand_management_edit_hint
 import com.closet.features.wardrobe.resources.brand_management_empty
 import com.closet.features.wardrobe.resources.brand_management_new_brand_hint
+import com.closet.features.wardrobe.resources.brand_management_ok
 import com.closet.features.wardrobe.resources.brand_management_title
-import com.closet.features.wardrobe.resources.wardrobe_back
-import com.closet.features.wardrobe.resources.wardrobe_cancel
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.AddFab
+import shared.ui.components.ConfirmDialog
+import shared.ui.components.EmptyState
+import shared.ui.components.SubPageScaffold
+import shared.ui.theme.Spacing
 
 @Composable
 fun BrandManagementScreen(
@@ -73,7 +61,6 @@ fun BrandManagementScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun BrandManagementContent(
     uiState: BrandManagementUiState,
@@ -111,26 +98,16 @@ internal fun BrandManagementContent(
         }
     }
 
-    Scaffold(
+    SubPageScaffold(
+        title = stringResource(Res.string.brand_management_title),
+        onBack = onBack,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.brand_management_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(painterResource(CoreRes.drawable.ic_symbol_arrow_back), contentDescription = stringResource(Res.string.wardrobe_back))
-                    }
-                },
-            )
-        },
         floatingActionButton = {
             if (editorState == BrandEditorState.Idle) {
-                FloatingActionButton(onClick = {
-                    editorState = BrandEditorState.Adding()
-                }) {
-                    Icon(painterResource(CoreRes.drawable.ic_symbol_add), contentDescription = stringResource(Res.string.brand_management_add_brand))
-                }
+                AddFab(
+                    onClick = { editorState = BrandEditorState.Adding() },
+                    text = stringResource(Res.string.brand_management_add_brand),
+                )
             }
         },
     ) { padding ->
@@ -162,18 +139,7 @@ internal fun BrandManagementContent(
 
             if (uiState.brands.isEmpty() && !uiState.isLoading && editorState !is BrandEditorState.Adding) {
                 item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(32.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.brand_management_empty),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    EmptyState(stringResource(Res.string.brand_management_empty), Modifier.padding(Spacing.screen))
                 }
             }
 
@@ -209,25 +175,12 @@ internal fun BrandManagementContent(
 
     when (val dialog = uiState.dialog) {
         is BrandManagementDialog.ConfirmDelete -> {
-            AlertDialog(
-                onDismissRequest = onDismissDialog,
-                title = { Text(stringResource(Res.string.brand_management_delete_confirm_title)) },
-                text = {
-                    Text(stringResource(Res.string.brand_management_delete_confirm_message, dialog.brand.name))
-                },
-                confirmButton = {
-                    TextButton(
-                        onClick = { onConfirmDelete(dialog.brand.id) },
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    ) {
-                        Text(stringResource(Res.string.brand_management_confirm_delete))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = onDismissDialog) {
-                        Text(stringResource(Res.string.wardrobe_cancel))
-                    }
-                },
+            ConfirmDialog(
+                title = stringResource(Res.string.brand_management_delete_confirm_title),
+                text = stringResource(Res.string.brand_management_delete_confirm_message, dialog.brand.name),
+                confirmText = stringResource(Res.string.brand_management_confirm_delete),
+                onConfirm = { onConfirmDelete(dialog.brand.id) },
+                onDismiss = onDismissDialog,
             )
         }
 
@@ -247,7 +200,7 @@ internal fun BrandManagementContent(
                 },
                 confirmButton = {
                     TextButton(onClick = onDismissDialog) {
-                        Text(stringResource(Res.string.wardrobe_cancel))
+                        Text(stringResource(Res.string.brand_management_ok))
                     }
                 },
             )

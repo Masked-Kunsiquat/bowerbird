@@ -12,22 +12,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,13 +32,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.closet.core.data.model.WashStatus
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_arrow_back
 import com.closet.features.wardrobe.resources.Res
 import com.closet.features.wardrobe.resources.bulk_wash_apply_error
 import com.closet.features.wardrobe.resources.bulk_wash_deselect_all
@@ -51,14 +46,14 @@ import com.closet.features.wardrobe.resources.bulk_wash_mark_dirty
 import com.closet.features.wardrobe.resources.bulk_wash_select_all
 import com.closet.features.wardrobe.resources.bulk_wash_selected_count
 import com.closet.features.wardrobe.resources.bulk_wash_title
-import com.closet.features.wardrobe.resources.wardrobe_back
 import com.closet.features.wardrobe.resources.wardrobe_empty_closet
 import com.closet.features.wardrobe.resources.wardrobe_error_load_failed
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.SubPageScaffold
 import shared.ui.theme.LocalStatusColors
+import shared.ui.theme.Spacing
 
 @Composable
 fun BulkWashScreen(
@@ -79,7 +74,6 @@ fun BulkWashScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BulkWashContent(
     uiState: BulkWashUiState,
@@ -106,54 +100,35 @@ private fun BulkWashContent(
         }
     }
 
-    Scaffold(
+    SubPageScaffold(
+        title = {
+            Column {
+                Text(stringResource(Res.string.bulk_wash_title))
+                if (selectedCount > 0) {
+                    Text(
+                        text = pluralStringResource(Res.plurals.bulk_wash_selected_count, selectedCount, selectedCount),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        onBack = onBack,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(stringResource(Res.string.bulk_wash_title))
-                        if (selectedCount > 0) {
-                            Text(
-                                text = pluralStringResource(Res.plurals.bulk_wash_selected_count, selectedCount, selectedCount),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painter = painterResource(CoreRes.drawable.ic_symbol_arrow_back),
-                            contentDescription = stringResource(Res.string.wardrobe_back),
-                        )
-                    }
-                },
-                actions = {
-                    TextButton(
-                        onClick = {
-                            if (allSelected) onClearSelection() else onSelectAll(allIds)
-                        },
-                    ) {
-                        Text(
-                            if (allSelected) {
-                                stringResource(Res.string.bulk_wash_deselect_all)
-                            } else {
-                                stringResource(Res.string.bulk_wash_select_all)
-                            },
-                        )
-                    }
-                },
-            )
+        actions = {
+            if (allIds.isNotEmpty()) {
+                TextButton(onClick = { if (allSelected) onClearSelection() else onSelectAll(allIds) }) {
+                    Text(stringResource(if (allSelected) Res.string.bulk_wash_deselect_all else Res.string.bulk_wash_select_all))
+                }
+            }
         },
         bottomBar = {
             if (selectedCount > 0) {
-                BottomAppBar {
+                Surface(color = MaterialTheme.colorScheme.background, tonalElevation = 2.dp) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
+                            .padding(horizontal = Spacing.screen, vertical = Spacing.item),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         OutlinedButton(
@@ -245,7 +220,8 @@ private fun BulkWashItemRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .toggleable(value = isSelected, role = Role.Checkbox, onValueChange = { onToggle() })
+            .padding(horizontal = Spacing.screen, vertical = Spacing.item),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(
@@ -289,7 +265,8 @@ private fun BulkWashItemRow(
         Spacer(Modifier.width(8.dp))
         Checkbox(
             checked = isSelected,
-            onCheckedChange = { onToggle() },
+            // The whole row is the switch.
+            onCheckedChange = null,
         )
     }
 }

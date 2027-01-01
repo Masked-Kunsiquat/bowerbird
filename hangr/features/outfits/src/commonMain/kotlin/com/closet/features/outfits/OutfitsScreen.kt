@@ -1,14 +1,7 @@
 package com.closet.features.outfits
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,29 +12,26 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,43 +40,47 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.closet.core.data.model.OutfitWithItems
 import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_add
-import com.closet.core.ui.resources.ic_symbol_check_circle
-import com.closet.core.ui.resources.ic_symbol_close
+import com.closet.core.ui.resources.ic_symbol_chevron_right
 import com.closet.core.ui.resources.ic_symbol_delete
 import com.closet.core.ui.resources.ic_symbol_edit
 import com.closet.core.ui.resources.ic_symbol_more_vert
 import com.closet.features.outfits.resources.Res
-import com.closet.features.outfits.resources.outfits_actions_cancel
 import com.closet.features.outfits.resources.outfits_actions_confirm_delete
 import com.closet.features.outfits.resources.outfits_actions_delete
 import com.closet.features.outfits.resources.outfits_actions_delete_confirm_message
 import com.closet.features.outfits.resources.outfits_actions_delete_confirm_title
 import com.closet.features.outfits.resources.outfits_actions_edit
 import com.closet.features.outfits.resources.outfits_actions_open
+import com.closet.features.outfits.resources.outfits_add_outfit
 import com.closet.features.outfits.resources.outfits_delete_error
 import com.closet.features.outfits.resources.outfits_delete_success
-import com.closet.features.outfits.resources.outfits_fab_add_outfit
-import com.closet.features.outfits.resources.outfits_fab_collapse
-import com.closet.features.outfits.resources.outfits_fab_expand
-import com.closet.features.outfits.resources.outfits_fab_get_suggestions
-import com.closet.features.outfits.resources.outfits_gallery_create
 import com.closet.features.outfits.resources.outfits_gallery_empty
-import com.closet.features.outfits.resources.outfits_gallery_item_count
+import com.closet.features.outfits.resources.outfits_gallery_piece_count
 import com.closet.features.outfits.resources.outfits_gallery_title
 import com.closet.features.outfits.resources.outfits_gallery_untitled
+import com.closet.features.outfits.resources.outfits_suggest_body
+import com.closet.features.outfits.resources.outfits_suggest_title
 import com.closet.features.outfits.resources.outfits_wear_error
+import com.closet.features.outfits.resources.outfits_wear_named
 import com.closet.features.outfits.resources.outfits_wear_success
 import com.closet.features.outfits.resources.outfits_wear_today
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.AddFab
+import shared.ui.components.ConfirmDialog
+import shared.ui.components.EmptyState
 import shared.ui.navigation.OnTabTappedAgain
+import shared.ui.theme.Spacing
 
 @Composable
 fun OutfitsScreen(
@@ -143,84 +137,64 @@ internal fun OutfitsContent(
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
-    var fabExpanded by remember { mutableStateOf(false) }
     var selectedForMenu by remember { mutableStateOf<OutfitWithItems?>(null) }
     var outfitToDelete by remember { mutableStateOf<OutfitWithItems?>(null) }
     val grid = rememberLazyGridState()
     OnTabTappedAgain {
-        fabExpanded = false
         grid.animateScrollToItem(0)
     }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(stringResource(Res.string.outfits_gallery_title)) },
+            TopAppBar(
+                title = {
+                    Text(
+                        stringResource(Res.string.outfits_gallery_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                },
             )
         },
         floatingActionButton = {
-            OutfitsFab(
-                expanded = fabExpanded,
-                onToggle = { fabExpanded = !fabExpanded },
-                onCreateOutfit = {
-                    fabExpanded = false
-                    onCreateOutfit()
-                },
-                onGetSuggestions = {
-                    fabExpanded = false
-                    onGetSuggestions()
-                },
+            AddFab(
+                onClick = onCreateOutfit,
+                text = stringResource(Res.string.outfits_add_outfit),
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
-        if (outfits.isEmpty()) {
-            OutfitsEmptyState(
-                onCreateOutfit = onCreateOutfit,
-                modifier = Modifier
-                    .padding(padding)
-                    .fillMaxSize(),
-            )
-        } else {
-            LazyVerticalGrid(
-                state = grid,
-                columns = GridCells.Fixed(3),
-                contentPadding = PaddingValues(
-                    start = 8.dp,
-                    end = 8.dp,
-                    top = padding.calculateTopPadding() + 8.dp,
-                    bottom = padding.calculateBottomPadding() + 88.dp,
-                ),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                items(outfits, key = { it.outfit.id }) { outfitWithItems ->
-                    OutfitGridCell(
-                        outfitWithItems = outfitWithItems,
-                        resolveImagePath = resolveImagePath,
-                        isWearing = wearingOutfitId == outfitWithItems.outfit.id,
-                        wearEnabled = wearingOutfitId == null,
-                        onWear = { onWearOutfit(outfitWithItems.outfit.id) },
-                        onClick = { selectedForMenu = outfitWithItems },
-                        onMenuClick = { selectedForMenu = outfitWithItems },
-                    )
+        LazyVerticalGrid(
+            state = grid,
+            columns = GridCells.Adaptive(minSize = 150.dp),
+            contentPadding = PaddingValues(
+                start = Spacing.screen,
+                end = Spacing.screen,
+                top = padding.calculateTopPadding() + Spacing.item,
+                // Room to scroll the last row out from under the button.
+                bottom = padding.calculateBottomPadding() + 88.dp,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            item(key = "suggestions", span = { GridItemSpan(maxLineSpan) }) { SuggestionsCard(onGetSuggestions) }
+            if (outfits.isEmpty()) {
+                item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
+                    EmptyState(stringResource(Res.string.outfits_gallery_empty), Modifier.padding(vertical = Spacing.screen))
                 }
             }
-        }
-
-        // Scrim — drawn on top of content so it intercepts taps and collapses the FAB menu
-        if (fabExpanded) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = { fabExpanded = false },
-                    ),
-            )
+            items(outfits, key = { it.outfit.id }) { outfitWithItems ->
+                OutfitGridCell(
+                    outfitWithItems = outfitWithItems,
+                    resolveImagePath = resolveImagePath,
+                    isWearing = wearingOutfitId == outfitWithItems.outfit.id,
+                    wearEnabled = wearingOutfitId == null,
+                    onWear = { onWearOutfit(outfitWithItems.outfit.id) },
+                    onOpen = { selectedForMenu = outfitWithItems },
+                )
+            }
         }
     }
 
@@ -243,28 +217,15 @@ internal fun OutfitsContent(
 
     // Delete confirmation dialog
     outfitToDelete?.let { outfit ->
-        AlertDialog(
-            onDismissRequest = { outfitToDelete = null },
-            title = { Text(stringResource(Res.string.outfits_actions_delete_confirm_title)) },
-            text = { Text(stringResource(Res.string.outfits_actions_delete_confirm_message)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDeleteOutfit(outfit.outfit.id)
-                        outfitToDelete = null
-                    },
-                ) {
-                    Text(
-                        text = stringResource(Res.string.outfits_actions_confirm_delete),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
+        ConfirmDialog(
+            title = stringResource(Res.string.outfits_actions_delete_confirm_title),
+            text = stringResource(Res.string.outfits_actions_delete_confirm_message),
+            confirmText = stringResource(Res.string.outfits_actions_confirm_delete),
+            onConfirm = {
+                onDeleteOutfit(outfit.outfit.id)
+                outfitToDelete = null
             },
-            dismissButton = {
-                TextButton(onClick = { outfitToDelete = null }) {
-                    Text(stringResource(Res.string.outfits_actions_cancel))
-                }
-            },
+            onDismiss = { outfitToDelete = null },
         )
     }
 }
@@ -312,90 +273,27 @@ private fun OutfitActionsSheetContent(
     }
 }
 
-/**
- * Expandable FAB for the outfit gallery.
- *
- * When collapsed: shows a single FAB with a "+" / "x" icon.
- * When expanded: shows two [SmallFloatingActionButton]s stacked above the main FAB —
- * "Add outfit" and "Get suggestions" — using [AnimatedVisibility] for the
- * expand/collapse transition.
- */
+/** The way to the suggestions, above the outfits. */
 @Composable
-private fun OutfitsFab(
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    onCreateOutfit: () -> Unit,
-    onGetSuggestions: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+private fun SuggestionsCard(onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        AnimatedVisibility(
-            visible = expanded,
-            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 }),
-            exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 }),
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(Spacing.screen),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.item),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                FabOption(
-                    label = stringResource(Res.string.outfits_fab_get_suggestions),
-                    onClick = onGetSuggestions,
-                )
-                FabOption(
-                    label = stringResource(Res.string.outfits_fab_add_outfit),
-                    onClick = onCreateOutfit,
-                )
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(Res.string.outfits_suggest_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(Res.string.outfits_suggest_body), style = MaterialTheme.typography.bodyMedium)
             }
-        }
-
-        FloatingActionButton(onClick = onToggle) {
-            Icon(
-                painter = painterResource(if (expanded) CoreRes.drawable.ic_symbol_close else CoreRes.drawable.ic_symbol_add),
-                contentDescription = if (expanded) {
-                    stringResource(Res.string.outfits_fab_collapse)
-                } else {
-                    stringResource(Res.string.outfits_fab_expand)
-                },
-            )
-        }
-    }
-}
-
-/**
- * A single labelled small FAB option shown in the expanded FAB menu.
- */
-@Composable
-private fun FabOption(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            shape = MaterialTheme.shapes.small,
-            tonalElevation = 2.dp,
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            )
-        }
-        SmallFloatingActionButton(onClick = onClick) {
-            Icon(
-                painter = painterResource(CoreRes.drawable.ic_symbol_add),
-                contentDescription = label,
-            )
+            Icon(painterResource(CoreRes.drawable.ic_symbol_chevron_right), contentDescription = null)
         }
     }
 }
@@ -407,103 +305,53 @@ private fun OutfitGridCell(
     isWearing: Boolean,
     wearEnabled: Boolean,
     onWear: () -> Unit,
-    onClick: () -> Unit,
-    onMenuClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    onOpen: () -> Unit,
 ) {
-    ElevatedCard(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+    val name = outfitWithItems.outfit.name ?: stringResource(Res.string.outfits_gallery_untitled)
+    val wear = stringResource(Res.string.outfits_wear_named, name)
+    val count = outfitWithItems.items.size
+    Card(
+        onClick = onOpen,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         OutfitPreview(
             items = outfitWithItems.items,
             resolveImagePath = resolveImagePath,
             modifier = Modifier.fillMaxWidth(),
         )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 6.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = Spacing.tight),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Column(Modifier.weight(1f)) {
+                Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    text = outfitWithItems.outfit.name
-                        ?: stringResource(Res.string.outfits_gallery_untitled),
-                    style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                IconButton(
-                    onClick = onMenuClick,
-                    modifier = Modifier.size(24.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(CoreRes.drawable.ic_symbol_more_vert),
-                        contentDescription = stringResource(Res.string.outfits_actions_open),
-                        modifier = Modifier.size(16.dp),
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(
-                        Res.string.outfits_gallery_item_count,
-                        outfitWithItems.items.size,
-                    ),
+                    pluralStringResource(Res.plurals.outfits_gallery_piece_count, count, count),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                IconButton(
-                    onClick = onWear,
-                    enabled = wearEnabled,
-                    modifier = Modifier.size(28.dp),
-                ) {
-                    if (isWearing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(16.dp),
-                            strokeWidth = 2.dp,
-                        )
-                    } else {
-                        Icon(
-                            painter = painterResource(CoreRes.drawable.ic_symbol_check_circle),
-                            contentDescription = stringResource(Res.string.outfits_wear_today),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
+            }
+            IconButton(onClick = onOpen) {
+                Icon(
+                    painter = painterResource(CoreRes.drawable.ic_symbol_more_vert),
+                    contentDescription = stringResource(Res.string.outfits_actions_open, name),
+                )
             }
         }
-    }
-}
-
-@Composable
-private fun OutfitsEmptyState(
-    onCreateOutfit: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = stringResource(Res.string.outfits_gallery_empty),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = onCreateOutfit) {
-            Text(stringResource(Res.string.outfits_gallery_create))
+        OutlinedButton(
+            onClick = onWear,
+            enabled = wearEnabled,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, end = 12.dp, bottom = Spacing.item)
+                .semantics { contentDescription = wear },
+        ) {
+            if (isWearing) {
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            } else {
+                Text(stringResource(Res.string.outfits_wear_today))
+            }
         }
     }
 }

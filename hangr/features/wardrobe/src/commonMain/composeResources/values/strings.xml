@@ -136,31 +136,32 @@
         <item quantity="one">%1$d selected</item>
         <item quantity="other">%1$d selected</item>
     </plurals>
-    <string name="bulk_wash_mark_clean">Mark Clean</string>
-    <string name="bulk_wash_mark_dirty">Mark Dirty</string>
+    <string name="bulk_wash_mark_clean">Mark clean</string>
+    <string name="bulk_wash_mark_dirty">Mark dirty</string>
     <string name="bulk_wash_apply_error">Couldn't update some items. Please try again.</string>
 
     <!-- Brand Management — screen for viewing, adding, editing, and deleting clothing brands -->
     <!-- Title shown in the top app bar of the brand management screen -->
-    <string name="brand_management_title">Manage Brands</string>
+    <string name="brand_management_title">Manage brands</string>
     <!-- Floating label on the text field used to enter a new brand name -->
     <string name="brand_management_new_brand_hint">New brand name</string>
     <!-- Floating label on the inline text field when editing an existing brand name -->
     <string name="brand_management_edit_hint">Brand name</string>
     <!-- Shown in the center of the screen when no brands have been added yet -->
-    <string name="brand_management_empty">No brands yet. Tap + to add one.</string>
+    <string name="brand_management_empty">No brands yet</string>
     <!-- Title of the confirmation dialog before deleting a brand that has no items assigned to it -->
-    <string name="brand_management_delete_confirm_title">Delete Brand</string>
+    <string name="brand_management_delete_confirm_title">Delete brand?</string>
     <!-- Body of the confirmation dialog. %1$s is the brand name. -->
     <string name="brand_management_delete_confirm_message">Delete "%1$s"? This cannot be undone.</string>
     <!-- Title of the dialog shown when the user tries to delete a brand that is still in use -->
-    <string name="brand_management_delete_blocked_title">Cannot Delete Brand</string>
+    <string name="brand_management_delete_blocked_title">Can't delete this brand</string>
     <!-- Body of the blocked-delete dialog. %1$s is the brand name; %2$d is the item count (other only). -->
     <plurals name="brand_management_delete_blocked_message">
         <item quantity="one">"%1$s" is used by 1 item. Reassign it before deleting.</item>
         <item quantity="other">"%1$s" is used by %2$d items. Reassign them before deleting.</item>
     </plurals>
     <!-- Destructive action button label in the delete-confirmation dialog -->
+    <string name="brand_management_ok">OK</string>
     <string name="brand_management_confirm_delete">Delete</string>
     <!-- Content description for the FAB that opens the add-brand inline row -->
     <string name="brand_management_add_brand">Add brand</string>
