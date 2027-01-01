@@ -11,9 +11,8 @@ Personal, calm, well-crafted. This is a wardrobe app — it should feel like ope
 
 ## Theming
 - **Material 3, dark-first palette**
-- Dynamic color (Material You) enabled on Android 12+
-- Accent palettes: Amber (default), Coral, Sage, Sky, Lavender, Rose — user-selectable
-- All color/theme tokens in `core/ui/theme/` — never hardcode colors, always use the theme
+- The wallpaper's colors (Material You) on Android 12+, the icon's violet (`violetColors`) before it; no accents to choose
+- All color/theme tokens in `shared/ui` (`shared.ui.theme`) — never hardcode colors, always use the theme
 - Consistent spacing — don't freehand margins/padding
 
 ## Typography
@@ -69,10 +68,9 @@ Additional screens reached via navigation: item detail, add/edit item form, sett
 - "Index building" notice banner when embedding index isn't ready
 
 ## Settings Screen
-- Sections grouped into cards: Appearance, Wardrobe, AI, Backup, About
+- Sections grouped into cards: Weather, Wardrobe, and the data card
 - Single-value picker settings use a bottom sheet or dialog — no chip groups for selection
 - `Switch` only for true boolean toggles
-- Accent colour row: show colour dot next to current value
 
 ## Micro-interactions & Polish
 - Haptics on meaningful actions (save, log outfit, mark OOTD)

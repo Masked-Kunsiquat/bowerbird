@@ -11,7 +11,11 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 ### Added
 - **Tap a tab again to start over.** The journal goes back to today, the other tabs to the top, and People clears its search and label.
 
+### Changed
+- **Softer colors on phones before Android 12** (#323): the gold of the icon instead of bright orange. The "Check in" shortcut has it on every phone.
+
 ### Fixed
+- **Lattice no longer starts with a dark screen in light mode** (#323).
 - **Screen readers say what the add buttons for people and trackers do.** They had no name before.
 - **You can see what you type with the phone held sideways** (#323). The keyboard and the Save button used to cover the field. Save comes back when you close the keyboard.
 

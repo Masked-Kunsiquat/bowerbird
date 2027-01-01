@@ -7,23 +7,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 
 /** An app's own colors, for phones that take none from the wallpaper. */
-class ThemeColors(val light: ColorScheme, val dark: ColorScheme) {
-    companion object {
-        /** What an app gets that hands [SharedTheme] none of its own. */
-        val Default = ThemeColors(light = defaultLightScheme, dark = defaultDarkScheme)
-    }
-}
+class ThemeColors(val light: ColorScheme, val dark: ColorScheme)
 
 /**
  * The look both apps share. Where the platform has dynamic color (Android 12+) and [dynamicColor] is true, the
- * colors come from the wallpaper; otherwise they are [colors]. An app that wants its own look passes both:
- * `SharedTheme(dynamicColor = false, colors = …)`. The type, the status tones and the system bars stay the same.
+ * colors come from the wallpaper; otherwise they are [colors]. An app that always wants its own
+ * look passes `dynamicColor = false`. The type, the status tones and the system bars stay the same.
  */
 @Composable
 fun SharedTheme(
+    colors: ThemeColors,
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
-    colors: ThemeColors = ThemeColors.Default,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = (if (dynamicColor) platformDynamicColorScheme(darkTheme) else null)

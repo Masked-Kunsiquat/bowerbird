@@ -2,7 +2,7 @@ package com.lattice.core.ui.theme
 
 import kotlin.test.Test
 import kotlin.test.assertTrue
-import shared.ui.theme.ThemeColors
+import shared.ui.theme.goldColors
 
 class MoodColorsTest {
     @Test fun everyMoodColorDiffersInLightness() {
@@ -19,7 +19,7 @@ class MoodColorsTest {
 
     /** Lines and bars (the trend, the range bars) stand out from the screen: at least 3:1 (WCAG non-text). */
     @Test fun marksStandOutOnTheirBackground() {
-        for ((palette, background) in listOf(darkMoodColors to ThemeColors.Default.dark.background, lightMoodColors to ThemeColors.Default.light.background)) {
+        for ((palette, background) in listOf(darkMoodColors to goldColors.dark.background, lightMoodColors to goldColors.light.background)) {
             assertTrue(contrast(palette.goodInk, background) >= 3.0, "good ink ${contrast(palette.goodInk, background)}")
             assertTrue(contrast(palette.bad, background) >= 3.0, "bad ${contrast(palette.bad, background)}")
         }

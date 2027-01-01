@@ -12,7 +12,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 - **The app is called Hangr now, everywhere** (#347). On your phone it said "Closet". It is the same app: updates, backups and your wardrobe stay as they are.
 - **A new app icon**: an H with a hanger as its crossbar. It belongs with Lattice's new icon, and it still follows your wallpaper colors when your phone uses themed icons.
-- **Hangr takes its colors from your wallpaper, as Lattice does** (#323). The six accent colors and the "Use system colors" switch are gone from Settings, and a color you chose before is no longer used. Phones before Android 12 get one fixed set of colors.
+- **Hangr takes its colors from your wallpaper, as Lattice does** (#323). The six accent colors and the "Use system colors" switch are gone from Settings, and a color you chose before is no longer used. Phones before Android 12 get the violet of Hangr's icon, and so do the shortcuts you see when you hold the icon.
 
 - **Settings and Stats look like Lattice's** (#323), in cards, and so does Backup & restore. Settings says how many pieces there are to wash, whether AI is on, and which version you have.
 - **Stats is short now, however much you own** (#323). It used to list every piece with a price before you got to the rest. Now it shows the first three and opens the whole list on its own page, as it does for the pieces you never wore. "Worn by category" names each bar in full, and a category under "What you own" opens to its types.

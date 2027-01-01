@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- defaultBackgroundLight (shared/ui DefaultColors.kt); the wallpaper's in values-v31. -->
-    <color name="window_background">#FFF8F4</color>
+    <!-- The background of violetColors (shared/ui VioletColors.kt); the wallpaper's in values-v31. -->
+    <color name="window_background">#FCF8FF</color>
     <bool name="light_window">true</bool>
 
-    <!-- Shortcut icon background, the same amber as Lattice's shortcut.
-         Shown on non-themed launchers; themed launchers (Pixel, API 33+) ignore this
-         and tint the monochrome layer with the user's Material You wallpaper color. -->
-    <color name="shortcut_icon_bg">#F59E0B</color>
+    <!-- Behind the shortcuts' black drawings: violetColors' light primaryContainer. Launchers with themed
+         icons (API 33+) ignore it and tint the monochrome layer with the wallpaper's color. -->
+    <color name="shortcut_icon_bg">#E4DFFF</color>
 </resources>
