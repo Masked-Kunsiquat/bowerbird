@@ -103,7 +103,7 @@ private fun BulkWashContent(
     SubPageScaffold(
         title = {
             Column {
-                Text(stringResource(Res.string.bulk_wash_title))
+                Text(stringResource(Res.string.bulk_wash_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (selectedCount > 0) {
                     Text(
                         text = pluralStringResource(Res.plurals.bulk_wash_selected_count, selectedCount, selectedCount),

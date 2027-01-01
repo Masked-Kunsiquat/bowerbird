@@ -40,9 +40,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -167,7 +169,8 @@ internal fun OutfitsContent(
     ) { padding ->
         LazyVerticalGrid(
             state = grid,
-            columns = GridCells.Adaptive(minSize = 150.dp),
+            // Large text needs the whole width: in half of it, "Wear today" would break inside a word.
+            columns = GridCells.Adaptive(minSize = if (LocalDensity.current.fontScale < 1.5f) 150.dp else 300.dp),
             contentPadding = PaddingValues(
                 start = Spacing.screen,
                 end = Spacing.screen,
@@ -342,6 +345,7 @@ private fun OutfitGridCell(
         OutlinedButton(
             onClick = onWear,
             enabled = wearEnabled,
+            contentPadding = PaddingValues(Spacing.item),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 12.dp, end = 12.dp, bottom = Spacing.item)
@@ -350,7 +354,7 @@ private fun OutfitGridCell(
             if (isWearing) {
                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             } else {
-                Text(stringResource(Res.string.outfits_wear_today))
+                Text(stringResource(Res.string.outfits_wear_today), textAlign = TextAlign.Center)
             }
         }
     }

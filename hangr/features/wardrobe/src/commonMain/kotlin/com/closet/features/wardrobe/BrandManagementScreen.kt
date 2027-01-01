@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.SnackbarHost
@@ -74,6 +75,11 @@ internal fun BrandManagementContent(
     val snackbarHostState = remember { SnackbarHostState() }
     var editorState by remember { mutableStateOf<BrandEditorState>(BrandEditorState.Idle) }
 
+    val list = rememberLazyListState()
+    val adding = editorState is BrandEditorState.Adding
+    // The new brand's field is the first row: further down the list, nothing would seem to happen.
+    LaunchedEffect(adding) { if (adding) list.scrollToItem(0) }
+
     StringErrorSnackbarEffect(uiState.errorMessage, snackbarHostState, onErrorConsumed)
 
     // Close the active row only when a pending save completes successfully.
@@ -112,6 +118,7 @@ internal fun BrandManagementContent(
         },
     ) { padding ->
         LazyColumn(
+            state = list,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
