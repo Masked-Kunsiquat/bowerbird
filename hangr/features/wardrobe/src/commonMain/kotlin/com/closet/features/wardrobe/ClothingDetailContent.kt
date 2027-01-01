@@ -135,21 +135,22 @@ internal fun ClothingDetailContent(
     }
 }
 
+/** The whole photo, whatever its shape; the room for it is there before it is read, so nothing below it jumps. */
 @Composable
 private fun Photo(image: String?, name: String) {
-    Box(
-        Modifier.fillMaxWidth().height(320.dp).clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer),
-        contentAlignment = Alignment.Center,
-    ) {
+    val shape = MaterialTheme.shapes.large
+    Box(Modifier.fillMaxWidth().height(320.dp), contentAlignment = Alignment.Center) {
         if (image != null) {
-            AsyncImage(image, contentDescription = name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            AsyncImage(image, contentDescription = name, modifier = Modifier.clip(shape), contentScale = ContentScale.Fit)
         } else {
-            Icon(
-                painterResource(CoreRes.drawable.ic_symbol_image),
-                contentDescription = null,
-                modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Box(Modifier.fillMaxSize().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer), contentAlignment = Alignment.Center) {
+                Icon(
+                    painterResource(CoreRes.drawable.ic_symbol_image),
+                    contentDescription = null,
+                    modifier = Modifier.size(64.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

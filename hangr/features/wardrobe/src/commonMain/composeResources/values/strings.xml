@@ -95,7 +95,7 @@
     <string name="wardrobe_warmth_heavy">Heavy</string>
     <string name="wardrobe_rain_ready_yes">Yes</string>
     <string name="wardrobe_rain_ready_no">No</string>
-    <string name="wardrobe_change_status">Change Status</string>
+    <string name="wardrobe_change_status">Change status</string>
     <string name="wardrobe_section_colors">Colors</string>
     <string name="wardrobe_discard_title">Discard Changes?</string>
     <string name="wardrobe_discard_message">You have unsaved changes. Are you sure you want to discard them?</string>
