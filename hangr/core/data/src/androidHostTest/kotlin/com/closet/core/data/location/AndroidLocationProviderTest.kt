@@ -5,6 +5,7 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Looper
+import androidx.core.location.LocationListenerCompat
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -13,6 +14,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -40,7 +42,11 @@ class AndroidLocationProviderTest {
             every { latitude } returns 52.0
             every { longitude } returns 5.0
         }
-        onRequest { it.onLocationChanged(here) }
+        onRequest {
+            // The plain listener crashes before Android 11 when the provider's status changes.
+            assertTrue(it is LocationListenerCompat)
+            it.onLocationChanged(here)
+        }
         assertEquals(52.0 to 5.0, provider.getLocation(1_000))
     }
 

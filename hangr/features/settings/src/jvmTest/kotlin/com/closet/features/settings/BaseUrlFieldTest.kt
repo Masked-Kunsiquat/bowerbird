@@ -20,7 +20,7 @@ class BaseUrlFieldTest {
     @Test fun anUnencryptedAddressIsMarked() = runComposeUiTest {
         var url by mutableStateOf("")
         setContent { ClosetTheme { BaseUrlField(url, { url = it }, "Base URL") } }
-        onNodeWithText("Has to start with https://", substring = true).assertExists()
+        onNodeWithText("has to start with https://", substring = true).assertExists()
         onNode(hasSetTextAction()).performTextReplacement("http://192.168.1.20:11434/v1")
         onNode(hasSetTextAction()).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Error))
         onNode(hasSetTextAction()).performTextReplacement("https://example.com/v1")

@@ -6,6 +6,7 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Looper
+import androidx.core.location.LocationListenerCompat
 import co.touchlab.kermit.Logger
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -56,7 +57,8 @@ class AndroidLocationProvider(
     @SuppressLint("MissingPermission")
     private suspend fun requestSingleUpdate(): Pair<Double, Double>? =
         suspendCancellableCoroutine { cont ->
-            val listener = object : LocationListener {
+            // Before Android 11 the plain listener has no defaults: a change in the provider's status would crash the app.
+            val listener = object : LocationListenerCompat {
                 override fun onLocationChanged(location: Location) {
                     locationManager.removeUpdates(this)
                     Logger.withTag("LocationProvider").d { "LocationProvider: active fix received" }

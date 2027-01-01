@@ -52,7 +52,7 @@
     <!-- OpenAI-compatible fields -->
     <string name="settings_ai_openai_key">API key</string>
     <string name="settings_ai_openai_base_url">Base URL</string>
-    <string name="settings_ai_openai_base_url_https">Has to start with https://. Android blocks unencrypted addresses.</string>
+    <string name="settings_ai_openai_base_url_https">Leave empty for OpenAI itself. Another address has to start with https://.</string>
     <string name="settings_ai_openai_model">Model</string>
 
     <!-- Anthropic provider config -->
