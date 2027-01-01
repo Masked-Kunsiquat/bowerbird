@@ -99,6 +99,8 @@ CI runs only the checks of the app a PR changes: `tools/changed_apps.sh` decides
 
 Code scanning is our own `codeql.yml` (GitHub's default setup ran out of memory building both apps): it compiles both apps with 4 GB and without the build cache, because CodeQL sees only what is compiled in that run. A new app or flavor is added there. It isn't a required check.
 
+**Debug builds for the phones come from CI:** the `build` jobs keep their debug APK for 3 days as `lattice-debug-apk` and `hangr-debug-apk` (full flavor), signed with the laptop's debug key (secret `DEBUG_KEYSTORE_BASE64`), so they install over the test apps and keep their data: `gh run download <run id> -n hangr-debug-apk -D <folder>`, then `adb install -r`. A pull request's build is the branch merged with `main`. Dependabot's and forks' builds have no such key and don't install over them.
+
 CI (`ci.yml`) also runs Kover's report; `ios-compile.yml` runs `iosCompileCheck` (add `-Pkotlin.native.enableKlibsCrossCompilation=true` locally). A new module is added to the list above.
 
 ## UI
