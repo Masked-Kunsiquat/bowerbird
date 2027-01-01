@@ -1,48 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Top bar -->
-    <string name="chat_title">Wardrobe Assistant</string>
-    <string name="chat_powered_by">Powered by %1$s</string>
+    <!-- Header -->
+    <string name="chat_title">Assistant</string>
+    <string name="chat_answers_by">Answers by %1$s</string>
     <string name="chat_ai_off">AI is off: instant answers only</string>
     <string name="chat_new_chat">New chat</string>
 
-    <!-- Welcome state -->
-    <string name="chat_welcome_title">Ask me anything about\nyour wardrobe</string>
-    <string name="chat_welcome_subtitle_ready">I know what you own, what you've worn,\nand what works together.</string>
-    <string name="chat_welcome_subtitle_not_ready">Your wardrobe index is still being built.\nResults may be limited until it's ready.</string>
-
-    <!-- Welcome suggestions -->
-    <string-array name="chat_welcome_suggestions">
-        <item>What should I wear tonight?</item>
-        <item>What haven't I worn lately?</item>
-        <item>What goes with my gray blazer?</item>
-        <item>Show me a work outfit</item>
-    </string-array>
+    <!-- An empty chat. The questions are sent as they are, so each must be one the chat can answer. -->
+    <string name="chat_welcome">Ask about what you own, what you've worn and what goes together.</string>
+    <string name="chat_ask_dressed">Get dressed</string>
+    <string name="chat_ask_today">What should I wear today?</string>
+    <string name="chat_ask_work">Show me a work outfit</string>
+    <string name="chat_ask_goes_with">What goes with my %1$s?</string>
+    <string name="chat_ask_back">Look back</string>
+    <string name="chat_ask_unworn">What haven't I worn lately?</string>
+    <string name="chat_ask_friday">What did I wear last Friday?</string>
 
     <!-- Input bar -->
     <string name="chat_input_placeholder">Ask about your wardrobe…</string>
     <string name="chat_send_button_description">Send</string>
 
-    <!-- Outfit card actions -->
+    <!-- Answers -->
+    <string name="chat_thinking">Thinking…</string>
+    <string name="chat_last_worn">Last worn %1$s</string>
+    <string name="chat_never_worn">Never worn</string>
+    <string name="chat_show_all">Show all %1$d</string>
+    <string name="chat_pieces_title">Pieces</string>
+    <string name="chat_pieces_empty">These pieces are no longer in your closet.</string>
     <string name="chat_action_wear_today">Wear today</string>
     <string name="chat_action_worn_today">Worn today</string>
-    <string name="chat_action_save">Save</string>
+    <string name="chat_save_outfit">Save outfit</string>
+    <string name="chat_other_outfits">See other outfits</string>
+    <string name="chat_view_piece">View piece</string>
+    <string name="chat_explore_outfits">Explore outfits</string>
     <string name="chat_worn_confirmation">In today's journal</string>
     <string name="chat_worn_undo">Undo</string>
     <string name="chat_worn_failed">Your journal couldn't be changed</string>
-    <string name="chat_action_alternatives">Alternatives →</string>
-
-    <!-- Action intent chips -->
-    <string name="chat_action_chip_log_outfit">Save outfit</string>
-    <string name="chat_action_chip_view_item">View item</string>
-    <string name="chat_action_chip_explore_outfits">Explore outfits</string>
 
     <!-- Clear chat dialog -->
-    <string name="chat_clear_dialog_title">Start new chat?</string>
-    <string name="chat_clear_dialog_message">This will clear the current conversation. This can't be undone.</string>
+    <string name="chat_clear_dialog_title">Start a new chat?</string>
+    <string name="chat_clear_dialog_message">This clears the current one. It can't be undone.</string>
     <string name="chat_clear_dialog_confirm">Clear</string>
-    <string name="chat_clear_dialog_cancel">Cancel</string>
 
-    <!-- Index not-ready banner -->
-    <string name="chat_index_building_notice">Wardrobe index still building — results may be limited</string>
+    <!-- Index not ready -->
+    <string name="chat_index_building_notice">Your closet is still being prepared for search, so answers may be limited.</string>
 </resources>

@@ -15,4 +15,6 @@ data class ChatUiState(
      * Refreshed each time [ChatViewModel.sendMessage] is called.
      */
     val isIndexReady: Boolean = true,
+    /** A piece from this closet for the first questions to name; null in an empty one. */
+    val examplePiece: String? = null,
 )

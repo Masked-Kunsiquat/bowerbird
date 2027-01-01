@@ -31,6 +31,7 @@ import com.closet.core.data.dao.BreakdownRow
 import com.closet.core.data.dao.CostPerWearItem
 import com.closet.core.data.dao.StatItem
 import com.closet.core.data.dao.StatsOverview
+import com.closet.core.ui.components.ItemRow
 import com.closet.features.stats.resources.Res
 import com.closet.features.stats.resources.stats_cd_total_items
 import com.closet.features.stats.resources.stats_cd_total_value

@@ -1,122 +1,88 @@
 package com.closet.features.chat
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.SubcomposeAsyncImage
-import com.closet.core.data.ai.ChatAction
-import com.closet.core.data.ai.OutfitReason
 import com.closet.core.data.repository.WearResult
-import com.closet.core.ui.components.OutfitReasons
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_auto_awesome
-import com.closet.core.ui.resources.ic_symbol_checkroom
-import com.closet.core.ui.resources.ic_symbol_edit
-import com.closet.core.ui.resources.ic_symbol_error
-import com.closet.features.chat.model.ChatItemSummary
 import com.closet.features.chat.model.ChatMessage
 import com.closet.features.chat.resources.Res
-import com.closet.features.chat.resources.chat_action_alternatives
-import com.closet.features.chat.resources.chat_action_chip_explore_outfits
-import com.closet.features.chat.resources.chat_action_chip_log_outfit
-import com.closet.features.chat.resources.chat_action_chip_view_item
-import com.closet.features.chat.resources.chat_action_save
-import com.closet.features.chat.resources.chat_action_wear_today
-import com.closet.features.chat.resources.chat_action_worn_today
 import com.closet.features.chat.resources.chat_ai_off
-import com.closet.features.chat.resources.chat_clear_dialog_cancel
+import com.closet.features.chat.resources.chat_answers_by
+import com.closet.features.chat.resources.chat_ask_back
+import com.closet.features.chat.resources.chat_ask_dressed
+import com.closet.features.chat.resources.chat_ask_friday
+import com.closet.features.chat.resources.chat_ask_goes_with
+import com.closet.features.chat.resources.chat_ask_today
+import com.closet.features.chat.resources.chat_ask_unworn
+import com.closet.features.chat.resources.chat_ask_work
 import com.closet.features.chat.resources.chat_clear_dialog_confirm
 import com.closet.features.chat.resources.chat_clear_dialog_message
 import com.closet.features.chat.resources.chat_clear_dialog_title
 import com.closet.features.chat.resources.chat_index_building_notice
 import com.closet.features.chat.resources.chat_input_placeholder
 import com.closet.features.chat.resources.chat_new_chat
-import com.closet.features.chat.resources.chat_powered_by
 import com.closet.features.chat.resources.chat_send_button_description
 import com.closet.features.chat.resources.chat_title
-import com.closet.features.chat.resources.chat_welcome_subtitle_not_ready
-import com.closet.features.chat.resources.chat_welcome_subtitle_ready
-import com.closet.features.chat.resources.chat_welcome_suggestions
-import com.closet.features.chat.resources.chat_welcome_title
+import com.closet.features.chat.resources.chat_welcome
 import com.closet.features.chat.resources.chat_worn_confirmation
 import com.closet.features.chat.resources.chat_worn_failed
 import com.closet.features.chat.resources.chat_worn_undo
 import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.ConfirmDialog
+import shared.ui.components.SectionCard
+import shared.ui.components.SettingRow
+import shared.ui.components.StatusKind
+import shared.ui.components.StatusLine
+import shared.ui.icons.AppIcons
 import shared.ui.navigation.OnTabTappedAgain
-
-// ─── Entry point ───────────────────────────────────────────────────────────────
+import shared.ui.theme.Spacing
 
 @Composable
 fun ChatScreen(
     onNavigateToItem: (Long) -> Unit,
     onNavigateToRecommendations: () -> Unit,
     onNavigateToLog: ((List<Long>) -> Unit)?,
+    onShowPieces: (title: String?, ids: List<Long>) -> Unit,
     viewModel: ChatViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -155,12 +121,11 @@ fun ChatScreen(
         onNavigateToItem = onNavigateToItem,
         onNavigateToRecommendations = onNavigateToRecommendations,
         onNavigateToLog = onNavigateToLog,
+        onShowPieces = onShowPieces,
     )
 }
 
-// ─── Content (stateless for previews) ─────────────────────────────────────────
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+/** The chat without its view model: the title, the questions to start with or the messages, and the field to ask in. */
 @Composable
 internal fun ChatContent(
     uiState: ChatUiState,
@@ -171,6 +136,7 @@ internal fun ChatContent(
     onNavigateToItem: (Long) -> Unit,
     onNavigateToRecommendations: () -> Unit,
     onNavigateToLog: ((List<Long>) -> Unit)?,
+    onShowPieces: (title: String?, ids: List<Long>) -> Unit = { _, _ -> },
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     worn: Set<Set<Long>> = emptySet(),
     today: LocalDate? = null,
@@ -182,864 +148,143 @@ internal fun ChatContent(
         val end = listState.layoutInfo.totalItemsCount - 1
         if (end >= 0) listState.animateScrollToItem(end)
     }
-    val lastMessage = uiState.messages.lastOrNull()
-    var showClearDialog by remember { mutableStateOf(false) }
+    ScrollToNewest(uiState, listState)
 
-    // Key on the last message object, not just count, so the scroll also fires
-    // when the Thinking placeholder is replaced by the real response.
-    LaunchedEffect(lastMessage) {
-        // The notice that the index isn't ready stands above the messages.
-        val lastIndex = uiState.messages.size - if (uiState.isIndexReady) 1 else 0
-        if (lastMessage != null) listState.animateScrollToItem(lastIndex)
-    }
-
-    if (showClearDialog) {
-        AlertDialog(
-            onDismissRequest = { showClearDialog = false },
-            title = { Text(stringResource(Res.string.chat_clear_dialog_title)) },
-            text = { Text(stringResource(Res.string.chat_clear_dialog_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showClearDialog = false
-                    onClearChat()
-                }) {
-                    Text(stringResource(Res.string.chat_clear_dialog_confirm))
-                }
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
+    if (confirmClear) {
+        ConfirmDialog(
+            title = stringResource(Res.string.chat_clear_dialog_title),
+            text = stringResource(Res.string.chat_clear_dialog_message),
+            confirmText = stringResource(Res.string.chat_clear_dialog_confirm),
+            onConfirm = {
+                confirmClear = false
+                onClearChat()
             },
-            dismissButton = {
-                TextButton(onClick = { showClearDialog = false }) {
-                    Text(stringResource(Res.string.chat_clear_dialog_cancel))
-                }
-            },
+            onDismiss = { confirmClear = false },
         )
     }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = stringResource(Res.string.chat_title),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(CoreRes.drawable.ic_symbol_auto_awesome),
-                                contentDescription = null,
-                                modifier = Modifier.size(10.dp),
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                            Text(
-                                text = uiState.providerLabel?.let { stringResource(Res.string.chat_powered_by, it) }
-                                    ?: stringResource(Res.string.chat_ai_off),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                    }
-                },
-                actions = {
-                    if (uiState.messages.isNotEmpty()) {
-                        IconButton(onClick = { showClearDialog = true }) {
-                            Icon(
-                                painter = painterResource(CoreRes.drawable.ic_symbol_edit),
-                                contentDescription = stringResource(Res.string.chat_new_chat),
-                            )
-                        }
-                    }
-                },
-            )
-        },
-        bottomBar = {
-            ChatInputBar(
-                inputText = uiState.inputText,
-                isLoading = uiState.isLoading,
-                onInputChanged = onInputChanged,
-                onSend = onSendMessage,
-            )
-        },
+        topBar = { ChatHeader(uiState.providerLabel, onNewChat = { confirmClear = true }.takeIf { uiState.messages.isNotEmpty() }) },
+        bottomBar = { ChatInputBar(uiState.inputText, uiState.isLoading, onInputChanged, onSendMessage) },
     ) { padding ->
         if (uiState.messages.isEmpty()) {
-            WelcomeContent(
-                isIndexReady = uiState.isIndexReady,
-                onSuggestionSelected = onSuggestionSelected,
-                modifier = Modifier.padding(padding),
-            )
+            FirstQuestions(uiState, onSuggestionSelected, Modifier.padding(padding))
         } else {
             MessageList(
                 messages = uiState.messages,
                 isIndexReady = uiState.isIndexReady,
                 listState = listState,
-                onNavigateToItem = onNavigateToItem,
-                onNavigateToRecommendations = onNavigateToRecommendations,
-                onNavigateToLog = onNavigateToLog,
                 worn = worn,
                 today = today,
-                onWearToday = onWearToday,
+                actions = AnswerActions(
+                    openPiece = onNavigateToItem,
+                    showPieces = onShowPieces,
+                    wearToday = onWearToday,
+                    saveOutfit = onNavigateToLog,
+                    otherOutfits = onNavigateToRecommendations,
+                ),
                 modifier = Modifier.padding(padding),
             )
         }
     }
 }
 
-// ─── Welcome state ─────────────────────────────────────────────────────────────
-
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * Brings a new question to the top, and again once its answer is there, so both can be read together.
+ * Coming back from a piece changes nothing: the chat stays where it was left.
+ */
 @Composable
-private fun WelcomeContent(
-    isIndexReady: Boolean,
-    onSuggestionSelected: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(CoreRes.drawable.ic_symbol_checkroom),
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-        }
-        Spacer(Modifier.height(16.dp))
-        Text(
-            text = stringResource(Res.string.chat_welcome_title),
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(
-                if (isIndexReady) {
-                    Res.string.chat_welcome_subtitle_ready
-                } else {
-                    Res.string.chat_welcome_subtitle_not_ready
-                },
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            textAlign = TextAlign.Center,
-            color = if (isIndexReady) {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            } else {
-                MaterialTheme.colorScheme.tertiary
-            },
-        )
-        Spacer(Modifier.height(24.dp))
-        val suggestions = stringArrayResource(Res.array.chat_welcome_suggestions)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            suggestions.forEach { suggestion ->
-                AssistChip(
-                    onClick = { onSuggestionSelected(suggestion) },
-                    label = { Text(suggestion, style = MaterialTheme.typography.bodySmall) },
-                )
-            }
-        }
+private fun ScrollToNewest(uiState: ChatUiState, listState: LazyListState) {
+    val messages = uiState.messages
+    val step = messages.size * 2 + if (messages.lastOrNull() is ChatMessage.Assistant.Thinking) 0 else 1
+    var seen by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(step) {
+        if (messages.isEmpty() || step == seen) return@LaunchedEffect
+        seen = step
+        // The notice that the index isn't ready stands above the messages.
+        val question = messages.indexOfLast { it is ChatMessage.User } + if (uiState.isIndexReady) 0 else 1
+        listState.animateScrollToItem(question.coerceAtLeast(0))
     }
 }
 
-// ─── Index not-ready banner ────────────────────────────────────────────────────
-
+/** The tab's title, who answers, and [onNewChat] once there is a chat to clear. */
 @Composable
-private fun IndexNotReadyBanner() {
+private fun ChatHeader(providerLabel: String?, onNewChat: (() -> Unit)?) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.tertiaryContainer)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(start = Spacing.screen, end = Spacing.item, top = Spacing.screen, bottom = Spacing.item),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(
-            painter = painterResource(CoreRes.drawable.ic_symbol_auto_awesome),
-            contentDescription = null,
-            modifier = Modifier.size(14.dp),
-            tint = MaterialTheme.colorScheme.onTertiaryContainer,
-        )
-        Text(
-            text = stringResource(Res.string.chat_index_building_notice),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onTertiaryContainer,
-        )
-    }
-}
-
-// ─── Message list ──────────────────────────────────────────────────────────────
-
-@Composable
-private fun MessageList(
-    messages: List<ChatMessage>,
-    isIndexReady: Boolean,
-    listState: androidx.compose.foundation.lazy.LazyListState,
-    onNavigateToItem: (Long) -> Unit,
-    onNavigateToRecommendations: () -> Unit,
-    onNavigateToLog: ((List<Long>) -> Unit)?,
-    worn: Set<Set<Long>>,
-    today: LocalDate?,
-    onWearToday: (Set<Long>, LocalDate?) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    LazyColumn(
-        state = listState,
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (!isIndexReady) {
-            item(key = "index_notice") {
-                IndexNotReadyBanner()
-            }
-        }
-        itemsIndexed(messages) { _, msg ->
-            when (msg) {
-                is ChatMessage.User -> UserBubble(msg.text)
-
-                is ChatMessage.Assistant.Text -> AssistantBubble(msg.text)
-
-                is ChatMessage.Assistant.WithItems -> AssistantBubbleWithItems(
-                    text = msg.text,
-                    items = msg.items,
-                    onItemTapped = onNavigateToItem,
-                    action = msg.action,
-                    onNavigateToLog = onNavigateToLog,
-                    onNavigateToRecommendations = onNavigateToRecommendations,
-                )
-
-                is ChatMessage.Assistant.WithOutfit -> AssistantBubbleWithOutfit(
-                    text = msg.text,
-                    items = msg.items,
-                    reason = msg.reason,
-                    reasons = msg.reasons,
-                    onItemTapped = onNavigateToItem,
-                    wear = msg.items.map { it.id }.toSet().takeIf { msg.date != null && msg.date == today && it.isNotEmpty() }
-                        ?.let { ids -> WearButton(isWorn = ids in worn, onClick = { onWearToday(ids, msg.date) }) },
-                    onSave = onNavigateToLog?.let { cb -> { cb(msg.items.map { it.id }) } },
-                    onAlternatives = onNavigateToRecommendations,
-                    action = msg.action,
-                    onNavigateToLog = onNavigateToLog,
-                )
-
-                is ChatMessage.Assistant.WithStat -> StatBubble(
-                    text = msg.text,
-                    label = msg.label,
-                    value = msg.value,
-                    items = msg.items,
-                    onItemTapped = onNavigateToItem,
-                )
-
-                is ChatMessage.Assistant.Thinking -> ThinkingBubble()
-
-                is ChatMessage.Assistant.Error -> ErrorBubble(msg.text)
-            }
-        }
-    }
-}
-
-// ─── Bubble: user ──────────────────────────────────────────────────────────────
-
-@Composable
-private fun UserBubble(text: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End,
-    ) {
-        Box(
-            modifier = Modifier
-                .widthIn(max = 280.dp)
-                .clip(
-                    RoundedCornerShape(
-                        topStart = 16.dp,
-                        topEnd = 16.dp,
-                        bottomStart = 16.dp,
-                        bottomEnd = 4.dp,
-                    ),
-                )
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-        ) {
+        Column(Modifier.weight(1f)) {
             Text(
-                text = text,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                stringResource(Res.string.chat_title),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
             )
-        }
-    }
-}
-
-// ─── Bubble: plain assistant ───────────────────────────────────────────────────
-
-@Composable
-private fun AssistantBubble(text: String, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Start,
-    ) {
-        Box(
-            modifier = Modifier
-                .widthIn(max = 280.dp)
-                .clip(
-                    RoundedCornerShape(
-                        topStart = 4.dp,
-                        topEnd = 16.dp,
-                        bottomStart = 16.dp,
-                        bottomEnd = 16.dp,
-                    ),
-                )
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-        ) {
             Text(
-                text = text,
+                providerLabel?.let { stringResource(Res.string.chat_answers_by, it) } ?: stringResource(Res.string.chat_ai_off),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        onNewChat?.let { TextButton(onClick = it) { Text(stringResource(Res.string.chat_new_chat)) } }
     }
 }
 
-// ─── Bubble: assistant + item rail ────────────────────────────────────────────
-
+/** An empty chat: what it knows, and a few questions to tap. */
 @Composable
-private fun AssistantBubbleWithItems(
-    text: String,
-    items: List<ChatItemSummary>,
-    onItemTapped: (Long) -> Unit,
-    action: ChatAction? = null,
-    onNavigateToLog: ((List<Long>) -> Unit)? = null,
-    onNavigateToRecommendations: () -> Unit = {},
-) {
+private fun FirstQuestions(uiState: ChatUiState, onAsk: (String) -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.screen),
+        verticalArrangement = Arrangement.spacedBy(Spacing.screen),
     ) {
-        AssistantBubble(text)
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(horizontal = 2.dp),
-        ) {
-            items(items) { item ->
-                ItemChip(item = item, onTap = { onItemTapped(item.id) })
-            }
-        }
-        if (action != null) {
-            ActionChipRow(
-                action = action,
-                onNavigateToLog = onNavigateToLog,
-                onNavigateToItem = onItemTapped,
-                onNavigateToRecommendations = onNavigateToRecommendations,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ItemChip(item: ChatItemSummary, onTap: () -> Unit) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.clickable(onClick = onTap),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (item.imagePath != null) {
-                SubcomposeAsyncImage(
-                    model = item.imagePath,
-                    contentDescription = item.name,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                    error = {
-                        Icon(
-                            painter = painterResource(CoreRes.drawable.ic_symbol_checkroom),
-                            contentDescription = null,
-                            modifier = Modifier.size(28.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                        )
-                    },
-                )
-            } else {
-                Icon(
-                    painter = painterResource(CoreRes.drawable.ic_symbol_checkroom),
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                )
-            }
-        }
-        Text(
-            text = item.name,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.width(64.dp),
+        Text(stringResource(Res.string.chat_welcome), style = MaterialTheme.typography.bodyLarge)
+        if (!uiState.isIndexReady) IndexNotReady()
+        // What goes with a piece is a question for the AI, and only about a piece that is really here.
+        val goesWith = uiState.examplePiece?.takeIf { uiState.providerLabel != null }?.let { stringResource(Res.string.chat_ask_goes_with, it) }
+        QuestionCard(
+            stringResource(Res.string.chat_ask_dressed),
+            listOfNotNull(stringResource(Res.string.chat_ask_today), stringResource(Res.string.chat_ask_work), goesWith),
+            onAsk,
+        )
+        QuestionCard(
+            stringResource(Res.string.chat_ask_back),
+            listOf(stringResource(Res.string.chat_ask_unworn), stringResource(Res.string.chat_ask_friday)),
+            onAsk,
         )
     }
 }
 
-// ─── Bubble: assistant + outfit mini-card ─────────────────────────────────────
-
 @Composable
-private fun AssistantBubbleWithOutfit(
-    text: String,
-    items: List<ChatItemSummary>,
-    reason: String,
-    reasons: List<OutfitReason>,
-    onItemTapped: (Long) -> Unit,
-    wear: WearButton?,
-    onSave: (() -> Unit)?,
-    onAlternatives: () -> Unit,
-    action: ChatAction? = null,
-    onNavigateToLog: ((List<Long>) -> Unit)? = null,
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        AssistantBubble(text)
-        OutfitMiniCard(
-            items = items,
-            reason = reason,
-            reasons = reasons,
-            onItemTapped = onItemTapped,
-            wear = wear,
-            onSave = onSave,
-            onAlternatives = onAlternatives,
-        )
-        if (action != null) {
-            ActionChipRow(
-                action = action,
-                onNavigateToLog = onNavigateToLog,
-                onNavigateToItem = onItemTapped,
-                onNavigateToRecommendations = onAlternatives,
-            )
-        }
-    }
-}
-
-/** The card's "Wear today", for an outfit that is for today. */
-private class WearButton(val isWorn: Boolean, val onClick: () -> Unit)
-
-@Composable
-private fun OutfitMiniCard(
-    items: List<ChatItemSummary>,
-    reason: String,
-    reasons: List<OutfitReason>,
-    onItemTapped: (Long) -> Unit,
-    wear: WearButton?,
-    onSave: (() -> Unit)?,
-    onAlternatives: () -> Unit,
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(0.92f),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            OutfitImageGrid(
-                items = items,
-                onItemTapped = onItemTapped,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            // Stacked item names — same pattern as OutfitComboCard
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                items.forEach { item ->
-                    Text(
-                        text = item.name,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-
-            OutfitReasons(reasons)
-
-            // An AI's reason, with the AutoAwesome prefix
-            if (reason.isNotEmpty()) {
-                Row(
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(CoreRes.drawable.ic_symbol_auto_awesome),
-                        contentDescription = null,
-                        modifier = Modifier.size(12.dp).padding(top = 2.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = reason,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (wear != null) {
-                        Button(
-                            onClick = wear.onClick,
-                            enabled = !wear.isWorn,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                            modifier = Modifier.height(32.dp),
-                        ) {
-                            Text(
-                                text = stringResource(if (wear.isWorn) Res.string.chat_action_worn_today else Res.string.chat_action_wear_today),
-                                style = MaterialTheme.typography.labelMedium,
-                            )
-                        }
-                    }
-                    if (onSave != null) {
-                        OutlinedButton(
-                            onClick = onSave,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                            modifier = Modifier.height(32.dp),
-                        ) {
-                            Text(text = stringResource(Res.string.chat_action_save), style = MaterialTheme.typography.labelMedium)
-                        }
-                    }
-                }
-                TextButton(onClick = onAlternatives) {
-                    Text(
-                        text = stringResource(Res.string.chat_action_alternatives),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * 2-column grid of item images — mirrors [OutfitComboCard]'s [ItemImageGrid] with
- * [BoxWithConstraints] so cells are properly sized squares at any card width.
- */
-@Composable
-private fun OutfitImageGrid(
-    items: List<ChatItemSummary>,
-    onItemTapped: (Long) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val cellSpacing = 8.dp
-    // A bigger outfit gets smaller pictures, so the card stays about as tall.
-    val columns = if (items.size > 4) 3 else 2
-    val rowCount = (items.size + columns - 1) / columns
-
-    BoxWithConstraints(modifier = modifier) {
-        val cellSize = (maxWidth - cellSpacing * (columns - 1)) / columns
-        val gridHeight = cellSize * rowCount + cellSpacing * (rowCount - 1).coerceAtLeast(0)
-
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(columns),
-            modifier = Modifier.height(gridHeight),
-            contentPadding = PaddingValues(0.dp),
-            horizontalArrangement = Arrangement.spacedBy(cellSpacing),
-            verticalArrangement = Arrangement.spacedBy(cellSpacing),
-            userScrollEnabled = false,
-        ) {
-            items(items) { item ->
-                OutfitImageCell(item = item, onTap = { onItemTapped(item.id) })
-            }
-        }
-    }
+private fun QuestionCard(title: String, questions: List<String>, onAsk: (String) -> Unit) = SectionCard(title) {
+    questions.forEach { question -> SettingRow(question, onClick = { onAsk(question) }) }
 }
 
 @Composable
-private fun OutfitImageCell(
-    item: ChatItemSummary,
-    onTap: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .aspectRatio(1f)
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onTap),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (item.imagePath != null) {
-            SubcomposeAsyncImage(
-                model = item.imagePath,
-                contentDescription = item.name,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-                error = {
-                    Icon(
-                        painter = painterResource(CoreRes.drawable.ic_symbol_checkroom),
-                        contentDescription = item.name,
-                        modifier = Modifier.size(48.dp),
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-                    )
-                },
-            )
-        } else {
-            Icon(
-                painter = painterResource(CoreRes.drawable.ic_symbol_checkroom),
-                contentDescription = item.name,
-                modifier = Modifier.size(48.dp),
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-            )
-        }
-    }
-}
-
-// ─── Action chip row ──────────────────────────────────────────────────────────
-
-/**
- * A single [AssistChip] surfacing the model's suggested next action.
- * Rendered below the message bubble — one tap triggers the action without leaving chat.
- * Tapping [ChatAction.LogOutfit] routes through the existing log confirmation flow via [onNavigateToLog].
- */
-@Composable
-private fun ActionChipRow(
-    action: ChatAction,
-    onNavigateToLog: ((List<Long>) -> Unit)?,
-    onNavigateToItem: (Long) -> Unit,
-    onNavigateToRecommendations: () -> Unit,
-) {
-    val (label, icon, onClick) = when (action) {
-        is ChatAction.LogOutfit -> Triple(
-            stringResource(Res.string.chat_action_chip_log_outfit),
-            CoreRes.drawable.ic_symbol_checkroom,
-            { onNavigateToLog?.invoke(action.itemIds) ?: Unit },
-        )
-
-        is ChatAction.OpenItem -> Triple(
-            stringResource(Res.string.chat_action_chip_view_item),
-            CoreRes.drawable.ic_symbol_checkroom,
-            { onNavigateToItem(action.itemId) },
-        )
-
-        is ChatAction.OpenRecommendations -> Triple(
-            stringResource(Res.string.chat_action_chip_explore_outfits),
-            CoreRes.drawable.ic_symbol_auto_awesome,
-            onNavigateToRecommendations,
-        )
-    }
-    Row {
-        AssistChip(
-            onClick = onClick,
-            label = { Text(label, style = MaterialTheme.typography.labelMedium) },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(icon),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                )
-            },
-        )
-    }
-}
-
-// ─── Bubble: stat card ────────────────────────────────────────────────────────
+internal fun IndexNotReady() = StatusLine(StatusKind.Working, stringResource(Res.string.chat_index_building_notice))
 
 @Composable
-private fun StatBubble(
-    text: String,
-    label: String,
-    value: String,
-    items: List<ChatItemSummary>,
-    onItemTapped: (Long) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        AssistantBubble(text)
-        Card(
-            modifier = Modifier.fillMaxWidth(0.92f),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                // Label / value row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = value,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                // Optional item rail — only shown when items are present
-                if (items.isNotEmpty()) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        contentPadding = PaddingValues(vertical = 2.dp),
-                    ) {
-                        items(items) { item ->
-                            ItemChip(item = item, onTap = { onItemTapped(item.id) })
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-// ─── Bubble: thinking indicator ───────────────────────────────────────────────
-
-@Composable
-private fun ThinkingBubble() {
+private fun ChatInputBar(inputText: String, isLoading: Boolean, onInputChanged: (String) -> Unit, onSend: () -> Unit) {
+    val canSend = inputText.isNotBlank() && !isLoading
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Start,
-    ) {
-        Box(
-            modifier = Modifier
-                .clip(
-                    RoundedCornerShape(
-                        topStart = 4.dp,
-                        topEnd = 16.dp,
-                        bottomStart = 16.dp,
-                        bottomEnd = 16.dp,
-                    ),
-                )
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                repeat(3) { index ->
-                    Box(
-                        modifier = Modifier
-                            .size(7.dp)
-                            .clip(CircleShape)
-                            .background(
-                                MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                    alpha = when (index) {
-                                        0 -> 0.9f
-                                        1 -> 0.55f
-                                        else -> 0.25f
-                                    },
-                                ),
-                            ),
-                    )
-                }
-            }
-        }
-    }
-}
-
-// ─── Bubble: error ─────────────────────────────────────────────────────────────
-
-@Composable
-private fun ErrorBubble(text: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Start,
+        Modifier.fillMaxWidth().padding(horizontal = Spacing.screen, vertical = Spacing.item),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.item),
     ) {
-        Icon(
-            painter = painterResource(CoreRes.drawable.ic_symbol_error),
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-            tint = MaterialTheme.colorScheme.error,
+        OutlinedTextField(
+            value = inputText,
+            onValueChange = onInputChanged,
+            placeholder = { Text(stringResource(Res.string.chat_input_placeholder)) },
+            singleLine = true,
+            shape = RoundedCornerShape(28.dp),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+            keyboardActions = KeyboardActions(onSend = { if (canSend) onSend() }),
+            modifier = Modifier.weight(1f),
         )
-        Spacer(Modifier.width(6.dp))
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-        )
-    }
-}
-
-// ─── Input bar ────────────────────────────────────────────────────────────────
-
-@Composable
-private fun ChatInputBar(
-    inputText: String,
-    isLoading: Boolean,
-    onInputChanged: (String) -> Unit,
-    onSend: () -> Unit,
-) {
-    Surface(tonalElevation = 2.dp) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            OutlinedTextField(
-                value = inputText,
-                onValueChange = onInputChanged,
-                placeholder = {
-                    Text(
-                        text = stringResource(Res.string.chat_input_placeholder),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier.weight(1f),
-            )
-            FilledIconButton(
-                onClick = onSend,
-                enabled = inputText.isNotBlank() && !isLoading,
-                modifier = Modifier.size(48.dp),
-            ) {
-                Icon(
-                    painter = painterResource(CoreRes.drawable.ic_symbol_auto_awesome),
-                    contentDescription = stringResource(Res.string.chat_send_button_description),
-                    modifier = Modifier.size(20.dp),
-                )
-            }
+        FilledIconButton(onClick = onSend, enabled = canSend, modifier = Modifier.size(48.dp)) {
+            Icon(AppIcons.Send, contentDescription = stringResource(Res.string.chat_send_button_description))
         }
     }
 }

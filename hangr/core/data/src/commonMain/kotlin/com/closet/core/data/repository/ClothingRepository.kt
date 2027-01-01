@@ -8,6 +8,7 @@ import com.closet.core.data.ClothingDatabase
 import com.closet.core.data.Converters
 import com.closet.core.data.color.ExtractedColor
 import com.closet.core.data.dao.ClothingDao
+import com.closet.core.data.dao.PieceSummary
 import com.closet.core.data.model.ClothingItemColorEntity
 import com.closet.core.data.model.ClothingItemDetail
 import com.closet.core.data.model.ClothingItemEntity
@@ -102,6 +103,25 @@ class ClothingRepository(
     } catch (e: Exception) {
         if (e is CancellationException) throw e
         Logger.withTag("ClothingRepository").e(e) { "Error fetching item detail once for ID: $id" }
+        DataResult.Error(AppError.DatabaseError.QueryError(e))
+    }
+
+    /** The pieces with these [ids], in that order. One that no longer exists is left out. */
+    suspend fun getPieces(ids: List<Long>): DataResult<List<PieceSummary>> = try {
+        val byId = clothingDao.getPieces(ids).associateBy { it.id }
+        DataResult.Success(ids.mapNotNull { byId[it] })
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        Logger.withTag("ClothingRepository").e(e) { "Error fetching pieces for a list" }
+        DataResult.Error(AppError.DatabaseError.QueryError(e))
+    }
+
+    /** The name of the piece worn most, or null in an empty closet. */
+    suspend fun getMostWornName(): DataResult<String?> = try {
+        DataResult.Success(clothingDao.getMostWornItem()?.name)
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        Logger.withTag("ClothingRepository").e(e) { "Error fetching the most worn piece" }
         DataResult.Error(AppError.DatabaseError.QueryError(e))
     }
 

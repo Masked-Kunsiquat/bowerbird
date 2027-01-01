@@ -428,7 +428,30 @@ interface ClothingDao {
     """,
     )
     suspend fun getItemsNotWornSince(cutoffDate: String): List<NotWornItem>
+
+    /** The pieces with these [ids], each with the last day it was worn, in no particular order. */
+    @Query(
+        """
+        SELECT ci.id, ci.name, ci.image_path, (
+            SELECT MAX(ol.date)
+            FROM outfit_logs ol
+            JOIN outfit_log_items oli ON oli.outfit_log_id = ol.id
+            WHERE oli.clothing_item_id = ci.id
+        ) AS last_worn
+        FROM clothing_items ci
+        WHERE ci.id IN (:ids)
+    """,
+    )
+    suspend fun getPieces(ids: List<Long>): List<PieceSummary>
 }
+
+/** A piece as a list shows it. [lastWorn] is a YYYY-MM-DD date, or null when it was never worn. */
+data class PieceSummary(
+    val id: Long,
+    val name: String,
+    @ColumnInfo(name = "image_path") val imagePath: String?,
+    @ColumnInfo(name = "last_worn") val lastWorn: String?,
+)
 
 /** Result of a wear-count lookup by item name — used by the [com.closet.features.chat.ChatRouter]. */
 data class WearCountResult(

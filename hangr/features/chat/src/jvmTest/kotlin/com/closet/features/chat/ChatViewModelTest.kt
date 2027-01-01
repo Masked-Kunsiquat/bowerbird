@@ -5,12 +5,12 @@ import com.closet.core.data.ai.ChatAction
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.ai.ConversationTurn
 import com.closet.core.data.ai.OutfitReason
-import com.closet.core.data.dao.ClothingDao
-import com.closet.core.data.model.ClothingItemDetail
-import com.closet.core.data.model.ClothingItemEntity
+import com.closet.core.data.dao.PieceSummary
+import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.SuggestionWearer
 import com.closet.core.data.time.FixedAppClock
+import com.closet.core.data.util.AppError
 import com.closet.core.data.util.EmbeddingIndex
 import com.closet.features.chat.ai.ChatAiProviderSelector
 import com.closet.features.chat.model.ChatMessage
@@ -26,6 +26,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,6 +38,8 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatViewModelTest {
@@ -44,7 +47,7 @@ class ChatViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
 
     private val chatRepository = mockk<ChatRepository>()
-    private val clothingDao = mockk<ClothingDao>()
+    private val clothingRepository = mockk<ClothingRepository>()
     private val imagePathResolver = ImagePathResolver { "/root/$it" }
     private val providerSelector = mockk<ChatAiProviderSelector>()
     private val embeddingIndex = mockk<EmbeddingIndex>()
@@ -59,7 +62,8 @@ class ChatViewModelTest {
         // means Turbine sees exactly one item on subscribe.
         every { providerSelector.providerLabel() } returns MutableStateFlow("AI")
         every { embeddingIndex.size } returns 10
-        coEvery { clothingDao.getItemDetailsByIds(any()) } returns emptyList()
+        coEvery { clothingRepository.getPieces(any()) } returns DataResult.Success(emptyList())
+        coEvery { clothingRepository.getMostWornName() } returns DataResult.Success(null)
     }
 
     @AfterTest
@@ -77,7 +81,7 @@ class ChatViewModelTest {
     private fun TestScope.buildViewModel(): ChatViewModel {
         val vm = ChatViewModel(
             chatRepository,
-            clothingDao,
+            clothingRepository,
             imagePathResolver,
             providerSelector,
             embeddingIndex,
@@ -354,47 +358,31 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `item summaries carry the resolved absolute image path or null without an image`() = runTest(testDispatcher) {
-        coEvery { clothingDao.getItemDetailsByIds(any()) } returns listOf(
-            detail(1L, "Tee", "images/tee.jpg"),
-            detail(2L, "Scarf", null),
+    fun `pieces carry the resolved image path and the day they were last worn`() = runTest(testDispatcher) {
+        coEvery { clothingRepository.getPieces(listOf(1L, 2L)) } returns DataResult.Success(
+            listOf(PieceSummary(1L, "Tee", "images/tee.jpg", "2031-06-01"), PieceSummary(2L, "Scarf", null, null)),
         )
         givenSuccess(ChatResponse.WithItems("here", listOf(1L, 2L)))
         val vm = buildViewModel()
-        advanceUntilIdle()
 
         vm.send()
         advanceUntilIdle()
 
         val msg = vm.uiState.value.messages.last() as ChatMessage.Assistant.WithItems
-        assertEquals("/root/images/tee.jpg", msg.items[0].imagePath)
-        assertEquals(null, msg.items[1].imagePath)
-    }
-
-    private fun detail(id: Long, name: String, imagePath: String?): ClothingItemDetail {
-        val entity = mockk<ClothingItemEntity> {
-            every { this@mockk.id } returns id
-            every { this@mockk.name } returns name
-            every { this@mockk.imagePath } returns imagePath
-        }
-        return mockk<ClothingItemDetail> {
-            every { item } returns entity
-            every { brand } returns null
-        }
+        assertEquals(listOf("/root/images/tee.jpg", null), msg.items.map { it.imagePath })
+        assertEquals(listOf(LocalDate(2031, 6, 1), null), msg.items.map { it.lastWorn })
     }
 
     @Test
-    fun `WithOutfit response action is preserved in ChatMessage`() = runTest(testDispatcher) {
-        val action = ChatAction.LogOutfit(listOf(1L, 2L))
-        givenSuccess(ChatResponse.WithOutfit("nice look", listOf(1L, 2L), "great combo", action))
+    fun `an answer stands without its pieces when they can't be read`() = runTest(testDispatcher) {
+        coEvery { clothingRepository.getPieces(any()) } returns DataResult.Error(AppError.Unexpected(RuntimeException("no")))
+        givenSuccess(ChatResponse.WithItems("here", listOf(1L)))
         val vm = buildViewModel()
-        advanceUntilIdle()
 
         vm.send()
         advanceUntilIdle()
 
-        val msg = vm.uiState.value.messages.last() as ChatMessage.Assistant.WithOutfit
-        assertEquals(action, msg.action)
+        assertEquals(ChatMessage.Assistant.WithItems("here", emptyList()), vm.uiState.value.messages.last())
     }
 
     @Test
@@ -410,15 +398,40 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `WithStat response maps to ChatMessage Assistant WithStat`() = runTest(testDispatcher) {
-        givenSuccess(ChatResponse.WithStat("12 items", "Wardrobe size", "12 items"))
+    fun `a stat keeps its sentence and names the page of its pieces`() = runTest(testDispatcher) {
+        givenSuccess(ChatResponse.WithStat("You have 4 items you've never worn.", "Never worn", "4 items"))
         val vm = buildViewModel()
-        advanceUntilIdle()
 
         vm.send()
         advanceUntilIdle()
 
-        val msg = vm.uiState.value.messages.last()
-        assertTrue(msg is ChatMessage.Assistant.WithStat)
+        assertEquals(
+            ChatMessage.Assistant.WithItems("You have 4 items you've never worn.", emptyList(), title = "Never worn"),
+            vm.uiState.value.messages.last(),
+        )
+    }
+
+    @Test
+    fun `an answer that arrives after clearing doesn't land in the new chat`() = runTest(testDispatcher) {
+        val answer = CompletableDeferred<Result<ChatResponse>>()
+        coEvery { chatRepository.query(any(), any()) } coAnswers { answer.await() }
+        val vm = buildViewModel()
+
+        vm.send()
+        vm.clearChat()
+        answer.complete(Result.success(ChatResponse.Text("late")))
+        advanceUntilIdle()
+
+        assertEquals(emptyList(), vm.uiState.value.messages)
+        assertFalse(vm.uiState.value.isLoading)
+    }
+
+    @Test
+    fun `the first questions name the piece worn most`() = runTest(testDispatcher) {
+        coEvery { clothingRepository.getMostWornName() } returns DataResult.Success("Brown boots")
+        val vm = buildViewModel()
+        advanceUntilIdle()
+
+        assertEquals("Brown boots", vm.uiState.value.examplePiece)
     }
 }

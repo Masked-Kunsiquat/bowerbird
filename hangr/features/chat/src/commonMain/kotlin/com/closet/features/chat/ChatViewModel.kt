@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import com.closet.core.data.ai.ChatResponse
 import com.closet.core.data.ai.ConversationTurn
-import com.closet.core.data.dao.ClothingDao
+import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.SuggestionWearer
 import com.closet.core.data.repository.SuggestionWears
@@ -15,6 +15,7 @@ import com.closet.features.chat.ai.ChatAiProviderSelector
 import com.closet.features.chat.model.ChatItemSummary
 import com.closet.features.chat.model.ChatMessage
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,12 +23,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import shared.base.result.DataResult
 
 private val logger = Logger.withTag("ChatViewModel")
 
 class ChatViewModel(
     private val chatRepository: ChatRepository,
-    private val clothingDao: ClothingDao,
+    private val clothingRepository: ClothingRepository,
     private val imagePathResolver: ImagePathResolver,
     private val providerSelector: ChatAiProviderSelector,
     private val embeddingIndex: EmbeddingIndex,
@@ -50,6 +53,20 @@ class ChatViewModel(
             ChatUiState(isIndexReady = embeddingIndex.size > 0),
         )
 
+    /** The question being answered. */
+    private var asking: Job? = null
+
+    init {
+        findExamplePiece()
+    }
+
+    private fun findExamplePiece() {
+        viewModelScope.launch {
+            val name = (clothingRepository.getMostWornName() as? DataResult.Success)?.data
+            _uiState.update { it.copy(examplePiece = name) }
+        }
+    }
+
     fun onInputChanged(text: String) {
         _uiState.update { it.copy(inputText = text) }
     }
@@ -70,7 +87,7 @@ class ChatViewModel(
             )
         }
 
-        viewModelScope.launch {
+        asking = viewModelScope.launch {
             chatRepository.query(text, historySnapshot).fold(
                 onSuccess = { response ->
                     val message = response.toAssistantMessage()
@@ -108,8 +125,11 @@ class ChatViewModel(
     val wears = SuggestionWears(suggestionWearer, clock, viewModelScope)
 
     fun clearChat() {
+        // An answer still on its way belongs to the chat that is gone.
+        asking?.cancel()
         history.clear()
-        _uiState.update { it.copy(messages = emptyList(), inputText = "") }
+        _uiState.update { it.copy(messages = emptyList(), inputText = "", isLoading = false) }
+        findExamplePiece()
     }
 
     private suspend fun ChatResponse.toAssistantMessage(): ChatMessage.Assistant = when (this) {
@@ -120,10 +140,10 @@ class ChatViewModel(
         is ChatResponse.WithOutfit -> {
             val items = lookupItems(itemIds)
             // The reasons are about the whole outfit: none when a piece of it can't be shown.
-            ChatMessage.Assistant.WithOutfit(text, items, reason, action, date, reasons.takeIf { items.size == itemIds.size }.orEmpty())
+            ChatMessage.Assistant.WithOutfit(text, items, reason, date, reasons.takeIf { items.size == itemIds.size }.orEmpty())
         }
 
-        is ChatResponse.WithStat -> ChatMessage.Assistant.WithStat(text, label, value, lookupItems(itemIds))
+        is ChatResponse.WithStat -> ChatMessage.Assistant.WithItems(text, lookupItems(itemIds), title = label)
     }
 
     /** The conversational text of any [ChatResponse], stored as the assistant's history turn. */
@@ -135,22 +155,17 @@ class ChatViewModel(
             is ChatResponse.WithStat -> text
         }
 
-    private suspend fun lookupItems(ids: List<Long>): List<ChatItemSummary> = try {
-        val detailMap = clothingDao.getItemDetailsByIds(ids).associateBy { it.item.id }
-        ids.mapNotNull { id ->
-            detailMap[id]?.let { detail ->
-                val name = detail.brand?.let { "${it.name} ${detail.item.name}" }
-                    ?: detail.item.name
-                ChatItemSummary(
-                    id = id,
-                    name = name,
-                    imagePath = detail.item.imagePath?.let(imagePathResolver::absolutePath),
-                )
-            }
-        }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        logger.w("ChatViewModel: item lookup failed", e)
-        emptyList()
-    }
+    /** The pieces an answer names; none when they can't be read, and then the sentence stands alone. */
+    private suspend fun lookupItems(ids: List<Long>): List<ChatItemSummary> = clothingRepository.chatItems(ids, imagePathResolver).orEmpty()
 }
+
+/** The pieces with these [ids] as the chat shows them, or null when they can't be read. */
+internal suspend fun ClothingRepository.chatItems(ids: List<Long>, images: ImagePathResolver): List<ChatItemSummary>? =
+    (getPieces(ids) as? DataResult.Success)?.data?.map { piece ->
+        ChatItemSummary(
+            id = piece.id,
+            name = piece.name,
+            imagePath = piece.imagePath?.let(images::absolutePath),
+            lastWorn = piece.lastWorn?.let { LocalDate.Formats.ISO.parseOrNull(it) },
+        )
+    }

@@ -33,6 +33,7 @@ import com.closet.core.ui.resources.ic_icon_chat_circle
 import com.closet.core.ui.resources.ic_icon_coat_hanger
 import com.closet.core.ui.resources.ic_icon_t_shirt
 import com.closet.core.ui.theme.ClosetTheme
+import com.closet.features.chat.ChatPiecesRoute
 import com.closet.features.chat.ChatRoute
 import com.closet.features.chat.chatScreen
 import com.closet.features.outfits.JournalRoute
@@ -281,6 +282,8 @@ private fun AppContent(
                 )
 
                 chatScreen(
+                    navController = navController,
+                    onBackFromPieces = { navController.leave<ChatPiecesRoute>() },
                     onNavigateToItem = { itemId -> navController.navigate(ClothingDetailDestination(itemId)) },
                     onNavigateToRecommendations = { navController.navigateToRecommendations() },
                     onNavigateToLog = { itemIds ->

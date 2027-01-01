@@ -12,21 +12,16 @@ sealed interface ChatMessage {
             val text: String,
             val items: List<ChatItemSummary>,
             val action: ChatAction? = null,
+            /** What the pieces have in common, for the page that lists them all; null when nobody said. */
+            val title: String? = null,
         ) : Assistant
         data class WithOutfit(
             val text: String,
             val items: List<ChatItemSummary>,
             val reason: String,
-            val action: ChatAction? = null,
             /** The day it is for; null when nobody said. */
             val date: LocalDate? = null,
             val reasons: List<OutfitReason> = emptyList(),
-        ) : Assistant
-        data class WithStat(
-            val text: String,
-            val label: String,
-            val value: String,
-            val items: List<ChatItemSummary>,
         ) : Assistant
         data object Thinking : Assistant
         data class Error(val text: String) : Assistant
@@ -37,9 +32,11 @@ sealed interface ChatMessage {
  * Lightweight item representation for display inside a chat message.
  * [imagePath] is the resolved absolute path of the item's image, or null if the item has no image.
  * Existence is not checked; the image loader's error slot handles a missing file.
+ * [lastWorn] is null for a piece that was never worn.
  */
 data class ChatItemSummary(
     val id: Long,
     val name: String,
     val imagePath: String?,
+    val lastWorn: LocalDate? = null,
 )
