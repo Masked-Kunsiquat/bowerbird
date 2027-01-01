@@ -17,8 +17,6 @@ import com.lattice.core.data.repository.RelationshipRepository
 import com.lattice.core.data.repository.ReminderRepository
 import com.lattice.core.data.repository.StayInTouchView
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.ui.text.UiText
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.people.page.PersonActions
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.people_could_not_archive
@@ -42,6 +40,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
 import shared.base.result.DataResult
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
 /**
  * [page] is null before [loaded], and again once the person is deleted. [memory],

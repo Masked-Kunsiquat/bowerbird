@@ -30,7 +30,6 @@ import com.lattice.core.ui.components.PersonSuggestionRows
 import com.lattice.core.ui.components.atPickText
 import com.lattice.core.ui.components.atWord
 import com.lattice.core.ui.components.peopleMatching
-import com.lattice.core.ui.text.text
 import com.lattice.features.journal.entry.NameLinks
 import com.lattice.features.journal.form.DRAFT_RESERVE
 import com.lattice.features.journal.resources.Res
@@ -42,6 +41,7 @@ import com.lattice.features.journal.saving.escapedLength
 import kotlinx.coroutines.flow.drop
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.text.text
 import shared.ui.theme.Spacing
 
 /**

@@ -7,6 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import shared.ui.text.UiText
 
 class RefusalTextTest {
     @Test fun everyProblemHasText() {

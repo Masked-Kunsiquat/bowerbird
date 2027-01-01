@@ -6,15 +6,17 @@ import com.closet.core.ui.resources.error_database_constraint
 import com.closet.core.ui.resources.error_database_not_found
 import com.closet.core.ui.resources.error_unexpected
 import com.closet.core.ui.resources.error_validation_invalid
+import com.closet.core.ui.resources.error_validation_missing
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import shared.ui.text.uiText
 
 class ErrorMappingTest {
 
     @Test
     fun notFoundHasNoArgs() {
         assertEquals(
-            UserMessage(Res.string.error_database_not_found),
+            uiText(Res.string.error_database_not_found),
             AppError.DatabaseError.NotFound().asUserMessage(),
         )
     }
@@ -22,7 +24,7 @@ class ErrorMappingTest {
     @Test
     fun constraintViolationPassesMessageAsArg() {
         assertEquals(
-            UserMessage(Res.string.error_database_constraint, listOf("UNIQUE brand.name")),
+            uiText(Res.string.error_database_constraint, "UNIQUE brand.name"),
             AppError.DatabaseError.ConstraintViolation("UNIQUE brand.name").asUserMessage(),
         )
     }
@@ -30,15 +32,15 @@ class ErrorMappingTest {
     @Test
     fun missingFieldPassesFieldNameAsArg() {
         assertEquals(
-            listOf("name"),
-            AppError.ValidationError.MissingField("name").asUserMessage().args,
+            uiText(Res.string.error_validation_missing, "name"),
+            AppError.ValidationError.MissingField("name").asUserMessage(),
         )
     }
 
     @Test
     fun invalidInputPassesMessageAsArg() {
         assertEquals(
-            UserMessage(Res.string.error_validation_invalid, listOf("bad value")),
+            uiText(Res.string.error_validation_invalid, "bad value"),
             AppError.ValidationError.InvalidInput("bad value").asUserMessage(),
         )
     }
@@ -46,7 +48,7 @@ class ErrorMappingTest {
     @Test
     fun unexpectedHasNoArgs() {
         assertEquals(
-            UserMessage(Res.string.error_unexpected),
+            uiText(Res.string.error_unexpected),
             AppError.Unexpected(null).asUserMessage(),
         )
     }

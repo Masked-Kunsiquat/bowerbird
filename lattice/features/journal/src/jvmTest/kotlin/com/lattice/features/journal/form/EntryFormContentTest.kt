@@ -50,7 +50,6 @@ import com.lattice.core.data.db.TrackerKind
 import com.lattice.core.data.model.PersonSummary
 import com.lattice.core.data.mood.EnergyStep
 import com.lattice.core.data.mood.Face
-import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.theme.LatticeTheme
 import com.lattice.features.journal.saving.escapedLength
 import kotlin.test.Test
@@ -60,6 +59,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import shared.ui.text.UiText
 
 /** The form's page: its two orders, its text field, and what it asks before closing or deleting (#180). */
 @OptIn(ExperimentalTestApi::class)

@@ -13,7 +13,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.lattice.core.data.photos.PhotoPreview
 import com.lattice.core.data.photos.SquareCrop
-import com.lattice.core.ui.text.uiText
 import com.lattice.core.ui.theme.LatticeTheme
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.photo_could_not_save
@@ -22,6 +21,7 @@ import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import shared.ui.text.uiText
 
 @OptIn(ExperimentalTestApi::class)
 class CropScreenTest {

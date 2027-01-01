@@ -7,7 +7,6 @@ import com.lattice.core.data.model.Gift
 import com.lattice.core.data.model.PersonDate
 import com.lattice.core.data.model.PersonLinkView
 import com.lattice.core.ui.components.DateDialog
-import com.lattice.core.ui.text.text
 import com.lattice.features.people.DialogSession
 import com.lattice.features.people.PersonUiState
 import com.lattice.features.people.resources.Res

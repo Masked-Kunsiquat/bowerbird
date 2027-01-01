@@ -45,7 +45,6 @@ import com.lattice.core.ui.components.rememberClockTimePickerState
 import com.lattice.core.ui.platform.AlwaysGrantedNotifications
 import com.lattice.core.ui.platform.NotificationAccess
 import com.lattice.core.ui.text.formatShortDate
-import com.lattice.core.ui.text.text
 import com.lattice.core.ui.text.timeText
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.cancel
@@ -76,6 +75,7 @@ import shared.ui.components.ShowMessage
 import shared.ui.components.StatusCard
 import shared.ui.components.StatusKind
 import shared.ui.components.SubPageScaffold
+import shared.ui.text.text
 import shared.ui.theme.Spacing
 
 /** A minute of the day as this phone shows times: 1140 is "7:00 PM", or "19:00". */

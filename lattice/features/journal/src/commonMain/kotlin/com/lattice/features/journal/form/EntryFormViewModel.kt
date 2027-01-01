@@ -24,8 +24,6 @@ import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.repository.TrackerRepository
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.ui.components.MomentUi
-import com.lattice.core.ui.text.UiText
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.journal.entry.PeoplePrompt
 import com.lattice.features.journal.entry.PeoplePromptActions
 import com.lattice.features.journal.moment.SaveMoments
@@ -63,6 +61,8 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toLocalDateTime
 import shared.base.result.DataResult
 import shared.base.time.days
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
 private const val RECENT_PEOPLE = 3
 

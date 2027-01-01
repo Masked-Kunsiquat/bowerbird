@@ -25,10 +25,7 @@ import com.lattice.core.data.db.entities.TrackerEntity
 import com.lattice.core.data.repository.TrackerRepository
 import com.lattice.core.data.util.AppError
 import com.lattice.core.data.util.findCause
-import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
-import com.lattice.core.ui.text.uiPlural
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.daylio_attachments_failed
 import com.lattice.features.settings.resources.daylio_attachments_failed_reason
@@ -52,6 +49,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import shared.base.result.DataResult
+import shared.ui.text.UiText
+import shared.ui.text.uiPlural
+import shared.ui.text.uiText
 
 /** The Daylio import screen's steps. */
 sealed interface DaylioImportState {

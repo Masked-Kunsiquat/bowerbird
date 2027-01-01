@@ -34,7 +34,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lattice.core.data.repository.NameInEntry
 import com.lattice.core.data.repository.NamedPerson
 import com.lattice.core.ui.text.formatShortDate
-import com.lattice.core.ui.text.resolve
 import com.lattice.core.ui.text.tokenText
 import com.lattice.features.settings.Muted
 import com.lattice.features.settings.resources.Res
@@ -58,6 +57,7 @@ import org.koin.core.parameter.parametersOf
 import shared.ui.components.EmptyState
 import shared.ui.components.SubPageScaffold
 import shared.ui.icons.AppIcons
+import shared.ui.text.resolve
 import shared.ui.theme.Spacing
 
 /** "Find people in old entries" (#48): everyone an entry names without a link. */

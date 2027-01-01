@@ -8,8 +8,6 @@ import com.lattice.core.data.backup.asRefusal
 import com.lattice.core.data.daylio.DaylioFormatException
 import com.lattice.core.data.daylio.DaylioProblem
 import com.lattice.core.data.util.AppError
-import com.lattice.core.ui.text.UiText
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.settings.EncryptionChangedException
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.backup_bad_image
@@ -44,6 +42,8 @@ import com.lattice.features.settings.resources.encryption_changed_reason
 import com.lattice.features.settings.resources.encryption_unreadable_reason
 import shared.backup.BackupLockException
 import shared.backup.EncryptionUnreadableException
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
 /** The sentence for a refused backup; a damaged file's technical detail follows as it is. */
 internal fun BackupFormatException.text(): UiText = when (problem) {

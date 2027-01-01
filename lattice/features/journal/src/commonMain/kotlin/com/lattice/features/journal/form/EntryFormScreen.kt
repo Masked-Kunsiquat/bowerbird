@@ -46,7 +46,6 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.lattice.core.ui.components.MoodFaces
 import com.lattice.core.ui.photos.rememberPhotoPicks
 import com.lattice.core.ui.platform.NotificationAccess
-import com.lattice.core.ui.text.text
 import com.lattice.features.journal.entry.UnknownHandlesSheet
 import com.lattice.features.journal.moment.MomentOverlay
 import com.lattice.features.journal.photos.PhotoRow
@@ -75,6 +74,7 @@ import shared.ui.components.ConfirmDialog
 import shared.ui.components.PinnedSaveBar
 import shared.ui.components.SectionCard
 import shared.ui.platform.reducedMotion
+import shared.ui.text.text
 import shared.ui.theme.Spacing
 
 /**

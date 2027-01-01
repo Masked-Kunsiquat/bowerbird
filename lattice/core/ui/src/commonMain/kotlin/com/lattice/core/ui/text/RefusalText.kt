@@ -2,6 +2,7 @@ package com.lattice.core.ui.text
 
 import com.lattice.core.data.util.AppError
 import com.lattice.core.data.util.findCause
+import shared.ui.text.UiText
 
 /**
  * A refusal anywhere in this error's cause chain, worded ([AppError.ValidationError.Refused]);

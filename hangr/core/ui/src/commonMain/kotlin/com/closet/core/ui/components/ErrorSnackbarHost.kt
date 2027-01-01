@@ -3,12 +3,12 @@ package com.closet.core.ui.components
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import com.closet.core.ui.util.UserMessage
 import kotlinx.coroutines.flow.Flow
-import org.jetbrains.compose.resources.getString
+import shared.ui.text.UiText
+import shared.ui.text.resolve
 
 /**
- * Collects a [Flow] of [UserMessage]s and shows each as a Snackbar.
+ * Collects a [Flow] of [UiText]s and shows each as a Snackbar.
  *
  * Place this alongside the [SnackbarHost] in your Scaffold:
  * ```
@@ -19,12 +19,12 @@ import org.jetbrains.compose.resources.getString
  */
 @Composable
 fun UserMessageSnackbarEffect(
-    messages: Flow<UserMessage>,
+    messages: Flow<UiText>,
     snackbarHostState: SnackbarHostState,
 ) {
     LaunchedEffect(messages) {
         messages.collect { message ->
-            snackbarHostState.showSnackbar(getString(message.res, *message.args.toTypedArray()))
+            snackbarHostState.showSnackbar(message.resolve())
         }
     }
 }

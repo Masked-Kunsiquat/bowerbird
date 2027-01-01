@@ -3,8 +3,6 @@ package com.lattice.features.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.settings.SuggestionSettings
-import com.lattice.core.ui.text.UiText
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.settings_save_failed
 import com.lattice.features.settings.resources.suggestions_checking
@@ -31,6 +29,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import shared.nano.NanoInitResult
 import shared.nano.NanoInitializer
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
 /** The state of Gemini Nano on this phone, as the Suggestions page words it. */
 sealed class NanoStatus {

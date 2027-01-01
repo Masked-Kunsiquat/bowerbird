@@ -18,10 +18,8 @@ import com.lattice.core.data.repository.PersonMemoryRepository
 import com.lattice.core.data.settings.SuggestionSettings
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.util.InputProblem
-import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.refusalText
 import com.lattice.core.ui.text.text
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.message_could_not_save
 import com.lattice.features.journal.resources.message_saved_to
@@ -38,6 +36,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import shared.base.result.DataResult
 import shared.nano.NanoInitializer
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
 /**
  * Where "Save to…" puts the text: a detail category, or the person's gift ideas. A distinct value,

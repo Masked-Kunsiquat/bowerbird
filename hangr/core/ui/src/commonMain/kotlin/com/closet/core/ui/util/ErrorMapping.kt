@@ -8,32 +8,27 @@ import com.closet.core.ui.resources.error_database_query
 import com.closet.core.ui.resources.error_unexpected
 import com.closet.core.ui.resources.error_validation_invalid
 import com.closet.core.ui.resources.error_validation_missing
-import org.jetbrains.compose.resources.StringResource
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
-/** A localized message: a Compose string [res] plus the positional [args] for its placeholders. */
-data class UserMessage(
-    val res: StringResource,
-    val args: List<Any> = emptyList(),
-)
-
-fun AppError.asUserMessage(): UserMessage {
+fun AppError.asUserMessage(): UiText {
     return when (this) {
         is AppError.DatabaseError.NotFound ->
-            UserMessage(Res.string.error_database_not_found)
+            uiText(Res.string.error_database_not_found)
 
         is AppError.DatabaseError.ConstraintViolation ->
-            UserMessage(Res.string.error_database_constraint, listOf(message))
+            uiText(Res.string.error_database_constraint, message)
 
         is AppError.DatabaseError.QueryError ->
-            UserMessage(Res.string.error_database_query)
+            uiText(Res.string.error_database_query)
 
         is AppError.ValidationError.InvalidInput ->
-            UserMessage(Res.string.error_validation_invalid, listOf(message))
+            uiText(Res.string.error_validation_invalid, message)
 
         is AppError.ValidationError.MissingField ->
-            UserMessage(Res.string.error_validation_missing, listOf(fieldName))
+            uiText(Res.string.error_validation_missing, fieldName)
 
         is AppError.Unexpected ->
-            UserMessage(Res.string.error_unexpected)
+            uiText(Res.string.error_unexpected)
     }
 }

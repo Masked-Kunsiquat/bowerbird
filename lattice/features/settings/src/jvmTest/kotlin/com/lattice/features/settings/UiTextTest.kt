@@ -3,11 +3,6 @@ package com.lattice.features.settings
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.lattice.core.ui.testing.english
-import com.lattice.core.ui.text.UiText
-import com.lattice.core.ui.text.resolve
-import com.lattice.core.ui.text.text
-import com.lattice.core.ui.text.uiPlural
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.data_entries_count
 import com.lattice.features.settings.resources.data_folder
@@ -16,8 +11,13 @@ import com.lattice.features.settings.resources.reminders_paused_until
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
+import shared.ui.text.UiText
+import shared.ui.text.resolve
+import shared.ui.text.text
+import shared.ui.text.uiPlural
+import shared.ui.text.uiText
 
-/** core/ui's [UiText], checked here because core/ui has no strings with arguments or plurals of its own. */
+/** shared/ui's [UiText], checked here because shared/ui has no strings with arguments or plurals of its own. */
 @OptIn(ExperimentalTestApi::class)
 class UiTextTest {
     @Test fun resolvesAResourceWithArgs() = runBlocking {

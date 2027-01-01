@@ -30,7 +30,6 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.lattice.core.ui.platform.PrivateScreen
 import com.lattice.core.ui.platform.rememberSecretCopy
-import com.lattice.core.ui.text.text
 import com.lattice.features.settings.Muted
 import com.lattice.features.settings.announced
 import com.lattice.features.settings.resources.Res
@@ -74,6 +73,7 @@ import shared.ui.components.SectionCard
 import shared.ui.components.StatusKind
 import shared.ui.components.StatusLine
 import shared.ui.components.SubPageScaffold
+import shared.ui.text.text
 import shared.ui.theme.Spacing
 
 /** What the pages' controls do. */

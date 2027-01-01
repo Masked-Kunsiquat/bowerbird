@@ -39,8 +39,6 @@ import com.lattice.core.data.insights.PersonLine
 import com.lattice.core.data.search.PersonFilter
 import com.lattice.core.data.search.SearchFilter
 import com.lattice.core.ui.components.LocalPersonPhotos
-import com.lattice.core.ui.text.UiText
-import com.lattice.core.ui.text.text
 import com.lattice.features.people.DialogSaves
 import com.lattice.features.people.EditError
 import com.lattice.features.people.PersonEditDialog
@@ -78,6 +76,8 @@ import shared.ui.components.ConfirmDialog
 import shared.ui.components.ShowMessage
 import shared.ui.components.SubPageScaffold
 import shared.ui.icons.AppIcons
+import shared.ui.text.UiText
+import shared.ui.text.text
 import shared.ui.theme.Spacing
 
 /**

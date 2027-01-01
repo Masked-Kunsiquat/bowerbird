@@ -4,8 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.util.findCause
 import com.lattice.core.ui.photos.PhotoMemory
-import com.lattice.core.ui.text.UiText
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.settings.AutoBackupSettings
 import com.lattice.features.settings.PhoneBackup
 import com.lattice.features.settings.resources.Res
@@ -27,6 +25,8 @@ import shared.backup.BackupLockException
 import shared.backup.BackupLockProblem
 import shared.backup.SecretCheck
 import shared.base.result.DataResult
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
 /** What the encryption pages were opened for (#195). */
 enum class EncryptionPurpose { SET_UP, NEW_CODE, CHANGE_PASSWORD, CHECK }

@@ -41,11 +41,11 @@ import com.lattice.core.data.daylio.DaylioSummary
 import com.lattice.core.data.daylio.DaylioTagGroup
 import com.lattice.core.data.db.TrackerKind
 import com.lattice.core.data.db.entities.TrackerEntity
-import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.theme.LatticeTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import shared.ui.text.UiText
 
 /** The Daylio import (#171, #102): steps, group cards, the pinned Import, and the held Back. Invented data only. */
 @OptIn(ExperimentalTestApi::class)

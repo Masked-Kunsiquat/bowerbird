@@ -12,8 +12,6 @@ import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.ui.components.MomentUi
-import com.lattice.core.ui.text.UiText
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.journal.entry.PeoplePrompt
 import com.lattice.features.journal.entry.PeoplePromptActions
 import com.lattice.features.journal.moment.SaveMoments
@@ -35,6 +33,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import shared.base.result.DataResult
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
 /**
  * What the composer shows. [generation] goes up whenever the view model replaces the text (a clear after

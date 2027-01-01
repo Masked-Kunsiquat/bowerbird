@@ -38,9 +38,7 @@ import com.lattice.core.data.reminders.TodayItem
 import com.lattice.core.data.reminders.TodayPlan
 import com.lattice.core.data.reminders.TouchItem
 import com.lattice.core.ui.components.PersonFace
-import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.formatShortDate
-import com.lattice.core.ui.text.text
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.date_turns
 import com.lattice.features.people.resources.date_years
@@ -73,6 +71,8 @@ import shared.ui.components.FoldButton
 import shared.ui.components.SectionCard
 import shared.ui.components.ShowMessage
 import shared.ui.components.SubPageScaffold
+import shared.ui.text.UiText
+import shared.ui.text.text
 import shared.ui.theme.Spacing
 
 /**

@@ -3,9 +3,9 @@ package com.lattice.features.journal.photos
 import androidx.lifecycle.SavedStateHandle
 import com.lattice.core.data.model.PhotoRef
 import com.lattice.core.data.photos.PhotoStore
-import com.lattice.core.ui.text.UiText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import shared.ui.text.UiText
 
 /** The photos a form holds, in order. */
 internal data class DraftPhotos(

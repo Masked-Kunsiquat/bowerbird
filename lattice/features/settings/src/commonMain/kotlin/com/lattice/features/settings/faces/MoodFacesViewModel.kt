@@ -4,8 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.mood.MoodFaceStyle
 import com.lattice.core.data.settings.AppearanceSettings
-import com.lattice.core.ui.text.UiText
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.settings_save_failed
 import kotlinx.coroutines.CancellationException
@@ -16,6 +14,8 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
 /** [selected] is null until the stored style is read; [message] is a one-shot snackbar line (a failed save). */
 data class MoodFacesUiState(val selected: MoodFaceStyle? = null, val message: UiText? = null)

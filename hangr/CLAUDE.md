@@ -53,7 +53,7 @@ Hangr has shared a repository with Lattice since 2026-12-26, and one Gradle buil
 
 `core/ui` is also a Kotlin/Compose Multiplatform module (targets `android`, `jvm`, `iosArm64`, `iosSimulatorArm64`). Its source sets are `commonMain`, `androidMain`, `jvmMain`, `iosMain`, `commonTest`, `jvmTest` and `androidHostTest`.
 
-- **`commonMain`:** theme, shared components (including `ResErrorSnackbarEffect`), mappers (`asUserMessage`, icon mapping), `PreferencesRepository` and `composeResources`. **`androidMain`:** `androidUiModule`. `jvmMain`/`iosMain` hold their Koin modules. The platform theme is in `shared/ui`.
+- **`commonMain`:** theme, shared components (including `ResErrorSnackbarEffect`), mappers (`asUserMessage`, an error as a `UiText` of `shared/ui`; icon mapping), `PreferencesRepository` and `composeResources`. **`androidMain`:** `androidUiModule`. `jvmMain`/`iosMain` hold their Koin modules. The platform theme is in `shared/ui`.
 - **Koin:** `uiModule = commonUiModule + androidUiModule` (androidMain); `jvmUiModule(dataDirectory: File)` and `iosUiModule` build the DataStore themselves. `PreferencesRepository` takes the `named("closet_prefs")` `DataStore<Preferences>`.
 - **Platform-neutral helpers:** `com.closet.core.ui.format` holds localized date labels (`formatDayMonthLong`, `formatDateLong`, `formatMonthDay`, `formatMonthYear`, `formatWeekdayDay`, `weekdayNarrow`), `formatCurrency` (the device locale's currency format) and `parseHexColor` (`#RRGGBB`/`#AARRGGBB` to `Color?`) — never `java.time` formatters in common code.
 - **Previews:** KMP feature modules (e.g. `features/stats`) have no `debugImplementation`; add `androidx.compose.ui:ui-tooling` through the runtime-only `"androidRuntimeClasspath"(libs.androidx.ui.tooling)` configuration (with the Compose BOM) so `@Preview`s render.
@@ -86,7 +86,7 @@ features/settings/     — KMP module: Settings screen, AI settings sub-screen, 
 features/chat/         — KMP module: wardrobe chat (commonMain repository, providers, routers, UI, ViewModel, navigation and Koin; androidMain previews)
 platform/gms/          — GMS/ML Kit implementations of feature capability interfaces (full flavor only)
 ../shared/base/               — KMP, shared with Lattice: the clock (`AppClock`, `days()`; package `shared.base.time`) and `DataResult` (`shared.base.result`)
-../shared/ui/                 — KMP/CMP, shared with Lattice (#323): `SharedTheme`, the components (`SubPageScaffold`, `ConfirmDialog`, `EmptyState`, cards, status lines; Hangr's screens move to them one group at a time), `leave()`, `AppIcons`, `Spacing`, `StatusColors`, `reducedMotion` (package `shared.ui`; the screens reach it through `core/ui`)
+../shared/ui/                 — KMP/CMP, shared with Lattice (#323): `SharedTheme`, the components (`SubPageScaffold`, `ConfirmDialog`, `EmptyState`, cards, status lines; Hangr's screens move to them one group at a time), `leave()`, `AppIcons`, `Spacing`, `StatusColors`, `reducedMotion`, `UiText` (a view model's message; package `shared.ui`; the screens reach it through `core/ui`)
 ../shared/nano/core/          — KMP, shared with Lattice: `NanoInitializer`, `NanoInitResult`, `NanoSetupProblem`, `OnDeviceAiException` (codes only)
 ../shared/nano/mlkit/         — Android, shared with Lattice: `MlKitNanoInitializer`, `GenAiErrors` (full flavor only, through platform/gms)
 ../shared/nano/lab/           — Android, shared with Lattice, full debug builds only: rounds of invented questions against Nano (../tools/nano/README.md)

@@ -462,7 +462,7 @@ class DaylioImportViewModelTest {
     @Test fun backIsHeldFromTheImportUntilTheRestart() {
         assertFalse(DaylioImportState.Idle.holdsBack)
         assertFalse(DaylioImportState.Reading.holdsBack)
-        assertFalse(DaylioImportState.Failed(com.lattice.core.ui.text.UiText.Raw("x")).holdsBack)
+        assertFalse(DaylioImportState.Failed(shared.ui.text.UiText.Raw("x")).holdsBack)
         assertTrue(DaylioImportState.Importing(0, 1).holdsBack)
         assertTrue(DaylioImportState.SavingAttachments.holdsBack)
         assertTrue(DaylioImportState.Attachments(com.lattice.core.data.daylio.DaylioImportReport(1, 0), 1).holdsBack)

@@ -27,12 +27,12 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.lattice.core.data.model.DetailCategory
 import com.lattice.core.data.util.InputProblem
-import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import shared.base.result.DataResult
+import shared.ui.text.UiText
 
 // The stored order puts a hidden category between shown ones.
 private val NOTES = DetailCategory(1, "Notes", "notes", 0, false)

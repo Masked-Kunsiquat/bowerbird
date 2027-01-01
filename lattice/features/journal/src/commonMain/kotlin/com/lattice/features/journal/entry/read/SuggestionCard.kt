@@ -58,6 +58,7 @@ import com.lattice.features.journal.resources.try_again
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.text.text
 
 /** What the card's buttons do; the read view passes the ViewModel's functions. */
 internal class SuggestionCardActions(

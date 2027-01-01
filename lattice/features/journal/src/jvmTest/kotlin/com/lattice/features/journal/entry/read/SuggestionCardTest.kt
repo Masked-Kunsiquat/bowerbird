@@ -23,10 +23,10 @@ import com.lattice.core.ai.GIFT_IDEA
 import com.lattice.core.ai.GroundedSuggestion
 import com.lattice.core.data.model.PersonRef
 import com.lattice.core.data.reminders.FoundDate
-import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.theme.LatticeTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import shared.ui.text.UiText
 
 @OptIn(ExperimentalTestApi::class)
 class SuggestionCardTest {

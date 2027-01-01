@@ -3,9 +3,9 @@ package com.lattice.features.people
 import androidx.compose.runtime.Composable
 import com.lattice.core.data.model.DetailCategory
 import com.lattice.core.data.model.RelationshipLabel
-import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.theme.LatticeTheme
 import shared.base.result.DataResult
+import shared.ui.text.UiText
 
 /** Labels actions that do nothing, for a test about the categories tab or the screen itself. */
 internal object NoLabels : LabelsActions {
