@@ -1,5 +1,7 @@
 package com.closet.features.outfits
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,44 +11,41 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.closet.core.data.model.CategoryEntity
 import com.closet.core.data.model.ClothingItemDetail
-import com.closet.core.data.model.SeasonEntity
-import com.closet.core.ui.components.ClothingItemCard
+import com.closet.core.ui.components.PieceTile
 import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_arrow_back
-import com.closet.core.ui.resources.ic_symbol_check_circle_filled
+import com.closet.core.ui.resources.ic_symbol_check
 import com.closet.features.outfits.resources.Res
+import com.closet.features.outfits.resources.outfits_picker_add
 import com.closet.features.outfits.resources.outfits_picker_all_categories
 import com.closet.features.outfits.resources.outfits_picker_all_seasons
-import com.closet.features.outfits.resources.outfits_picker_back
-import com.closet.features.outfits.resources.outfits_picker_done
-import com.closet.features.outfits.resources.outfits_picker_done_count
 import com.closet.features.outfits.resources.outfits_picker_empty
-import com.closet.features.outfits.resources.outfits_picker_selected
 import com.closet.features.outfits.resources.outfits_picker_title
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.PinnedSaveBar
+import shared.ui.components.SubPageScaffold
+import shared.ui.theme.Spacing
 
 /**
  * Full-screen wardrobe picker for selecting items to add to an outfit.
@@ -73,7 +72,6 @@ fun WardrobePickerScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun WardrobePickerContent(
     uiState: WardrobePickerUiState,
@@ -85,121 +83,58 @@ internal fun WardrobePickerContent(
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val selectedCount = uiState.selectedItemIds.size
-    val confirmLabel = if (selectedCount > 0) {
-        stringResource(Res.string.outfits_picker_done_count, selectedCount)
-    } else {
-        stringResource(Res.string.outfits_picker_done)
-    }
-
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.outfits_picker_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painter = painterResource(CoreRes.drawable.ic_symbol_arrow_back),
-                            contentDescription = stringResource(Res.string.outfits_picker_back),
-                        )
-                    }
+    val count = uiState.selectedItemIds.size
+    SubPageScaffold(
+        title = stringResource(Res.string.outfits_picker_title),
+        onBack = onBack,
+        modifier = modifier,
+        bottomBar = {
+            PinnedSaveBar(
+                saveText = if (count == 0) {
+                    stringResource(Res.string.outfits_picker_title)
+                } else {
+                    pluralStringResource(Res.plurals.outfits_picker_add, count, count)
                 },
-                actions = {
-                    TextButton(
-                        onClick = onConfirm,
-                        enabled = selectedCount > 0,
-                    ) {
-                        Text(confirmLabel)
-                    }
-                },
+                enabled = count > 0,
+                onSave = onConfirm,
             )
         },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize(),
-        ) {
-            PickerCategoryRow(
-                categories = uiState.categories,
-                selectedCategoryId = uiState.selectedCategoryId,
-                onCategorySelect = onCategorySelect,
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            FilterRow(
+                all = stringResource(Res.string.outfits_picker_all_categories),
+                options = uiState.categories.map { it.id to it.name },
+                selectedId = uiState.selectedCategoryId,
+                onSelect = onCategorySelect,
             )
-            PickerSeasonRow(
-                seasons = uiState.seasons,
-                selectedSeasonId = uiState.selectedSeasonId,
-                onSeasonSelect = onSeasonSelect,
+            FilterRow(
+                all = stringResource(Res.string.outfits_picker_all_seasons),
+                options = uiState.seasons.map { it.id to it.name },
+                selectedId = uiState.selectedSeasonId,
+                onSelect = onSeasonSelect,
             )
             if (uiState.items.isEmpty() && !uiState.isLoading) {
-                PickerEmptyState(modifier = Modifier.weight(1f))
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text(stringResource(Res.string.outfits_picker_empty))
+                }
             } else {
-                PickerGrid(
-                    items = uiState.items,
-                    selectedItemIds = uiState.selectedItemIds,
-                    resolveImagePath = resolveImagePath,
-                    onToggleItem = onToggleItem,
-                    modifier = Modifier.weight(1f),
-                )
+                // Another filter starts at the top.
+                key(uiState.selectedCategoryId, uiState.selectedSeasonId) {
+                    PickerGrid(uiState.items, uiState.selectedItemIds, resolveImagePath, onToggleItem, Modifier.weight(1f))
+                }
             }
         }
     }
 }
 
 @Composable
-private fun PickerCategoryRow(
-    categories: List<CategoryEntity>,
-    selectedCategoryId: Long?,
-    onCategorySelect: (Long?) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun FilterRow(all: String, options: List<Pair<Long, String>>, selectedId: Long?, onSelect: (Long?) -> Unit) {
     LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(horizontal = Spacing.screen),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.item),
     ) {
-        item(key = "all") {
-            FilterChip(
-                selected = selectedCategoryId == null,
-                onClick = { onCategorySelect(null) },
-                label = { Text(stringResource(Res.string.outfits_picker_all_categories)) },
-            )
-        }
-        items(categories, key = { it.id }) { category ->
-            FilterChip(
-                selected = selectedCategoryId == category.id,
-                onClick = { onCategorySelect(category.id) },
-                label = { Text(category.name) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun PickerSeasonRow(
-    seasons: List<SeasonEntity>,
-    selectedSeasonId: Long?,
-    onSeasonSelect: (Long?) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        item(key = "all") {
-            FilterChip(
-                selected = selectedSeasonId == null,
-                onClick = { onSeasonSelect(null) },
-                label = { Text(stringResource(Res.string.outfits_picker_all_seasons)) },
-            )
-        }
-        items(seasons, key = { it.id }) { season ->
-            FilterChip(
-                selected = selectedSeasonId == season.id,
-                onClick = { onSeasonSelect(season.id) },
-                label = { Text(season.name) },
-            )
+        items(listOf(null to all) + options, key = { (id, _) -> id ?: "all" }) { (id, name) ->
+            FilterChip(selected = id == selectedId, onClick = { onSelect(id) }, label = { Text(name) })
         }
     }
 }
@@ -213,59 +148,41 @@ private fun PickerGrid(
     modifier: Modifier = Modifier,
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        contentPadding = PaddingValues(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        columns = PieceColumns,
+        contentPadding = PaddingValues(horizontal = Spacing.screen, vertical = Spacing.item),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier.fillMaxSize(),
     ) {
-        items(items, key = { it.item.id }) { itemDetail ->
-            val isSelected = itemDetail.item.id in selectedItemIds
-            SelectableItemCard(
-                item = itemDetail,
-                isSelected = isSelected,
-                imageModel = resolveImagePath(itemDetail.item.imagePath),
-                onToggle = { onToggleItem(itemDetail.item.id) },
+        items(items, key = { it.item.id }) { piece ->
+            PickablePiece(
+                name = piece.item.name,
+                image = resolveImagePath(piece.item.imagePath),
+                picked = piece.item.id in selectedItemIds,
+                onToggle = { onToggleItem(piece.item.id) },
             )
         }
     }
 }
 
+/** A picked piece has an outline and a check mark on a solid circle, so that it stands out on any photo. */
 @Composable
-private fun SelectableItemCard(
-    item: ClothingItemDetail,
-    isSelected: Boolean,
-    imageModel: Any?,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(modifier = modifier) {
-        ClothingItemCard(
-            name = item.item.name,
-            imageModel = imageModel,
-            subtitle = item.category?.name ?: "",
-            onClick = onToggle,
-        )
-        if (isSelected) {
-            Icon(
-                painter = painterResource(CoreRes.drawable.ic_symbol_check_circle_filled),
-                contentDescription = stringResource(Res.string.outfits_picker_selected),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(8.dp)
-                    .size(24.dp),
-            )
+private fun PickablePiece(name: String, image: String?, picked: Boolean, onToggle: () -> Unit) {
+    val shape = MaterialTheme.shapes.medium
+    PieceTile(name, image, Modifier.clip(shape).toggleable(picked, role = Role.Checkbox, onValueChange = { onToggle() })) {
+        if (picked) {
+            Box(Modifier.matchParentSize().border(3.dp, MaterialTheme.colorScheme.primary, shape))
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(Spacing.item).size(32.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painterResource(CoreRes.drawable.ic_symbol_check),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
         }
-    }
-}
-
-@Composable
-private fun PickerEmptyState(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(stringResource(Res.string.outfits_picker_empty))
     }
 }

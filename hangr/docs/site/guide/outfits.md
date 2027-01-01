@@ -3,7 +3,7 @@
 ## Make an outfit
 
 1. In **Outfits**, tap **+**, then **Add outfit**.
-2. Tap **Add Items**, choose the pieces, and tap **Done**.
+2. Tap **Add pieces**, tap the ones you want, then the button at the bottom (**Add 2 pieces**, for example).
 3. Give it a name if you like, and tap **Save**.
 
 ![An outfit called Fall trail, with a tee, a fleece, jeans and a rain jacket](../images/outfit.png){ .phone }

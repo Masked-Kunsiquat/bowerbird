@@ -1,13 +1,11 @@
 package com.closet.features.wardrobe
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -47,27 +45,24 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import com.closet.core.data.model.CategoryEntity
 import com.closet.core.data.model.ClothingItemDetail
 import com.closet.core.data.model.ColorEntity
 import com.closet.core.data.model.OccasionEntity
 import com.closet.core.data.model.SeasonEntity
 import com.closet.core.data.model.SizeSystemEntity
+import com.closet.core.ui.components.PieceTile
 import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.core.ui.resources.ic_symbol_check
 import com.closet.core.ui.resources.ic_symbol_favorite
 import com.closet.core.ui.resources.ic_symbol_favorite_filled
 import com.closet.core.ui.resources.ic_symbol_filter_list
-import com.closet.core.ui.resources.ic_symbol_image
 import com.closet.core.ui.resources.ic_symbol_push_pin
 import com.closet.core.ui.resources.ic_symbol_settings
 import com.closet.core.ui.resources.ic_symbol_sort
@@ -486,34 +481,13 @@ private fun ClosetGrid(
 
 /** A piece in the grid: its photo, and under it the name and how often it was worn. */
 @Composable
-private fun ClosetPiece(detail: ClothingItemDetail, image: String?, onClick: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick),
-    ) {
-        Box(
-            Modifier.fillMaxWidth().aspectRatio(1f).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerHigh),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (image != null) {
-                AsyncImage(image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            } else {
-                Icon(painterResource(CoreRes.drawable.ic_symbol_image), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        Text(
-            detail.item.name,
-            style = MaterialTheme.typography.titleSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = Spacing.item),
-        )
-        Text(
-            pluralStringResource(Res.plurals.wardrobe_worn_times, detail.wearCount, detail.wearCount),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
+private fun ClosetPiece(detail: ClothingItemDetail, image: String?, onClick: () -> Unit) = PieceTile(
+    detail.item.name,
+    image,
+    Modifier.clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick),
+    nameLines = 1,
+    details = pluralStringResource(Res.plurals.wardrobe_worn_times, detail.wearCount, detail.wearCount),
+)
 
 /**
  * Message displayed when the wardrobe contains no items.
