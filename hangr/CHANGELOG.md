@@ -23,8 +23,8 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **A piece's details are one line each** (#323), with what you picked, instead of a heading, a + and chips for every one. Tap a line to change it. The heart is at the top now, "Delete" and "Re-detect colors" are in the ⋮ menu, and the wear history shows the last three times, with the whole list on its own page.
 - **Adding or editing a piece is shorter** (#323). Colors, seasons, occasions, materials and patterns are lines that open a list, instead of every choice at once, and **Save** is a button at the bottom. The brand field says what to do when a name isn't in your list, and leaving the form asks first when you had only picked seasons, occasions, materials or patterns.
 
-- **The assistant looks like the rest of Hangr** (#323). Answers are on the page instead of in gray bubbles, and no longer say the same thing twice. An outfit fits on the screen with its buttons. An answer about many pieces shows three, with when you last wore them, and opens the whole list on its own page.
-- **The assistant's first questions fit your closet** (#323). It asked about a gray blazer whether or not you had one. Now it names a piece of yours, and only when AI is on, which that question needs.
+- **The assistant looks like the rest of Hangr** (#323). Answers are on the page instead of in gray bubbles, and no longer say the same thing twice. An outfit's pieces are smaller, three in a row, so its buttons are closer. An answer about many pieces shows three, with when you last wore them, and opens the whole list on its own page.
+- **The assistant's first questions fit your closet** (#323). It asked about a gray blazer whether or not you had one. Now it names a piece you still have, and only shows questions it can answer.
 
 - **Tap a tab again to start over**: the closet goes to the top without filters, the journal to today, outfits and stats to the top, and the chat to its latest message.
 

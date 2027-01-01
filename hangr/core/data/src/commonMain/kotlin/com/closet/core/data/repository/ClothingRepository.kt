@@ -24,6 +24,8 @@ import com.closet.core.data.util.ItemVectorizer
 import com.closet.core.data.util.isConstraintViolation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import shared.base.result.DataResult
 
 /**
@@ -106,24 +108,18 @@ class ClothingRepository(
         DataResult.Error(AppError.DatabaseError.QueryError(e))
     }
 
-    /** The pieces with these [ids], in that order. One that no longer exists is left out. */
+    /** The pieces with these [ids], in that order and each once (an AI may name one twice). One that no longer exists is left out. */
     suspend fun getPieces(ids: List<Long>): DataResult<List<PieceSummary>> = try {
         val byId = clothingDao.getPieces(ids).associateBy { it.id }
-        DataResult.Success(ids.mapNotNull { byId[it] })
+        DataResult.Success(ids.distinct().mapNotNull { byId[it] })
     } catch (e: Exception) {
         if (e is CancellationException) throw e
         Logger.withTag("ClothingRepository").e(e) { "Error fetching pieces for a list" }
         DataResult.Error(AppError.DatabaseError.QueryError(e))
     }
 
-    /** The name of the piece worn most, or null in an empty closet. */
-    suspend fun getMostWornName(): DataResult<String?> = try {
-        DataResult.Success(clothingDao.getMostWornItem()?.name)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        Logger.withTag("ClothingRepository").e(e) { "Error fetching the most worn piece" }
-        DataResult.Error(AppError.DatabaseError.QueryError(e))
-    }
+    /** The name of the piece worn most of those still in use, or null when there is none. */
+    fun mostWornName(): Flow<String?> = clothingDao.observeMostWornActive().map { it?.name }.distinctUntilChanged()
 
     /**
      * Retrieves the colors associated with a clothing item.

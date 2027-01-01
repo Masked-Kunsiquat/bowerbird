@@ -376,7 +376,7 @@ interface ClothingDao {
     suspend fun getItemsNeedingWash(): List<NotWornItem>
 
     /**
-     * Returns the single most-worn item across all time, or null if nothing has been worn.
+     * Returns the single most-worn item across all time (one worn 0 times when nothing was), or null in an empty closet.
      * Used by [com.closet.features.chat.ChatRouter] for "what's my most worn item?" queries.
      */
     @Query(
@@ -429,6 +429,10 @@ interface ClothingDao {
     )
     suspend fun getItemsNotWornSince(cutoffDate: String): List<NotWornItem>
 
+    /** The name of the active piece worn most, or null when there is none. */
+    @Query("SELECT ci.name, $WEAR_COUNT_SUBQUERY FROM clothing_items ci WHERE ci.status = 'Active' ORDER BY wear_count DESC, ci.id LIMIT 1")
+    fun observeMostWornActive(): Flow<NamedWearCount?>
+
     /** The pieces with these [ids], each with the last day it was worn, in no particular order. */
     @Query(
         """
@@ -444,6 +448,9 @@ interface ClothingDao {
     )
     suspend fun getPieces(ids: List<Long>): List<PieceSummary>
 }
+
+/** A piece's name and how often it was worn. */
+data class NamedWearCount(val name: String, @ColumnInfo(name = "wear_count") val wearCount: Int)
 
 /** A piece as a list shows it. [lastWorn] is a YYYY-MM-DD date, or null when it was never worn. */
 data class PieceSummary(

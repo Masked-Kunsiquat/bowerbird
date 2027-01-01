@@ -1,7 +1,9 @@
 package com.closet.features.chat
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.closet.core.data.repository.WearResult
@@ -143,7 +146,7 @@ internal fun ChatContent(
     onWearToday: (Set<Long>, LocalDate?) -> Unit = { _, _ -> },
 ) {
     val listState = rememberLazyListState()
-    // A chat opens at its end, and stays as it is otherwise.
+    // Back to the newest answer; nothing is cleared.
     OnTabTappedAgain {
         val end = listState.layoutInfo.totalItemsCount - 1
         if (end >= 0) listState.animateScrollToItem(end)
@@ -164,30 +167,36 @@ internal fun ChatContent(
         )
     }
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = { ChatHeader(uiState.providerLabel, onNewChat = { confirmClear = true }.takeIf { uiState.messages.isNotEmpty() }) },
-        bottomBar = { ChatInputBar(uiState.inputText, uiState.isLoading, onInputChanged, onSendMessage) },
-    ) { padding ->
-        if (uiState.messages.isEmpty()) {
-            FirstQuestions(uiState, onSuggestionSelected, Modifier.padding(padding))
-        } else {
-            MessageList(
-                messages = uiState.messages,
-                isIndexReady = uiState.isIndexReady,
-                listState = listState,
-                worn = worn,
-                today = today,
-                actions = AnswerActions(
-                    openPiece = onNavigateToItem,
-                    showPieces = onShowPieces,
-                    wearToday = onWearToday,
-                    saveOutfit = onNavigateToLog,
-                    otherOutfits = onNavigateToRecommendations,
-                ),
-                modifier = Modifier.padding(padding),
-            )
+    BoxWithConstraints {
+        // Sideways with the keyboard open, the header would leave nothing of the chat.
+        val roomForHeader = maxHeight >= 240.dp
+        Scaffold(
+            contentWindowInsets = WindowInsets(0),
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            topBar = {
+                if (roomForHeader) ChatHeader(uiState.providerLabel, onNewChat = { confirmClear = true }.takeIf { uiState.messages.isNotEmpty() })
+            },
+            bottomBar = { ChatInputBar(uiState.inputText, uiState.isLoading, onInputChanged, onSendMessage) },
+        ) { padding ->
+            if (uiState.messages.isEmpty()) {
+                FirstQuestions(uiState, onSuggestionSelected, Modifier.padding(padding))
+            } else {
+                MessageList(
+                    messages = uiState.messages,
+                    isIndexReady = uiState.isIndexReady,
+                    listState = listState,
+                    worn = worn,
+                    today = today,
+                    actions = AnswerActions(
+                        openPiece = onNavigateToItem,
+                        showPieces = onShowPieces,
+                        wearToday = onWearToday,
+                        saveOutfit = onNavigateToLog,
+                        otherOutfits = onNavigateToRecommendations,
+                    ),
+                    modifier = Modifier.padding(padding),
+                )
+            }
         }
     }
 }
@@ -202,34 +211,40 @@ private fun ScrollToNewest(uiState: ChatUiState, listState: LazyListState) {
     val step = messages.size * 2 + if (messages.lastOrNull() is ChatMessage.Assistant.Thinking) 0 else 1
     var seen by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(step) {
+        if (messages.isEmpty()) {
+            seen = 0
+            listState.scrollToItem(0)
+        }
         if (messages.isEmpty() || step == seen) return@LaunchedEffect
         seen = step
-        // The notice that the index isn't ready stands above the messages.
-        val question = messages.indexOfLast { it is ChatMessage.User } + if (uiState.isIndexReady) 0 else 1
-        listState.animateScrollToItem(question.coerceAtLeast(0))
+        val question = messages.indexOfLast { it is ChatMessage.User }
+        // The notice that the index isn't ready stands above the messages, and stays in view with the first one.
+        listState.animateScrollToItem(if (question <= 0) 0 else question + if (uiState.isIndexReady) 0 else 1)
     }
 }
 
 /** The tab's title, who answers, and [onNewChat] once there is a chat to clear. */
 @Composable
 private fun ChatHeader(providerLabel: String?, onNewChat: (() -> Unit)?) {
-    Row(
-        Modifier.fillMaxWidth().padding(start = Spacing.screen, end = Spacing.item, top = Spacing.screen, bottom = Spacing.item),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
+    Column(Modifier.fillMaxWidth().padding(start = Spacing.screen, end = Spacing.item, top = Spacing.item, bottom = Spacing.item)) {
+        // With large text the button goes under the title.
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 stringResource(Res.string.chat_title),
                 style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() },
+                modifier = Modifier.padding(vertical = Spacing.item).semantics { heading() },
             )
-            Text(
-                providerLabel?.let { stringResource(Res.string.chat_answers_by, it) } ?: stringResource(Res.string.chat_ai_off),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            onNewChat?.let { TextButton(onClick = it) { Text(stringResource(Res.string.chat_new_chat)) } }
         }
-        onNewChat?.let { TextButton(onClick = it) { Text(stringResource(Res.string.chat_new_chat)) } }
+        Text(
+            providerLabel?.let { stringResource(Res.string.chat_answers_by, it) } ?: stringResource(Res.string.chat_ai_off),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -249,11 +264,13 @@ private fun FirstQuestions(uiState: ChatUiState, onAsk: (String) -> Unit, modifi
             listOfNotNull(stringResource(Res.string.chat_ask_today), stringResource(Res.string.chat_ask_work), goesWith),
             onAsk,
         )
-        QuestionCard(
-            stringResource(Res.string.chat_ask_back),
-            listOf(stringResource(Res.string.chat_ask_unworn), stringResource(Res.string.chat_ask_friday)),
-            onAsk,
-        )
+        if (uiState.answersFromRecords || uiState.providerLabel != null) {
+            QuestionCard(
+                stringResource(Res.string.chat_ask_back),
+                listOf(stringResource(Res.string.chat_ask_unworn), stringResource(Res.string.chat_ask_friday)),
+                onAsk,
+            )
+        }
     }
 }
 
@@ -276,7 +293,7 @@ private fun ChatInputBar(inputText: String, isLoading: Boolean, onInputChanged: 
         OutlinedTextField(
             value = inputText,
             onValueChange = onInputChanged,
-            placeholder = { Text(stringResource(Res.string.chat_input_placeholder)) },
+            placeholder = { Text(stringResource(Res.string.chat_input_placeholder), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             singleLine = true,
             shape = RoundedCornerShape(28.dp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),

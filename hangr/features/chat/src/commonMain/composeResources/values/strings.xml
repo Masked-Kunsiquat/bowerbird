@@ -21,6 +21,9 @@
     <string name="chat_send_button_description">Send</string>
 
     <!-- Answers -->
+    <!-- Only for a screen reader: who said it -->
+    <string name="chat_you_asked">You asked: %1$s</string>
+    <string name="chat_ai_reason">From the AI</string>
     <string name="chat_thinking">Thinking…</string>
     <string name="chat_last_worn">Last worn %1$s</string>
     <string name="chat_never_worn">Never worn</string>

@@ -84,6 +84,12 @@ class ChatContentTest {
         assertEquals(listOf("ask What goes with my Brown boots?"), done)
     }
 
+    @Test fun nothingAsksAboutTheRecordsWhenNobodyCanAnswer() = runComposeUiTest {
+        show(state = ChatUiState(answersFromRecords = false, providerLabel = null))
+        onNodeWithText("What should I wear today?").assertExists()
+        onNodeWithText("What haven't I worn lately?").assertDoesNotExist()
+    }
+
     @Test fun withoutAiNothingAsksWhatGoesWithAPiece() = runComposeUiTest {
         show(state = ChatUiState(examplePiece = "Brown boots", providerLabel = null))
         onNodeWithText("What should I wear today?").assertExists()

@@ -28,12 +28,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.closet.core.data.ai.ChatAction
+import com.closet.core.ui.components.ItemPhoto
 import com.closet.core.ui.components.ItemRow
 import com.closet.core.ui.components.OutfitReasons
 import com.closet.core.ui.format.formatDateLong
@@ -45,6 +51,7 @@ import com.closet.features.chat.model.ChatMessage
 import com.closet.features.chat.resources.Res
 import com.closet.features.chat.resources.chat_action_wear_today
 import com.closet.features.chat.resources.chat_action_worn_today
+import com.closet.features.chat.resources.chat_ai_reason
 import com.closet.features.chat.resources.chat_explore_outfits
 import com.closet.features.chat.resources.chat_last_worn
 import com.closet.features.chat.resources.chat_never_worn
@@ -53,6 +60,7 @@ import com.closet.features.chat.resources.chat_save_outfit
 import com.closet.features.chat.resources.chat_show_all
 import com.closet.features.chat.resources.chat_thinking
 import com.closet.features.chat.resources.chat_view_piece
+import com.closet.features.chat.resources.chat_you_asked
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -94,8 +102,8 @@ internal fun MessageList(
                 is ChatMessage.Assistant.Text -> AnswerText(message.text)
                 is ChatMessage.Assistant.WithItems -> PiecesAnswer(message, actions)
                 is ChatMessage.Assistant.WithOutfit -> OutfitAnswer(message, worn, today, actions)
-                is ChatMessage.Assistant.Thinking -> StatusLine(StatusKind.Working, stringResource(Res.string.chat_thinking))
-                is ChatMessage.Assistant.Error -> StatusLine(StatusKind.Problem, message.text)
+                is ChatMessage.Assistant.Thinking -> StatusLine(StatusKind.Working, stringResource(Res.string.chat_thinking), Modifier.readAloud())
+                is ChatMessage.Assistant.Error -> StatusLine(StatusKind.Problem, message.text, Modifier.readAloud())
             }
         }
     }
@@ -103,6 +111,7 @@ internal fun MessageList(
 
 @Composable
 private fun Question(text: String) {
+    val spoken = stringResource(Res.string.chat_you_asked, text)
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
         Text(
             text,
@@ -112,13 +121,17 @@ private fun Question(text: String) {
                 .widthIn(max = 280.dp)
                 .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 4.dp))
                 .background(MaterialTheme.colorScheme.primaryContainer)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp)
+                .semantics { contentDescription = spoken },
         )
     }
 }
 
 @Composable
-private fun AnswerText(text: String) = Text(text, style = MaterialTheme.typography.bodyLarge)
+private fun AnswerText(text: String) = Text(text, Modifier.readAloud(), style = MaterialTheme.typography.bodyLarge)
+
+/** A screen reader reads it when it appears: nothing else says that the answer is there. */
+private fun Modifier.readAloud() = semantics { liveRegion = LiveRegionMode.Polite }
 
 /** A sentence and the first few pieces it is about. The others are on a page of their own, so the chat stays short. */
 @Composable
@@ -152,9 +165,8 @@ internal fun PieceRow(piece: ChatItemSummary, onOpen: (Long) -> Unit) = ItemRow(
 @Composable
 private fun SuggestedAction(action: ChatAction, shown: List<ChatItemSummary>, actions: AnswerActions) {
     when (action) {
-        is ChatAction.LogOutfit -> actions.saveOutfit?.let { save ->
-            OutlinedButton(onClick = { save(action.itemIds) }) { Text(stringResource(Res.string.chat_save_outfit)) }
-        }
+        // Only comes with an outfit, whose card has its own button.
+        is ChatAction.LogOutfit -> Unit
 
         is ChatAction.OpenItem -> if (shown.take(FIRST_PIECES).none { it.id == action.itemId }) {
             OutlinedButton(onClick = { actions.openPiece(action.itemId) }) { Text(stringResource(Res.string.chat_view_piece)) }
@@ -195,17 +207,18 @@ private fun OutfitAnswer(message: ChatMessage.Assistant.WithOutfit, worn: Set<Se
 @Composable
 private fun ButtonText(text: String) = Text(text, textAlign = TextAlign.Center)
 
-/** Three in a row, so an outfit and its buttons fit on the screen together. */
+/** Three in a row (two with large text), and no wider than on an upright phone, so the buttons under them stay near. */
 @Composable
 private fun OutfitPieces(items: List<ChatItemSummary>, onOpen: (Long) -> Unit) {
-    items.chunked(PIECES_IN_A_ROW).forEach { row ->
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.item)) {
+    val inARow = if (LocalDensity.current.fontScale >= 1.5f) 2 else 3
+    items.chunked(inARow).forEach { row ->
+        Row(Modifier.widthIn(max = 400.dp), horizontalArrangement = Arrangement.spacedBy(Spacing.item)) {
             row.forEach { piece ->
                 Column(
                     Modifier.weight(1f).clip(MaterialTheme.shapes.medium).clickable(role = Role.Button) { onOpen(piece.id) },
                     verticalArrangement = Arrangement.spacedBy(Spacing.tight),
                 ) {
-                    PiecePhoto(piece.imagePath)
+                    ItemPhoto(piece.imagePath, Modifier.fillMaxWidth().aspectRatio(1f).clip(MaterialTheme.shapes.medium))
                     Text(
                         piece.name,
                         style = MaterialTheme.typography.bodySmall,
@@ -217,39 +230,10 @@ private fun OutfitPieces(items: List<ChatItemSummary>, onOpen: (Long) -> Unit) {
                     )
                 }
             }
-            repeat(PIECES_IN_A_ROW - row.size) { Box(Modifier.weight(1f)) }
+            repeat(inARow - row.size) { Box(Modifier.weight(1f)) }
         }
     }
 }
-
-/** A square photo, or a hanger when there is none. Its name is right under it, so it has no description. */
-@Composable
-private fun PiecePhoto(imagePath: String?) {
-    Box(
-        Modifier.fillMaxWidth().aspectRatio(1f).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceVariant),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (imagePath == null) {
-            NoPhoto()
-        } else {
-            SubcomposeAsyncImage(
-                model = imagePath,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-                error = { Box(contentAlignment = Alignment.Center) { NoPhoto() } },
-            )
-        }
-    }
-}
-
-@Composable
-private fun NoPhoto() = Icon(
-    painterResource(CoreRes.drawable.ic_symbol_checkroom),
-    contentDescription = null,
-    modifier = Modifier.size(32.dp),
-    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-)
 
 /** The AI's own words, marked as such. */
 @Composable
@@ -257,7 +241,7 @@ private fun AiReason(text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.tight)) {
         Icon(
             painterResource(CoreRes.drawable.ic_symbol_auto_awesome),
-            contentDescription = null,
+            contentDescription = stringResource(Res.string.chat_ai_reason),
             modifier = Modifier.size(16.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -270,4 +254,3 @@ private fun AiReason(text: String) {
 private fun CardButton(text: String, onClick: () -> Unit) = TextButton(onClick = onClick, contentPadding = PaddingValues(0.dp)) { Text(text) }
 
 private const val FIRST_PIECES = 3
-private const val PIECES_IN_A_ROW = 3

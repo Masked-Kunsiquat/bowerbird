@@ -16,6 +16,7 @@ import com.closet.features.chat.model.ChatItemSummary
 import com.closet.features.chat.model.ChatMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +35,7 @@ class ChatViewModel(
     private val imagePathResolver: ImagePathResolver,
     private val providerSelector: ChatAiProviderSelector,
     private val embeddingIndex: EmbeddingIndex,
+    router: ChatRouter,
     suggestionWearer: SuggestionWearer,
     clock: AppClock,
 ) : ViewModel() {
@@ -42,30 +44,21 @@ class ChatViewModel(
     // Only appended on successful responses; cleared by clearChat().
     private val history = mutableListOf<ConversationTurn>()
 
-    private val _uiState = MutableStateFlow(ChatUiState(isIndexReady = embeddingIndex.size > 0))
+    private val initialState = ChatUiState(isIndexReady = embeddingIndex.size > 0, answersFromRecords = router.answersFromRecords)
+    private val _uiState = MutableStateFlow(initialState)
     val uiState: StateFlow<ChatUiState> = combine(
         _uiState,
         providerSelector.providerLabel(),
-    ) { state, label -> state.copy(providerLabel = label) }
+        clothingRepository.mostWornName(),
+    ) { state, label, mostWorn -> state.copy(providerLabel = label, examplePiece = mostWorn) }
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
-            ChatUiState(isIndexReady = embeddingIndex.size > 0),
+            initialState,
         )
 
     /** The question being answered. */
     private var asking: Job? = null
-
-    init {
-        findExamplePiece()
-    }
-
-    private fun findExamplePiece() {
-        viewModelScope.launch {
-            val name = (clothingRepository.getMostWornName() as? DataResult.Success)?.data
-            _uiState.update { it.copy(examplePiece = name) }
-        }
-    }
 
     fun onInputChanged(text: String) {
         _uiState.update { it.copy(inputText = text) }
@@ -88,7 +81,10 @@ class ChatViewModel(
         }
 
         asking = viewModelScope.launch {
-            chatRepository.query(text, historySnapshot).fold(
+            val answer = chatRepository.query(text, historySnapshot)
+            // A call cut off by clearing the chat may come back as a failure.
+            ensureActive()
+            answer.fold(
                 onSuccess = { response ->
                     val message = response.toAssistantMessage()
 
@@ -128,8 +124,7 @@ class ChatViewModel(
         // An answer still on its way belongs to the chat that is gone.
         asking?.cancel()
         history.clear()
-        _uiState.update { it.copy(messages = emptyList(), inputText = "", isLoading = false) }
-        findExamplePiece()
+        _uiState.update { it.copy(messages = emptyList(), inputText = "", isLoading = false, isIndexReady = embeddingIndex.size > 0) }
     }
 
     private suspend fun ChatResponse.toAssistantMessage(): ChatMessage.Assistant = when (this) {

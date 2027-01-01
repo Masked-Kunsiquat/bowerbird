@@ -7,6 +7,8 @@ package com.closet.features.chat
  * fall through to the RAG + provider pipeline as usual.
  */
 class UnroutedChatRouter : ChatRouter {
+    override val answersFromRecords = false
+
     @Suppress("RedundantSuspendModifier")
     override suspend fun route(message: String): ChatRouter.RouterResult = ChatRouter.RouterResult.Unrouted
 }

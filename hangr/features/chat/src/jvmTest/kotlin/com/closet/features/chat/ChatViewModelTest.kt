@@ -29,7 +29,9 @@ import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -63,7 +65,7 @@ class ChatViewModelTest {
         every { providerSelector.providerLabel() } returns MutableStateFlow("AI")
         every { embeddingIndex.size } returns 10
         coEvery { clothingRepository.getPieces(any()) } returns DataResult.Success(emptyList())
-        coEvery { clothingRepository.getMostWornName() } returns DataResult.Success(null)
+        every { clothingRepository.mostWornName() } returns flowOf(null)
     }
 
     @AfterTest
@@ -85,6 +87,7 @@ class ChatViewModelTest {
             imagePathResolver,
             providerSelector,
             embeddingIndex,
+            UnroutedChatRouter(),
             wearer,
             FixedAppClock(Instant.parse("2031-06-15T12:00:00Z")),
         )
@@ -427,8 +430,23 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `a call that fails because the chat was cleared says nothing`() = runTest(testDispatcher) {
+        coEvery { chatRepository.query(any(), any()) } coAnswers {
+            // As a provider does that wraps the closed connection in an error of its own.
+            runCatching<ChatResponse> { awaitCancellation() }.recoverCatching { error("closed") }
+        }
+        val vm = buildViewModel()
+
+        vm.send()
+        vm.clearChat()
+        advanceUntilIdle()
+
+        assertEquals(emptyList(), vm.uiState.value.messages)
+    }
+
+    @Test
     fun `the first questions name the piece worn most`() = runTest(testDispatcher) {
-        coEvery { clothingRepository.getMostWornName() } returns DataResult.Success("Brown boots")
+        every { clothingRepository.mostWornName() } returns flowOf("Brown boots")
         val vm = buildViewModel()
         advanceUntilIdle()
 

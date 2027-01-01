@@ -43,7 +43,7 @@ interface ChatAiProvider {
 /**
  * Optional next action embedded in a [ChatResponse].
  *
- * Surfaced as a chip row below the message — one tap triggers the action without leaving chat.
+ * Surfaced as a button below the message, except on an outfit, whose card has its own — one tap triggers the action without leaving chat.
  * The model only suggests an action when the intent is unambiguous; the parser rejects
  * malformed or type-mismatched actions silently (falls back to no action).
  */
