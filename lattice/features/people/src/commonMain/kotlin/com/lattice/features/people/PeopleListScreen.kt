@@ -173,9 +173,15 @@ internal fun PeopleListContent(
     val items = today?.plan?.items.orEmpty()
     val list = rememberLazyListState()
     OnTabTappedAgain {
-        onSearch("")
-        onLabelFilter(null)
-        list.animateScrollToItem(0)
+        if (search.isEmpty() && state.labelFilter == null) {
+            list.animateScrollToItem(0)
+        } else {
+            // At once: the list holds on to the row at its top, so a scroll still under way when everyone
+            // comes back would go on from wherever that row then is.
+            list.requestScrollToItem(0)
+            onSearch("")
+            onLabelFilter(null)
+        }
     }
     val nothingShown = state.active.isEmpty() && state.archived.isEmpty()
 

@@ -23,9 +23,19 @@ class TabTapsTest {
         }
         for (tap in 1..3) {
             waitForIdle()
-            taps.tappedAgain()
+            taps.tappedAgain(pageId = null)
             waitForIdle()
             assertEquals(tap, resets)
         }
+    }
+
+    @Test fun aTapForAnotherPageResetsNothing() = runComposeUiTest {
+        val taps = TabTaps()
+        var resets = 0
+        setContent { CompositionLocalProvider(LocalTabTaps provides taps) { OnTabTappedAgain { resets++ } } }
+        waitForIdle()
+        taps.tappedAgain(pageId = "the tab just opened")
+        waitForIdle()
+        assertEquals(0, resets)
     }
 }

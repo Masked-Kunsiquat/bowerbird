@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -16,6 +17,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -191,8 +193,10 @@ internal fun ClosetContent(
     var showFilterPanel by remember { mutableStateOf(false) }
     var showSortMenu by remember { mutableStateOf(false) }
     val gridState = rememberLazyGridState()
+    val categoryRow = rememberLazyListState()
     OnTabTappedAgain {
         onClearAllFilters()
+        categoryRow.requestScrollToItem(0)
         gridState.animateScrollToItem(0)
     }
 
@@ -336,6 +340,7 @@ internal fun ClosetContent(
                 onToggleFavorites = onToggleFavorites,
                 onToggleShowArchived = onToggleShowArchived,
                 onPinCategory = onPinCategory,
+                rowState = categoryRow,
             )
 
             val isFiltered = activeFilterCount > 0 || selectedCategoryId != null
@@ -379,9 +384,11 @@ private fun CategoryFilterRow(
     onToggleFavorites: () -> Unit,
     onToggleShowArchived: () -> Unit,
     onPinCategory: (Long, String) -> Unit,
+    rowState: LazyListState,
     modifier: Modifier = Modifier,
 ) {
     LazyRow(
+        state = rowState,
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -184,7 +184,7 @@ private fun AppContent(
                             restoreState = true
                         }
                     },
-                    onTappedAgain = tabTaps::tappedAgain,
+                    onTappedAgain = { tabTaps.tappedAgain(currentBackStackEntry) },
                 )
             }
         },

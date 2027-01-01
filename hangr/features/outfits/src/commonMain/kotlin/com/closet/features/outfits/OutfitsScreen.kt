@@ -146,6 +146,11 @@ internal fun OutfitsContent(
     var fabExpanded by remember { mutableStateOf(false) }
     var selectedForMenu by remember { mutableStateOf<OutfitWithItems?>(null) }
     var outfitToDelete by remember { mutableStateOf<OutfitWithItems?>(null) }
+    val grid = rememberLazyGridState()
+    OnTabTappedAgain {
+        fabExpanded = false
+        grid.animateScrollToItem(0)
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -178,8 +183,6 @@ internal fun OutfitsContent(
                     .fillMaxSize(),
             )
         } else {
-            val grid = rememberLazyGridState()
-            OnTabTappedAgain { grid.animateScrollToItem(0) }
             LazyVerticalGrid(
                 state = grid,
                 columns = GridCells.Fixed(3),

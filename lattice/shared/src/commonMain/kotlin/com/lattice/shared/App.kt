@@ -150,25 +150,25 @@ fun App(
                     NavigationBar {
                         NavigationBarItem(
                             selected = onJournalTab,
-                            onClick = { if (onJournalTab) tabTaps.tappedAgain() else navController.navigate(TimelineDestination, tabOptions()) },
+                            onClick = { if (onJournalTab) tabTaps.tappedAgain(backStack) else navController.navigate(TimelineDestination, tabOptions()) },
                             icon = { Icon(if (onJournalTab) AppIcons.JournalFilled else AppIcons.Journal, contentDescription = null) },
                             label = { Text(stringResource(Res.string.tab_journal)) },
                         )
                         NavigationBarItem(
                             selected = onPeopleTab,
-                            onClick = { if (onPeopleTab) tabTaps.tappedAgain() else navController.navigate(PeopleDestination, tabOptions()) },
+                            onClick = { if (onPeopleTab) tabTaps.tappedAgain(backStack) else navController.navigate(PeopleDestination, tabOptions()) },
                             icon = { Icon(if (onPeopleTab) AppIcons.PeopleFilled else AppIcons.People, contentDescription = null) },
                             label = { Text(stringResource(Res.string.tab_people)) },
                         )
                         NavigationBarItem(
                             selected = onInsightsTab,
-                            onClick = { if (onInsightsTab) tabTaps.tappedAgain() else navController.navigate(InsightsDestination, tabOptions()) },
+                            onClick = { if (onInsightsTab) tabTaps.tappedAgain(backStack) else navController.navigate(InsightsDestination, tabOptions()) },
                             icon = { Icon(if (onInsightsTab) AppIcons.InsightsFilled else AppIcons.Insights, contentDescription = null) },
                             label = { Text(stringResource(Res.string.tab_insights)) },
                         )
                         NavigationBarItem(
                             selected = onSettingsTab,
-                            onClick = { if (onSettingsTab) tabTaps.tappedAgain() else navController.navigate(SettingsDestination, tabOptions()) },
+                            onClick = { if (onSettingsTab) tabTaps.tappedAgain(backStack) else navController.navigate(SettingsDestination, tabOptions()) },
                             icon = { Icon(if (onSettingsTab) AppIcons.SettingsFilled else AppIcons.Settings, contentDescription = null) },
                             label = { Text(stringResource(Res.string.tab_settings)) },
                         )

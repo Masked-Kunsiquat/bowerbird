@@ -177,6 +177,7 @@ internal fun JournalContent(
 
     val scroll = rememberScrollState()
     OnTabTappedAgain {
+        tappedDay = null
         onShowToday()
         scroll.animateScrollTo(0)
     }
