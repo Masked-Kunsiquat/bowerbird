@@ -16,8 +16,8 @@ import kotlinx.coroutines.CancellationException
 private val logger = Logger.withTag("ChatRepository")
 
 /**
- * Chat entry point. [OutfitAnswerer] and [ChatRouter] are always asked first: a suggestion comes from
- * hangr's own engine and an instant answer from the database, so no provider is even selected.
+ * Chat entry point. [OutfitAnswerer], [PiecesAnswerer] and [ChatRouter] are always asked first: a suggestion
+ * comes from hangr's own engine and the other answers from the database, so no provider is even selected.
  *
  * Everything else goes to the selected provider. One that is a [ToolCallingChatProvider] and reports
  * [ToolCallingChatProvider.supportsTools] is driven by [ToolChatRunner]. For the others, and when the
@@ -28,6 +28,7 @@ private val logger = Logger.withTag("ChatRepository")
  */
 class ChatRepository(
     private val outfits: OutfitAnswerer,
+    private val pieces: PiecesAnswerer,
     private val router: ChatRouter,
     private val encoder: EmbeddingEncoder,
     private val index: EmbeddingIndex,
@@ -40,7 +41,8 @@ class ChatRepository(
         history: List<ConversationTurn> = emptyList(),
     ): Result<ChatResponse> {
         return try {
-            suggestionSafely(userMessage)?.let { return Result.success(it) }
+            ownAnswer("outfit suggestion") { outfits.answer(userMessage) }?.let { return Result.success(it) }
+            ownAnswer("search") { pieces.answer(userMessage) }?.let { return Result.success(it) }
             when (val routed = router.route(userMessage)) {
                 is ChatRouter.RouterResult.Routed -> return Result.success(routed.response)
                 is ChatRouter.RouterResult.Unrouted -> Unit
@@ -81,13 +83,13 @@ class ChatRepository(
         }
     }
 
-    /** Null as well when the suggestion fails: the assistant may still have an answer. */
-    private suspend fun suggestionSafely(message: String): ChatResponse? =
+    /** Null as well when [ask] fails: the assistant may still have an answer. */
+    private suspend fun ownAnswer(what: String, ask: suspend () -> ChatResponse?): ChatResponse? =
         try {
-            outfits.answer(message)
+            ask()
         } catch (e: Exception) {
             if (e is CancellationException) throw e
-            logger.w("ChatRepository: no outfit suggestion", e)
+            logger.w("ChatRepository: the $what failed", e)
             null
         }
 

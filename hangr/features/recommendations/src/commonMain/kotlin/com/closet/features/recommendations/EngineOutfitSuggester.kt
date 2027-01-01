@@ -10,8 +10,11 @@ import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.repository.RecommendationRepository
 import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.repository.WeatherRepository
+import com.closet.features.recommendations.engine.EngineInput
+import com.closet.features.recommendations.engine.EngineItem
 import com.closet.features.recommendations.engine.OutfitRecommendationEngine
 import com.closet.features.recommendations.engine.Requirement
+import com.closet.features.recommendations.engine.Slots
 import com.closet.features.recommendations.engine.learning.TasteWeights
 import com.closet.features.recommendations.engine.planDay
 import com.closet.features.recommendations.model.WeatherConditions
@@ -50,20 +53,66 @@ class EngineOutfitSuggester(
             jitter = Random(request.date.toEpochDays()),
             shownPage = true,
         )
-        val input = pipeline.engineInput(run) ?: return SuggestedOutfit(emptyList(), weather)
-        val result = withContext(computationDispatcher) { pipeline.recommend(input, run) }
+        val all = pipeline.engineInput(run) ?: return SuggestedOutfit(emptyList(), weather)
+        val found = withContext(computationDispatcher) {
+            if (request.pieces.isEmpty()) best(all, run) else around(request.pieces, all, run)
+        } ?: return SuggestedOutfit(emptyList(), weather)
+        // A guessed temperature is no reason.
+        val reasons = outfitReasons(found.items, all, engine, weatherPreferences.getTemperatureUnit().first())
+            .filterNot { it is OutfitReason.WarmEnough && weather?.guessed == true }
+        return SuggestedOutfit(found.items.map { it.id }, weather, found.misses.map { it.miss() }, reasons)
+    }
+
+    private class Found(val items: List<EngineItem>, val misses: List<Requirement>)
+
+    /** The outfit of the page that misses the least; only those with one of [having], when given. */
+    private fun best(input: EngineInput, run: PipelineRequest, having: Set<Long>? = null): Found? {
+        val result = pipeline.recommend(input, run)
         // A relaxed requirement is one the whole page can't meet; one of its outfits still may.
         // Each is checked with the kept ones, because a kept coat raises what counts as too warm.
         val plan = planDay(input)
         val kept = plan.active - result.relaxed
-        val (outfit, misses) = result.combos
-            .map { combo -> combo to result.relaxed.sorted().filterNot { engine.meetsAll(combo.items, plan, kept + it) } }
-            .minByOrNull { (_, misses) -> misses.size }
-            ?: return SuggestedOutfit(emptyList(), weather)
-        // A guessed temperature is no reason.
-        val reasons = outfitReasons(outfit.items, input, engine, weatherPreferences.getTemperatureUnit().first())
-            .filterNot { it is OutfitReason.WarmEnough && weather?.guessed == true }
-        return SuggestedOutfit(outfit.items.map { it.id }, weather, misses.map { it.miss() }, reasons)
+        return result.combos
+            .filter { combo -> having == null || combo.items.any { it.id in having } }
+            .map { combo -> Found(combo.items, result.relaxed.sorted().filterNot { engine.meetsAll(combo.items, plan, kept + it) }) }
+            .minByOrNull { it.misses.size }
+    }
+
+    /**
+     * An outfit with one of [pieces]. The engine chooses from a closet where nothing else can take their
+     * place; a piece it can do without (shoes, a coat, a bag) and left out is added to the outfit it chose.
+     */
+    private fun around(pieces: Set<Long>, all: EngineInput, run: PipelineRequest): Found? {
+        // Words can name two kinds ("denim jacket" may be a top too): go by the kind most of them are.
+        val named = all.candidates.filter { it.id in pieces && it.isClean }.groupBy { it.outfitRole }.values.maxByOrNull { it.size } ?: return null
+        val ids = named.map { it.id }.toSet()
+        val role = named.first().outfitRole
+
+        fun closet(underIt: Boolean) = all.copy(
+            candidates = all.candidates.filter {
+                when {
+                    it.outfitRole == role -> it.id in ids || (underIt && !Slots.isMidLayer(it))
+
+                    role == "Top" || role == "Bottom" -> it.outfitRole != "OnePiece"
+
+                    role == "OnePiece" -> it.outfitRole != "Top" && it.outfitRole != "Bottom"
+
+                    // A tie needs a shirt under it.
+                    named.all(Slots::needsShirt) -> it.outfitRole != "OnePiece" && (it.outfitRole != "Top" || Slots.isShirt(it))
+
+                    else -> true
+                }
+            },
+        )
+        if (named.all(Slots::isMidLayer)) best(closet(underIt = true), run, having = ids)?.let { return it }
+        val input = closet(underIt = false)
+        best(input, run, having = ids)?.let { return it }
+
+        val without = best(input, run) ?: return null
+        val items = without.items.take(MAX_PIECES - 1) + named.maxBy { engine.itemScore(it, all) }
+        val plan = planDay(input)
+        val met = plan.active.filter { engine.meetsAll(items, plan, setOf(it)) }.toSet()
+        return Found(items, (plan.active - met).sorted())
     }
 
     /** What was said, over the day's forecast. Said temperatures replace the forecast as a whole: they mean another day or place. */
@@ -95,6 +144,8 @@ class EngineOutfitSuggester(
     }
 
     private companion object {
+        /** As many as the engine puts in an outfit, and the chat shows. */
+        const val MAX_PIECES = 7
         const val GUESSED_LOW_C = 10.0
         const val GUESSED_HIGH_C = 16.0
     }

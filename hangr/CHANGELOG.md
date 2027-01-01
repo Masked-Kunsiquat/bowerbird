@@ -33,6 +33,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 - **The assistant looks like the rest of Hangr** (#323). Answers are on the page instead of in gray bubbles, and no longer say the same thing twice. An outfit's pieces are smaller, three in a row, so its buttons are closer. An answer about many pieces shows three, with when you last wore them, and opens the whole list on its own page.
 - **The assistant's first questions fit your closet** (#323). It asked about a gray blazer whether or not you had one. Now it names a piece you still have, and only shows questions it can answer.
+- **The assistant finds your clothes and builds outfits around them without AI** (#303). "Which watches do I own?" lists exactly those, and "What goes with my black trousers?" gets an outfit with them from Hangr's own suggestions. On-device AI got both wrong.
 
 - **Tap a tab again to start over**: the closet goes to the top without filters, the journal to today, outfits and stats to the top, and the chat to its latest message.
 

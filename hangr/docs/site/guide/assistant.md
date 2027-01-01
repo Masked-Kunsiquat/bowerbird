@@ -14,10 +14,17 @@ An outfit for 40 °F and rain, without AI
 - "What should I wear to a job interview tomorrow?"
 - "Show me a work outfit"
 - "Outfit for 40 degrees and rainy"
+- "What goes with my black trousers?" Name a color, a material and a kind of clothes, or use the name you gave the piece.
 
 The outfit comes from Hangr's own [suggestions](suggestions.md). If it's for today, **Wear today** puts it in your journal. **Save outfit** opens it as a new outfit, so you can change it first, and **See other outfits** takes you to more.
 
-**About your wardrobe,** in the full version:
+**What you own,** in both versions:
+
+- "Which watches do I own?"
+- "Do I have a leather jacket?"
+- "How many yellow shoes do I have?"
+
+**What you wore,** in the full version:
 
 - "What did I wear last Friday?"
 - "What haven't I worn in 2 weeks?"
@@ -29,7 +36,7 @@ These answers come from your own records, on the phone. An answer shows up to th
 
 ## With AI
 
-For anything else, such as "What goes with my gray blazer?", turn on **Settings → AI & image tools → AI features** and choose a provider:
+For anything else, such as "Which of my jackets is the warmest?", turn on **Settings → AI & image tools → AI features** and choose a provider:
 
 - **On-device** uses Gemini Nano, so your questions and clothes stay on the phone. It needs the full version and a phone that supports it. If the model isn't there yet, your phone downloads it from Google. This option is selected at first, so the download starts when you turn on AI features.
 - **OpenAI, Anthropic** or **Gemini** need your own API key from that company, which may charge you. The OpenAI option also takes the address of another service that works the same way. The address has to start with `https://`.

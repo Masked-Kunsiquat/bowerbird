@@ -79,7 +79,7 @@ class ChatContentTest {
     }
 
     @Test fun theFirstQuestionsNameAPieceThatIsThere() = runComposeUiTest {
-        show(state = ChatUiState(examplePiece = "Brown boots"))
+        show(state = ChatUiState(examplePiece = "Brown boots", providerLabel = null))
         onNodeWithText("What goes with my Brown boots?").performScrollTo().performClick()
         assertEquals(listOf("ask What goes with my Brown boots?"), done)
     }
@@ -88,11 +88,5 @@ class ChatContentTest {
         show(state = ChatUiState(answersFromRecords = false, providerLabel = null))
         onNodeWithText("What should I wear today?").assertExists()
         onNodeWithText("What haven't I worn lately?").assertDoesNotExist()
-    }
-
-    @Test fun withoutAiNothingAsksWhatGoesWithAPiece() = runComposeUiTest {
-        show(state = ChatUiState(examplePiece = "Brown boots", providerLabel = null))
-        onNodeWithText("What should I wear today?").assertExists()
-        onNodeWithText("What goes with my Brown boots?").assertDoesNotExist()
     }
 }

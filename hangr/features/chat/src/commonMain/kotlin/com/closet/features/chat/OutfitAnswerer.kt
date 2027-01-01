@@ -5,7 +5,9 @@ import com.closet.core.data.ai.OutfitMiss
 import com.closet.core.data.ai.OutfitRequest
 import com.closet.core.data.ai.OutfitSuggester
 import com.closet.core.data.ai.OutfitWeather
+import com.closet.core.data.ai.tools.PieceFinder
 import com.closet.core.data.model.TemperatureUnit
+import com.closet.core.data.model.WashStatus
 import com.closet.core.data.repository.WeatherPreferencesRepository
 import com.closet.core.data.time.AppClock
 import kotlin.math.roundToInt
@@ -26,14 +28,24 @@ class OutfitAnswerer(
     private val suggester: OutfitSuggester,
     private val weatherPreferences: WeatherPreferencesRepository,
     private val clock: AppClock,
+    private val finder: PieceFinder,
 ) {
     /** Null when [message] asks for something else, or for more than the suggestions can answer. */
     suspend fun answer(message: String): ChatResponse? {
         val today = clock.today()
         val unit = weatherPreferences.getTemperatureUnit().first()
-        val request = OutfitQuestion.read(message, today, unit) ?: return null
+        val around = PiecesQuestion.around(message)
+        val plain = OutfitQuestion.read(around?.outfit ?: message, today, unit) ?: return null
+        val named = around?.let { finder.find(it.pieces, onePiece = true) ?: return null }.orEmpty()
+        if (around != null) {
+            if (named.isEmpty()) return ChatResponse.Text("I can't find “${around.pieces}” in your closet.")
+            if (named.none { it.item.washStatus == WashStatus.Clean }) {
+                return ChatResponse.Text("I'd build an outfit around your ${around.pieces}, but nothing like that is clean right now.")
+            }
+        }
+        val request = plain.copy(pieces = named.map { it.item.id }.toSet())
         val outfit = suggester.suggest(request)
-        val asked = asked(request, today)
+        val asked = listOfNotNull(around?.let { "with your ${it.pieces}" }, asked(request, today)).joinToString(" ")
         if (outfit.itemIds.isEmpty()) {
             return ChatResponse.Text("I can't put together an outfit $asked from your clean clothes. It takes a top and a bottom, or a dress.")
         }

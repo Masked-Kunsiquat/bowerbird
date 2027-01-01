@@ -257,8 +257,8 @@ private fun FirstQuestions(uiState: ChatUiState, onAsk: (String) -> Unit, modifi
     ) {
         Text(stringResource(Res.string.chat_welcome), style = MaterialTheme.typography.bodyLarge)
         if (!uiState.isIndexReady) IndexNotReady()
-        // What goes with a piece is a question for the AI, and only about a piece that is really here.
-        val goesWith = uiState.examplePiece?.takeIf { uiState.providerLabel != null }?.let { stringResource(Res.string.chat_ask_goes_with, it) }
+        // Only about a piece that is really here.
+        val goesWith = uiState.examplePiece?.let { stringResource(Res.string.chat_ask_goes_with, it) }
         QuestionCard(
             stringResource(Res.string.chat_ask_dressed),
             listOfNotNull(stringResource(Res.string.chat_ask_today), stringResource(Res.string.chat_ask_work), goesWith),

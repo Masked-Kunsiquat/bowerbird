@@ -2,11 +2,12 @@ package com.closet.core.data.ai
 
 import kotlinx.datetime.LocalDate
 
-/** An outfit someone asks for in words. [occasion] is a seeded occasion name; null for any day. */
+/** An outfit someone asks for in words. [occasion] is a seeded occasion name; null for any day. [pieces]: the outfit has one of these. */
 data class OutfitRequest(
     val date: LocalDate,
     val occasion: String? = null,
     val said: SaidWeather? = null,
+    val pieces: Set<Long> = emptySet(),
 )
 
 /** The weather a question names itself. What it leaves out (null, false) comes from the forecast. */
