@@ -6,6 +6,7 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Looper
+import androidx.core.location.LocationListenerCompat
 import co.touchlab.kermit.Logger
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -32,21 +33,21 @@ class AndroidLocationProvider(
 
     @SuppressLint("MissingPermission")
     override suspend fun getLocation(timeoutMs: Long): Pair<Double, Double>? {
-        try {
-            lastKnownLocation()?.let { return it }
-        } catch (e: SecurityException) {
-            // Permission revoked since the toggle was enabled: let the caller fall back to cached coords.
-            Logger.withTag("LocationProvider").w(e) { "LocationProvider: location permission missing" }
-            return null
-        }
+        lastKnownLocation()?.let { return it }
+        // Null as well without the permission, when it was taken back since: the caller has cached coordinates.
         return withTimeoutOrNull(timeoutMs) { requestSingleUpdate() }
     }
 
     @SuppressLint("MissingPermission")
     private fun lastKnownLocation(): Pair<Double, Double>? {
         for (provider in listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)) {
-            if (!locationManager.isProviderEnabled(provider)) continue
-            val loc = locationManager.getLastKnownLocation(provider) ?: continue
+            val loc = try {
+                if (locationManager.isProviderEnabled(provider)) locationManager.getLastKnownLocation(provider) else null
+            } catch (e: SecurityException) {
+                // Before Android 12, the approximate permission isn't enough for the GPS position.
+                Logger.withTag("LocationProvider").w(e) { "LocationProvider: no access to $provider" }
+                null
+            } ?: continue
             Logger.withTag("LocationProvider").d { "LocationProvider: cached fix from $provider" }
             return Pair(loc.latitude, loc.longitude)
         }
@@ -56,7 +57,8 @@ class AndroidLocationProvider(
     @SuppressLint("MissingPermission")
     private suspend fun requestSingleUpdate(): Pair<Double, Double>? =
         suspendCancellableCoroutine { cont ->
-            val listener = object : LocationListener {
+            // Before Android 11 the plain listener has no defaults: a change in the provider's status would crash the app.
+            val listener = object : LocationListenerCompat {
                 override fun onLocationChanged(location: Location) {
                     locationManager.removeUpdates(this)
                     Logger.withTag("LocationProvider").d { "LocationProvider: active fix received" }

@@ -53,7 +53,7 @@ class StatsRepository(
         statsDao.getCostPerWear(fromDate)
 
     /**
-     * Counts the total number of logged outfits.
+     * Counts the times an outfit was worn, saved or not.
      * @param fromDate Optional start date (YYYY-MM-DD) to restrict the count.
      * @return A [Flow] emitting the total count.
      */

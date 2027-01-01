@@ -57,7 +57,7 @@ fun StatsScreen(
  * tiles, then one card per question. A list that grows with the wardrobe shows its first few rows
  * here and the rest on its own page; the page never scrolls through all of it.
  *
- * What was worn (most worn, cost per wear, worn by category) needs a logged outfit; what is owned
+ * What was worn (most worn, cost per wear, worn by category) needs a wear in the period; what is owned
  * (never worn, laundry, categories, colors, occasions) is always there.
  */
 @Composable
@@ -91,14 +91,16 @@ internal fun StatsContent(
         PeriodChoice(uiState.selectedPeriod, onSelectPeriod)
         OverviewTiles(uiState.overview)
 
-        if (uiState.totalLogsCount == 0) {
+        // A single piece counts as a wear too; an outfit still counts when its clothes are gone.
+        val worn = uiState.overview.wornItems > 0 || uiState.totalLogsCount > 0
+        if (!worn) {
             NoLogsCard()
         } else {
             MostWornCard(uiState.mostWorn, resolveImagePath, onItemClick)
             CostPerWearCard(uiState.costPerWear, resolveImagePath, onItemClick, onShowCostPerWear)
         }
         NeverWornCard(uiState.neverWorn.size, onShowNeverWorn)
-        if (uiState.totalLogsCount > 0) WornByCategoryCard(uiState.categoryWear, uiState.totalLogsCount)
+        if (worn) WornByCategoryCard(uiState.categoryWear, uiState.totalLogsCount)
 
         LaundryCard(uiState.washStatus)
         OwnedCard(uiState.categorySubcategoryBreakdown)

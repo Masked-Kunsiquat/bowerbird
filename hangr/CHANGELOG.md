@@ -38,6 +38,10 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ### Fixed
 
+- **Stats counts every wear** (#339). A piece you only marked with **Log wear**, or a suggestion you wore without saving it, used to leave "No outfits logged yet" and hide what you wear most.
+- **The price field has your currency** (#340), and not always "$".
+- **The weather finds your location on Android 8 to 11** (#344) when the phone has no recent one.
+- **The assistant's server address says that it needs `https://`** (#344). Android blocks anything else, and nothing told you.
 - **The X that takes a piece out of an outfit can be seen on any photo** (#323), and the names of the pieces are no longer gray on gray. A piece without a photo shows a hanger.
 - **Tapping Save twice no longer makes an outfit twice** (#323), also on a suggestion.
 - **The chat stays where you left it** (#323) when you come back from a piece, and a new answer no longer pushes your question off the screen. An answer that arrives after you start a new chat no longer shows up in it.

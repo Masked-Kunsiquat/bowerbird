@@ -12,6 +12,7 @@ import com.closet.core.data.model.ColorEntity
 import com.closet.core.data.model.SeasonEntity
 import com.closet.core.data.model.SubcategoryEntity
 import com.closet.core.ui.theme.ClosetTheme
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -62,6 +63,20 @@ class ClothingFormContentTest {
         onNodeWithText("Save").performClick()
         onNodeWithText("Save").assertDoesNotExist()
         assertEquals(emptyList(), done)
+    }
+
+    @Test fun thePriceHasTheSignOfThePhonesCurrency() {
+        val original = Locale.getDefault()
+        Locale.setDefault(Locale.UK)
+        try {
+            runComposeUiTest {
+                show(form.copy(price = "12"))
+                onNodeWithText("£", substring = true).assertExists()
+                onNodeWithText("$", substring = true).assertDoesNotExist()
+            }
+        } finally {
+            Locale.setDefault(original)
+        }
     }
 
     @Test fun theCategoryGoesOnToItsSubcategories() = runComposeUiTest {

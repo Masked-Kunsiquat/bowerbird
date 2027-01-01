@@ -15,6 +15,7 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -65,6 +66,7 @@ import com.closet.features.settings.resources.settings_ai_nano_status_loading
 import com.closet.features.settings.resources.settings_ai_nano_status_not_supported
 import com.closet.features.settings.resources.settings_ai_nano_status_ready
 import com.closet.features.settings.resources.settings_ai_openai_base_url
+import com.closet.features.settings.resources.settings_ai_openai_base_url_https
 import com.closet.features.settings.resources.settings_ai_openai_key
 import com.closet.features.settings.resources.settings_ai_openai_model
 import com.closet.features.settings.resources.settings_ai_provider
@@ -652,18 +654,7 @@ private fun ProviderSettings(
         )
 
         if (baseUrl != null && onBaseUrlChanged != null && baseUrlLabel != null) {
-            val urlField = rememberFieldText(baseUrl)
-            androidx.compose.material3.OutlinedTextField(
-                value = urlField.text,
-                onValueChange = {
-                    urlField.onType(it)
-                    onBaseUrlChanged(it)
-                },
-                label = { Text(baseUrlLabel) },
-                modifier = Modifier.fillMaxWidth().then(urlField.modifier),
-                singleLine = true,
-                placeholder = { Text("https://api.openai.com/v1") },
-            )
+            BaseUrlField(baseUrl, onBaseUrlChanged, baseUrlLabel)
         }
 
         ModelSelector(
@@ -674,6 +665,25 @@ private fun ProviderSettings(
             label = modelLabel,
         )
     }
+}
+
+/** Where an OpenAI-compatible server is. Android blocks an unencrypted address (#409), so the field says what it takes. */
+@Composable
+internal fun BaseUrlField(url: String, onChange: (String) -> Unit, label: String) {
+    val field = rememberFieldText(url)
+    OutlinedTextField(
+        value = field.text,
+        onValueChange = {
+            field.onType(it)
+            onChange(it)
+        },
+        label = { Text(label) },
+        modifier = Modifier.fillMaxWidth().then(field.modifier),
+        singleLine = true,
+        placeholder = { Text("https://api.openai.com/v1") },
+        isError = field.text.trim().startsWith("http://", ignoreCase = true),
+        supportingText = { Text(stringResource(Res.string.settings_ai_openai_base_url_https)) },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

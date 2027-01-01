@@ -113,7 +113,7 @@ internal fun OverviewTiles(overview: StatsOverview, modifier: Modifier = Modifie
     }
 }
 
-/** Stands for the wear cards while no saved outfit is logged in the period. */
+/** Stands for the wear cards while nothing was worn in the period. */
 @Composable
 internal fun NoLogsCard(modifier: Modifier = Modifier) {
     SectionCard(stringResource(Res.string.stats_no_logs_title), modifier) {
@@ -214,11 +214,13 @@ internal fun NeverWornCard(count: Int, onOpen: () -> Unit, modifier: Modifier = 
 @Composable
 internal fun WornByCategoryCard(rows: List<BreakdownRow>, logs: Int, modifier: Modifier = Modifier) {
     SectionCard(stringResource(Res.string.stats_section_wear_by_category), modifier) {
-        Text(
-            pluralStringResource(Res.plurals.stats_total_logs, logs, logs),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (logs > 0) {
+            Text(
+                pluralStringResource(Res.plurals.stats_total_logs, logs, logs),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         CountBars(rows)
     }
 }

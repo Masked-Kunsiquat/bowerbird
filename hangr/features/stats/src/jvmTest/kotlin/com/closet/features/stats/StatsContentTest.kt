@@ -87,6 +87,20 @@ class StatsContentTest {
         onNodeWithText("You've logged 120 outfits").assertExists()
     }
 
+    @Test fun aPieceWornWithoutAnOutfitOpensTheWearCards() = runComposeUiTest {
+        show(full.copy(totalLogsCount = 0))
+        onNodeWithText("Cost per wear").assertExists()
+        onNodeWithText("Worn by category").assertExists()
+        onNodeWithText("You've logged", substring = true).assertDoesNotExist()
+        onNodeWithText("Nothing worn in this period").assertDoesNotExist()
+    }
+
+    @Test fun withoutAnyWearTheCardSaysHowToStart() = runComposeUiTest {
+        show(full.copy(totalLogsCount = 0, overview = full.overview.copy(wornItems = 0, neverWornItems = 85)))
+        onNodeWithText("Nothing worn in this period").assertExists()
+        onNodeWithText("Worn by category").assertDoesNotExist()
+    }
+
     @Test fun theYearsListSaysWhichPeriodAlsoWhenEmpty() = runComposeUiTest {
         setContent { ClosetTheme { CostPerWearList(emptyList(), StatPeriod.THIS_YEAR, { null }, {}, {}) } }
         onNodeWithText("This year").assertExists()

@@ -351,6 +351,18 @@ class StatsDaoTest {
     }
 
     @Test
+    fun getTotalOutfitsLogged_countsAnUnsavedSuggestionButNotSinglePieces() = runBlocking {
+        val shirt = insertItem("Shirt")
+        val trousers = insertItem("Trousers")
+        db.logDao().insertNamedAdHocLog(OutfitLogEntity(outfitId = null, date = "2026-01-01"), listOf(shirt, trousers), "Suggested")
+        // Two pieces with "Log wear" on one day share a log.
+        db.logDao().getOrCreateAdHocLogAndSnapshot("2026-01-02", listOf(shirt))
+        db.logDao().getOrCreateAdHocLogAndSnapshot("2026-01-02", listOf(trousers))
+        assertEquals(1, dao.getTotalOutfitsLogged(null).first())
+        assertEquals(2, dao.getStatsOverview("2026-01-02").first().wornItems)
+    }
+
+    @Test
     fun getTotalOutfitsLogged_withFromDate_onlyCountsLogsOnOrAfterDate() = runBlocking {
         val outfitId = insertOutfit()
         logOutfit(outfitId, "2025-12-01") // excluded

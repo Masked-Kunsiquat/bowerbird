@@ -21,4 +21,4 @@ All time
 
 The buttons at the top set the period: the last 30 or 90 days, this year since January, or all time. It applies to what you wore. The number of items, their value, **Never worn**, **Laundry** and the breakdowns of your wardrobe are the same for every period.
 
-Cost per wear needs a price and at least one wear. **Most worn**, **Cost per wear** and **Worn by category** show up once you've logged a saved outfit in the period you chose. Single pieces, and suggestions you wore without saving, don't open them yet.
+Cost per wear needs a price and at least one wear. **Most worn**, **Cost per wear** and **Worn by category** show up once you've worn something in the period you chose: an outfit, a suggestion, or a single piece with **Log wear**.

@@ -22,7 +22,7 @@ Your phone doesn't have Gemini Nano, or you have the `foss` version. You can cho
 It's only in the full version.
 
 **Stats show no wears.**
-Log a saved outfit in the period you chose. Single pieces, and suggestions you wore without saving, don't open that part of Stats yet.
+Nothing was worn in the period you chose. Pick **All time**, or log what you wear: **Wear today** on an outfit, or **Log wear** on a piece.
 
 **Something else?**
 [Open an issue](https://github.com/Masked-Kunsiquat/bowerbird/issues). Don't attach a backup: it holds your photos and journal.
