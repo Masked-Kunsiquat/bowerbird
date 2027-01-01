@@ -8,33 +8,32 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ## [Unreleased]
 
+---
+
+## [0.12.0] — 2027-01-01
+
+**Hangr has a new name, icon and look.** It looks like Lattice now and takes its colors from your wallpaper, and every screen is shorter and clearer. Stats counts everything you wear, and the assistant finds your clothes and builds outfits around them without AI. Your wardrobe and backups stay as they are.
+
 ### Changed
 
 - **The app is called Hangr now, everywhere** (#347). On your phone it said "Closet". It is the same app: updates, backups and your wardrobe stay as they are.
 - **A new app icon**: an H with a hanger as its crossbar. It belongs with Lattice's new icon, and it still follows your wallpaper colors when your phone uses themed icons.
 - **Hangr takes its colors from your wallpaper, as Lattice does** (#323). The six accent colors and the "Use system colors" switch are gone from Settings, and a color you chose before is no longer used. Phones before Android 12 get the violet of Hangr's icon, and so do the shortcuts you see when you hold the icon.
-
 - **Settings and Stats look like Lattice's** (#323), in cards, and so does Backup & restore. Settings says how many pieces there are to wash, whether AI is on, and which version you have.
 - **Stats is short now, however much you own** (#323). It used to list every piece with a price before you got to the rest. Now it shows the first three and opens the whole list on its own page, as it does for the pieces you never wore. "Worn by category" names each bar in full, and a category under "What you own" opens to its types.
-
 - **Outfits has room for names now** (#323): two across, with a **Wear today** button on each, a card for suggestions at the top and one button to add an outfit. Manage brands and Laundry day look like the rest of the app, and in Laundry day you can tap anywhere on a piece to pick it.
 - **Asking for an outfit is one page** (#323): the occasion, the weather and the wash together, instead of two sheets one after the other. Sunny, Cloudy and Snowy are gone, because they never changed an outfit.
 - **A suggested outfit has its buttons where you can see them** (#323), at the bottom of the screen, and the name of each piece under its photo. What you asked for stays at the top, and **Change** brings it back as you filled it in.
 - **You can see which piece is in the wash** (#290), instead of "Needs a quick wash" for the whole outfit.
 - **Screen readers say what the add buttons do.** They had no name before.
-
 - **The journal shows a day's outfits under the calendar** (#323), with every piece you wore, instead of in a sheet with one photo. It opens on today, and a past month on the last day you logged. Delete is in the ⋮ menu now, and days to come can't be tapped.
-
 - **The closet and the page of a piece look like Lattice's** (#323). The closet shows the photos without gray cards, "Show archived" moved into the filters, and the pin shows beside the category you picked.
 - **A piece's details are one line each** (#323), with what you picked, instead of a heading, a + and chips for every one. Tap a line to change it. The heart is at the top now, "Delete" and "Re-detect colors" are in the ⋮ menu, and the wear history shows the last three times, with the whole list on its own page.
 - **Adding or editing a piece is shorter** (#323). Colors, seasons, occasions, materials and patterns are lines that open a list, instead of every choice at once, and **Save** is a button at the bottom. The brand field says what to do when a name isn't in your list, and leaving the form asks first when you had only picked seasons, occasions, materials or patterns.
-
 - **Making and changing an outfit looks like the rest of Hangr** (#323). **Save** is a button at the bottom, "Add pieces" comes after the last piece, and while you pick, the button at the bottom says how many it adds.
-
 - **The assistant looks like the rest of Hangr** (#323). Answers are on the page instead of in gray bubbles, and no longer say the same thing twice. An outfit's pieces are smaller, three in a row, so its buttons are closer. An answer about many pieces shows three, with when you last wore them, and opens the whole list on its own page.
 - **The assistant's first questions fit your closet** (#323). It asked about a gray blazer whether or not you had one. Now it names a piece you still have, and only shows questions it can answer.
 - **The assistant finds your clothes and builds outfits around them without AI** (#303). "Which watches do I own?" lists exactly those, and "What goes with my black trousers?" gets an outfit with them from Hangr's own suggestions. On-device AI got both wrong.
-
 - **Tap a tab again to start over**: the closet goes to the top without filters, the journal to today, outfits and stats to the top, and the chat to its latest message.
 
 ### Fixed
