@@ -192,6 +192,7 @@
         <item quantity="one">%1$d item indexed</item>
         <item quantity="other">%1$d items indexed</item>
     </plurals>
+    <string name="settings_wardrobe_preparing">Getting ready…</string>
     <string name="settings_wardrobe_batch_failed">Backgrounds couldn't be removed. Connect to the internet and try again.</string>
     <string name="settings_clear_cache_action">Clear</string>
 </resources>

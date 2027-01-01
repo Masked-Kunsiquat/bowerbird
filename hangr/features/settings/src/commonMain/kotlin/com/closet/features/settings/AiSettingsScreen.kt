@@ -114,6 +114,7 @@ import com.closet.features.settings.resources.settings_wardrobe_enrich_descripti
 import com.closet.features.settings.resources.settings_wardrobe_enriching_descriptions
 import com.closet.features.settings.resources.settings_wardrobe_enriching_descriptions_progress
 import com.closet.features.settings.resources.settings_wardrobe_management
+import com.closet.features.settings.resources.settings_wardrobe_preparing
 import com.closet.features.settings.resources.settings_wardrobe_remove_backgrounds
 import com.closet.features.settings.resources.settings_wardrobe_remove_backgrounds_summary
 import com.closet.features.settings.resources.settings_wardrobe_removing_backgrounds
@@ -724,10 +725,10 @@ private fun ModelSelector(
 private val WorkStatus?.isRunning: Boolean
     get() = this?.state == WorkState.RUNNING || this?.state == WorkState.ENQUEUED
 
-/** A tool at work: [title], "[text]" and how far it is. */
+/** A tool at work: [title], [text] and how far it is; until it has counted its items, only that it is getting ready. */
 @Composable
 private fun ProgressRow(title: String, text: String, done: Int, total: Int) {
-    SettingRow(title, summary = text) {
+    SettingRow(title, summary = if (total > 0) text else stringResource(Res.string.settings_wardrobe_preparing)) {
         LinearProgressIndicator(
             progress = { if (total > 0) done.toFloat() / total else 0f },
             modifier = Modifier.fillMaxWidth().padding(top = Spacing.tight),

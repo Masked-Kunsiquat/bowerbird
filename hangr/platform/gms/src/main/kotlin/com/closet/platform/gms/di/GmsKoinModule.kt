@@ -39,5 +39,5 @@ val gmsModule = module {
 
     // wardrobe
     single<CaptionEnrichmentProvider> { MlKitImageCaptioner(androidContext(), get(), get()) } bind BatchCaptioner::class
-    single<SubjectSegmenter> { MlKitSubjectSegmenter() }
+    single<SubjectSegmenter> { MlKitSubjectSegmenter(androidContext()) }
 }
