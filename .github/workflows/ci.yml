@@ -78,6 +78,20 @@ jobs:
           tar -xzf "$RUNNER_TEMP/age.tar.gz" -C "$RUNNER_TEMP"
           echo "AGE_HOME=$RUNNER_TEMP/age" >> "$GITHUB_ENV"
 
+      # Debug builds are signed with the laptop's debug key, so one from here installs over the copies
+      # on the test phones and keeps their data. Without the secret (Dependabot, forks) Gradle makes
+      # a key of its own.
+      - name: Use the shared debug key
+        if: matrix.name == 'build'
+        shell: bash
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            mkdir -p "$HOME/.android"
+            base64 --decode <<<"$DEBUG_KEYSTORE_BASE64" > "$HOME/.android/debug.keystore"
+          fi
+
       - name: ./gradlew ${{ matrix.tasks }}
         run: ./gradlew ${{ matrix.tasks }} --stacktrace
 
@@ -95,6 +109,15 @@ jobs:
           PERMS=$("$AAPT2" dump permissions "$APK")
           grep -q '^package: com.lattice' <<<"$PERMS"
           if grep -E 'android\.permission\.(INTERNET|ACCESS_NETWORK_STATE)' <<<"$PERMS"; then exit 1; fi
+
+      - name: Keep the debug APK
+        if: matrix.name == 'build'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lattice-debug-apk
+          path: lattice/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 3
 
       - name: Coverage summary
         if: matrix.name == 'test'
