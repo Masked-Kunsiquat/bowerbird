@@ -108,6 +108,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.navigation.OnTabTappedAgain
 
 // ─── Entry point ───────────────────────────────────────────────────────────────
 
@@ -176,6 +177,8 @@ internal fun ChatContent(
     onWearToday: (Set<Long>, LocalDate?) -> Unit = { _, _ -> },
 ) {
     val listState = rememberLazyListState()
+    // A chat opens at its end, and stays as it is otherwise.
+    OnTabTappedAgain { if (uiState.messages.isNotEmpty()) listState.animateScrollToItem(uiState.messages.lastIndex) }
     val lastMessage = uiState.messages.lastOrNull()
     var showClearDialog by remember { mutableStateOf(false) }
 

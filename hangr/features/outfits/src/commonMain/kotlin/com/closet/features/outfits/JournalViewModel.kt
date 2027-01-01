@@ -224,6 +224,12 @@ class JournalViewModel(
         _currentYearMonth.update { it.plus(1, DateTimeUnit.MONTH) }
     }
 
+    /** Back to how the journal opens: this month, with today under it. */
+    fun showToday() {
+        pickedDate.value = null
+        _currentYearMonth.value = clock.today().yearMonth
+    }
+
     /** Shows [date] under the calendar. */
     fun selectDate(date: String) {
         _pickerDate.value = null

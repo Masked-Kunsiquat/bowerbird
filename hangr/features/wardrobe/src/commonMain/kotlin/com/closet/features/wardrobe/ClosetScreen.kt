@@ -82,6 +82,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.navigation.OnTabTappedAgain
 
 private class IdentityKey(val target: Any?) {
     override fun equals(other: Any?): Boolean = other is IdentityKey && this.target === other.target
@@ -190,6 +191,10 @@ internal fun ClosetContent(
     var showFilterPanel by remember { mutableStateOf(false) }
     var showSortMenu by remember { mutableStateOf(false) }
     val gridState = rememberLazyGridState()
+    OnTabTappedAgain {
+        onClearAllFilters()
+        gridState.animateScrollToItem(0)
+    }
 
     val sortAndFilterKey = remember(
         sortOrder,
