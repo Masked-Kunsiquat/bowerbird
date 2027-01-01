@@ -15,6 +15,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
@@ -56,6 +57,21 @@ class SuggestionWearsTest {
         wears.undo(wears.results.first() as WearResult.Worn)
         coVerify { wearer.undo(5) }
         assertTrue(wears.worn.value.isEmpty())
+    }
+
+    @Test
+    fun `leaving the screen while the forecast loads still logs the outfit`() = runTest {
+        var logged = false
+        coEvery { wearer.wear(any(), any()) } coAnswers {
+            delay(2.seconds)
+            logged = true
+            DataResult.Success(NewOrExistingLog(5, isNew = true))
+        }
+        val screen = TestScope(UnconfinedTestDispatcher(testScheduler))
+        SuggestionWears(wearer, clock, screen).wear(outfit)
+        screen.cancel()
+        testScheduler.advanceTimeBy(3.seconds)
+        assertTrue(logged)
     }
 
     @Test

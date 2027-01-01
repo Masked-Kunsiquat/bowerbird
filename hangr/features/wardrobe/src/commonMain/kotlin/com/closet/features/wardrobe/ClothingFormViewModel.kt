@@ -238,6 +238,9 @@ class ClothingFormViewModel(
     private var originalPatternIds: Set<Long> = emptySet()
 
     private var sizeSystemUserOverridden = false
+
+    /** The size system that goes with the last subcategory; null before there was one. */
+    private var usualSizeSystem: String? = null
     private var captionJob: Job? = null
 
     /**
@@ -510,6 +513,7 @@ class ClothingFormViewModel(
 
                     // Every read succeeded: only now does the form become an edit of this item.
                     originalEntity = entity
+                    usualSizeSystem = defaultSizeSystemName(selectedSub?.name)
                     originalImagePath = entity.imagePath
                     originalColors = colors
                     originalSeasonIds = seasonIds
@@ -584,8 +588,12 @@ class ClothingFormViewModel(
     }
 
     fun onSubcategorySelected(subcategory: SubcategoryEntity?) {
-        if (!sizeSystemUserOverridden) {
-            val targetName = defaultSizeSystemName(subcategory?.name)
+        val targetName = defaultSizeSystemName(subcategory?.name)
+        // From a T-shirt to a polo, an M stays an M. Only another kind of size (shoes) clears it, or a size
+        // chosen before there was any subcategory would be lost without a word.
+        val sizeStays = _form.value.selectedSizeValueId != null && (usualSizeSystem == null || usualSizeSystem == targetName)
+        usualSizeSystem = targetName
+        if (!sizeSystemUserOverridden && !sizeStays) {
             val systemId = sizeSystems.value.find { it.name == targetName }?.id
             _form.update {
                 it.copy(
@@ -975,6 +983,8 @@ class ClothingFormViewModel(
         val state = _form.value
         // A failed edit load would save partial data over the item, whatever the user typed since.
         if (state.loadFailed) return
+        // A quick second tap would add the piece twice, with one photo between them.
+        if (state.isSaving) return
         if (state.isSegmenting || state.isDownloadingModel) return
         if (state.name.isBlank()) {
             _form.update { it.copy(isNameError = true) }
@@ -994,8 +1004,8 @@ class ClothingFormViewModel(
             return
         }
 
+        _form.update { it.copy(isSaving = true) }
         viewModelScope.launch {
-            _form.update { it.copy(isSaving = true) }
             try {
                 val item = ClothingItemEntity(
                     id = itemId ?: 0L,

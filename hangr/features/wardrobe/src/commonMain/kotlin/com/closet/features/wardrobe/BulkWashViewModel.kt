@@ -3,6 +3,7 @@ package com.closet.features.wardrobe
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.closet.core.data.model.ClothingItemWithMeta
+import com.closet.core.data.model.ClothingStatus
 import com.closet.core.data.model.WashStatus
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.ImagePathResolver
@@ -52,7 +53,7 @@ class BulkWashViewModel(
         _selectedIds,
         _applyError,
     ) { items, selected, applyError ->
-        BulkWashUiState.Success(items, selected, applyError) as BulkWashUiState
+        BulkWashUiState.Success(items.filter { it.status == ClothingStatus.Active }, selected, applyError) as BulkWashUiState
     }
         .catch { emit(BulkWashUiState.Error) }
         .stateIn(

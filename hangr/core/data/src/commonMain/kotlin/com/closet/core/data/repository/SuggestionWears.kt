@@ -2,6 +2,7 @@ package com.closet.core.data.repository
 
 import com.closet.core.data.time.AppClock
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import shared.base.result.DataResult
 import shared.base.time.days
@@ -47,7 +49,8 @@ class SuggestionWears(
         if (itemIds.isEmpty() || (forDay != null && forDay != today) || _worn.value[itemIds] == today) return
         _worn.update { it + (itemIds to today) }
         scope.launch {
-            when (val result = wearer.wear(itemIds.toList(), today)) {
+            // The button already says "Worn today": leaving the screen while the forecast loads must not undo that.
+            when (val result = withContext(NonCancellable) { wearer.wear(itemIds.toList(), today) }) {
                 is DataResult.Success -> _results.send(WearResult.Worn(itemIds, today, result.data.id.takeIf { result.data.isNew }))
 
                 else -> {

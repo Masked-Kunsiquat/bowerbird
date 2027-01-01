@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -120,6 +121,9 @@ class JournalViewModel(
 
     private val initialToday = clock.today()
 
+    /** The last day that was shown as today. */
+    private var lastToday = initialToday
+
     /** The day the user picked, also after Android closed the app; null shows the one [shownDay] chooses. */
     private val pickedDate = savedState.getMutableStateFlow<String?>(PICKED_DATE, null)
     private val _currentYearMonth = MutableStateFlow(pickedDate.value?.let(::parseIsoDateOrNull)?.yearMonth ?: initialToday.yearMonth)
@@ -160,7 +164,7 @@ class JournalViewModel(
         .flatMapLatest { ym -> logRepository.getCalendarDaysForMonth(ym.toString()).map { JournalMonth(ym, it) } }
 
     // The month, its day and that day's outfits arrive together: no day is ever shown under another month.
-    private val page = combine(month, pickedDate, clock.days()) { month, picked, today ->
+    private val page = combine(month, pickedDate, clock.days().onEach(::moveOnTo)) { month, picked, today ->
         JournalUiState(
             currentYearMonth = month.yearMonth,
             today = today,
@@ -215,6 +219,12 @@ class JournalViewModel(
     fun previousMonth() {
         pickedDate.value = null
         _currentYearMonth.update { it.minus(1, DateTimeUnit.MONTH) }
+    }
+
+    /** On the 1st, a journal left open on today goes along to the new month; a day or month that was picked stays. */
+    private fun moveOnTo(today: LocalDate) {
+        if (pickedDate.value == null) _currentYearMonth.update { if (it == lastToday.yearMonth) today.yearMonth else it }
+        lastToday = today
     }
 
     /** Advances to the next month. No-op if already on the current month. */
@@ -311,8 +321,8 @@ class JournalViewModel(
         val log = _editingLog.value ?: return
         viewModelScope.launch {
             val result = logRepository.updateNotesAndCondition(log.id, notes?.trim()?.ifEmpty { null }, weatherCondition)
-            if (result is DataResult.Error) handleActionError(result.throwable)
-            _editingLog.value = null
+            // After an error the sheet stays open, with what was typed.
+            if (result is DataResult.Error) handleActionError(result.throwable) else _editingLog.value = null
         }
     }
 

@@ -57,6 +57,9 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **Your AI keys go only where they are used** (#362). Opening Settings used to send every key you had saved to its company, to list the models. Now only the key of the provider you chose is sent, and only when you open AI & image tools.
 - **Opening a piece to edit it no longer crashes the app, or loads forever, when it can't be read** (#325). The form says that something went wrong instead.
 - **Today changes at midnight** (#325) in the journal and in Stats' "last 30 days", "last 90 days" and "this year", also while the screen stays open. Before, they could stay on yesterday until you left the screen or changed something on it. After midnight, the forecast no longer lists yesterday, and the suggestions' weather is filled in from today's forecast.
+- **Nothing gets lost along the way.** "Wear today" counts even if you leave the suggestions right away, and two quick taps on **Save** no longer add a piece twice. Changing a T-shirt to a polo keeps its size, and a piece that couldn't be deleted keeps its photo.
+- **Laundry day leaves out what you sold or gave away.**
+- **A journal left open into a new month** goes along to the new day.
 
 ---
 

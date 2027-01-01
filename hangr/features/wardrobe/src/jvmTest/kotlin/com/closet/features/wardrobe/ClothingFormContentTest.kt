@@ -88,11 +88,19 @@ class ClothingFormContentTest {
         onNodeWithText("Polo").assertDoesNotExist()
     }
 
-    @Test fun aMissingSubcategoryOpensTheSubcategories() = runComposeUiTest {
+    @Test fun withTheSubcategoryMissingTheCategoryCanStillBeChanged() = runComposeUiTest {
         show(form.copy(subcategory = null, isSubcategoryError = true))
         onNodeWithText("Tops").performScrollTo().performClick()
-        onNodeWithText("Polo").performClick()
-        assertEquals(listOf("subcategory Polo"), done)
+        onNodeWithText("Shoes").performClick()
+        assertEquals(listOf("category Shoes"), done)
+    }
+
+    @Test fun colorsThatCameInWhileTheListWasOpenStay() {
+        // 1 was there, the photo added 2 and 3 meanwhile.
+        assertEquals(emptySet(), changedIn(shown = setOf(1), picked = setOf(1), current = setOf(1, 2, 3)))
+        assertEquals(emptySet(), changedIn(shown = setOf(1), picked = setOf(1, 2), current = setOf(1, 2, 3)))
+        assertEquals(setOf(1L, 4L), changedIn(shown = setOf(1), picked = setOf(4), current = setOf(1, 2, 3)))
+        assertEquals(emptySet(), changedIn(shown = setOf(1), picked = emptySet(), current = setOf(2)))
     }
 
     @Test fun theSameSubcategoryAgainChangesNothing() = runComposeUiTest {
