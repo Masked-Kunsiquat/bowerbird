@@ -94,8 +94,12 @@ fun JournalScreen(
 ) {
     // Once: turning the phone must not take the user back from the day they went to since.
     var handledDate by rememberSaveable { mutableStateOf<String?>(null) }
+    var openedDate by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(initialDate) {
-        if (initialDate != null && initialDate != handledDate) viewModel.navigateToDate(initialDate)
+        if (initialDate != null && initialDate != handledDate) {
+            viewModel.navigateToDate(initialDate)
+            openedDate = initialDate
+        }
         handledDate = initialDate
     }
     LaunchedEffect(pickRequest) {
@@ -125,6 +129,7 @@ fun JournalScreen(
         onForecastChipClick = viewModel::openForecastSheet,
         onDismissForecastSheet = viewModel::closeForecastSheet,
         modifier = modifier,
+        openedDate = openedDate,
     )
 }
 
@@ -137,8 +142,8 @@ internal fun JournalContent(
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onDayClick: (String) -> Unit,
-    onOotdToggle: (logId: Long, currentIsOotd: Boolean) -> Unit,
-    onDeleteLog: (logId: Long) -> Unit,
+    onOotdToggle: (OutfitLogWithMeta) -> Unit,
+    onDeleteLog: (OutfitLogWithMeta) -> Unit,
     onAddLog: () -> Unit,
     onDismissPicker: () -> Unit,
     onOutfitSelected: (outfitId: Long) -> Unit,
@@ -149,15 +154,17 @@ internal fun JournalContent(
     onForecastChipClick: () -> Unit,
     onDismissForecastSheet: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The day another screen asked for. */
+    openedDate: String? = null,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val today = uiState.today
     val logsByDate = remember(uiState.calendarDays) {
         uiState.calendarDays.associateBy { it.date }
     }
-    // With large text the day is below the screen's edge: a tapped one is brought into view.
+    // With large text the day is below the screen's edge: one tapped or asked for is brought into view.
     val dayInView = remember { BringIntoViewRequester() }
-    var tappedDay by remember { mutableStateOf<String?>(null) }
+    var tappedDay by remember(openedDate) { mutableStateOf(openedDate) }
     LaunchedEffect(tappedDay, uiState.selectedDate, uiState.logs) {
         if (tappedDay != null && tappedDay == uiState.selectedDate) {
             dayInView.bringIntoView()
@@ -238,9 +245,9 @@ internal fun JournalContent(
     val editingLog = uiState.editingLog
     if (editingLog != null) {
         LogEditSheet(log = editingLog, onDismiss = onDismissEdit, onSave = onSaveEdit)
-    } else if (uiState.showOutfitPicker && uiState.selectedDate != null) {
+    } else if (uiState.pickerDate != null) {
         OutfitPickerForDate(
-            date = uiState.selectedDate,
+            date = uiState.pickerDate,
             outfits = outfits,
             onDismiss = onDismissPicker,
             onOutfitSelected = onOutfitSelected,
@@ -279,7 +286,8 @@ private fun MonthNavHeader(
         Text(
             text = monthLabel,
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
         )
 
         IconButton(onClick = onNext, enabled = !isCurrentMonth) {
@@ -304,7 +312,8 @@ private fun WeekDayRow(modifier: Modifier = Modifier) {
         // Monday-start week (DayOfWeek.entries starts at MONDAY = index 0)
         DayOfWeek.entries.map { weekdayNarrow(it) }
     }
-    Row(modifier = modifier.fillMaxWidth()) {
+    // Each day says its own weekday.
+    Row(modifier = modifier.fillMaxWidth().clearAndSetSemantics {}) {
         dayNames.forEach { name ->
             Text(
                 text = name,
@@ -400,7 +409,7 @@ private fun DayCell(
             .background(if (isSelected) colors.primaryContainer else Color.Transparent)
             .selectable(selected = isSelected, enabled = !isFuture, onClick = onClick)
             .semantics { contentDescription = spoken }
-            .heightIn(min = 46.dp)
+            .heightIn(min = 48.dp)
             .padding(vertical = Spacing.tight),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.tight, Alignment.CenterVertically),

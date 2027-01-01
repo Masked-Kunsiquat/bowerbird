@@ -44,8 +44,8 @@
     <string name="journal_log_more">More options for %1$s</string>
     <string name="journal_log_edit">Edit</string>
     <string name="journal_log_delete">Delete</string>
-    <string name="journal_ootd_set">Set as outfit of the day</string>
-    <string name="journal_ootd_unset">Remove outfit of the day</string>
+    <string name="journal_ootd_set">Set %1$s as outfit of the day</string>
+    <string name="journal_ootd_unset">Remove %1$s as outfit of the day</string>
     <string name="journal_delete_log_confirm_title">Delete log entry?</string>
     <string name="journal_delete_log_confirm_message">This will permanently remove this outfit log and its wear count.</string>
     <string name="journal_log_outfit">Log outfit</string>

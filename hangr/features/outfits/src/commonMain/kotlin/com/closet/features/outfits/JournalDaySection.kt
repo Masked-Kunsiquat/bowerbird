@@ -27,7 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -75,21 +77,21 @@ internal fun JournalDaySection(
     temperatureUnit: TemperatureUnit,
     onAddLog: () -> Unit,
     onEditLog: (OutfitLogWithMeta) -> Unit,
-    onOotdToggle: (logId: Long, currentIsOotd: Boolean) -> Unit,
-    onDeleteLog: (logId: Long) -> Unit,
+    onOotdToggle: (OutfitLogWithMeta) -> Unit,
+    onDeleteLog: (OutfitLogWithMeta) -> Unit,
     resolveImage: (String?) -> String?,
     modifier: Modifier = Modifier,
     underHeading: @Composable () -> Unit = {},
 ) {
     var askingToDelete by rememberSaveable(date) { mutableStateOf<Long?>(null) }
-    askingToDelete?.let { logId ->
+    logs.find { it.log.id == askingToDelete }?.let { (log) ->
         ConfirmDialog(
             title = stringResource(Res.string.journal_delete_log_confirm_title),
             text = stringResource(Res.string.journal_delete_log_confirm_message),
             confirmText = stringResource(Res.string.outfits_actions_confirm_delete),
             onConfirm = {
                 askingToDelete = null
-                onDeleteLog(logId)
+                onDeleteLog(log)
             },
             onDismiss = { askingToDelete = null },
         )
@@ -105,7 +107,10 @@ internal fun JournalDaySection(
                     else -> formatDayMonthLong(day)
                 },
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f).semantics { heading() },
+                modifier = Modifier.weight(1f).semantics {
+                    heading()
+                    liveRegion = LiveRegionMode.Polite
+                },
             )
             AddButton(stringResource(Res.string.journal_log_outfit), onAddLog)
         }
@@ -117,7 +122,7 @@ internal fun JournalDaySection(
                 temperatureUnit = temperatureUnit,
                 resolveImage = resolveImage,
                 onEdit = { onEditLog(entry.log) },
-                onOotdToggle = { onOotdToggle(entry.log.id, entry.log.isOotd == 1) },
+                onOotdToggle = { onOotdToggle(entry.log) },
                 onDelete = { askingToDelete = entry.log.id },
             )
         }
@@ -153,7 +158,7 @@ private fun LogCard(
             IconButton(onClick = onOotdToggle) {
                 Icon(
                     painterResource(if (isOotd) CoreRes.drawable.ic_symbol_star_filled else CoreRes.drawable.ic_symbol_star),
-                    contentDescription = stringResource(if (isOotd) Res.string.journal_ootd_unset else Res.string.journal_ootd_set),
+                    contentDescription = stringResource(if (isOotd) Res.string.journal_ootd_unset else Res.string.journal_ootd_set, name),
                     tint = if (isOotd) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

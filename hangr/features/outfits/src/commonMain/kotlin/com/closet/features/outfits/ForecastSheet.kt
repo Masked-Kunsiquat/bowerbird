@@ -51,7 +51,7 @@ private fun LocalDate.toForecastLabelComposable(today: LocalDate): String = when
 /**
  * Bottom sheet showing a 7-day forecast.
  *
- * Opened by tapping the [TodayForecastChip] on the Journal header.
+ * Opened by tapping the [TodayForecastChip] under "Today" in the journal.
  * Temperature values are formatted in [temperatureUnit].
  */
 @OptIn(ExperimentalMaterial3Api::class)

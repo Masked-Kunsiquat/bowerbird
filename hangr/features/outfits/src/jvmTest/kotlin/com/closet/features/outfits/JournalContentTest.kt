@@ -28,7 +28,7 @@ class JournalContentTest {
 
     private fun log(id: Long, name: String) = OutfitLogWithMeta(
         id, outfitId = null, date = "2026-12-17", isOotd = 1, notes = null, temperatureLow = null, temperatureHigh = null,
-        weatherCondition = null, precipitationMm = null, windSpeedKmh = null, createdAt = "", outfitName = name, itemCount = 2, coverImage = null,
+        weatherCondition = null, precipitationMm = null, windSpeedKmh = null, createdAt = "", outfitName = name, itemCount = 2,
     )
 
     private val open = JournalUiState(
@@ -42,8 +42,8 @@ class JournalContentTest {
     private fun ComposeUiTest.show(state: JournalUiState) = setContent {
         ClosetTheme {
             JournalContent(
-                state, outfits = emptyList(), onPreviousMonth = {}, onNextMonth = {}, onDayClick = { picked += it }, onOotdToggle = { _, _ -> },
-                onDeleteLog = { deleted += it }, onAddLog = {}, onDismissPicker = {}, onOutfitSelected = {}, onEditLog = { edited += it.id },
+                state, outfits = emptyList(), onPreviousMonth = {}, onNextMonth = {}, onDayClick = { picked += it }, onOotdToggle = {},
+                onDeleteLog = { deleted += it.id }, onAddLog = {}, onDismissPicker = {}, onOutfitSelected = {}, onEditLog = { edited += it.id },
                 onDismissEdit = {}, onSaveEdit = { _, _ -> }, resolveImage = { null }, onForecastChipClick = {}, onDismissForecastSheet = {},
             )
         }
