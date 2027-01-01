@@ -17,6 +17,8 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **Settings and Stats look like Lattice's** (#323), in cards, and so does Backup & restore. Settings says how many pieces there are to wash, whether AI is on, and which version you have.
 - **Stats is short now, however much you own** (#323). It used to list every piece with a price before you got to the rest. Now it shows the first three and opens the whole list on its own page, as it does for the pieces you never wore. "Worn by category" names each bar in full, and a category under "What you own" opens to its types.
 
+- **The journal shows a day's outfits under the calendar** (#323), with every piece you wore, instead of in a sheet with one photo. It opens on today, and a past month on the last day you logged. Delete is in the ⋮ menu now, and days to come can't be tapped.
+
 ### Fixed
 
 - **"Enrich descriptions" asks the right question** (#323). It warned that your photos would be replaced. They never were: it only describes them in words.

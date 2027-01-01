@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 /**
  * Top-level route for the Journal / wear-history screen.
  *
- * [initialDate] — when non-null, the journal jumps to that date and opens the day detail sheet.
+ * [initialDate] — when non-null, the journal jumps to that date.
  * Used for deep-linking from the Item Wear History section of [ClothingDetailScreen].
  *
  * [pickOutfitForToday] — opens the outfit picker for today, for the "Log Fit" launcher shortcut (#310).

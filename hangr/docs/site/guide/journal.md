@@ -1,6 +1,6 @@
 # Journal
 
-The journal is a calendar of what you wore. A dot marks a day with an entry.
+The journal is a calendar of what you wore, with one day's outfits under it. It opens on today. A dot marks a day with an entry: tap it to see every piece you had on.
 
 ![The calendar in December, with the 28th open and two outfits on it](../images/journal.png){ .phone }
 /// caption
@@ -18,6 +18,6 @@ For an earlier day, the clothes have to be a saved outfit: [make one](outfits.md
 
 - **Tap an entry** to change its note or its weather condition.
 - **The star** makes it the outfit of the day. Each day has one at most.
-- **The trash can** deletes the entry after asking you, and that wear no longer counts.
+- **⋮** has **Edit** and **Delete**. Delete asks you first, and that wear no longer counts.
 
-If you turned on the [forecast](weather.md), today's weather is above the calendar. Tap it for the next seven days.
+If you turned on the [forecast](weather.md), today's weather is under **Today**. Tap it for the next seven days.

@@ -62,6 +62,19 @@ class LogRepositoryTest {
         return result.data
     }
 
+    @Test fun aDaysPiecesAreTheOnesWornThatDay() = runBlocking {
+        val repo = repo(TimeZone.UTC)
+        val (tee, jeans) = listOf(item("Tee"), item("Jeans"))
+        repo.wearSuggestion(jeans, tee)
+        repo.wearItemsToday(listOf(tee))
+        val (outfit, single) = repo.getLogsByDate("2026-01-15").first().sortedBy { it.id }
+        assertEquals(
+            listOf(outfit.id to "Jeans", outfit.id to "Tee", single.id to "Tee"),
+            repo.getLogPiecesByDate("2026-01-15").first().map { it.logId to it.name },
+        )
+        assertTrue(repo.getLogPiecesByDate("2026-01-14").first().isEmpty())
+    }
+
     @Test fun aWornSuggestionIsItsOwnEntryWithTheDaysWeather() = runBlocking {
         val repo = repo(TimeZone.UTC)
         val (tee, jeans, shirt) = listOf(item("Tee"), item("Jeans"), item("Shirt"))

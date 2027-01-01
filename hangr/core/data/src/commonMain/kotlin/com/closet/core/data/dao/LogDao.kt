@@ -49,6 +49,19 @@ interface LogDao {
     @Query(LOGS_BY_DATE_QUERY)
     fun getLogsByDate(date: String): Flow<List<OutfitLogWithMeta>>
 
+    /** The clothes in [date]'s logs, as they were snapshotted, in the order they were added. */
+    @Query(
+        """
+        SELECT oli.outfit_log_id, ci.name, ci.image_path
+        FROM outfit_log_items oli
+        JOIN outfit_logs ol ON ol.id = oli.outfit_log_id
+        JOIN clothing_items ci ON ci.id = oli.clothing_item_id
+        WHERE ol.date = :date
+        ORDER BY oli.rowid
+    """,
+    )
+    fun getLogPiecesByDate(date: String): Flow<List<LogPiece>>
+
     /**
      * Returns the single most recent outfit log entry, or null if nothing has been logged.
      * Reads from the [outfit_log_items] snapshot so the outfit name reflects what was logged,
@@ -329,6 +342,13 @@ data class OutfitLogWithMeta(
     @ColumnInfo(name = "outfit_name") val outfitName: String?,
     @ColumnInfo(name = "item_count") val itemCount: Int,
     @ColumnInfo(name = "cover_image") val coverImage: String?,
+)
+
+/** One piece of clothing in a log: [logId] says which. */
+data class LogPiece(
+    @ColumnInfo(name = "outfit_log_id") val logId: Long,
+    val name: String,
+    @ColumnInfo(name = "image_path") val imagePath: String?,
 )
 
 /**

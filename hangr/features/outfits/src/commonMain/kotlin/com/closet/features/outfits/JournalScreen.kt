@@ -1,42 +1,45 @@
 package com.closet.features.outfits
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -49,12 +52,16 @@ import com.closet.core.data.model.OutfitWithItems
 import com.closet.core.data.model.TemperatureUnit
 import com.closet.core.data.model.WeatherCondition
 import com.closet.core.ui.components.UserMessageSnackbarEffect
+import com.closet.core.ui.format.formatDayMonthLong
 import com.closet.core.ui.format.formatMonthYear
 import com.closet.core.ui.format.weekdayNarrow
 import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.core.ui.resources.ic_symbol_chevron_left
 import com.closet.core.ui.resources.ic_symbol_chevron_right
 import com.closet.features.outfits.resources.Res
+import com.closet.features.outfits.resources.journal_day_logged
+import com.closet.features.outfits.resources.journal_day_ootd
+import com.closet.features.outfits.resources.journal_day_today
 import com.closet.features.outfits.resources.journal_empty_month
 import com.closet.features.outfits.resources.journal_next_month
 import com.closet.features.outfits.resources.journal_prev_month
@@ -68,13 +75,13 @@ import kotlinx.datetime.yearMonth
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.EmptyState
+import shared.ui.theme.Spacing
 
 // ─── Public entry point ───────────────────────────────────────────────────────
 
 /**
- * Journal screen: a monthly calendar showing days with wear logs.
- *
- * Tapping a logged day opens [DayDetailSheet] for that date.
+ * Journal screen: a month's calendar on top and one day's outfits under it. Tapping a day shows it there.
  *
  * @param pickRequest Not null when the outfit picker should open for today; each new value is a new request.
  */
@@ -85,8 +92,11 @@ fun JournalScreen(
     modifier: Modifier = Modifier,
     viewModel: JournalViewModel = koinViewModel(),
 ) {
+    // Once: turning the phone must not take the user back from the day they went to since.
+    var handledDate by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(initialDate) {
-        if (initialDate != null) viewModel.navigateToDate(initialDate)
+        if (initialDate != null && initialDate != handledDate) viewModel.navigateToDate(initialDate)
+        handledDate = initialDate
     }
     LaunchedEffect(pickRequest) {
         if (pickRequest != null) viewModel.pickOutfitForToday(pickRequest)
@@ -103,7 +113,6 @@ fun JournalScreen(
         onPreviousMonth = viewModel::previousMonth,
         onNextMonth = viewModel::nextMonth,
         onDayClick = viewModel::selectDate,
-        onDismissSheet = { viewModel.selectDate(null) },
         onOotdToggle = viewModel::toggleOotd,
         onDeleteLog = viewModel::deleteLog,
         onAddLog = viewModel::openOutfitPicker,
@@ -121,16 +130,13 @@ fun JournalScreen(
 
 // ─── Content (pure / testable) ────────────────────────────────────────────────
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun JournalContent(
     uiState: JournalUiState,
     outfits: List<OutfitWithItems>,
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onDayClick: (String) -> Unit,
-    onDismissSheet: () -> Unit,
     onOotdToggle: (logId: Long, currentIsOotd: Boolean) -> Unit,
     onDeleteLog: (logId: Long) -> Unit,
     onAddLog: () -> Unit,
@@ -143,60 +149,81 @@ internal fun JournalContent(
     onForecastChipClick: () -> Unit,
     onDismissForecastSheet: () -> Unit,
     modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val today = uiState.today
     val logsByDate = remember(uiState.calendarDays) {
         uiState.calendarDays.associateBy { it.date }
     }
+    // With large text the day is below the screen's edge: a tapped one is brought into view.
+    val dayInView = remember { BringIntoViewRequester() }
+    var tappedDay by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(tappedDay, uiState.selectedDate, uiState.logs) {
+        if (tappedDay != null && tappedDay == uiState.selectedDate) {
+            dayInView.bringIntoView()
+            tappedDay = null
+        }
+    }
 
-    Scaffold(
-        modifier = modifier,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(stringResource(Res.string.journal_title)) },
-            )
-        },
-    ) { innerPadding ->
+    Box(modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.screen),
+            verticalArrangement = Arrangement.spacedBy(Spacing.screen),
         ) {
-            if (uiState.todayForecast != null) {
-                TodayForecastChip(
-                    forecast = uiState.todayForecast,
-                    temperatureUnit = uiState.temperatureUnit,
-                    onClick = onForecastChipClick,
+            Text(
+                stringResource(Res.string.journal_title),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.item)) {
+                MonthNavHeader(
+                    yearMonth = uiState.currentYearMonth,
+                    today = today,
+                    onPrevious = onPreviousMonth,
+                    onNext = onNextMonth,
                 )
-                Spacer(Modifier.height(4.dp))
+                WeekDayRow()
+                CalendarGrid(
+                    yearMonth = uiState.currentYearMonth,
+                    logsByDate = logsByDate,
+                    selectedDate = uiState.selectedDate,
+                    today = today,
+                    onDayClick = {
+                        tappedDay = it
+                        onDayClick(it)
+                    },
+                )
             }
 
-            MonthNavHeader(
-                yearMonth = uiState.currentYearMonth,
+            val selectedDate = uiState.selectedDate
+            // Nothing until the day has been read, so it never says "no outfits" first.
+            if (uiState.logs == null) return@Column
+            if (selectedDate == null) {
+                EmptyState(stringResource(Res.string.journal_empty_month))
+                return@Column
+            }
+            JournalDaySection(
+                date = selectedDate,
                 today = today,
-                onPrevious = onPreviousMonth,
-                onNext = onNextMonth,
-            )
-
-            Spacer(Modifier.height(8.dp))
-            WeekDayRow()
-            Spacer(Modifier.height(4.dp))
-
-            CalendarGrid(
-                yearMonth = uiState.currentYearMonth,
-                logsByDate = logsByDate,
-                selectedDate = uiState.selectedDate,
-                today = today,
-                onDayClick = onDayClick,
-            )
-
-            if (uiState.calendarDays.isEmpty()) {
-                JournalEmptyState()
+                logs = uiState.logs,
+                temperatureUnit = uiState.temperatureUnit,
+                onAddLog = onAddLog,
+                onEditLog = onEditLog,
+                onOotdToggle = onOotdToggle,
+                onDeleteLog = onDeleteLog,
+                resolveImage = resolveImage,
+                modifier = Modifier.bringIntoViewRequester(dayInView),
+            ) {
+                if (uiState.todayForecast != null && selectedDate == today.toString()) {
+                    TodayForecastChip(
+                        forecast = uiState.todayForecast,
+                        temperatureUnit = uiState.temperatureUnit,
+                        onClick = onForecastChipClick,
+                    )
+                }
             }
         }
+        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
     }
 
     if (uiState.showForecastSheet) {
@@ -208,35 +235,17 @@ internal fun JournalContent(
         )
     }
 
-    val selectedDate = uiState.selectedDate
-    if (selectedDate != null) {
-        when {
-            uiState.showOutfitPicker -> OutfitPickerForDate(
-                date = selectedDate,
-                outfits = outfits,
-                onDismiss = onDismissPicker,
-                onOutfitSelected = onOutfitSelected,
-                resolveImage = resolveImage,
-            )
-
-            uiState.editingLog != null -> LogEditSheet(
-                log = uiState.editingLog,
-                onDismiss = onDismissEdit,
-                onSave = onSaveEdit,
-            )
-
-            else -> DayDetailSheet(
-                date = selectedDate,
-                logs = uiState.logsForSelectedDate,
-                onDismiss = onDismissSheet,
-                onAddLog = onAddLog,
-                onEditLog = onEditLog,
-                onOotdToggle = onOotdToggle,
-                onDeleteLog = onDeleteLog,
-                resolveImage = resolveImage,
-                temperatureUnit = uiState.temperatureUnit,
-            )
-        }
+    val editingLog = uiState.editingLog
+    if (editingLog != null) {
+        LogEditSheet(log = editingLog, onDismiss = onDismissEdit, onSave = onSaveEdit)
+    } else if (uiState.showOutfitPicker && uiState.selectedDate != null) {
+        OutfitPickerForDate(
+            date = uiState.selectedDate,
+            outfits = outfits,
+            onDismiss = onDismissPicker,
+            onOutfitSelected = onOutfitSelected,
+            resolveImage = resolveImage,
+        )
     }
 }
 
@@ -270,7 +279,7 @@ private fun MonthNavHeader(
         Text(
             text = monthLabel,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
 
         IconButton(onClick = onNext, enabled = !isCurrentMonth) {
@@ -336,8 +345,8 @@ private fun CalendarGrid(
                             val dateStr = yearMonth.onDay(day).toString()
                             val calDay = logsByDate[dateStr]
                             DayCell(
-                                day = day,
-                                isToday = yearMonth.onDay(day) == today,
+                                date = yearMonth.onDay(day),
+                                today = today,
                                 isSelected = dateStr == selectedDate,
                                 hasLog = calDay != null,
                                 isOotd = calDay?.hasOotd == 1,
@@ -353,73 +362,68 @@ private fun CalendarGrid(
 
 // ─── Day cell ─────────────────────────────────────────────────────────────────
 
+/** A day in the calendar; one that hasn't come yet is faint and can't be tapped. */
 @Composable
 private fun DayCell(
-    day: Int,
-    isToday: Boolean,
+    date: LocalDate,
+    today: LocalDate,
     isSelected: Boolean,
     hasLog: Boolean,
     isOotd: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val primary = MaterialTheme.colorScheme.primary
-
-    val cellDescription = buildString {
-        append(day)
-        if (isToday) append(", today")
-        if (isSelected) append(", selected")
-        if (hasLog) append(", has log")
-        if (isOotd) append(", outfit of the day")
+    val colors = MaterialTheme.colorScheme
+    val isToday = date == today
+    val isFuture = date > today
+    val spoken = listOfNotNull(
+        formatDayMonthLong(date),
+        if (isToday) stringResource(Res.string.journal_day_today) else null,
+        when {
+            isOotd -> stringResource(Res.string.journal_day_ootd)
+            hasLog -> stringResource(Res.string.journal_day_logged)
+            else -> null
+        },
+    ).joinToString(", ")
+    val textColor = when {
+        isFuture -> colors.onSurface.copy(alpha = 0.38f)
+        isSelected -> colors.onPrimaryContainer
+        isOotd || isToday -> colors.primary
+        else -> colors.onSurface
     }
 
-    Box(
+    Column(
         modifier = modifier
-            .aspectRatio(1f)
-            .padding(3.dp)
-            .clip(CircleShape)
-            .semantics {
-                contentDescription = cellDescription
-                selected = isSelected
-            }
-            .background(
-                when {
-                    isSelected -> primary.copy(alpha = 0.2f)
-                    isToday -> primary.copy(alpha = 0.08f)
-                    else -> Color.Transparent
-                },
-            )
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
+            .fillMaxWidth()
+            .padding(1.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .background(if (isSelected) colors.primaryContainer else Color.Transparent)
+            .selectable(selected = isSelected, enabled = !isFuture, onClick = onClick)
+            .semantics { contentDescription = spoken }
+            .heightIn(min = 46.dp)
+            .padding(vertical = Spacing.tight),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.tight, Alignment.CenterVertically),
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = day.toString(),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (isOotd || isToday) FontWeight.Bold else FontWeight.Normal,
-                color = when {
-                    isOotd || isSelected -> primary
-                    isToday -> primary
-                    else -> MaterialTheme.colorScheme.onSurface
+        Text(
+            text = date.day.toString(),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (isOotd || isToday) FontWeight.Bold else FontWeight.Normal,
+            color = textColor,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+        // Always there, so that days with and without a log are equally tall.
+        Box(
+            Modifier.size(4.dp).background(
+                when {
+                    !hasLog -> Color.Transparent
+                    isSelected -> colors.onPrimaryContainer
+                    isOotd -> colors.primary
+                    else -> colors.onSurfaceVariant
                 },
-            )
-            // Log dot — always present in layout to keep cell height stable
-            Box(
-                modifier = Modifier
-                    .size(4.dp)
-                    .background(
-                        color = when {
-                            isOotd -> primary
-                            hasLog -> MaterialTheme.colorScheme.onSurfaceVariant
-                            else -> Color.Transparent
-                        },
-                        shape = CircleShape,
-                    ),
-            )
-        }
+                CircleShape,
+            ),
+        )
     }
 }
 
@@ -450,23 +454,4 @@ private fun TodayForecastChip(
         },
         modifier = modifier,
     )
-}
-
-// ─── Empty state ──────────────────────────────────────────────────────────────
-
-@Composable
-private fun JournalEmptyState(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 40.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(Res.string.journal_empty_month),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-    }
 }
