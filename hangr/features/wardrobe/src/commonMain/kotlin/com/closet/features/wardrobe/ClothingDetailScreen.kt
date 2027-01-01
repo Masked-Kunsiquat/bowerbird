@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -104,9 +105,10 @@ fun ClothingDetailScreen(
         }
     }
 
-    var activePicker by remember { mutableStateOf<AttributePicker?>(null) }
-    var showDeleteDialog by remember { mutableStateOf(false) }
-    var showStatusDialog by remember { mutableStateOf(false) }
+    var activePicker by rememberSaveable { mutableStateOf<AttributePicker?>(null) }
+    var deleting by remember { mutableStateOf(false) }
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var showStatusDialog by rememberSaveable { mutableStateOf(false) }
 
     if (showStatusDialog) {
         StatusDialog(
@@ -126,6 +128,7 @@ fun ClothingDetailScreen(
             confirmText = stringResource(Res.string.wardrobe_delete),
             onConfirm = {
                 showDeleteDialog = false
+                deleting = true
                 viewModel.deleteItem(onBack)
             },
             onDismiss = { showDeleteDialog = false },
@@ -133,7 +136,7 @@ fun ClothingDetailScreen(
     }
 
     val detail = (uiState as? ClothingDetailUiState.Success)?.item
-    var nameCutShort by remember { mutableStateOf(false) }
+    var nameCutShort by rememberSaveable { mutableStateOf(false) }
     SubPageScaffold(
         title = {
             Text(
@@ -151,7 +154,8 @@ fun ClothingDetailScreen(
                     isFavorite = detail.item.isFavorite == 1,
                     onToggleFavorite = viewModel::toggleFavorite,
                     onEdit = { onEdit(detail.item.id) },
-                    onRedetectColors = if (detail.item.imagePath != null && redetectState != RedetectState.Measuring) viewModel::onRedetectColors else null,
+                    onRedetectColors = if (detail.item.imagePath != null) viewModel::onRedetectColors else null,
+                    isRedetecting = redetectState == RedetectState.Measuring,
                     onDelete = { showDeleteDialog = true },
                 )
             }
@@ -163,7 +167,8 @@ fun ClothingDetailScreen(
             }
 
             is ClothingDetailUiState.Error -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text(stringResource(Res.string.wardrobe_error_load_failed))
+                // A piece that was just deleted can't be read either, for the moment until the page closes.
+                if (!deleting) Text(stringResource(Res.string.wardrobe_error_load_failed))
             }
 
             is ClothingDetailUiState.Success -> ClothingDetailContent(
@@ -251,7 +256,7 @@ fun ClothingDetailScreen(
     }
 }
 
-/** The heart, the pencil, and a ⋮ menu; [onRedetectColors] is null when there is no photo to measure, or it is being measured. */
+/** The heart, the pencil, and a ⋮ menu; [onRedetectColors] is null when there is no photo to measure. */
 @Composable
 internal fun PieceActions(
     isFavorite: Boolean,
@@ -259,6 +264,7 @@ internal fun PieceActions(
     onEdit: () -> Unit,
     onRedetectColors: (() -> Unit)?,
     onDelete: () -> Unit,
+    isRedetecting: Boolean = false,
 ) {
     var showMenu by remember { mutableStateOf(false) }
     IconToggleButton(checked = isFavorite, onCheckedChange = { onToggleFavorite() }) {
@@ -274,6 +280,7 @@ internal fun PieceActions(
             if (onRedetectColors != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.wardrobe_redetect_colors)) },
+                    enabled = !isRedetecting,
                     onClick = {
                         showMenu = false
                         onRedetectColors()

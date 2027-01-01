@@ -92,6 +92,9 @@ import shared.ui.theme.Spacing
 /** How many wears a piece's page shows before "Show all". */
 private const val WEARS_SHOWN = 3
 
+/** More dots than this would leave no room for the names of the colors. */
+internal const val MAX_DOTS = 4
+
 /** A piece's page under its bar: the photo, its numbers, "Log wear", and cards for what Hangr knows about it. */
 @Composable
 internal fun ClothingDetailContent(
@@ -115,7 +118,7 @@ internal fun ClothingDetailContent(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Spacing.screen, end = Spacing.screen, bottom = Spacing.screen),
         verticalArrangement = Arrangement.spacedBy(Spacing.screen),
     ) {
-        Photo(image, detail.item.name)
+        Photo(image)
         NameLines(detail, nameCutShort)
         StatTiles(detail, onToggleWash)
         Button(onClick = onLogWear, modifier = Modifier.fillMaxWidth()) {
@@ -139,9 +142,9 @@ internal fun ClothingDetailContent(
     }
 }
 
-/** The whole photo, whatever its shape; the room for it is there before it is read, so nothing below it jumps. */
+/** The whole photo (the bar has said the name), whatever its shape; the room for it is there before it is read, so nothing below it jumps. */
 @Composable
-private fun Photo(image: String?, name: String) {
+private fun Photo(image: String?) {
     val shape = MaterialTheme.shapes.large
     Box(Modifier.fillMaxWidth().height(320.dp), contentAlignment = Alignment.Center) {
         if (image != null) {
@@ -149,7 +152,7 @@ private fun Photo(image: String?, name: String) {
             var ratio by remember(image) { mutableFloatStateOf(1f) }
             AsyncImage(
                 image,
-                contentDescription = name,
+                contentDescription = null,
                 modifier = Modifier.aspectRatio(ratio).clip(shape),
                 contentScale = ContentScale.Fit,
                 onSuccess = { done ->
@@ -265,7 +268,7 @@ private fun DetailRow(
             horizontalArrangement = Arrangement.spacedBy(Spacing.tight, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            for (dot in dots) ColorDot(dot)
+            for (dot in dots.take(MAX_DOTS)) ColorDot(dot)
             Text(
                 value.ifBlank { stringResource(Res.string.wardrobe_field_none) },
                 style = MaterialTheme.typography.bodyMedium,

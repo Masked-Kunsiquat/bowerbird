@@ -43,12 +43,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -104,7 +106,7 @@ private class IdentityKey(val target: Any?) {
 
 /**
  * The main screen for browsing the wardrobe (Closet).
- * Displays a grid of clothing items with their wear counts and category metadata.
+ * Displays a grid of clothing items with their wear counts.
  *
  * @param modifier The [Modifier] to be applied to the screen.
  * @param onAddItemClick Callback invoked when the add button is tapped.
@@ -201,7 +203,7 @@ internal fun ClosetContent(
     onSettingsClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    var showFilterPanel by remember { mutableStateOf(false) }
+    var showFilterPanel by rememberSaveable { mutableStateOf(false) }
     var showSortMenu by remember { mutableStateOf(false) }
     val gridState = rememberLazyGridState()
     val categoryRow = rememberLazyListState()
@@ -300,6 +302,7 @@ internal fun ClosetContent(
                         ) {
                             SortOrder.entries.forEach { order ->
                                 DropdownMenuItem(
+                                    modifier = Modifier.semantics { selected = order == sortOrder },
                                     text = {
                                         Text(
                                             stringResource(
@@ -370,6 +373,8 @@ internal fun ClosetContent(
                 )
 
                 isFiltered -> FilteredEmptyMessage(
+                    hiddenArchivedCount = hiddenArchivedCount,
+                    onShowArchived = onToggleShowArchived,
                     onClearFilters = onClearAllFilters,
                     modifier = Modifier.weight(1f),
                 )
@@ -399,6 +404,16 @@ private fun CategoryFilterRow(
     rowState: LazyListState,
     modifier: Modifier = Modifier,
 ) {
+    // The pin comes after the chosen chip, where it can land past the edge of the screen.
+    LaunchedEffect(selectedCategoryId, categories) {
+        val index = categories.indexOfFirst { it.id == selectedCategoryId }
+        if (index < 0) return@LaunchedEffect
+        withFrameNanos { }
+        val info = rowState.layoutInfo
+        val chip = info.visibleItemsInfo.firstOrNull { it.key == selectedCategoryId }
+        // All and Favorites come first.
+        if (chip == null || chip.offset + chip.size > info.viewportEndOffset) rowState.animateScrollToItem(index + 2)
+    }
     LazyRow(
         state = rowState,
         modifier = modifier.fillMaxWidth(),
@@ -529,10 +544,12 @@ private fun EmptyClosetMessage(
 
 /**
  * Empty state shown when filters are active but no items match.
- * Provides a "Clear filters" CTA that resets all active filters.
+ * Offers to clear the filters, and to show the archived pieces that do match, if there are any.
  */
 @Composable
 private fun FilteredEmptyMessage(
+    hiddenArchivedCount: Int,
+    onShowArchived: () -> Unit,
     onClearFilters: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -546,6 +563,9 @@ private fun FilteredEmptyMessage(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (hiddenArchivedCount > 0) {
+                TextButton(onClick = onShowArchived) { Text(stringResource(Res.string.wardrobe_filter_show_archived)) }
+            }
             TextButton(onClick = onClearFilters) {
                 Text(stringResource(Res.string.wardrobe_filter_clear_filters))
             }

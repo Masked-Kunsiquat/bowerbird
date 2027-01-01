@@ -40,7 +40,7 @@ What Hangr knows about a pair of boots
 - **Per wear** is the price divided by the times you wore it.
 - The **heart** at the top makes it a favorite.
 - **Details** has a line for each thing Hangr knows, like colors and seasons. Tap a line to change it.
-- **Wear history** shows the last three times you wore it, and **Show all** the rest. Tap a day to open it in the journal.
+- **Wear history** shows the last three times you wore it, and **Show all** opens them all. Tap a day to open it in the journal.
 - **Re-detect colors**, in the **⋮** menu, measures the colors again from the photo. Nothing changes until you tap **Apply**.
 
 ## Laundry day

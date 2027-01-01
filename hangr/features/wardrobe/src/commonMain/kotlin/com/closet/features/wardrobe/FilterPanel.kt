@@ -55,7 +55,7 @@ import shared.ui.theme.Spacing
 /**
  * Bottom sheet filter panel for the Closet screen.
  *
- * Shows multiple [FlowRow] chip sections — Color, Season, Occasion, and Size System —
+ * Shows the "Show archived" switch over multiple [FlowRow] chip sections — Color, Season, Occasion, and Size System —
  * allowing multi-select filtering across these dimensions simultaneously.
  *
  * @param colors All available colors for filtering.
@@ -120,6 +120,7 @@ internal fun FilterPanel(
                     text = stringResource(Res.string.wardrobe_filter_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = onClearAll, enabled = anyActive) {
                     Text(stringResource(Res.string.wardrobe_filter_clear_all))

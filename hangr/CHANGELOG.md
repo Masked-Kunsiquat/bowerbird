@@ -20,7 +20,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **The journal shows a day's outfits under the calendar** (#323), with every piece you wore, instead of in a sheet with one photo. It opens on today, and a past month on the last day you logged. Delete is in the ⋮ menu now, and days to come can't be tapped.
 
 - **The closet and the page of a piece look like Lattice's** (#323). The closet shows the photos without gray cards, "Show archived" moved into the filters, and the pin shows beside the category you picked.
-- **A piece's details are one line each** (#323), with what you picked, instead of a heading, a + and chips for every one. Tap a line to change it. The heart is at the top now, "Delete" and "Re-detect colors" are in the ⋮ menu, and the wear history shows the last three times and opens the rest on its own page.
+- **A piece's details are one line each** (#323), with what you picked, instead of a heading, a + and chips for every one. Tap a line to change it. The heart is at the top now, "Delete" and "Re-detect colors" are in the ⋮ menu, and the wear history shows the last three times, with the whole list on its own page.
 
 - **Tap a tab again to start over**: the closet goes to the top without filters, the journal to today, outfits and stats to the top, and the chat to its latest message.
 

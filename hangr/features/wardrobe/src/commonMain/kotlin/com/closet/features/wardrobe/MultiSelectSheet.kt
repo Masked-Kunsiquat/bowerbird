@@ -24,7 +24,8 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,7 +65,8 @@ fun <T> MultiSelectSheet(
     modifier: Modifier = Modifier,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var currentSelection by remember(selectedIds) { mutableStateOf(selectedIds) }
+    // Kept when the phone turns, and when the piece changes underneath: what is ticked is the user's until Save or Back.
+    var currentSelection by rememberSaveable(stateSaver = listSaver({ it.toList() }, { it.toSet() })) { mutableStateOf(selectedIds) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -88,6 +90,7 @@ fun <T> MultiSelectSheet(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = { onConfirm(currentSelection.toList()) }) {
                     Text(stringResource(Res.string.wardrobe_save))
