@@ -6,7 +6,7 @@ Hangr chooses outfits itself, on your phone and without AI. In **Outfits**, tap 
 2. **The weather.** Enter the low and high, and whether it's raining or windy. If you turned on the [forecast](weather.md), it's filled in for you. Then tap **Use these conditions**, or **Skip**. The other conditions, such as Sunny, don't change the outfits.
 3. **Three outfits.** Swipe between them.
 
-![A suggested outfit with its reasons, and the buttons Wear today, Save and Regenerate](../images/suggestion.png){ .phone }
+![A suggested outfit with its reasons and the button Wear today](../images/suggestion.png){ .phone }
 /// caption
 Scroll the card down if you don't see all three buttons
 ///
