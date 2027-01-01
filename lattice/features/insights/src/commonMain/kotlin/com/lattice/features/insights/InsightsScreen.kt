@@ -63,6 +63,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import shared.ui.components.ChoiceRow
 import shared.ui.components.EmptyState
 import shared.ui.icons.AppIcons
+import shared.ui.navigation.OnTabTappedAgain
 import shared.ui.theme.Spacing
 
 /** The tab: reads again each time it is shown (#58). */
@@ -90,8 +91,10 @@ internal fun InsightsContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scroll = rememberScrollState()
+    OnTabTappedAgain { scroll.animateScrollTo(0) }
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.screen),
+        modifier.fillMaxSize().verticalScroll(scroll).padding(Spacing.screen),
         verticalArrangement = Arrangement.spacedBy(Spacing.screen),
     ) {
         Text(stringResource(Res.string.insights_title), style = MaterialTheme.typography.headlineSmall)

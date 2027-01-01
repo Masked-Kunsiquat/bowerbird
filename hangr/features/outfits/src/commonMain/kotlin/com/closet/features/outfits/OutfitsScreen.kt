@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -85,6 +86,7 @@ import com.closet.features.outfits.resources.outfits_wear_today
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.navigation.OnTabTappedAgain
 
 @Composable
 fun OutfitsScreen(
@@ -144,6 +146,11 @@ internal fun OutfitsContent(
     var fabExpanded by remember { mutableStateOf(false) }
     var selectedForMenu by remember { mutableStateOf<OutfitWithItems?>(null) }
     var outfitToDelete by remember { mutableStateOf<OutfitWithItems?>(null) }
+    val grid = rememberLazyGridState()
+    OnTabTappedAgain {
+        fabExpanded = false
+        grid.animateScrollToItem(0)
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -177,6 +184,7 @@ internal fun OutfitsContent(
             )
         } else {
             LazyVerticalGrid(
+                state = grid,
                 columns = GridCells.Fixed(3),
                 contentPadding = PaddingValues(
                     start = 8.dp,

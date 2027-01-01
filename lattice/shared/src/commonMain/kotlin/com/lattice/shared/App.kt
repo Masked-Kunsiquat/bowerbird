@@ -77,6 +77,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
+import shared.ui.navigation.LocalTabTaps
+import shared.ui.navigation.TabTaps
 import shared.ui.navigation.leave
 
 /**
@@ -130,6 +132,7 @@ fun App(
 
         val backStack by navController.currentBackStackEntryAsState()
         val destination = backStack?.destination
+        val tabTaps = remember { TabTaps() }
         val onJournalTab = destination?.hasRoute(TimelineDestination::class) == true
         val onPeopleTab = destination?.hasRoute(PeopleDestination::class) == true
         val onInsightsTab = destination?.hasRoute(InsightsDestination::class) == true
@@ -147,25 +150,25 @@ fun App(
                     NavigationBar {
                         NavigationBarItem(
                             selected = onJournalTab,
-                            onClick = { if (!onJournalTab) navController.navigate(TimelineDestination, tabOptions()) },
+                            onClick = { if (onJournalTab) tabTaps.tappedAgain(backStack) else navController.navigate(TimelineDestination, tabOptions()) },
                             icon = { Icon(if (onJournalTab) AppIcons.JournalFilled else AppIcons.Journal, contentDescription = null) },
                             label = { Text(stringResource(Res.string.tab_journal)) },
                         )
                         NavigationBarItem(
                             selected = onPeopleTab,
-                            onClick = { if (!onPeopleTab) navController.navigate(PeopleDestination, tabOptions()) },
+                            onClick = { if (onPeopleTab) tabTaps.tappedAgain(backStack) else navController.navigate(PeopleDestination, tabOptions()) },
                             icon = { Icon(if (onPeopleTab) AppIcons.PeopleFilled else AppIcons.People, contentDescription = null) },
                             label = { Text(stringResource(Res.string.tab_people)) },
                         )
                         NavigationBarItem(
                             selected = onInsightsTab,
-                            onClick = { if (!onInsightsTab) navController.navigate(InsightsDestination, tabOptions()) },
+                            onClick = { if (onInsightsTab) tabTaps.tappedAgain(backStack) else navController.navigate(InsightsDestination, tabOptions()) },
                             icon = { Icon(if (onInsightsTab) AppIcons.InsightsFilled else AppIcons.Insights, contentDescription = null) },
                             label = { Text(stringResource(Res.string.tab_insights)) },
                         )
                         NavigationBarItem(
                             selected = onSettingsTab,
-                            onClick = { if (!onSettingsTab) navController.navigate(SettingsDestination, tabOptions()) },
+                            onClick = { if (onSettingsTab) tabTaps.tappedAgain(backStack) else navController.navigate(SettingsDestination, tabOptions()) },
                             icon = { Icon(if (onSettingsTab) AppIcons.SettingsFilled else AppIcons.Settings, contentDescription = null) },
                             label = { Text(stringResource(Res.string.tab_settings)) },
                         )
@@ -173,7 +176,11 @@ fun App(
                 }
             },
         ) { padding ->
-            CompositionLocalProvider(LocalPhotoPicker provides photoPicker, LocalUses24HourClock provides systemUses24HourClock()) {
+            CompositionLocalProvider(
+                LocalPhotoPicker provides photoPicker,
+                LocalUses24HourClock provides systemUses24HourClock(),
+                LocalTabTaps provides tabTaps,
+            ) {
                 ProvidePersonPhotos {
                     NavHost(
                         navController = navController,

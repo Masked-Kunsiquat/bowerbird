@@ -71,6 +71,7 @@ import shared.ui.components.SectionCard
 import shared.ui.components.SettingRow
 import shared.ui.components.StatusKind
 import shared.ui.components.StatusLine
+import shared.ui.navigation.OnTabTappedAgain
 import shared.ui.theme.Spacing
 
 /** The Settings tab: [viewModel]'s live subtitles over links to each page. The route refreshes it on resume. */
@@ -111,8 +112,10 @@ internal fun SettingsContent(
     onMoodFaces: (() -> Unit)? = null,
     onOldNames: (() -> Unit)? = null,
 ) {
+    val scroll = rememberScrollState()
+    OnTabTappedAgain { scroll.animateScrollTo(0) }
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.screen),
+        modifier.fillMaxSize().verticalScroll(scroll).padding(Spacing.screen),
         verticalArrangement = Arrangement.spacedBy(Spacing.screen),
     ) {
         Text(stringResource(Res.string.settings_title), style = MaterialTheme.typography.headlineSmall)

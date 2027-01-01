@@ -19,6 +19,8 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 - **The journal shows a day's outfits under the calendar** (#323), with every piece you wore, instead of in a sheet with one photo. It opens on today, and a past month on the last day you logged. Delete is in the ⋮ menu now, and days to come can't be tapped.
 
+- **Tap a tab again to start over**: the closet goes to the top without filters, the journal to today, outfits and stats to the top, and the chat to its latest message.
+
 ### Fixed
 
 - **"Enrich descriptions" asks the right question** (#323). It warned that your photos would be replaced. They never were: it only describes them in words.

@@ -6,7 +6,7 @@ paths:
 
 # core/ui and shared/ui: the shared components
 
-`shared/ui` (#323, package `shared.ui`, also in Hangr) holds what knows nothing of the journal: `SubPageScaffold`, `ConfirmDialog`, `EmptyState`, `AddButton`, `SectionCard`, `GroupedCard`, `FoldButton`, `FoldedSection`, `TagChip`, `StatTile`, `SettingRow`, `ActionRow`, `SwitchRow`, `ChoiceRow`, `Reorder`, `StatusLine`, `StatusCard`, `FormHeader`, `PinnedSaveBar`, `ShowMessage`, the icons, `Spacing`, `StatusColors`, `reducedMotion`, `leave`. Its tests use `TestTheme`. They are described below among the rest, which is `core/ui`.
+`shared/ui` (#323, package `shared.ui`, also in Hangr) holds what knows nothing of the journal: `SubPageScaffold`, `ConfirmDialog`, `EmptyState`, `AddButton`, `SectionCard`, `GroupedCard`, `FoldButton`, `FoldedSection`, `TagChip`, `StatTile`, `SettingRow`, `ActionRow`, `SwitchRow`, `ChoiceRow`, `Reorder`, `StatusLine`, `StatusCard`, `FormHeader`, `PinnedSaveBar`, `ShowMessage`, the icons, `Spacing`, `StatusColors`, `reducedMotion`, `leave`, `OnTabTappedAgain`. Its tests use `TestTheme`. They are described below among the rest, which is `core/ui`.
 
 The rules for using these (sub-pages, confirmations, colors, icons, text) are in the root `CLAUDE.md`, under UI.
 
@@ -28,6 +28,7 @@ The rules for using these (sub-pages, confirmations, colors, icons, text) are in
 - `personMatches` is `peopleMatching`'s test, shared with the people list: a prefix of the handle or of a word of the name.
 
 ## Leaving a screen
+- `OnTabTappedAgain { }` (`shared/ui`): what a tab's first page does when its tab is tapped while open: back to its start, searches and filters cleared; never anything typed but unsaved, an order or a period. Both apps' `App` send the taps (`TabTaps`, `LocalTabTaps`) with the page they are for.
 - `NavController.leave<T>()` (`shared/ui`, #333): what a Back arrow calls, with its own route. It does nothing once that screen isn't on top; a plain `popBackStack()` on a second quick tap closed the journal too.
 
 ## Cards, rows and lists

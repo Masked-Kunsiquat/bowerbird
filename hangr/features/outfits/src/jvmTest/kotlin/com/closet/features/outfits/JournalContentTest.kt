@@ -42,7 +42,7 @@ class JournalContentTest {
     private fun ComposeUiTest.show(state: JournalUiState) = setContent {
         ClosetTheme {
             JournalContent(
-                state, outfits = emptyList(), onPreviousMonth = {}, onNextMonth = {}, onDayClick = { picked += it }, onOotdToggle = {},
+                state, outfits = emptyList(), onPreviousMonth = {}, onNextMonth = {}, onDayClick = { picked += it }, onShowToday = {}, onOotdToggle = {},
                 onDeleteLog = { deleted += it.id }, onAddLog = {}, onDismissPicker = {}, onOutfitSelected = {}, onEditLog = { edited += it.id },
                 onDismissEdit = {}, onSaveEdit = { _, _ -> }, resolveImage = { null }, onForecastChipClick = {}, onDismissForecastSheet = {},
             )

@@ -108,6 +108,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.navigation.OnTabTappedAgain
 
 // ─── Entry point ───────────────────────────────────────────────────────────────
 
@@ -176,14 +177,20 @@ internal fun ChatContent(
     onWearToday: (Set<Long>, LocalDate?) -> Unit = { _, _ -> },
 ) {
     val listState = rememberLazyListState()
+    // A chat opens at its end, and stays as it is otherwise.
+    OnTabTappedAgain {
+        val end = listState.layoutInfo.totalItemsCount - 1
+        if (end >= 0) listState.animateScrollToItem(end)
+    }
     val lastMessage = uiState.messages.lastOrNull()
     var showClearDialog by remember { mutableStateOf(false) }
 
     // Key on the last message object, not just count, so the scroll also fires
     // when the Thinking placeholder is replaced by the real response.
     LaunchedEffect(lastMessage) {
-        val lastIndex = uiState.messages.size - 1
-        if (lastIndex >= 0) listState.animateScrollToItem(lastIndex)
+        // The notice that the index isn't ready stands above the messages.
+        val lastIndex = uiState.messages.size - if (uiState.isIndexReady) 1 else 0
+        if (lastMessage != null) listState.animateScrollToItem(lastIndex)
     }
 
     if (showClearDialog) {

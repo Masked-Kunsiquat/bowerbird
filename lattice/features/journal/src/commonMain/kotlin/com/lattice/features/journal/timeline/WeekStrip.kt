@@ -40,6 +40,7 @@ import com.lattice.features.journal.resources.timeline_strip_range
 import com.lattice.features.journal.resources.timeline_strip_today
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.navigation.OnTabTappedAgain
 import shared.ui.theme.Spacing
 
 /**
@@ -57,6 +58,7 @@ internal fun WeekStrip(
 ) {
     val pages = weekCount(firstDay, today)
     val pager = rememberPagerState(pageCount = { pages })
+    OnTabTappedAgain { pager.animateScrollToPage(0) }
     // Reversed: page 0 (this week) sits at the right, and older weeks come in from the left.
     HorizontalPager(pager, modifier.fillMaxWidth().testTag("week-strip"), reverseLayout = true, key = { it }) { page ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.tight)) {

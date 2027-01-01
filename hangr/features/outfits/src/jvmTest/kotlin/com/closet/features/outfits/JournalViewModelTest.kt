@@ -293,7 +293,7 @@ class JournalViewModelTest {
         // April has nothing logged, and the day picked in May doesn't stay under it.
         vm.previousMonth()
         assertEquals(null, vm.uiState.value.selectedDate)
-        repeat(2) { vm.nextMonth() }
+        vm.showToday()
         assertEquals("2031-06-15", vm.uiState.value.selectedDate)
     }
 

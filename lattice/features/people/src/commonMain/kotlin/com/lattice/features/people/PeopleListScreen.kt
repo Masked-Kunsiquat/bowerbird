@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -93,6 +94,7 @@ import shared.ui.components.EmptyState
 import shared.ui.components.FoldButton
 import shared.ui.components.SectionCard
 import shared.ui.icons.AppIcons
+import shared.ui.navigation.OnTabTappedAgain
 import shared.ui.theme.Spacing
 
 /**
@@ -169,6 +171,18 @@ internal fun PeopleListContent(
 ) {
     var archivedOpen by rememberSaveable { mutableStateOf(false) }
     val items = today?.plan?.items.orEmpty()
+    val list = rememberLazyListState()
+    OnTabTappedAgain {
+        if (search.isEmpty() && state.labelFilter == null) {
+            list.animateScrollToItem(0)
+        } else {
+            // At once: the list holds on to the row at its top, so a scroll still under way when everyone
+            // comes back would go on from wherever that row then is.
+            list.requestScrollToItem(0)
+            onSearch("")
+            onLabelFilter(null)
+        }
+    }
     val nothingShown = state.active.isEmpty() && state.archived.isEmpty()
 
     Scaffold(
@@ -185,6 +199,7 @@ internal fun PeopleListContent(
         },
     ) { padding ->
         LazyColumn(
+            state = list,
             // The app's outer Scaffold takes no IME inset: without this the last rows stay under the search keyboard.
             modifier = Modifier.padding(padding).fillMaxSize().imePadding(),
             contentPadding = PaddingValues(start = Spacing.screen, end = Spacing.screen, top = Spacing.screen, bottom = 96.dp),

@@ -62,6 +62,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import shared.ui.components.EmptyState
 import shared.ui.icons.AppIcons
+import shared.ui.navigation.OnTabTappedAgain
 import shared.ui.platform.reducedMotion
 import shared.ui.theme.Spacing
 
@@ -155,6 +156,7 @@ internal fun TimelineContent(
     onEntranceShown: (Long) -> Unit = {},
 ) {
     val list = rememberLazyListState()
+    OnTabTappedAgain { list.animateScrollToItem(0) }
     val still = reducedMotion()
     val scope = rememberCoroutineScope()
     // The date of each list index, in the order the list emits them.

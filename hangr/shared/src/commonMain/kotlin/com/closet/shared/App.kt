@@ -10,8 +10,10 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
@@ -76,6 +78,8 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.navigation.LocalTabTaps
+import shared.ui.navigation.TabTaps
 import shared.ui.navigation.leave
 
 // ─── Bottom nav items ─────────────────────────────────────────────────────────
@@ -104,7 +108,8 @@ private fun NavDestination?.isTopLevel() =
  * Shared root of the app: theme, root [Scaffold] with the bottom [NavigationBar] (shown only on
  * the top-level tabs) and the [NavHost] wiring every feature destination.
  *
- * Tab switches use saveState/restoreState so each tab preserves its own back stack state.
+ * Tab switches use saveState/restoreState so each tab preserves its own back stack state; a tap on the
+ * open tab resets it (`OnTabTappedAgain` in its screen).
  *
  * @param pendingShortcut latest shortcut request, or null; [onShortcutConsumed] is called after it is routed.
  *   Each delivery is a new [ShortcutRequest], so a repeated shortcut is routed again.
@@ -162,6 +167,7 @@ private fun AppContent(
 
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = currentBackStackEntry?.destination
+    val tabTaps = remember { TabTaps() }
 
     Scaffold(
         modifier = modifier,
@@ -178,104 +184,107 @@ private fun AppContent(
                             restoreState = true
                         }
                     },
+                    onTappedAgain = { tabTaps.tappedAgain(currentBackStackEntry) },
                 )
             }
         },
     ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = ClosetDestination(),
-            // Edge-to-edge + adjustResize: consume the bars' padding, then pad for the
-            // keyboard so every screen shrinks above the IME (no gap under the bottom bar).
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding)
-                .imePadding(),
-        ) {
-            composable<ClosetDestination> { backStackEntry ->
-                val route = runCatching { backStackEntry.toRoute<ClosetDestination>() }.getOrNull()
-                ClosetScreen(
-                    initialCategoryId = route?.initialCategoryId,
-                    initialCategoryRequestIdentity = backStackEntry,
-                    onAddItemClick = { navController.navigate(AddClothingDestination()) },
-                    onItemClick = { itemId -> navController.navigate(ClothingDetailDestination(itemId)) },
-                    onSettingsClick = { navController.navigateToSettings() },
-                )
-            }
+        CompositionLocalProvider(LocalTabTaps provides tabTaps) {
+            NavHost(
+                navController = navController,
+                startDestination = ClosetDestination(),
+                // Edge-to-edge + adjustResize: consume the bars' padding, then pad for the
+                // keyboard so every screen shrinks above the IME (no gap under the bottom bar).
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .consumeWindowInsets(innerPadding)
+                    .imePadding(),
+            ) {
+                composable<ClosetDestination> { backStackEntry ->
+                    val route = runCatching { backStackEntry.toRoute<ClosetDestination>() }.getOrNull()
+                    ClosetScreen(
+                        initialCategoryId = route?.initialCategoryId,
+                        initialCategoryRequestIdentity = backStackEntry,
+                        onAddItemClick = { navController.navigate(AddClothingDestination()) },
+                        onItemClick = { itemId -> navController.navigate(ClothingDetailDestination(itemId)) },
+                        onSettingsClick = { navController.navigateToSettings() },
+                    )
+                }
 
-            composable<ClothingDetailDestination> {
-                ClothingDetailScreen(
-                    onBack = { navController.leave<ClothingDetailDestination>() },
-                    onEdit = { itemId -> navController.navigate(EditClothingDestination(itemId)) },
-                    onNavigateToJournal = { date ->
-                        navController.navigate(JournalRoute(initialDate = date)) {
-                            popUpTo<ClosetDestination> { saveState = true }
-                            launchSingleTop = true
-                            restoreState = false
-                        }
+                composable<ClothingDetailDestination> {
+                    ClothingDetailScreen(
+                        onBack = { navController.leave<ClothingDetailDestination>() },
+                        onEdit = { itemId -> navController.navigate(EditClothingDestination(itemId)) },
+                        onNavigateToJournal = { date ->
+                            navController.navigate(JournalRoute(initialDate = date)) {
+                                popUpTo<ClosetDestination> { saveState = true }
+                                launchSingleTop = true
+                                restoreState = false
+                            }
+                        },
+                    )
+                }
+
+                composable<AddClothingDestination> {
+                    ClothingFormScreen(
+                        onBackClick = { navController.leave<AddClothingDestination>() },
+                        onManageBrands = { navController.navigate(BrandManagementDestination) },
+                    )
+                }
+
+                composable<EditClothingDestination> {
+                    ClothingFormScreen(
+                        onBackClick = { navController.leave<EditClothingDestination>() },
+                        onManageBrands = { navController.navigate(BrandManagementDestination) },
+                    )
+                }
+
+                composable<BrandManagementDestination> {
+                    BrandManagementScreen(onBack = { navController.leave<BrandManagementDestination>() })
+                }
+
+                bulkWashScreen(onBack = { navController.leave<BulkWashDestination>() })
+
+                outfitsScreen(
+                    navController = navController,
+                    onGetSuggestions = { navController.navigateToRecommendations() },
+                )
+                outfitBuilderScreen(navController)
+                wardrobePickerScreen(navController)
+
+                recommendationScreen(onNavigateUp = { navController.leave<RecommendationRoute>() })
+                journalScreen()
+
+                statsScreen(
+                    navController = navController,
+                    onBackFromCostPerWear = { navController.leave<CostPerWearRoute>() },
+                    onBackFromNeverWorn = { navController.leave<NeverWornRoute>() },
+                    onItemClick = { itemId -> navController.navigate(ClothingDetailDestination(itemId)) },
+                )
+
+                settingsScreen(
+                    onNavigateUp = { navController.leave<SettingsRoute>() },
+                    onNavigateToBulkWash = { navController.navigate(BulkWashDestination) },
+                    onNavigateToAiSettings = { navController.navigateToAiSettings() },
+                    onNavigateToBackup = { onNavigateToBackup(navController) },
+                    versionName = versionName,
+                )
+
+                aiSettingsScreen(
+                    onNavigateUp = { navController.leave<AiSettingsRoute>() },
+                )
+
+                chatScreen(
+                    onNavigateToItem = { itemId -> navController.navigate(ClothingDetailDestination(itemId)) },
+                    onNavigateToRecommendations = { navController.navigateToRecommendations() },
+                    onNavigateToLog = { itemIds ->
+                        navController.navigate(OutfitBuilderDestination(preselectedItemIds = itemIds))
                     },
                 )
+
+                platformDestinations(navController)
             }
-
-            composable<AddClothingDestination> {
-                ClothingFormScreen(
-                    onBackClick = { navController.leave<AddClothingDestination>() },
-                    onManageBrands = { navController.navigate(BrandManagementDestination) },
-                )
-            }
-
-            composable<EditClothingDestination> {
-                ClothingFormScreen(
-                    onBackClick = { navController.leave<EditClothingDestination>() },
-                    onManageBrands = { navController.navigate(BrandManagementDestination) },
-                )
-            }
-
-            composable<BrandManagementDestination> {
-                BrandManagementScreen(onBack = { navController.leave<BrandManagementDestination>() })
-            }
-
-            bulkWashScreen(onBack = { navController.leave<BulkWashDestination>() })
-
-            outfitsScreen(
-                navController = navController,
-                onGetSuggestions = { navController.navigateToRecommendations() },
-            )
-            outfitBuilderScreen(navController)
-            wardrobePickerScreen(navController)
-
-            recommendationScreen(onNavigateUp = { navController.leave<RecommendationRoute>() })
-            journalScreen()
-
-            statsScreen(
-                navController = navController,
-                onBackFromCostPerWear = { navController.leave<CostPerWearRoute>() },
-                onBackFromNeverWorn = { navController.leave<NeverWornRoute>() },
-                onItemClick = { itemId -> navController.navigate(ClothingDetailDestination(itemId)) },
-            )
-
-            settingsScreen(
-                onNavigateUp = { navController.leave<SettingsRoute>() },
-                onNavigateToBulkWash = { navController.navigate(BulkWashDestination) },
-                onNavigateToAiSettings = { navController.navigateToAiSettings() },
-                onNavigateToBackup = { onNavigateToBackup(navController) },
-                versionName = versionName,
-            )
-
-            aiSettingsScreen(
-                onNavigateUp = { navController.leave<AiSettingsRoute>() },
-            )
-
-            chatScreen(
-                onNavigateToItem = { itemId -> navController.navigate(ClothingDetailDestination(itemId)) },
-                onNavigateToRecommendations = { navController.navigateToRecommendations() },
-                onNavigateToLog = { itemIds ->
-                    navController.navigate(OutfitBuilderDestination(preselectedItemIds = itemIds))
-                },
-            )
-
-            platformDestinations(navController)
         }
     }
 }
@@ -286,13 +295,14 @@ private fun AppContent(
 private fun ClosetBottomBar(
     currentDestination: NavDestination?,
     onNavigate: (Any) -> Unit,
+    onTappedAgain: () -> Unit,
 ) {
     NavigationBar {
         topLevelRoutes.forEach { topLevel ->
             val selected = currentDestination?.hasRoute(topLevel.routeClass) == true
             NavigationBarItem(
                 selected = selected,
-                onClick = { onNavigate(topLevel.destination) },
+                onClick = { if (selected) onTappedAgain() else onNavigate(topLevel.destination) },
                 icon = {
                     Icon(
                         painter = painterResource(topLevel.icon),

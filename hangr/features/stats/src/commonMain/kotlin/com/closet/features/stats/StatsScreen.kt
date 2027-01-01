@@ -20,6 +20,7 @@ import com.closet.features.stats.resources.stats_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import shared.ui.components.EmptyState
+import shared.ui.navigation.OnTabTappedAgain
 import shared.ui.theme.Spacing
 
 /**
@@ -69,8 +70,10 @@ internal fun StatsContent(
     onShowNeverWorn: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scroll = rememberScrollState()
+    OnTabTappedAgain { scroll.animateScrollTo(0) }
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.screen),
+        modifier.fillMaxSize().verticalScroll(scroll).padding(Spacing.screen),
         verticalArrangement = Arrangement.spacedBy(Spacing.screen),
     ) {
         Text(

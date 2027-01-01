@@ -76,6 +76,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import shared.ui.components.EmptyState
+import shared.ui.navigation.OnTabTappedAgain
 import shared.ui.theme.Spacing
 
 // ─── Public entry point ───────────────────────────────────────────────────────
@@ -117,6 +118,7 @@ fun JournalScreen(
         onPreviousMonth = viewModel::previousMonth,
         onNextMonth = viewModel::nextMonth,
         onDayClick = viewModel::selectDate,
+        onShowToday = viewModel::showToday,
         onOotdToggle = viewModel::toggleOotd,
         onDeleteLog = viewModel::deleteLog,
         onAddLog = viewModel::openOutfitPicker,
@@ -142,6 +144,7 @@ internal fun JournalContent(
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onDayClick: (String) -> Unit,
+    onShowToday: () -> Unit,
     onOotdToggle: (OutfitLogWithMeta) -> Unit,
     onDeleteLog: (OutfitLogWithMeta) -> Unit,
     onAddLog: () -> Unit,
@@ -172,9 +175,16 @@ internal fun JournalContent(
         }
     }
 
+    val scroll = rememberScrollState()
+    OnTabTappedAgain {
+        tappedDay = null
+        onShowToday()
+        scroll.animateScrollTo(0)
+    }
+
     Box(modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.screen),
+            Modifier.fillMaxSize().verticalScroll(scroll).padding(Spacing.screen),
             verticalArrangement = Arrangement.spacedBy(Spacing.screen),
         ) {
             Text(
