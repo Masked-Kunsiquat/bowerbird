@@ -1,6 +1,6 @@
 # Your closet
 
-![The closet with chips for favorites, archived pieces and categories](../images/closet.png){ .phone }
+![The closet with chips for favorites and categories](../images/closet.png){ .phone }
 /// caption
 The chips scroll sideways
 ///

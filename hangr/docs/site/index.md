@@ -14,7 +14,7 @@ There is no account. Your wardrobe is kept on your phone, and outfits are chosen
 Your closet, sorted by most worn
 ///
 
-![A suggested outfit: a white shirt, charcoal suit and black shoes, with two reasons](images/suggestion.png){ .phone }
+![A suggested outfit: a white shirt, charcoal suit, black shoes and blue tie, with two reasons](images/suggestion.png){ .phone }
 /// caption
 An outfit for work, and why
 ///
