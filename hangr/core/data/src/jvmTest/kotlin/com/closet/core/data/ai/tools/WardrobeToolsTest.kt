@@ -723,4 +723,69 @@ class WardrobeToolsTest {
         assertEquals(1, r.obj()["by_category"]!!.jsonObject["Footwear"]!!.jsonPrimitive.int)
         assertEquals(1, r.obj()["by_color"]!!.jsonObject["Yellow"]!!.jsonPrimitive.int)
     }
+
+    // ─── PieceFinder ──────────────────────────────────────────────────────────
+
+    private fun found(phrase: String): List<Long>? =
+        runBlocking { PieceFinder(db.clothingDao(), db.lookupDao()).find(phrase)?.map { it.item.id }?.sorted() }
+
+    @Test
+    fun findsPiecesByKindAndColor() = runBlocking {
+        val oxfords = insertItem("Black dress shoes", "Footwear", "Dress Shoes", listOf("Black"))
+        val trousers = insertItem("Wide leg pair", "Bottoms", "Trousers/Slacks", listOf("Black"))
+        val skirt = insertItem("Pleated skirt", "Bottoms", "Skirt", listOf("Black"))
+        assertEquals(listOf(sneakersId), found("yellow shoes"))
+        assertEquals(listOf(sneakersId, oxfords), found("shoes"))
+        assertEquals(listOf(shirtId), found("blue t-shirts"))
+        assertEquals(listOf(trousers), found("black trousers"))
+        // Trousers, but never the skirt from the same category.
+        assertEquals(listOf(trousers), found("black pants"))
+        assertEquals(listOf(skirt), found("skirts"))
+        assertEquals(listOf(overcoatId), found("gray overcoat"))
+        // "Black dress shoes" are no dress.
+        assertEquals(emptyList(), found("dresses"))
+        assertEquals(emptyList(), found("leather jacket"))
+    }
+
+    @Test
+    fun aPieceCanBeMeantByItsName() = runBlocking {
+        val high = insertItem("Yellow sneakers high", "Footwear", "Sneakers", listOf("Yellow"))
+        val tuxedo = insertItem("Tuxedo", "Outerwear", "Blazer", listOf("Black"))
+        val finder = PieceFinder(db.clothingDao(), db.lookupDao())
+        assertEquals(listOf(sneakersId), finder.find("yellow sneakers", onePiece = true)?.map { it.item.id })
+        assertEquals(listOf(sneakersId, high), found("yellow sneakers"))
+        assertEquals(listOf(tuxedo), found("tuxedo"))
+    }
+
+    @Test
+    fun aKindIsNeverMistakenForAnother() = runBlocking {
+        insertItem("Casual dress shoes", "Footwear", "Dress Shoes", listOf("Black"))
+        insertItem("Black boxer shorts", "Underwear & Intimates", "Underwear", listOf("Black"))
+        // Names that end in the word, filed elsewhere: then it isn't sure.
+        assertEquals(null, found("shirts"))
+        assertEquals(null, found("shorts"))
+        assertEquals(null, found("casual dresses"))
+        val oxford = insertItem("Oxford", "Tops", "Shirt", listOf("White"))
+        assertEquals(listOf(oxford), found("shirts"))
+        val trench = insertItem("Beige trench", "Outerwear", "Trench Coat", listOf("Beige"))
+        assertEquals(listOf(overcoatId, trench), found("coats"))
+        val tie = insertItem("Silk stripes", "Accessories", "Tie", listOf("Red"))
+        assertEquals(listOf(tie), found("red ties"))
+    }
+
+    @Test
+    fun aColorOrMaterialIsReadAsAWhole() = runBlocking {
+        insertItem("Faux leather jacket", "Outerwear", "Jacket", listOf("Black"))
+        assertEquals(emptyList(), found("leather jackets"))
+        assertEquals(1, found("faux leather jackets")?.size)
+        assertEquals(listOf(shirtId), found("royal blue t-shirts"))
+        for (phrase in listOf("faux suede jacket", "royal purple t-shirt", "other shoes", "light blue t-shirts")) assertEquals(null, found(phrase), phrase)
+    }
+
+    @Test
+    fun staysSilentWhenItIsNotSure() = runBlocking {
+        for (phrase in listOf("", "black", "warmest coat", "Northline shirts", "color shoes", "shoes and coats")) assertEquals(null, found(phrase), phrase)
+        insertItem("Biker jacket", "Outerwear", "Jacket", listOf("Black"), description = "A jacket of black leather.")
+        assertEquals(null, found("leather jacket"))
+    }
 }

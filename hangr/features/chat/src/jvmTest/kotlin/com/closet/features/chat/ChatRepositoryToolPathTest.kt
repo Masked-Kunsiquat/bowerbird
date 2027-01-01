@@ -32,7 +32,9 @@ class ChatRepositoryToolPathTest {
 
     private val outfits = mockk<OutfitAnswerer> { coEvery { answer(any()) } returns null }
 
-    private val repo = ChatRepository(outfits, router, encoder, index, dao, selector, runner)
+    private val pieces = mockk<PiecesAnswerer> { coEvery { answer(any()) } returns null }
+
+    private val repo = ChatRepository(outfits, pieces, router, encoder, index, dao, selector, runner)
 
     private val toolReply = ChatResponse.Text("from tools")
     private val ragReply = ChatResponse.Text("from rag")

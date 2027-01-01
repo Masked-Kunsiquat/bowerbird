@@ -135,6 +135,38 @@ class EngineOutfitSuggesterTest {
     }
 
     @Test
+    fun `an outfit around a piece always has it`() = runTest {
+        val closet = wardrobe + listOf(
+            candidate(5, "Bottom"),
+            candidate(6, "OnePiece"),
+            candidate(7, "Outerwear"),
+            candidate(8, "Accessory"),
+            candidate(9, "Other"),
+            candidate(10, "Bottom", clean = false),
+            candidate(11, "Footwear"),
+        )
+        val suggester = suggester(closet)
+        for (id in listOf(1L, 2L, 3L, 4L, 5L, 6L, 7L, 8L, 9L, 11L)) {
+            for (said in listOf(null, SaidWeather(22.0, 31.0), SaidWeather(-4.0, 1.0))) {
+                val outfit = suggester.suggest(OutfitRequest(monday, said = said, pieces = setOf(id))).itemIds
+                val roles = closet.filter { it.id in outfit }.groupingBy { it.outfitRole }.eachCount()
+                assertTrue(id in outfit, "$id with $said: $outfit")
+                assertEquals(outfit.toSet().size, outfit.size)
+                assertTrue(if ("OnePiece" in roles) "Top" !in roles && "Bottom" !in roles else roles["Bottom"] == 1, "$id with $said: $outfit")
+                assertTrue((roles["Footwear"] ?: 0) <= 1 && (roles["Outerwear"] ?: 0) <= 1, "$id with $said: $outfit")
+            }
+        }
+        // A piece the engine wouldn't pick for the day doesn't make everything else wrong.
+        val shoes = suggester.suggest(OutfitRequest(monday, "Work/Business", pieces = setOf(4)))
+        assertEquals(emptyList(), shoes.misses)
+        val casual = suggester.suggest(OutfitRequest(monday, "Work/Business", pieces = setOf(1)))
+        assertEquals(listOf(OutfitMiss.OCCASION), casual.misses)
+        // One of several, and never the one in the wash.
+        assertEquals(1, suggester.suggest(OutfitRequest(monday, pieces = setOf(3, 5, 10))).itemIds.count { it in setOf(3L, 5L) })
+        assertEquals(emptyList(), suggester.suggest(OutfitRequest(monday, pieces = setOf(10))).itemIds)
+    }
+
+    @Test
     fun `it says what clean clothes cannot do`() = runTest {
         val casualOnly = wardrobe.map { if (it.id == 2L) it.copy(washStatus = "Dirty") else it }
         assertEquals(listOf(OutfitMiss.OCCASION), suggester(casualOnly).suggest(OutfitRequest(monday, "Work/Business")).misses)
