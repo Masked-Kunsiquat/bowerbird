@@ -11,7 +11,7 @@ paths:
 The rules for using these (sub-pages, confirmations, colors, icons, text) are in the root `CLAUDE.md`, under UI.
 
 ## Theme
-- `LatticeTheme`: `SharedTheme` (`shared/ui`, also Hangr's: the wallpaper's colors on Android 12+, `ThemeColors.Default` before it, the type, the status colors) plus the mood faces' colors. `theme/TokenColors` (`tokenColor(kind)`, also what the entry form colors words with as they are typed).
+- `LatticeTheme`: `SharedTheme` (`shared/ui`, also Hangr's: the wallpaper's colors on Android 12+, `goldColors` before it, from the icon, the type, the status colors) plus the mood faces' colors. `theme/TokenColors` (`tokenColor(kind)`, also what the entry form colors words with as they are typed).
 - `StatusColors` (`shared/ui`, #168): fixed good, working and attention tones as `LocalStatusColors`, never from the color scheme; problem is `colorScheme.error`. `StatusColorsTest` holds 4.5:1 on `surface` and `surfaceContainerLow`, and ΔE ≥ 20 between the four.
 - `theme/MoodColors` (`LocalMoodColors`): every pair at least 8 L* apart (`MoodColorsTest`).
 

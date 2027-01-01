@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The dark background of goldColors (shared/ui GoldColors.kt); the wallpaper's in values-night-v31. -->
+    <color name="window_background">#18120B</color>
+    <bool name="light_window">false</bool>
+</resources>

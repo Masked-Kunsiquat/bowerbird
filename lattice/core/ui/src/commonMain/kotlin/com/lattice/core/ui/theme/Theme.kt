@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import com.lattice.core.data.mood.MoodFaceStyle
 import shared.ui.theme.SharedTheme
+import shared.ui.theme.goldColors
 
 /** Lattice's theme: the look both apps share ([SharedTheme]) and the colors of the moods and their faces. */
 @Composable
@@ -14,7 +15,7 @@ fun LatticeTheme(
     moodFaces: MoodFaceStyle = MoodFaceStyle.DEFAULT,
     content: @Composable () -> Unit,
 ) {
-    SharedTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
+    SharedTheme(goldColors, darkTheme = darkTheme, dynamicColor = dynamicColor) {
         CompositionLocalProvider(
             LocalMoodColors provides if (darkTheme) darkMoodColors else lightMoodColors,
             LocalMoodFaceColors provides if (darkTheme) darkMoodFaceColors else lightMoodFaceColors,

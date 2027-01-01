@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Adaptive icon for the "Laundry Day" shortcut.
-    - background: amber (shown on non-themed launchers)
+    - background: light violet (shown on non-themed launchers)
     - foreground: inset washing-machine vector (15% padding for adaptive icon safe zone)
     - monochrome: same vector, tinted by the launcher on API 33+ themed icon launchers
 -->

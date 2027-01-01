@@ -36,10 +36,10 @@ class StatusColorsTest {
         return sqrt((l1 - l2).pow(2) + (a1 - a2).pow(2) + (b1 - b2).pow(2))
     }
 
-    private val palettes = listOf(
-        Triple("dark", darkStatusColors, listOf(defaultSurfaceDark, defaultSurfaceContainerLowDark) to defaultErrorDark),
-        Triple("light", lightStatusColors, listOf(defaultSurfaceLight, defaultSurfaceContainerLowLight) to defaultErrorLight),
-    )
+    private val palettes = listOf("gold" to goldColors, "violet" to violetColors).flatMap { (name, colors) ->
+        listOf(Triple("$name dark", darkStatusColors, colors.dark), Triple("$name light", lightStatusColors, colors.light))
+            .map { (mode, status, scheme) -> Triple(mode, status, listOf(scheme.surface, scheme.surfaceContainerLow) to scheme.error) }
+    }
 
     private fun StatusColors.tones() = listOf("good" to good, "working" to working, "attention" to attention)
 
