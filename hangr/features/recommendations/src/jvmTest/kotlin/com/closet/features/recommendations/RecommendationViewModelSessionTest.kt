@@ -48,6 +48,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -147,12 +148,12 @@ class RecommendationViewModelSessionTest {
     )
 
     private fun RecommendationViewModel.ask(weather: WeatherConditions, includeWash: Boolean = false) {
-        onFormChange(form.filledIn(weather).copy(includeWash = includeWash))
+        onFormChange { it.filledIn(weather).copy(includeWash = includeWash) }
         onShowOutfits()
     }
 
     private fun RecommendationViewModel.askAnything(includeWash: Boolean = false) {
-        onFormChange(form.copy(includeWash = includeWash))
+        onFormChange { it.copy(includeWash = includeWash) }
         onShowOutfits()
     }
 
@@ -376,8 +377,8 @@ class RecommendationViewModelSessionTest {
         val repository = mockk<WeatherRepository> { coEvery { getForecast() } coAnswers { forecast.await() } }
         val typed = buildViewModel(weatherRepository = repository)
         val picked = buildViewModel(weatherRepository = repository)
-        typed.onFormChange(typed.form.copy(low = "60"))
-        picked.onFormChange(picked.form.copy(occasionId = 2))
+        typed.onFormChange { it.copy(low = "60") }
+        picked.onFormChange { it.copy(occasionId = 2) }
         forecast.complete(DataResult.Success(listOf(cool)))
         assertEquals("60" to "", typed.form.low to typed.form.high)
         assertEquals(2L to 4.0, picked.form.occasionId to picked.form.weather()?.tempLowC)
@@ -389,6 +390,24 @@ class RecommendationViewModelSessionTest {
         viewModel.onChange()
         assertEquals(RecommendationUiState.Asking, viewModel.uiState.value)
         assertEquals(asked, viewModel.form)
+    }
+
+    @Test fun `asking for others right after change isn't taken back by the page that asks`() {
+        var wait: CompletableDeferred<Unit>? = null
+        val vm = buildViewModel(
+            temperatureUnit = flow {
+                wait?.await()
+                emit(TemperatureUnit.Fahrenheit)
+            },
+        )
+        vm.askAnything()
+        val settings = CompletableDeferred<Unit>()
+        wait = settings
+        vm.onChange()
+        wait = null
+        vm.onShowOthers()
+        settings.complete(Unit)
+        assertIs<RecommendationUiState.Results>(vm.uiState.value)
     }
 
     @Test fun `a second tap on save doesn't save the outfit twice`() {

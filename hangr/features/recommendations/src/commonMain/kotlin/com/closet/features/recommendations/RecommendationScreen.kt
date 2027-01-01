@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -115,20 +116,23 @@ fun RecommendationScreen(
             snackbar = snackbarHostState,
         )
 
-        is RecommendationUiState.Results -> SuggestionsPage(
-            results = state,
-            occasionName = occasions.find { it.id == state.occasionId }?.name,
-            unit = viewModel.form.unit,
-            resolveImage = viewModel::resolveImage,
-            worn = worn.filterValues { it == today }.keys,
-            saved = saved,
-            onChange = viewModel::onChange,
-            onWearToday = viewModel::onWearToday,
-            onSave = viewModel::onSave,
-            onShowOthers = viewModel::onShowOthers,
-            onBack = onNavigateUp,
-            snackbar = snackbarHostState,
-        )
+        // A new page for new outfits, so that it starts at the first one.
+        is RecommendationUiState.Results -> key(state.combos) {
+            SuggestionsPage(
+                results = state,
+                occasionName = occasions.find { it.id == state.occasionId }?.name,
+                unit = viewModel.form.unit,
+                resolveImage = viewModel::resolveImage,
+                worn = worn.filterValues { it == today }.keys,
+                saved = saved,
+                onChange = viewModel::onChange,
+                onWearToday = viewModel::onWearToday,
+                onSave = viewModel::onSave,
+                onShowOthers = viewModel::onShowOthers,
+                onBack = onNavigateUp,
+                snackbar = snackbarHostState,
+            )
+        }
 
         RecommendationUiState.Loading -> SubPageScaffold(
             title = stringResource(Res.string.recs_title),

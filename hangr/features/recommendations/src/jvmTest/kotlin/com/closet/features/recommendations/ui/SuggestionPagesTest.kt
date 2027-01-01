@@ -1,6 +1,9 @@
 package com.closet.features.recommendations.ui
 
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -25,19 +28,22 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class SuggestionPagesTest {
     @Test fun askingForAnOccasionAndRain() = runComposeUiTest {
-        var form = SuggestionForm(unit = TemperatureUnit.Fahrenheit)
+        var form by mutableStateOf(SuggestionForm(unit = TemperatureUnit.Fahrenheit))
         setContent {
-            ClosetTheme { AskPage(form, listOf(OccasionEntity(id = 3, name = "Casual")), { form = it }, {}, {}, SnackbarHostState()) }
+            ClosetTheme { AskPage(form, listOf(OccasionEntity(id = 3, name = "Casual")), { form = it(form) }, {}, {}, SnackbarHostState()) }
         }
         onNodeWithText("Any").assertIsSelected()
         onNodeWithText("Casual").performClick()
         assertEquals(3, form.occasionId)
         onNodeWithText("Raining").performClick()
-        assertEquals(true, form.isRaining)
+        assertEquals(3L to true, form.occasionId to form.isRaining)
+        onNodeWithText("Rain and wind only count together with a temperature").assertExists()
         onNodeWithText("Low").performTextInput("4x")
         assertEquals("", form.low)
         onNodeWithText("Low").performTextInput("40")
         assertEquals("40", form.low)
+        onNodeWithText("Clear").performClick()
+        assertEquals(SuggestionForm(occasionId = 3, unit = TemperatureUnit.Fahrenheit), form)
     }
 
     @Test fun anOutfitSaysWhatWasAskedAndWhichPieceIsInTheWash() = runComposeUiTest {

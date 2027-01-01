@@ -2,7 +2,7 @@
 
 Hangr chooses outfits itself, on your phone and without AI. In **Outfits**, tap **What should I wear?**
 
-1. **Say what it's for,** as far as you like: an occasion, the low and high, and whether it's raining or windy. If you turned on the [forecast](weather.md), the weather is filled in for you. Left empty, it isn't counted.
+1. **Say what it's for,** as far as you like: an occasion, the low and high, and whether it's raining or windy. If you turned on the [forecast](weather.md), the weather is filled in for you. **Clear** empties it, and without a temperature the weather isn't counted.
 2. Tap **Show outfits**.
 3. **Swipe** through up to three outfits.
 

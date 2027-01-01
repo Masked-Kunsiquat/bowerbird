@@ -48,6 +48,6 @@ class SuggestionFormTest {
         val form = SuggestionForm(unit = Fahrenheit).filledIn(forecast)
         assertEquals(forecast, form.weather())
         assertEquals(forecast.copy(tempHighC = 10.0), form.copy(high = "50").weather())
-        assertNull(form.copy(low = "", high = "", isWindy = false).weather())
+        assertNull(form.copy(low = "", high = "").weather(), "wind without a temperature")
     }
 }

@@ -19,13 +19,13 @@ data class SuggestionForm(
     val unit: TemperatureUnit = TemperatureUnit.Celsius,
     val forecast: WeatherConditions? = null,
 ) {
-    /** The weather to dress for, or null when nothing is filled in. */
+    /** The weather to dress for, or null without a temperature: rain and wind only count together with one. */
     fun weather(): WeatherConditions? = WeatherConditions(
         tempLowC = enteredTemp(low, unit, forecast?.tempLowC),
         tempHighC = enteredTemp(high, unit, forecast?.tempHighC),
         isRaining = isRaining,
         isWindy = isWindy,
-    ).takeIf { it.tempLowC != null || it.tempHighC != null || isRaining || isWindy }
+    ).takeIf { it.tempLowC != null || it.tempHighC != null }
 
     fun filledIn(forecast: WeatherConditions) = copy(
         low = forecast.tempLowC?.let { shownTemp(it, unit) }.orEmpty(),
@@ -34,6 +34,13 @@ data class SuggestionForm(
         isWindy = forecast.isWindy,
         forecast = forecast,
     )
+
+    val hasWeather: Boolean get() = low.isNotEmpty() || high.isNotEmpty() || isRaining || isWindy
+
+    /** Whether the weather is still the forecast's, and not changed by hand. */
+    val isForecast: Boolean get() = forecast != null && sameWeather(filledIn(forecast))
+
+    fun withoutWeather() = copy(low = "", high = "", isRaining = false, isWindy = false)
 
     fun sameWeather(other: SuggestionForm) =
         low == other.low && high == other.high && isRaining == other.isRaining && isWindy == other.isWindy

@@ -44,7 +44,9 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -54,6 +56,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -156,8 +159,9 @@ class RecommendationViewModel(
      * Emits a [SaveResult] when "Save" completes or fails.
      * The UI collects this to show a confirmation snackbar or an error message.
      */
-    private val _saveResult = MutableSharedFlow<SaveResult>()
-    val saveResult: SharedFlow<SaveResult> = _saveResult.asSharedFlow()
+    // A channel keeps the result while the screen is being turned.
+    private val _saveResult = Channel<SaveResult>(Channel.UNLIMITED)
+    val saveResult: Flow<SaveResult> = _saveResult.receiveAsFlow()
 
     // -------------------------------------------------------------------------
     // Event handlers
@@ -167,7 +171,9 @@ class RecommendationViewModel(
         ask()
     }
 
-    fun onFormChange(changed: SuggestionForm) {
+    /** Takes the change, not the changed form: a tap can come before the page shows a forecast that just arrived. */
+    fun onFormChange(change: (SuggestionForm) -> SuggestionForm) {
+        val changed = change(form)
         if (!changed.sameWeather(form)) weatherTouched = true
         form = changed
     }
@@ -203,12 +209,12 @@ class RecommendationViewModel(
         _saved.update { it + setOf(key) }
         viewModelScope.launch {
             when (val result = outfitRepository.createOutfit(name = null, notes = null, itemIds = combo.items.map { it.id })) {
-                is DataResult.Success -> _saveResult.emit(SaveResult.Saved)
+                is DataResult.Success -> _saveResult.send(SaveResult.Saved)
 
                 is DataResult.Error -> {
                     logger.e("RecommendationViewModel: failed to save outfit", result.throwable)
                     _saved.update { it - setOf(key) }
-                    _saveResult.emit(SaveResult.Failed)
+                    _saveResult.send(SaveResult.Failed)
                 }
             }
         }
@@ -226,6 +232,7 @@ class RecommendationViewModel(
         askJob = viewModelScope.launch {
             form = form.copy(unit = weatherPrefsRepo.getTemperatureUnit().first())
             _uiState.value = RecommendationUiState.Asking
+            if (weatherTouched) return@launch
             val days = (weatherRepository.getForecast() as? DataResult.Success)?.data ?: return@launch
             // By date: a forecast fetched before midnight still starts with yesterday.
             val today = days.find { it.date == clock.today() } ?: return@launch
@@ -253,6 +260,7 @@ class RecommendationViewModel(
         firstOfSession: Boolean,
     ) {
         runJob?.cancel()
+        askJob?.cancel()
         if (firstOfSession) { // new suggestion session
             shownComboKeys.clear()
             lastPageKeys = emptySet()

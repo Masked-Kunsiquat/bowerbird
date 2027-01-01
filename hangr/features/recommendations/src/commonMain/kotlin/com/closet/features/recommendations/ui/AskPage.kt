@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
@@ -25,9 +26,11 @@ import com.closet.features.recommendations.SuggestionForm
 import com.closet.features.recommendations.isTempSoFar
 import com.closet.features.recommendations.resources.Res
 import com.closet.features.recommendations.resources.recs_ask_any
+import com.closet.features.recommendations.resources.recs_ask_clear
 import com.closet.features.recommendations.resources.recs_ask_from_forecast
 import com.closet.features.recommendations.resources.recs_ask_high
 import com.closet.features.recommendations.resources.recs_ask_low
+import com.closet.features.recommendations.resources.recs_ask_needs_temperature
 import com.closet.features.recommendations.resources.recs_ask_occasion
 import com.closet.features.recommendations.resources.recs_ask_raining
 import com.closet.features.recommendations.resources.recs_ask_show
@@ -48,7 +51,7 @@ import shared.ui.theme.Spacing
 internal fun AskPage(
     form: SuggestionForm,
     occasions: List<OccasionEntity>,
-    onChange: (SuggestionForm) -> Unit,
+    onChange: ((SuggestionForm) -> SuggestionForm) -> Unit,
     onShow: () -> Unit,
     onBack: () -> Unit,
     snackbar: SnackbarHostState,
@@ -67,39 +70,52 @@ internal fun AskPage(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.item)) {
                     FilterChip(
                         selected = form.occasionId == null,
-                        onClick = { onChange(form.copy(occasionId = null)) },
+                        onClick = { onChange { f -> f.copy(occasionId = null) } },
                         label = { Text(stringResource(Res.string.recs_ask_any)) },
                     )
                     occasions.forEach { occasion ->
                         FilterChip(
                             selected = form.occasionId == occasion.id,
-                            onClick = { onChange(form.copy(occasionId = occasion.id)) },
+                            onClick = { onChange { f -> f.copy(occasionId = occasion.id) } },
                             label = { Text(occasion.name) },
                         )
                     }
                 }
             }
-            SectionCard(stringResource(Res.string.recs_ask_weather)) {
+            SectionCard(
+                stringResource(Res.string.recs_ask_weather),
+                trailing = if (form.hasWeather) {
+                    { TextButton(onClick = { onChange { f -> f.withoutWeather() } }) { Text(stringResource(Res.string.recs_ask_clear)) } }
+                } else {
+                    null
+                },
+            ) {
                 Text(
-                    stringResource(if (form.forecast != null) Res.string.recs_ask_from_forecast else Res.string.recs_ask_weather_empty),
+                    stringResource(
+                        when {
+                            form.isForecast -> Res.string.recs_ask_from_forecast
+                            form.hasWeather && form.weather() == null -> Res.string.recs_ask_needs_temperature
+                            else -> Res.string.recs_ask_weather_empty
+                        },
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.item)) {
                     TemperatureField(stringResource(Res.string.recs_ask_low), form.low, form.unit.label, ImeAction.Next, Modifier.weight(1f)) {
-                        onChange(form.copy(low = it))
+                        onChange { f -> f.copy(low = it) }
                     }
                     TemperatureField(stringResource(Res.string.recs_ask_high), form.high, form.unit.label, ImeAction.Done, Modifier.weight(1f)) {
-                        onChange(form.copy(high = it))
+                        onChange { f -> f.copy(high = it) }
                     }
                 }
-                SwitchRow(stringResource(Res.string.recs_ask_raining), form.isRaining, { onChange(form.copy(isRaining = it)) })
-                SwitchRow(stringResource(Res.string.recs_ask_windy), form.isWindy, { onChange(form.copy(isWindy = it)) })
+                SwitchRow(stringResource(Res.string.recs_ask_raining), form.isRaining, { onChange { f -> f.copy(isRaining = it) } })
+                SwitchRow(stringResource(Res.string.recs_ask_windy), form.isWindy, { onChange { f -> f.copy(isWindy = it) } })
             }
             SwitchRow(
                 stringResource(Res.string.recs_ask_wash),
                 form.includeWash,
-                { onChange(form.copy(includeWash = it)) },
+                { onChange { f -> f.copy(includeWash = it) } },
                 Modifier.padding(horizontal = Spacing.screen),
             )
         }

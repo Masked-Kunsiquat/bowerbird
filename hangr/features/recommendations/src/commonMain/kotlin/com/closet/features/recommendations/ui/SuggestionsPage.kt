@@ -36,6 +36,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -71,6 +72,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.components.SubPageScaffold
 import shared.ui.theme.Spacing
+import shared.ui.theme.isLargeText
 
 /** The suggested outfits, one at a time, with what was asked above them and what to do below. */
 @Composable
@@ -100,8 +102,9 @@ internal fun SuggestionsPage(
             onShowOthers = onShowOthers,
         )
     }
-    // On a phone held sideways, pinned buttons would leave no room for the clothes.
-    val pinned = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } >= 480.dp
+    val largeText = isLargeText()
+    // On a phone held sideways, or with very large text, pinned buttons would leave no room for the clothes.
+    val pinned = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } >= 480.dp && !largeText
 
     SubPageScaffold(
         title = stringResource(Res.string.recs_title),
@@ -132,8 +135,8 @@ internal fun SuggestionsPage(
             // All pages stay composed, so that the height doesn't change while swiping.
             HorizontalPager(pager, beyondViewportPageCount = combos.size, verticalAlignment = Alignment.Top) { page ->
                 Column(Modifier.padding(Spacing.screen), verticalArrangement = Arrangement.spacedBy(Spacing.screen)) {
-                    Pieces(combos[page].items, resolveImage)
                     OutfitReasons(combos[page].reasons)
+                    Pieces(combos[page].items, resolveImage)
                 }
             }
             if (!pinned) actions()
@@ -150,11 +153,22 @@ private fun Actions(isWorn: Boolean, isSaved: Boolean, onWearToday: () -> Unit, 
         Button(onClick = onWearToday, enabled = !isWorn, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
             Text(stringResource(if (isWorn) Res.string.recs_action_worn_today else Res.string.recs_action_wear_today))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.item)) {
-            OutlinedButton(onClick = onSave, enabled = !isSaved, modifier = Modifier.weight(1f)) {
-                Text(stringResource(if (isSaved) Res.string.recs_action_saved else Res.string.recs_action_save))
+        val save: @Composable (Modifier) -> Unit = {
+            OutlinedButton(onClick = onSave, enabled = !isSaved, modifier = it) {
+                Text(stringResource(if (isSaved) Res.string.recs_action_saved else Res.string.recs_action_save), textAlign = TextAlign.Center)
             }
-            OutlinedButton(onClick = onShowOthers, modifier = Modifier.weight(1f)) { Text(stringResource(Res.string.recs_action_others)) }
+        }
+        val others: @Composable (Modifier) -> Unit = {
+            OutlinedButton(onClick = onShowOthers, modifier = it) { Text(stringResource(Res.string.recs_action_others), textAlign = TextAlign.Center) }
+        }
+        if (isLargeText()) {
+            save(Modifier.fillMaxWidth())
+            others(Modifier.fillMaxWidth())
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.item)) {
+                save(Modifier.weight(1f))
+                others(Modifier.weight(1f))
+            }
         }
     }
 }

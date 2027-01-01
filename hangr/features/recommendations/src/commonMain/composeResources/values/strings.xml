@@ -7,6 +7,8 @@
     <string name="recs_ask_weather">Weather</string>
     <string name="recs_ask_weather_empty">Leave it empty to ignore the weather</string>
     <string name="recs_ask_from_forecast">Filled in from today's forecast</string>
+    <string name="recs_ask_needs_temperature">Rain and wind only count together with a temperature</string>
+    <string name="recs_ask_clear">Clear</string>
     <string name="recs_ask_low">Low</string>
     <string name="recs_ask_high">High</string>
     <string name="recs_ask_raining">Raining</string>
