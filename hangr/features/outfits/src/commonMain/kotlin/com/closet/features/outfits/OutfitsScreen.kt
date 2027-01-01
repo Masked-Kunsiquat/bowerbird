@@ -40,7 +40,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -83,6 +82,7 @@ import shared.ui.components.ConfirmDialog
 import shared.ui.components.EmptyState
 import shared.ui.navigation.OnTabTappedAgain
 import shared.ui.theme.Spacing
+import shared.ui.theme.isLargeText
 
 @Composable
 fun OutfitsScreen(
@@ -170,7 +170,7 @@ internal fun OutfitsContent(
         LazyVerticalGrid(
             state = grid,
             // Large text needs the whole width: in half of it, "Wear today" would break inside a word.
-            columns = GridCells.Adaptive(minSize = if (LocalDensity.current.fontScale < 1.5f) 150.dp else 300.dp),
+            columns = GridCells.Adaptive(minSize = if (isLargeText()) 300.dp else 150.dp),
             contentPadding = PaddingValues(
                 start = Spacing.screen,
                 end = Spacing.screen,
