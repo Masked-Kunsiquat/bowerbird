@@ -37,8 +37,8 @@
     <string name="stats_never_worn_empty">Every item has been worn at least once</string>
 
     <!-- Empty states -->
-    <string name="stats_no_logs_title">No outfits logged yet</string>
-    <string name="stats_no_logs_subtitle">Log an outfit to start seeing wear stats here</string>
+    <string name="stats_no_logs_title">Nothing worn in this period</string>
+    <string name="stats_no_logs_subtitle">Tap Wear today on an outfit, or Log wear on a piece, to see what you wear most</string>
 
     <!-- Accessibility content descriptions — headline cards (items / worn % / value) -->
     <string name="stats_cd_total_items">%1$d items in your wardrobe</string>

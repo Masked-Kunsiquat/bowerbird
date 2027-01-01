@@ -32,7 +32,7 @@ These answers come from your own records, on the phone. An answer shows up to th
 For anything else, such as "What goes with my gray blazer?", turn on **Settings → AI & image tools → AI features** and choose a provider:
 
 - **On-device** uses Gemini Nano, so your questions and clothes stay on the phone. It needs the full version and a phone that supports it. If the model isn't there yet, your phone downloads it from Google. This option is selected at first, so the download starts when you turn on AI features.
-- **OpenAI, Anthropic** or **Gemini** need your own API key from that company, which may charge you. The OpenAI option also takes the address of another service that works the same way.
+- **OpenAI, Anthropic** or **Gemini** need your own API key from that company, which may charge you. The OpenAI option also takes the address of another service that works the same way. The address has to start with `https://`.
 
 A cloud provider gets your question, the last few messages, and details of your clothes as text, such as names, brands and when you wore them. It never gets your photos. [What can leave your phone](../privacy.md).
 

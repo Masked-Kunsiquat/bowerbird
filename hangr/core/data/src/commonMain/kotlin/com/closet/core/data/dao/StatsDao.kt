@@ -156,17 +156,21 @@ interface StatsDao {
     fun getCostPerWear(fromDate: String?): Flow<List<CostPerWearItem>>
 
     /**
-     * Counts the total number of distinct outfit log entries (excludes ad-hoc single-item logs
-     * that have no associated outfit — those have [outfit_id] = null).
+     * Counts the times an outfit was worn: a saved one, or pieces that were worn under an outfit's name (a
+     * suggestion worn without saving it, a named outfit deleted since). Pieces from "Log wear" share one log
+     * per day without a name: wears, but not an outfit.
      * @param fromDate Optional start date (YYYY-MM-DD) to restrict the count.
      * @return A [Flow] emitting the total count of logged outfits.
      */
     @Query(
         """
-        SELECT COUNT(DISTINCT id)
-        FROM outfit_logs
-        WHERE outfit_id IS NOT NULL
-          AND (:fromDate IS NULL OR date >= :fromDate)
+        SELECT COUNT(*)
+        FROM outfit_logs ol
+        WHERE (:fromDate IS NULL OR ol.date >= :fromDate)
+          AND (
+              ol.outfit_id IS NOT NULL
+              OR EXISTS (SELECT 1 FROM outfit_log_items oli WHERE oli.outfit_log_id = ol.id AND oli.outfit_name IS NOT NULL)
+          )
     """,
     )
     fun getTotalOutfitsLogged(fromDate: String?): Flow<Int>

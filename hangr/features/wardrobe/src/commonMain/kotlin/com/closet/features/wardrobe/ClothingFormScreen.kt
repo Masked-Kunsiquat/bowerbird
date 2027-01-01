@@ -47,6 +47,7 @@ import com.closet.core.data.model.ColorEntity
 import com.closet.core.data.model.SubcategoryEntity
 import com.closet.core.data.weather.WarmthLevel
 import com.closet.core.ui.components.ResErrorSnackbarEffect
+import com.closet.core.ui.format.currencySigns
 import com.closet.core.ui.format.parseHexColor
 import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.core.ui.resources.ic_symbol_add_a_photo
@@ -287,12 +288,14 @@ internal fun ClothingFormContent(
 
         SectionCard(stringResource(Res.string.wardrobe_detail_purchased)) {
             PurchaseDateRow(uiState.purchaseDate, onDateChange)
+            val (before, after) = remember { currencySigns() }
             OutlinedTextField(
                 value = uiState.price,
                 onValueChange = onPriceChange,
                 label = { Text(stringResource(Res.string.wardrobe_field_price)) },
                 modifier = Modifier.fillMaxWidth(),
-                prefix = { Text("$") },
+                prefix = if (before.isEmpty()) null else ({ Text(before) }),
+                suffix = if (after.isEmpty()) null else ({ Text(after) }),
                 isError = uiState.isPriceError,
                 supportingText = if (uiState.isPriceError) {
                     { Text(stringResource(Res.string.wardrobe_price_error)) }

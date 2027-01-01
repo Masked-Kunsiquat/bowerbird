@@ -21,6 +21,16 @@ class CurrencyAndLongDateTest {
         assertEquals("$12.50", formatCurrency(12.5))
     }
 
+    @Test fun theSignStandsWhereTheLocaleWritesIt() {
+        assertEquals("$" to "", currencySigns())
+        Locale.setDefault(Locale.UK)
+        assertEquals("£" to "", currencySigns())
+        Locale.setDefault(Locale.GERMANY)
+        assertEquals("" to "\u00A0€", currencySigns())
+        Locale.setDefault(Locale.JAPAN)
+        assertEquals("", currencySigns().second)
+    }
+
     @Test fun usLongDate() {
         assertEquals("April 4, 2026", formatDateLong(LocalDate(2026, 4, 4)))
     }
