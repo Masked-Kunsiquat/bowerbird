@@ -42,7 +42,7 @@ class SuggestionFormTest {
     }
 
     @Test
-    fun `nothing filled in means no weather, and a forecast left alone keeps its exact values`() {
+    fun `nothing filled in means no weather and a forecast left alone keeps its exact values`() {
         assertNull(SuggestionForm(unit = Fahrenheit).weather())
         val forecast = WeatherConditions(tempLowC = 4.4, tempHighC = 9.7, isRaining = false, isWindy = true)
         val form = SuggestionForm(unit = Fahrenheit).filledIn(forecast)
