@@ -58,7 +58,8 @@ class MlKitSubjectSegmenter(private val context: Context) : SubjectSegmenter {
             when (update.installState) {
                 InstallState.STATE_COMPLETED -> installed.complete(Unit)
 
-                InstallState.STATE_FAILED, InstallState.STATE_CANCELED ->
+                // Paused: waiting for a connection, or for Wi-Fi.
+                InstallState.STATE_FAILED, InstallState.STATE_CANCELED, InstallState.STATE_DOWNLOAD_PAUSED ->
                     installed.completeExceptionally(IOException("The segmentation model could not be installed: ${update.errorCode}"))
             }
         }
@@ -118,6 +119,6 @@ class MlKitSubjectSegmenter(private val context: Context) : SubjectSegmenter {
     }
 
     private companion object {
-        val MODEL_WAIT = 2.minutes
+        val MODEL_WAIT = 1.minutes
     }
 }

@@ -22,6 +22,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **"Enrich descriptions" asks the right question** (#323). It warned that your photos would be replaced. They never were: it only describes them in words.
 - **The wardrobe tools in Settings each have a button that says what it does** (#323), and tell you what came of it: updating the search index used to end without a word, and the result of compressing photos came back each time you opened the page, as if it had run again. Photos that failed no longer count as "updated" or "skipped".
 - **Removing backgrounds works the first time** (#323). Google Play has to fetch a small model for it once, and Hangr didn't wait for that, so every photo failed until the model was there.
+- **"Enrich descriptions" fetches what it needs first** (#323), instead of saying that your phone can't do it.
 - **Stats no longer says "Your wardrobe is empty" for a moment when it opens** (#323).
 - **The "+2" on an outfit's last photo can be read in dark mode** (#323).
 - **Opening the app in light mode no longer flashes black** (#323).

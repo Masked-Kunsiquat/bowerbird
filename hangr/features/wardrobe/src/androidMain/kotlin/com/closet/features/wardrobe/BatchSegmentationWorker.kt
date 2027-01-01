@@ -71,9 +71,16 @@ class BatchSegmentationWorker(
         // FOSS builds do not include the ML Kit segmentation library; exit cleanly.
         if (!segmentationRepository.isSupported) return Result.success()
 
-        // Ensure the model is available before starting the foreground service + notification.
-        // If GMS cannot deliver the model (e.g. Play Services degraded, no network on first run),
-        // fail fast so the user sees a clear failure rather than every item silently failing.
+        val items = clothingDao.getItemsNeedingSegmentation()
+        val total = items.size
+        if (total == 0) return Result.success(workDataOf(KEY_DONE to 0, KEY_FAILED to 0))
+
+        ensureNotificationChannel()
+        setForeground(createForegroundInfo(0, total))
+
+        // After setForeground, because the wait can outlast the app being on screen, and Android 12+
+        // refuses a foreground service started from the background. Without the model (no network on
+        // the first run, Play services degraded) the run fails as a whole, not photo by photo.
         try {
             segmentationRepository.ensureModelDownloaded()
         } catch (e: CancellationException) {
@@ -82,13 +89,6 @@ class BatchSegmentationWorker(
             log.e("BatchSeg: model download failed, aborting", e)
             return Result.failure(workDataOf("error" to "model_download_failed"))
         }
-
-        val items = clothingDao.getItemsNeedingSegmentation()
-        val total = items.size
-        if (total == 0) return Result.success(workDataOf(KEY_DONE to 0, KEY_FAILED to 0))
-
-        ensureNotificationChannel()
-        setForeground(createForegroundInfo(0, total))
 
         // Loaded once per run. A failed load only disables colour re-extraction, never segmentation.
         val extractor: ColorExtractor? = try {
@@ -102,6 +102,7 @@ class BatchSegmentationWorker(
 
         var done = 0
         var failed = 0
+        var dropped = 0
 
         for (item in items) {
             try {
@@ -129,6 +130,7 @@ class BatchSegmentationWorker(
                         log.d("BatchSeg: item ${item.id} has another photo by now; its cut-out is dropped")
                         runCatching { storageRepository.deleteImage(savedPath) }
                             .onFailure { log.d("BatchSeg: failed to delete unused cut-out $savedPath", it) }
+                        dropped++
                         done++
                         setProgress(workDataOf(KEY_DONE to done, KEY_TOTAL to total))
                         setForeground(createForegroundInfo(done, total))
@@ -184,7 +186,7 @@ class BatchSegmentationWorker(
         }
 
         // While it runs, done counts every item passed; the result counts only those that worked.
-        return Result.success(workDataOf(KEY_DONE to done - failed, KEY_FAILED to failed))
+        return Result.success(workDataOf(KEY_DONE to done - failed - dropped, KEY_FAILED to failed))
     }
 
     private fun ensureNotificationChannel() {

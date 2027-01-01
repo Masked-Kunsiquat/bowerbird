@@ -74,6 +74,7 @@ import com.closet.features.settings.resources.settings_ai_provider_nano
 import com.closet.features.settings.resources.settings_ai_provider_openai
 import com.closet.features.settings.resources.settings_ai_title
 import com.closet.features.settings.resources.settings_image_compress
+import com.closet.features.settings.resources.settings_image_compress_failed
 import com.closet.features.settings.resources.settings_image_compress_progress
 import com.closet.features.settings.resources.settings_image_compress_result
 import com.closet.features.settings.resources.settings_image_compress_result_with_failures
@@ -267,8 +268,14 @@ fun AiSettingsScreen(
 
     LaunchedEffect(uiState.compressionWorkStatus?.id, uiState.compressionWorkStatus?.state) {
         val info = uiState.compressionWorkStatus ?: return@LaunchedEffect
-        if (info.state == WorkState.SUCCEEDED && info.finishedAfter(compressionRunBefore)) {
+        // Only the button starts this, so a run still going when the page opens is the user's own.
+        if (info.isRunning && compressionRunBefore == null) compressionRunBefore = ""
+        if (info.finishedAfter(compressionRunBefore)) {
             compressionRunBefore = null
+            if (info.state == WorkState.FAILED) {
+                snackbarHostState.showSnackbar(getString(Res.string.settings_image_compress_failed))
+                return@LaunchedEffect
+            }
             val done = info.done
             val skipped = info.skipped
             val failed = info.failed
@@ -969,10 +976,11 @@ private fun CompressImagesItem(
     onStart: () -> Unit,
 ) {
     if (workStatus != null && workStatus.isRunning) {
+        val passed = workStatus.done + workStatus.skipped + workStatus.failed
         ProgressRow(
             stringResource(Res.string.settings_image_compress_running),
-            stringResource(Res.string.settings_image_compress_progress, workStatus.done, workStatus.total),
-            workStatus.done,
+            stringResource(Res.string.settings_image_compress_progress, passed, workStatus.total),
+            passed,
             workStatus.total,
         )
     } else {
