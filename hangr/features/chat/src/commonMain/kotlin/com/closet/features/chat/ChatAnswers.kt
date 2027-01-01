@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.SubcomposeAsyncImage
 import com.closet.core.data.ai.ChatAction
 import com.closet.core.ui.components.ItemPhoto
@@ -210,7 +211,9 @@ private fun ButtonText(text: String) = Text(text, textAlign = TextAlign.Center)
 /** Three in a row (two with large text), and no wider than on an upright phone, so the buttons under them stay near. */
 @Composable
 private fun OutfitPieces(items: List<ChatItemSummary>, onOpen: (Long) -> Unit) {
-    val inARow = if (LocalDensity.current.fontScale >= 1.5f) 2 else 3
+    // Measured, because lint refuses `fontScale` in shared code.
+    val largeText = with(LocalDensity.current) { 10.sp.toPx() >= 15.dp.toPx() }
+    val inARow = if (largeText) 2 else 3
     items.chunked(inARow).forEach { row ->
         Row(Modifier.widthIn(max = 400.dp), horizontalArrangement = Arrangement.spacedBy(Spacing.item)) {
             row.forEach { piece ->
