@@ -19,12 +19,12 @@ import com.lattice.core.data.model.CategoryDetails
 import com.lattice.core.data.model.PersonLinkView
 import com.lattice.core.data.repository.StayInTouchView
 import com.lattice.core.ui.components.DateDialog
-import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.theme.LatticeTheme
 import com.lattice.features.people.PersonEditDialog
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.datetime.LocalDate
+import shared.ui.text.UiText
 
 /**
  * While a dialog's save runs, nothing in it can change and Save can't be tapped again: a change

@@ -22,7 +22,6 @@ import com.closet.core.data.repository.LogRepository
 import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.util.AppError
 import com.closet.core.data.util.fold
-import com.closet.core.ui.util.UserMessage
 import com.closet.core.ui.util.asUserMessage
 import com.closet.features.wardrobe.photo.ItemPhotoProcessor
 import com.closet.features.wardrobe.resources.Res
@@ -42,6 +41,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import shared.base.result.DataResult
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
 /**
  * ViewModel for the Clothing Detail screen.
@@ -109,14 +110,14 @@ class ClothingDetailViewModel(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ClothingDetailUiState.Loading)
 
-    private val _actionError = MutableSharedFlow<UserMessage>(
+    private val _actionError = MutableSharedFlow<UiText>(
         replay = 0,
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
 
     /** One-shot error events emitted when a quick action (toggle, delete, update) fails. */
-    val actionError: SharedFlow<UserMessage> = _actionError.asSharedFlow()
+    val actionError: SharedFlow<UiText> = _actionError.asSharedFlow()
 
     private val _logWearSuccess = MutableSharedFlow<Unit>(
         replay = 0,
@@ -322,7 +323,7 @@ class ClothingDetailViewModel(
             val proposed = measured.filter { it.colorId in lookup }
             if (proposed.isEmpty()) {
                 pendingRedetect = null
-                _actionError.emit(UserMessage(Res.string.wardrobe_redetect_none))
+                _actionError.emit(uiText(Res.string.wardrobe_redetect_none))
                 _redetectState.value = RedetectState.Idle
                 return@launch
             }
@@ -409,5 +410,5 @@ sealed interface ClothingDetailUiState {
         val sizeSystems: List<SizeSystemEntity> = emptyList(),
         val wearHistory: List<ItemWearLog> = emptyList(),
     ) : ClothingDetailUiState
-    data class Error(val userMessage: UserMessage) : ClothingDetailUiState
+    data class Error(val userMessage: UiText) : ClothingDetailUiState
 }

@@ -42,7 +42,6 @@ import com.lattice.core.data.search.SearchFilter
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.ui.components.LocalPersonPhotos
 import com.lattice.core.ui.photos.createPhotoImageLoader
-import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.theme.LatticeTheme
 import com.lattice.features.people.DialogSaves
 import com.lattice.features.people.PersonUiState
@@ -52,6 +51,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import org.koin.compose.KoinApplication
 import org.koin.dsl.module
+import shared.ui.text.UiText
 
 // Shared by the person-page UI tests: a hand-built state and a recording PersonActions.
 

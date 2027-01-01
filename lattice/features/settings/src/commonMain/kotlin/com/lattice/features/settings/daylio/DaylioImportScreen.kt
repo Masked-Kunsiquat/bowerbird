@@ -58,7 +58,6 @@ import com.lattice.core.data.daylio.DaylioTagGroup
 import com.lattice.core.data.daylio.sleepHours
 import com.lattice.core.data.db.entities.TrackerEntity
 import com.lattice.core.ui.components.formatTrackerValue
-import com.lattice.core.ui.text.text
 import com.lattice.features.settings.DocumentActions
 import com.lattice.features.settings.Muted
 import com.lattice.features.settings.announced
@@ -113,6 +112,7 @@ import shared.ui.components.StatusKind
 import shared.ui.components.StatusLine
 import shared.ui.components.SubPageScaffold
 import shared.ui.icons.AppIcons
+import shared.ui.text.text
 import shared.ui.theme.Spacing
 
 /** Import from a Daylio backup (reached from the Data screen). */

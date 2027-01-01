@@ -14,9 +14,9 @@ import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.lattice.core.data.model.DetailCategory
 import com.lattice.core.data.model.RelationshipLabel
-import com.lattice.core.ui.text.UiText
 import com.lattice.features.people.page.Recreation
 import kotlin.test.Test
+import shared.ui.text.UiText
 
 private val LABELS = listOf(RelationshipLabel(1, "Family", "family", 0), RelationshipLabel(4, "Neighbor", null, 3))
 private val CATEGORIES = listOf(DetailCategory(1, "Notes", "notes", 0, false), DetailCategory(4, "Hobbies", null, 1, false))

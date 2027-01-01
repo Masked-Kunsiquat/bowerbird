@@ -13,7 +13,6 @@ import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LogRepository
 import com.closet.core.data.repository.LookupRepository
 import com.closet.core.data.util.AppError
-import com.closet.core.ui.util.UserMessage
 import com.closet.core.ui.util.asUserMessage
 import com.closet.features.wardrobe.resources.Res
 import com.closet.features.wardrobe.resources.wardrobe_redetect_none
@@ -42,6 +41,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import shared.base.result.DataResult
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClothingDetailViewModelTest {
@@ -153,7 +154,7 @@ class ClothingDetailViewModelTest {
     fun `updateColors reports a failed write`() = runTest {
         coEvery { clothingRepository.updateColorsAsUser(42, any()) } returns DataResult.Error(RuntimeException("db"))
         val vm = buildViewModel()
-        val errors = mutableListOf<UserMessage>()
+        val errors = mutableListOf<UiText>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.actionError.toList(errors) }
 
         vm.updateColors(listOf(1L))
@@ -166,7 +167,7 @@ class ClothingDetailViewModelTest {
     fun `updateColors with an unchanged set reports nothing`() = runTest {
         coEvery { clothingRepository.updateColorsAsUser(42, any()) } returns DataResult.Success(false)
         val vm = buildViewModel()
-        val errors = mutableListOf<UserMessage>()
+        val errors = mutableListOf<UiText>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.actionError.toList(errors) }
 
         vm.updateColors(listOf(3L, 1L))
@@ -236,7 +237,7 @@ class ClothingDetailViewModelTest {
         photoProcessor.colorsByPath["item.png"] = measured
         coEvery { clothingRepository.applyRedetectedColors(42, any(), any()) } returns DataResult.Error(RuntimeException("db"))
         val vm = subscribedViewModel()
-        val errors = mutableListOf<UserMessage>()
+        val errors = mutableListOf<UiText>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.actionError.toList(errors) }
 
         vm.onRedetectColors()
@@ -268,13 +269,13 @@ class ClothingDetailViewModelTest {
         givenItem()
         // No colours registered for item.png: the extraction is empty.
         val vm = subscribedViewModel()
-        val errors = mutableListOf<UserMessage>()
+        val errors = mutableListOf<UiText>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.actionError.toList(errors) }
 
         vm.onRedetectColors()
 
         assertEquals(listOf("item.png"), photoProcessor.extractCalls)
-        assertEquals(listOf(UserMessage(Res.string.wardrobe_redetect_none)), errors)
+        assertEquals(listOf(uiText(Res.string.wardrobe_redetect_none)), errors)
         assertEquals(RedetectState.Idle, vm.redetectState.value)
         coVerify(exactly = 0) { clothingRepository.applyRedetectedColors(any(), any(), any()) }
     }
@@ -286,7 +287,7 @@ class ClothingDetailViewModelTest {
         val cause = AppError.DatabaseError.QueryError(RuntimeException("db"))
         coEvery { lookupRepository.getReferenceShades() } returns DataResult.Error(cause)
         val vm = subscribedViewModel()
-        val errors = mutableListOf<UserMessage>()
+        val errors = mutableListOf<UiText>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.actionError.toList(errors) }
 
         vm.onRedetectColors()
@@ -302,7 +303,7 @@ class ClothingDetailViewModelTest {
         val cause = IllegalStateException("decode")
         photoProcessor.extractGate = { throw cause }
         val vm = subscribedViewModel()
-        val errors = mutableListOf<UserMessage>()
+        val errors = mutableListOf<UiText>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.actionError.toList(errors) }
 
         vm.onRedetectColors()

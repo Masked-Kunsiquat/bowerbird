@@ -1,7 +1,5 @@
 package com.lattice.features.settings.text
 
-import com.lattice.core.ui.text.UiText
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.suggestions_setup_busy
 import com.lattice.features.settings.resources.suggestions_setup_download_failed
@@ -10,6 +8,8 @@ import com.lattice.features.settings.resources.suggestions_setup_not_available
 import com.lattice.features.settings.resources.suggestions_setup_quota_exceeded
 import com.lattice.features.settings.resources.suggestions_setup_unreachable
 import shared.nano.NanoSetupProblem
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
 /** Completes "Couldn't set up suggestions: ..." for a failed Gemini Nano setup. */
 internal fun NanoSetupProblem.text(): UiText = uiText(

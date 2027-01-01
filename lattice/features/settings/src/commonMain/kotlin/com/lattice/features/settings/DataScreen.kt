@@ -44,7 +44,6 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.lattice.core.data.backup.ExportForm
 import com.lattice.core.ui.platform.PrivateScreen
-import com.lattice.core.ui.text.text
 import com.lattice.features.settings.encryption.EncryptionPurpose
 import com.lattice.features.settings.encryption.EncryptionResult
 import com.lattice.features.settings.encryption.SecretPage
@@ -141,6 +140,7 @@ import shared.ui.components.StatusKind
 import shared.ui.components.StatusLine
 import shared.ui.components.SubPageScaffold
 import shared.ui.icons.AppIcons
+import shared.ui.text.text
 import shared.ui.theme.Spacing
 
 /** What the Data screen's controls do; [DataScreen] builds it from its view model and the pickers. */

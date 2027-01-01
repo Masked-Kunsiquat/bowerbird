@@ -10,9 +10,6 @@ import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.settings.NotThem
 import com.lattice.core.data.settings.OldNamesSettings
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.ui.text.UiText
-import com.lattice.core.ui.text.uiPlural
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.old_names_failed
 import com.lattice.features.settings.resources.old_names_hidden
@@ -31,6 +28,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import shared.base.result.DataResult
+import shared.ui.text.UiText
+import shared.ui.text.uiPlural
+import shared.ui.text.uiText
 
 /**
  * [person] and [entries] are null until read ([failed]: they couldn't be). [ticked] holds entry ids, all of them in

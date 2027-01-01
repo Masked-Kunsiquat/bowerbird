@@ -7,10 +7,10 @@ import com.lattice.core.data.model.PhotoRef
 import com.lattice.core.data.mood.EnergyStep
 import com.lattice.core.data.mood.Face
 import com.lattice.core.ui.components.MomentUi
-import com.lattice.core.ui.text.UiText
 import com.lattice.features.journal.entry.PeoplePrompt
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
+import shared.ui.text.UiText
 
 /**
  * How a form was opened: to edit [entryId], or for a new entry with what the way in already knows. The

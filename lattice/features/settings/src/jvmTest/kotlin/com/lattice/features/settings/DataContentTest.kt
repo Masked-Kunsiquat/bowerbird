@@ -38,7 +38,6 @@ import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.lattice.core.data.backup.ExportForm
-import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.theme.LatticeTheme
 import com.lattice.features.settings.encryption.EncryptionResult
 import kotlin.test.Test
@@ -47,6 +46,7 @@ import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import shared.ui.components.StatusKind
+import shared.ui.text.UiText
 
 /** Backup and restore (#171): cards, results in place, the status line, and the held Back. */
 @OptIn(ExperimentalTestApi::class)

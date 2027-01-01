@@ -21,9 +21,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.model.RelationshipLabel
 import com.lattice.core.data.repository.RelationshipRepository
-import com.lattice.core.ui.text.UiText
-import com.lattice.core.ui.text.text
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.delete
 import com.lattice.features.people.resources.labels_add
@@ -46,6 +43,9 @@ import shared.ui.components.CardTop
 import shared.ui.components.ConfirmDialog
 import shared.ui.components.ShowMessage
 import shared.ui.icons.AppIcons
+import shared.ui.text.UiText
+import shared.ui.text.text
+import shared.ui.text.uiText
 import shared.ui.theme.Spacing
 
 /** What the labels tab can do. [LabelsViewModel] implements it; tests pass a fake. */

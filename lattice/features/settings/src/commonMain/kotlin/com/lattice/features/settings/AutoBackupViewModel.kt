@@ -3,10 +3,8 @@ package com.lattice.features.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.ui.text.UiText
+import com.lattice.core.ui.text.DateTimeText
 import com.lattice.core.ui.text.formatShortDate
-import com.lattice.core.ui.text.uiPlural
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.data_backup_failed_since
 import com.lattice.features.settings.resources.data_backup_last_try
@@ -39,6 +37,9 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import shared.ui.components.StatusKind
+import shared.ui.text.UiText
+import shared.ui.text.uiPlural
+import shared.ui.text.uiText
 
 /** The "Automatic backup" card: the folder, how backups are doing, and what went wrong. */
 data class AutoBackupUiState(
@@ -98,13 +99,13 @@ data class AutoBackupStatus(val kind: StatusKind?, val text: UiText)
 
 /** When the last backup was, and the last failed try if it came after it. */
 private fun stoppedText(stopped: BackupSummary.Stopped, today: LocalDate): UiText {
-    val head = stopped.lastBackup?.let { uiText(Res.string.data_backup_stopped, UiText.DateTime(it, today)) }
+    val head = stopped.lastBackup?.let { uiText(Res.string.data_backup_stopped, DateTimeText(it, today)) }
         ?: uiText(Res.string.data_backup_none_yet)
     return stopped.failure?.let { uiText(Res.string.data_backup_last_try, head, formatShortDate(it.date, today)) } ?: head
 }
 
 private fun lastText(last: LocalDateTime?, today: LocalDate): UiText =
-    last?.let { UiText.DateTime(it, today) } ?: uiText(Res.string.data_last_backup_none)
+    last?.let { DateTimeText(it, today) } ?: uiText(Res.string.data_last_backup_none)
 
 /** The backup page's automatic backup: its folder and how it is doing. */
 @OptIn(ExperimentalCoroutinesApi::class)

@@ -19,7 +19,6 @@ import com.closet.core.data.repository.WeatherRepository
 import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.util.AppError
-import com.closet.core.ui.util.UserMessage
 import com.closet.core.ui.util.asUserMessage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
@@ -47,6 +46,7 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 import shared.base.result.DataResult
 import shared.base.time.days
+import shared.ui.text.UiText
 
 private val logger = Logger.withTag("JournalViewModel")
 
@@ -146,14 +146,14 @@ class JournalViewModel(
 
     private val temperatureUnit: Flow<TemperatureUnit> = weatherPrefsRepo.getTemperatureUnit()
 
-    private val _actionError = MutableSharedFlow<UserMessage>(
+    private val _actionError = MutableSharedFlow<UiText>(
         replay = 0,
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
 
     /** One-shot error events emitted when a change to the journal fails. */
-    val actionError: SharedFlow<UserMessage> = _actionError.asSharedFlow()
+    val actionError: SharedFlow<UiText> = _actionError.asSharedFlow()
 
     // Switches to the new month's flow whenever _currentYearMonth changes.
     private val month = _currentYearMonth

@@ -17,7 +17,6 @@ import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.time.FixedAppClock
 import com.closet.core.data.util.AppError
-import com.closet.core.ui.util.UserMessage
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -46,6 +45,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.toKotlinLocalDate
 import shared.base.result.DataResult
+import shared.ui.text.UiText
 
 /**
  * Forecast lookups in [JournalViewModel] match core/data's kotlinx [DailyForecast.date]
@@ -199,7 +199,7 @@ class JournalViewModelTest {
         coEvery { logRepository.deleteLog(any()) } returns failed
         coEvery { logRepository.updateNotesAndCondition(any(), any(), any()) } returns failed
         val vm = buildViewModel()
-        val errors = mutableListOf<UserMessage>()
+        val errors = mutableListOf<UiText>()
         backgroundScope.launch(testDispatcher) { vm.actionError.collect { errors += it } }
         val day = todayJava.toString()
 
@@ -221,7 +221,7 @@ class JournalViewModelTest {
         coEvery { logRepository.clearOotd(any()) } returns done
         coEvery { logRepository.updateNotesAndCondition(any(), any(), any()) } returns done
         val vm = buildViewModel()
-        val errors = mutableListOf<UserMessage>()
+        val errors = mutableListOf<UiText>()
         backgroundScope.launch(testDispatcher) { vm.actionError.collect { errors += it } }
         backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
         val day = todayJava.toString()

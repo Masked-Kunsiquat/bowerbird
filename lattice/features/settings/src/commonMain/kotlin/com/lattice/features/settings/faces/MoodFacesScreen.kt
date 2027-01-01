@@ -26,7 +26,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lattice.core.data.mood.Face
 import com.lattice.core.data.mood.MoodFaceStyle
 import com.lattice.core.ui.components.face.MoodFace
-import com.lattice.core.ui.text.text
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.mood_faces_about
 import com.lattice.features.settings.resources.mood_faces_emoji
@@ -39,6 +38,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import shared.ui.components.SectionCard
 import shared.ui.components.ShowMessage
 import shared.ui.components.SubPageScaffold
+import shared.ui.text.text
 import shared.ui.theme.Spacing
 
 @Composable

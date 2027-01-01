@@ -14,10 +14,7 @@ import com.lattice.core.data.repository.PersonPhotoRepository
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.util.findCause
 import com.lattice.core.ui.photos.PhotoMemory
-import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.formatShortDate
-import com.lattice.core.ui.text.uiPlural
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.settings.encryption.EncryptionResult
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.data_database_error
@@ -72,6 +69,9 @@ import shared.backup.BackupEncryption
 import shared.backup.EncryptionState
 import shared.base.result.DataResult
 import shared.ui.components.StatusKind
+import shared.ui.text.UiText
+import shared.ui.text.uiPlural
+import shared.ui.text.uiText
 
 /** Which photos a file lacks altogether, so an import would remove what is here now. */
 enum class PhotoLoss {

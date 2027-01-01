@@ -32,6 +32,8 @@ import com.lattice.core.ui.resources.input_stay_in_touch_range
 import com.lattice.core.ui.resources.input_tracker_label_blank
 import com.lattice.core.ui.resources.input_tracker_tag_invalid
 import com.lattice.core.ui.resources.input_year_invalid
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
 /** How a refusal reads on screen. */
 fun InputProblem.text(): UiText = uiText(

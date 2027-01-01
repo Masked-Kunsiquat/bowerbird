@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.refusalText
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.cancel
@@ -30,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import shared.base.result.DataResult
+import shared.ui.text.UiText
 import shared.ui.theme.Spacing
 
 /**

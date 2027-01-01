@@ -34,9 +34,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.model.DetailCategory
 import com.lattice.core.data.repository.PersonMemoryRepository
-import com.lattice.core.ui.text.UiText
-import com.lattice.core.ui.text.text
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.categories_add
 import com.lattice.features.people.resources.categories_add_button
@@ -82,6 +79,9 @@ import shared.ui.components.rememberReorderState
 import shared.ui.components.reorderHandle
 import shared.ui.components.reorderItem
 import shared.ui.icons.AppIcons
+import shared.ui.text.UiText
+import shared.ui.text.text
+import shared.ui.text.uiText
 import shared.ui.theme.Spacing
 
 /** What the categories tab can do. [CategoriesViewModel] implements it; tests pass a fake. */

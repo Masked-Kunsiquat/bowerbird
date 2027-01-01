@@ -1,10 +1,10 @@
 package com.lattice.features.journal.entry
 
-import com.lattice.core.ui.text.UiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import shared.base.result.DataResult
+import shared.ui.text.UiText
 
 /** The prompt state shared by the entry form and the timeline composer. */
 data class PeoplePrompt(

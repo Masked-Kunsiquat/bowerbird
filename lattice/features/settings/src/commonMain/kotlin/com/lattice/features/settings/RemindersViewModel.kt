@@ -5,8 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.settings.ReminderScheduleException
 import com.lattice.core.data.settings.ReminderSettings
 import com.lattice.core.data.time.AppClock
-import com.lattice.core.ui.text.UiText
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.reminders_schedule_failed
 import com.lattice.features.settings.resources.settings_save_failed
@@ -27,6 +25,8 @@ import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import shared.base.time.days
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
 /** What the Reminders page shows. Minutes are minutes of the day (0..1439). */
 data class RemindersUiState(

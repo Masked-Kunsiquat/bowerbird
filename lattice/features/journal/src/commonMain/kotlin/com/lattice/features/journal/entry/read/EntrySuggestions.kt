@@ -24,9 +24,7 @@ import com.lattice.core.data.settings.SuggestionSettings
 import com.lattice.core.data.tokens.TokenParser
 import com.lattice.core.data.tokens.renderTokens
 import com.lattice.core.data.util.InputProblem
-import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.text
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.journal.resources.Res
 import com.lattice.features.journal.resources.message_date_added
 import com.lattice.features.journal.resources.message_nothing_found
@@ -50,6 +48,8 @@ import shared.base.result.getOrThrow
 import shared.nano.NanoInitResult
 import shared.nano.NanoInitializer
 import shared.nano.OnDeviceAiException
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
 /** A [date] found in the entry's sentence [text], with the reminder it would be saved with. */
 data class DateSuggestion(

@@ -6,7 +6,7 @@ paths:
 
 # core/ui and shared/ui: the shared components
 
-`shared/ui` (#323, package `shared.ui`, also in Hangr) holds what knows nothing of the journal: `SubPageScaffold`, `ConfirmDialog`, `EmptyState`, `AddButton`, `SectionCard`, `GroupedCard`, `FoldButton`, `FoldedSection`, `TagChip`, `StatTile`, `SettingRow`, `ActionRow`, `SwitchRow`, `ChoiceRow`, `Reorder`, `StatusLine`, `StatusCard`, `FormHeader`, `PinnedSaveBar`, `ShowMessage`, the icons, `Spacing`, `StatusColors`, `reducedMotion`, `leave`, `OnTabTappedAgain`. Its tests use `TestTheme`. They are described below among the rest, which is `core/ui`.
+`shared/ui` (#323, package `shared.ui`, also in Hangr) holds what knows nothing of the journal: `SubPageScaffold`, `ConfirmDialog`, `EmptyState`, `AddButton`, `SectionCard`, `GroupedCard`, `FoldButton`, `FoldedSection`, `TagChip`, `StatTile`, `SettingRow`, `ActionRow`, `SwitchRow`, `ChoiceRow`, `Reorder`, `StatusLine`, `StatusCard`, `FormHeader`, `PinnedSaveBar`, `ShowMessage`, `UiText` (a view model's message), the icons, `Spacing`, `StatusColors`, `reducedMotion`, `leave`, `OnTabTappedAgain`. Its tests use `TestTheme`. They are described below among the rest, which is `core/ui`.
 
 The rules for using these (sub-pages, confirmations, colors, icons, text) are in the root `CLAUDE.md`, under UI.
 
@@ -55,7 +55,7 @@ The rules for using these (sub-pages, confirmations, colors, icons, text) are in
 - `PhotoImage`: Coil with a decrypting fetcher and a memory cache only (`photos.md`).
 
 ## Text and platform
-- `text/Dates.kt` (#208) is the one way to show a date or a time: `formatShortDate` ("Dec 4"), `formatWeekdayDate` ("Fri, Dec 4", an entry's day), `formatMonthDay` (a yearly day), `dayLabel`, `monthTitle`; a year shows only outside today's. `timeText` follows the phone's 12 or 24-hour clock (`LocalUses24HourClock`, provided by `App` from `systemUses24HourClock()` and read again on resume), and so do the time pickers (`rememberClockTimePickerState`, never `rememberTimePickerState`). A view model's message with a time uses `UiText.DateTime`.
+- `text/Dates.kt` (#208) is the one way to show a date or a time: `formatShortDate` ("Dec 4"), `formatWeekdayDate` ("Fri, Dec 4", an entry's day), `formatMonthDay` (a yearly day), `dayLabel`, `monthTitle`; a year shows only outside today's. `timeText` follows the phone's 12 or 24-hour clock (`LocalUses24HourClock`, provided by `App` from `systemUses24HourClock()` and read again on resume), and so do the time pickers (`rememberClockTimePickerState`, never `rememberTimePickerState`). A view model's message with a time uses `DateTimeText`, a `UiText.Custom`.
 - `loggedWhen` (`text/DayPart`): "Saturday evening"; 00–05 is that day's early morning, never its night.
 - `tokenText`: the token colors and search marks of a rendered text, for the timeline row and the read view.
 - `platform/`: `NotificationAccess`, `reducedMotion` (`shared/ui`), `PrivateScreen` (no screenshots while it is composed), `rememberSecretCopy` (a copy Android's preview hides).

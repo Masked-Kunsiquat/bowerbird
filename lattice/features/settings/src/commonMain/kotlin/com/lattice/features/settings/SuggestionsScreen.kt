@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.lattice.core.ui.text.text
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.retry
 import com.lattice.features.settings.resources.suggestions_about
@@ -42,6 +41,7 @@ import shared.ui.components.ShowMessage
 import shared.ui.components.StatusKind
 import shared.ui.components.StatusLine
 import shared.ui.components.SubPageScaffold
+import shared.ui.text.text
 import shared.ui.theme.Spacing
 
 @Composable

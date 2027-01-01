@@ -63,7 +63,6 @@ import com.lattice.core.ui.components.formatTrackerValue
 import com.lattice.core.ui.components.label
 import com.lattice.core.ui.text.formatWeekdayDate
 import com.lattice.core.ui.text.loggedWhen
-import com.lattice.core.ui.text.text
 import com.lattice.core.ui.text.timeText
 import com.lattice.core.ui.text.tokenText
 import com.lattice.core.ui.theme.LocalMoodColors
@@ -100,6 +99,7 @@ import shared.ui.components.ShowMessage
 import shared.ui.components.SubPageScaffold
 import shared.ui.components.TagChip
 import shared.ui.icons.AppIcons
+import shared.ui.text.text
 import shared.ui.theme.Spacing
 
 /**

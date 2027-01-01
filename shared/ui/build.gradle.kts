@@ -48,7 +48,8 @@ kotlin {
             api(libs.jetbrains.navigation.compose)
             api(libs.compose.mp.foundation)
             api(libs.compose.mp.material3)
-            implementation(libs.compose.mp.components.resources)
+            // api: UiText names an app's own resources.
+            api(libs.compose.mp.components.resources)
         }
         androidMain.dependencies {
             // The system bars' icons (WindowCompat).

@@ -7,10 +7,8 @@ import com.lattice.core.data.photos.SquareCrop
 import com.lattice.core.data.repository.PersonPhotoRepository
 import com.lattice.core.data.util.InputProblem
 import com.lattice.core.ui.photos.PickedPhotos
-import com.lattice.core.ui.text.UiText
 import com.lattice.core.ui.text.refusalText
 import com.lattice.core.ui.text.text
-import com.lattice.core.ui.text.uiText
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.photo_could_not_remove
 import com.lattice.features.people.resources.photo_could_not_save
@@ -23,6 +21,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import shared.base.result.DataResult
+import shared.ui.text.UiText
+import shared.ui.text.uiText
 
 /** Where a person's new photo is: not picked, being read, or open on the crop ([saving] while it is stored). */
 sealed interface Stage {
