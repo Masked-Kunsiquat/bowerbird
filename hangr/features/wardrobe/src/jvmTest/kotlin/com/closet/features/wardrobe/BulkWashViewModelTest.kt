@@ -1,5 +1,7 @@
 package com.closet.features.wardrobe
 
+import com.closet.core.data.model.ClothingItemWithMeta
+import com.closet.core.data.model.ClothingStatus
 import com.closet.core.data.model.WashStatus
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.ImagePathResolver
@@ -61,6 +63,16 @@ class BulkWashViewModelTest {
 
         verify(exactly = 1) { reporter.reportUsed("laundry_day") }
         assertEquals(emptySet(), (viewModel.uiState.value as BulkWashUiState.Success).selectedIds)
+    }
+
+    @Test
+    fun `a piece that was sold or given away is no laundry`() = runTest {
+        fun piece(pieceStatus: ClothingStatus) = mockk<ClothingItemWithMeta> { every { status } returns pieceStatus }
+        val active = piece(ClothingStatus.Active)
+        every { clothingRepository.getAllItems() } returns flowOf(listOf(piece(ClothingStatus.Donated), active, piece(ClothingStatus.Sold)))
+        val viewModel = buildViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        assertEquals(listOf(active), (viewModel.uiState.value as BulkWashUiState.Success).items)
     }
 
     @Test

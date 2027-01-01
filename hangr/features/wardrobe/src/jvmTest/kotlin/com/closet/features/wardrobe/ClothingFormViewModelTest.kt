@@ -608,6 +608,36 @@ class ClothingFormViewModelTest {
         assertFalse(savedKeepPhoto(viewModel))
     }
 
+    @Test
+    fun `a size stays when only the subcategory changes, and goes with another kind of size`() = runTest {
+        val tshirt = SubcategoryEntity(id = 10, categoryId = 1, name = "T-Shirt", sortOrder = 1)
+        val viewModel = subscribed(buildViewModel())
+        fun size() = viewModel.uiState.value.run { selectedSizeSystemId to selectedSizeValueId }
+        // Chosen before there was a category.
+        viewModel.onSizeSystemSelected(2)
+        viewModel.onSizeValueSelected(40)
+        viewModel.onCategorySelected(CategoryEntity(1, "Tops", sortOrder = 1))
+        viewModel.onSubcategorySelected(tshirt)
+        assertEquals(2L to 40L, size())
+        viewModel.onCategorySelected(CategoryEntity(1, "Tops", sortOrder = 1))
+        viewModel.onSubcategorySelected(tshirt.copy(id = 11, name = "Polo"))
+        assertEquals(2L to 40L, size())
+        viewModel.onCategorySelected(CategoryEntity(2, "Accessories", sortOrder = 2))
+        viewModel.onSubcategorySelected(tshirt.copy(id = 12, name = "Scarf"))
+        assertEquals(3L to null, size())
+    }
+
+    @Test
+    fun `a second tap on Save adds nothing`() = runTest {
+        coEvery { clothingRepository.insertItemWithAttributes(any(), any(), any(), any(), any(), any()) } coAnswers { awaitCancellation() }
+        val viewModel = subscribed(buildViewModel())
+        viewModel.onNameChange("Shirt")
+        viewModel.save()
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { clothingRepository.insertItemWithAttributes(any(), any(), any(), any(), any(), any()) }
+    }
+
     // ─── colors_curated on save (#128) ────────────────────────────────────────
 
     private val autoRed = ClothingItemColorEntity(7, red.id, hex = "#C81E1E", share = 1.0, source = ColorSource.AUTO)

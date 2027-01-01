@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import co.touchlab.kermit.Logger
 import com.closet.core.data.BuildFlags
 import com.closet.core.data.color.ExtractedColor
 import com.closet.core.data.dao.ItemWearLog
@@ -27,6 +28,7 @@ import com.closet.features.wardrobe.photo.ItemPhotoProcessor
 import com.closet.features.wardrobe.resources.Res
 import com.closet.features.wardrobe.resources.wardrobe_redetect_none
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -40,6 +42,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import shared.base.result.DataResult
 import shared.ui.text.UiText
 import shared.ui.text.uiText
@@ -176,13 +179,16 @@ class ClothingDetailViewModel(
      */
     fun deleteItem(onDeleted: () -> Unit) {
         viewModelScope.launch {
-            val currentState = uiState.value
-            if (currentState is ClothingDetailUiState.Success) {
-                currentState.item.item.imagePath?.let { photoProcessor.deleteImage(it) }
-            }
-
+            val photo = (uiState.value as? ClothingDetailUiState.Success)?.item?.item?.imagePath
             clothingRepository.deleteItem(itemId).fold(
-                onSuccess = { onDeleted() },
+                onSuccess = {
+                    // Only once the piece is gone: one that couldn't be deleted keeps its photo.
+                    if (photo != null) {
+                        runCatching { withContext(NonCancellable) { photoProcessor.deleteImage(photo) } }
+                            .onFailure { Logger.w(it) { "a deleted piece's photo is still there" } }
+                    }
+                    onDeleted()
+                },
                 onError = { handleActionError(it) },
             )
         }

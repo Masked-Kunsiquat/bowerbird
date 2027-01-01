@@ -26,6 +26,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -123,7 +124,7 @@ class JournalViewModelTest {
     }
 
     @Test
-    fun `a journal left open past midnight shows the new day, on the month it was on`() = runTest(testDispatcher) {
+    fun `a journal left open past midnight shows the new day, also in a new month`() = runTest(testDispatcher) {
         val start = Instant.parse("2031-06-30T23:59:30Z")
         val clock = object : AppClock {
             override fun now() = start + testDispatcher.scheduler.currentTime.milliseconds
@@ -142,7 +143,24 @@ class JournalViewModelTest {
         assertEquals(LocalDate(2031, 7, 1), vm.uiState.value.today)
         assertEquals(firstOfJuly, vm.uiState.value.todayForecast)
         assertEquals(listOf(firstOfJuly), vm.uiState.value.upcomingForecast)
-        assertEquals(YearMonth(2031, 6), vm.uiState.value.currentYearMonth)
+        assertEquals(YearMonth(2031, 7), vm.uiState.value.currentYearMonth)
+        assertEquals("2031-07-01", vm.uiState.value.selectedDate)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun `a day that was picked stays when a new month starts`() = runTest(testDispatcher) {
+        val start = Instant.parse("2031-06-30T23:59:30Z")
+        val clock = object : AppClock {
+            override fun now() = start + testDispatcher.scheduler.currentTime.milliseconds
+            override fun timeZone() = TimeZone.UTC
+        }
+        val vm = buildViewModel(clock = clock)
+        backgroundScope.launch { vm.uiState.collect {} }
+        vm.selectDate("2031-06-12")
+        testScheduler.advanceTimeBy(31.seconds)
+        assertEquals(LocalDate(2031, 7, 1), vm.uiState.value.today)
+        assertEquals("2031-06-12", vm.uiState.value.selectedDate)
         vm.viewModelScope.cancel()
     }
 
@@ -201,6 +219,7 @@ class JournalViewModelTest {
         val vm = buildViewModel()
         val errors = mutableListOf<UiText>()
         backgroundScope.launch(testDispatcher) { vm.actionError.collect { errors += it } }
+        backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
         val day = todayJava.toString()
 
         vm.toggleOotd(log(3, day))
@@ -212,6 +231,8 @@ class JournalViewModelTest {
         vm.openLogEdit(mockk<OutfitLogWithMeta>(relaxed = true))
         vm.saveLogEdit("Cold feet", null)
         assertEquals(4, errors.size)
+        // The sheet stays open, with what was typed.
+        assertTrue(vm.uiState.value.editingLog != null)
     }
 
     @Test

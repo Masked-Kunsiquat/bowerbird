@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -278,8 +279,7 @@ internal fun ClothingFormContent(
             FormRow(
                 stringResource(Res.string.wardrobe_field_category),
                 listOfNotNull(uiState.category?.name, uiState.subcategory?.name).joinToString(" · "),
-                // With only the subcategory missing, straight to those.
-                onClick = { open(if (uiState.isSubcategoryError) FormList.SUBCATEGORY else FormList.CATEGORY) },
+                onClick = { open(FormList.CATEGORY) },
                 error = if (uiState.isSubcategoryError) stringResource(Res.string.wardrobe_subcategory_error) else null,
             )
         }
@@ -330,17 +330,22 @@ internal fun ClothingFormContent(
     when (val list = openList) {
         null -> Unit
 
-        FormList.COLORS -> MultiSelectSheet(
-            title = stringResource(Res.string.wardrobe_colors),
-            items = uiState.allColors.map { MultiSelectItem(it.id, it.name, it, colorHex = it.hex) },
-            selectedIds = uiState.selectedColors.map { it.id }.toSet(),
-            onDismiss = close,
-            onConfirm = { picked ->
-                val before = uiState.selectedColors.map { it.id }.toSet()
-                uiState.allColors.filter { (it.id in picked) != (it.id in before) }.forEach(onColorToggle)
-                close()
-            },
-        )
+        FormList.COLORS -> {
+            val current = uiState.selectedColors.map { it.id }.toSet()
+            // The photo's colors may come in while the sheet is open: only what was changed in the sheet counts.
+            val shown = rememberSaveable(saver = listSaver({ it.toList() }, { it.toSet() })) { current }
+            MultiSelectSheet(
+                title = stringResource(Res.string.wardrobe_colors),
+                items = uiState.allColors.map { MultiSelectItem(it.id, it.name, it, colorHex = it.hex) },
+                selectedIds = shown,
+                onDismiss = close,
+                onConfirm = { picked ->
+                    val changed = changedIn(shown, picked.toSet(), current)
+                    uiState.allColors.filter { it.id in changed }.forEach(onColorToggle)
+                    close()
+                },
+            )
+        }
 
         FormList.SEASONS -> TickSheet(
             Res.string.wardrobe_seasons,
@@ -550,3 +555,7 @@ private fun DetailRows(uiState: ClothingFormUiState, open: (FormList) -> Unit) {
         if (uiState.isEditMode) FormRow(stringResource(Res.string.wardrobe_field_status), uiState.status.label, onClick = { open(FormList.STATUS) })
     }
 }
+
+/** What to toggle in [current] for what was ticked or unticked in a list that opened on [shown] and closed on [picked]. */
+internal fun changedIn(shown: Set<Long>, picked: Set<Long>, current: Set<Long>): Set<Long> =
+    ((picked - shown) - current) + ((shown - picked) intersect current)

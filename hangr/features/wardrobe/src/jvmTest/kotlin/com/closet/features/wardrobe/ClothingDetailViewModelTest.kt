@@ -419,4 +419,19 @@ class ClothingDetailViewModelTest {
         assertEquals(1, photoProcessor.extractCalls.size)
         assertTrue(vm.redetectState.value is RedetectState.Preview)
     }
+
+    @Test
+    fun `a piece that can't be deleted keeps its photo`() = runTest {
+        givenItem()
+        val viewModel = buildViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        var left = 0
+        coEvery { clothingRepository.deleteItem(42) } returns DataResult.Error(AppError.DatabaseError.QueryError(IllegalStateException()))
+        viewModel.deleteItem { left++ }
+        assertEquals(0 to emptyList(), left to photoProcessor.deleted.toList())
+
+        coEvery { clothingRepository.deleteItem(42) } returns DataResult.Success(Unit)
+        viewModel.deleteItem { left++ }
+        assertEquals(1 to listOf("item.png"), left to photoProcessor.deleted.toList())
+    }
 }
