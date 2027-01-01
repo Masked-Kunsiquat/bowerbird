@@ -7,15 +7,15 @@ The chips scroll sideways
 
 ## Find a piece
 
-- **Chips** at the top show your favorites or one category. **Show archived** brings back what you sold, donated or lost.
-- **Filters** narrow it down by color, size system, season and occasion. Pick several colors to see any of them. Pick a color and a season to see only what matches both.
+- **Chips** at the top show your favorites or one category.
+- **Filters** narrow it down by color, size system, season and occasion. Pick several colors to see any of them. Pick a color and a season to see only what matches both. **Show archived** brings back what you sold, donated or lost.
 - **Sort** by date added, name, or how often you wore it.
 
 A piece tagged "All Season" shows up when you filter by "All Season", not by a single season.
 
 ## Add or edit a piece
 
-Tap **+** to add one. To edit, open the piece and tap the pencil. Only the name is required, but a category needs a subcategory too.
+Tap **Add piece** to add one. To edit, open the piece and tap the pencil. Only the name is required, but a category needs a subcategory too.
 
 - **Brand:** choose from your list. To add a new one, tap the gear beside the field first. Hangr can't save a piece while the brand field holds a name that isn't in your list.
 - **Colors:** filled in from the photo. Once you tap a color yourself, Hangr leaves your choice alone until you pick a new photo.
@@ -37,10 +37,11 @@ What Hangr knows about a pair of boots
 
 - **Log wear** records that you wore it today, once a day at most.
 - **Wash** switches between clean and dirty.
-- **Cost/Wear** is the price divided by the times you wore it.
-- The **heart** makes it a favorite.
-- **+** beside colors, seasons, materials, patterns or occasions changes just those.
-- **Wear history** lists every time you wore it. Tap a line to open that day in the journal.
+- **Per wear** is the price divided by the times you wore it.
+- The **heart** at the top makes it a favorite.
+- **Details** has a line for each thing Hangr knows, like colors and seasons. Tap a line to change it.
+- **Wear history** shows the last three times you wore it, and **Show all** the rest. Tap a day to open it in the journal.
+- **Re-detect colors**, in the **⋮** menu, measures the colors again from the photo. Nothing changes until you tap **Apply**.
 
 ## Laundry day
 
@@ -59,10 +60,10 @@ The last two are only in the full version, and only show with **AI features** on
 
 ## Clothes you no longer have
 
-Tap the status beside the name and choose **Sold**, **Donated** or **Lost**. The piece leaves your closet, your stats and your suggestions, and its history stays.
+Tap **Status** under **Details** and choose **Sold**, **Donated** or **Lost**. The piece leaves your closet, your stats and your suggestions, and its history stays.
 
-**Delete** removes the piece and its photo for good, also from saved outfits.
+**Delete**, in the **⋮** menu, removes the piece and its photo for good, also from saved outfits.
 
 ## Shortcuts
 
-Hold Hangr's icon on your home screen for **Quick Add**, **Log Fit** and **Laundry**. The pin on a category chip puts that category on your home screen, if your launcher supports it.
+Hold Hangr's icon on your home screen for **Quick Add**, **Log Fit** and **Laundry**. Tap a category chip, and the pin beside it puts that category on your home screen, if your launcher supports it.

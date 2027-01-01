@@ -34,8 +34,8 @@ enum class SortOrder { NEWEST, OLDEST, NAME_AZ, NAME_ZA, MOST_WORN, LEAST_WORN }
  * Filter lookup lists ([colors], [seasons], [occasions], [sizeSystems]) are pre-loaded so the
  * FilterPanel can build its chips without an extra repository call.
  *
- * [activeFilterCount] is the number of active filter *dimensions* (max 5:
- * colors, seasons, occasions, favorites, sizes). Use this to drive the badge on the
+ * [activeFilterCount] is the number of active filter *dimensions* (max 6:
+ * colors, seasons, occasions, favorites, sizes, show archived). Use this to drive the badge on the
  * filter icon button.
  */
 data class ClosetUiState(
@@ -70,13 +70,14 @@ private data class FilterSelections(
     val showArchived: Boolean,
     val sortOrder: SortOrder,
 ) {
-    /** Number of active filter dimensions (max 5). Drives the filter badge. */
+    /** Number of active filter dimensions (max 6). Drives the filter badge. */
     val activeCount: Int get() = listOf(
         colorIds.isNotEmpty(),
         seasonIds.isNotEmpty(),
         occIds.isNotEmpty(),
         sizeSystemIds.isNotEmpty(),
         favOnly,
+        showArchived,
     ).count { it }
 }
 
@@ -306,7 +307,7 @@ class ClosetViewModel(
     }
 
     /**
-     * Clears only the advanced filter selections (color, season, occasion, size).
+     * Clears only the advanced filter selections (color, season, occasion, size, show archived).
      * Does not affect category or favorites — used by the FilterPanel "Clear all" button.
      */
     fun clearAdvancedFilters() {
@@ -314,6 +315,7 @@ class ClosetViewModel(
         _selectedSeasonIds.value = emptySet()
         _selectedOccasionIds.value = emptySet()
         _selectedSizeSystemIds.value = emptySet()
+        _showArchived.value = false
     }
 
     /**

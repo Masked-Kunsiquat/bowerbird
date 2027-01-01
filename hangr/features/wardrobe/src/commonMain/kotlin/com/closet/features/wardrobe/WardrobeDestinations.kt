@@ -17,6 +17,10 @@ data class ClosetDestination(val initialCategoryId: Long? = null)
 @Serializable
 data class ClothingDetailDestination(val itemId: Long)
 
+/** Route for every day the item [itemId] was worn. */
+@Serializable
+data class WearHistoryDestination(val itemId: Long)
+
 /** Route for the Add Clothing form. [openCamera] triggers the image picker immediately on open. */
 @Serializable
 data class AddClothingDestination(val openCamera: Boolean = false)

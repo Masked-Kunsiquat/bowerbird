@@ -1,8 +1,6 @@
 package com.closet.features.wardrobe
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -24,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -32,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,16 +38,19 @@ import com.closet.core.data.model.SizeSystemEntity
 import com.closet.core.ui.format.parseHexColor
 import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.core.ui.resources.ic_symbol_straighten
-import com.closet.core.ui.theme.ClosetTheme
 import com.closet.features.wardrobe.resources.Res
 import com.closet.features.wardrobe.resources.wardrobe_field_size_system
 import com.closet.features.wardrobe.resources.wardrobe_filter_clear_all
 import com.closet.features.wardrobe.resources.wardrobe_filter_section_color
 import com.closet.features.wardrobe.resources.wardrobe_filter_section_occasion
 import com.closet.features.wardrobe.resources.wardrobe_filter_section_season
+import com.closet.features.wardrobe.resources.wardrobe_filter_show_archived
+import com.closet.features.wardrobe.resources.wardrobe_filter_show_archived_summary
 import com.closet.features.wardrobe.resources.wardrobe_filter_title
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import shared.ui.components.SwitchRow
+import shared.ui.theme.Spacing
 
 /**
  * Bottom sheet filter panel for the Closet screen.
@@ -68,10 +66,12 @@ import org.jetbrains.compose.resources.stringResource
  * @param selectedSeasonIds The set of currently selected season IDs.
  * @param selectedOccasionIds The set of currently selected occasion IDs.
  * @param selectedSizeSystemIds The set of currently selected size system IDs.
+ * @param showArchived Whether sold, donated and lost pieces show too.
  * @param onToggleColor Callback to toggle a color filter.
  * @param onToggleSeason Callback to toggle a season filter.
  * @param onToggleOccasion Callback to toggle an occasion filter.
  * @param onToggleSizeSystem Callback to toggle a size system filter.
+ * @param onToggleShowArchived Callback to show or hide them.
  * @param onClearAll Callback to reset all advanced filters in this panel.
  * @param onDismiss Callback to close the bottom sheet.
  * @param sheetState Controls sheet expansion; defaults to [rememberModalBottomSheetState].
@@ -87,10 +87,12 @@ internal fun FilterPanel(
     selectedSeasonIds: Set<Long>,
     selectedOccasionIds: Set<Long>,
     selectedSizeSystemIds: Set<Long>,
+    showArchived: Boolean,
     onToggleColor: (Long) -> Unit,
     onToggleSeason: (Long) -> Unit,
     onToggleOccasion: (Long) -> Unit,
     onToggleSizeSystem: (Long) -> Unit,
+    onToggleShowArchived: () -> Unit,
     onClearAll: () -> Unit,
     onDismiss: () -> Unit,
     sheetState: SheetState = rememberModalBottomSheetState(),
@@ -98,7 +100,8 @@ internal fun FilterPanel(
     val anyActive = selectedColorIds.isNotEmpty() ||
         selectedSeasonIds.isNotEmpty() ||
         selectedOccasionIds.isNotEmpty() ||
-        selectedSizeSystemIds.isNotEmpty()
+        selectedSizeSystemIds.isNotEmpty() ||
+        showArchived
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -127,6 +130,14 @@ internal fun FilterPanel(
 
             // ── Scrollable sections ───────────────────────────────────────────
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                // First, so that it isn't lost under a long list of colors.
+                SwitchRow(
+                    title = stringResource(Res.string.wardrobe_filter_show_archived),
+                    checked = showArchived,
+                    onCheckedChange = { onToggleShowArchived() },
+                    modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.tight),
+                    summary = stringResource(Res.string.wardrobe_filter_show_archived_summary),
+                )
                 if (colors.isNotEmpty()) {
                     FilterSection(title = stringResource(Res.string.wardrobe_filter_section_color)) {
                         colors.forEach { color ->
@@ -139,12 +150,7 @@ internal fun FilterPanel(
                                 onClick = { onToggleColor(color.id) },
                                 label = { Text(color.name) },
                                 leadingIcon = {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(12.dp)
-                                            .clip(CircleShape)
-                                            .background(swatchColor),
-                                    )
+                                    ColorDot(swatchColor)
                                 },
                             )
                         }

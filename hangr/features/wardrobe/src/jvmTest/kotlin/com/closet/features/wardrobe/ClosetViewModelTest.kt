@@ -107,6 +107,19 @@ class ClosetViewModelTest {
     }
 
     @Test
+    fun `showing archived pieces counts as a filter, and clearing the panel hides them again`() = runTest {
+        val viewModel = buildViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        viewModel.toggleShowArchived()
+        assertEquals(1, viewModel.uiState.value.activeFilterCount)
+
+        viewModel.clearAdvancedFilters()
+        assertEquals(false, viewModel.uiState.value.showArchived)
+        assertEquals(0, viewModel.uiState.value.activeFilterCount)
+    }
+
+    @Test
     fun `image paths resolve through the ImagePathResolver`() {
         val viewModel = buildViewModel()
         assertEquals("/abs/a.jpg", viewModel.resolveImagePath("a.jpg"))

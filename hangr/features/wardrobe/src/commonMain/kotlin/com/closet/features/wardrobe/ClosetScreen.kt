@@ -1,10 +1,13 @@
 package com.closet.features.wardrobe
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,19 +23,19 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,28 +43,34 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
 import com.closet.core.data.model.CategoryEntity
 import com.closet.core.data.model.ClothingItemDetail
 import com.closet.core.data.model.ColorEntity
 import com.closet.core.data.model.OccasionEntity
 import com.closet.core.data.model.SeasonEntity
 import com.closet.core.data.model.SizeSystemEntity
-import com.closet.core.ui.components.ClothingItemCard
 import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_add
 import com.closet.core.ui.resources.ic_symbol_check
 import com.closet.core.ui.resources.ic_symbol_favorite
 import com.closet.core.ui.resources.ic_symbol_favorite_filled
 import com.closet.core.ui.resources.ic_symbol_filter_list
+import com.closet.core.ui.resources.ic_symbol_image
 import com.closet.core.ui.resources.ic_symbol_push_pin
 import com.closet.core.ui.resources.ic_symbol_settings
 import com.closet.core.ui.resources.ic_symbol_sort
-import com.closet.core.ui.theme.ClosetTheme
 import com.closet.features.wardrobe.resources.Res
-import com.closet.features.wardrobe.resources.wardrobe_add_item
+import com.closet.features.wardrobe.resources.wardrobe_add_piece
 import com.closet.features.wardrobe.resources.wardrobe_all_items
 import com.closet.features.wardrobe.resources.wardrobe_cd_open_filters
 import com.closet.features.wardrobe.resources.wardrobe_cd_open_settings
@@ -84,7 +93,9 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.icons.AppIcons
 import shared.ui.navigation.OnTabTappedAgain
+import shared.ui.theme.Spacing
 
 private class IdentityKey(val target: Any?) {
     override fun equals(other: Any?): Boolean = other is IdentityKey && this.target === other.target
@@ -239,10 +250,12 @@ internal fun ClosetContent(
             selectedSeasonIds = selectedSeasonIds,
             selectedOccasionIds = selectedOccasionIds,
             selectedSizeSystemIds = selectedSizeSystemIds,
+            showArchived = showArchived,
             onToggleColor = onToggleColor,
             onToggleSeason = onToggleSeason,
             onToggleOccasion = onToggleOccasion,
             onToggleSizeSystem = onToggleSizeSystem,
+            onToggleShowArchived = onToggleShowArchived,
             onClearAll = onClearAdvancedFilters,
             onDismiss = { showFilterPanel = false },
         )
@@ -251,8 +264,14 @@ internal fun ClosetContent(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(stringResource(Res.string.wardrobe_my_closet)) },
+            TopAppBar(
+                title = {
+                    Text(
+                        stringResource(Res.string.wardrobe_my_closet),
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                },
                 actions = {
                     IconButton(onClick = { showFilterPanel = true }) {
                         BadgedBox(
@@ -318,12 +337,11 @@ internal fun ClosetContent(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddItemClick) {
-                Icon(
-                    painter = painterResource(CoreRes.drawable.ic_symbol_add),
-                    contentDescription = stringResource(Res.string.wardrobe_add_item),
-                )
-            }
+            ExtendedFloatingActionButton(
+                onClick = onAddItemClick,
+                text = { Text(stringResource(Res.string.wardrobe_add_piece)) },
+                icon = { Icon(AppIcons.Add, contentDescription = null) },
+            )
         },
     ) { padding ->
         Column(
@@ -335,10 +353,8 @@ internal fun ClosetContent(
                 categories = categories,
                 selectedCategoryId = selectedCategoryId,
                 favoritesOnly = favoritesOnly,
-                showArchived = showArchived,
                 onCategorySelect = onCategorySelect,
                 onToggleFavorites = onToggleFavorites,
-                onToggleShowArchived = onToggleShowArchived,
                 onPinCategory = onPinCategory,
                 rowState = categoryRow,
             )
@@ -369,20 +385,16 @@ internal fun ClosetContent(
 }
 
 /**
- * Horizontally scrollable row of filter chips.
- *
- * Order: Favorites shortcut → All → per-category chips.
- * The Favorites chip is a standalone toggle independent of the category filter.
+ * The chips above the grid: All, Favorites (a switch of its own, beside any category), then the
+ * categories. The chosen category has a pin beside it that puts it on the home screen.
  */
 @Composable
 private fun CategoryFilterRow(
     categories: List<CategoryEntity>,
     selectedCategoryId: Long?,
     favoritesOnly: Boolean,
-    showArchived: Boolean,
     onCategorySelect: (Long?) -> Unit,
     onToggleFavorites: () -> Unit,
-    onToggleShowArchived: () -> Unit,
     onPinCategory: (Long, String) -> Unit,
     rowState: LazyListState,
     modifier: Modifier = Modifier,
@@ -390,29 +402,9 @@ private fun CategoryFilterRow(
     LazyRow(
         state = rowState,
         modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(horizontal = Spacing.screen),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.item),
     ) {
-        item(key = "favorites") {
-            FilterChip(
-                selected = favoritesOnly,
-                onClick = onToggleFavorites,
-                label = { Text(stringResource(Res.string.wardrobe_filter_favorites)) },
-                leadingIcon = {
-                    Icon(
-                        painter = if (favoritesOnly) {
-                            painterResource(
-                                CoreRes.drawable.ic_symbol_favorite_filled,
-                            )
-                        } else {
-                            painterResource(CoreRes.drawable.ic_symbol_favorite)
-                        },
-                        contentDescription = null,
-                        modifier = Modifier.size(FilterChipDefaults.IconSize),
-                    )
-                },
-            )
-        }
         item(key = "all") {
             FilterChip(
                 selected = selectedCategoryId == null,
@@ -420,72 +412,91 @@ private fun CategoryFilterRow(
                 label = { Text(stringResource(Res.string.wardrobe_all_items)) },
             )
         }
-        item(key = "show_archived") {
+        item(key = "favorites") {
             FilterChip(
-                selected = showArchived,
-                onClick = onToggleShowArchived,
-                label = { Text(stringResource(Res.string.wardrobe_filter_show_archived)) },
+                selected = favoritesOnly,
+                onClick = onToggleFavorites,
+                label = { Text(stringResource(Res.string.wardrobe_filter_favorites)) },
+                leadingIcon = {
+                    Icon(
+                        painterResource(if (favoritesOnly) CoreRes.drawable.ic_symbol_favorite_filled else CoreRes.drawable.ic_symbol_favorite),
+                        contentDescription = null,
+                        modifier = Modifier.size(FilterChipDefaults.IconSize),
+                    )
+                },
             )
         }
         items(categories, key = { it.id }) { category ->
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                FilterChip(
-                    selected = selectedCategoryId == category.id,
-                    onClick = { onCategorySelect(category.id) },
-                    label = { Text(category.name) },
-                )
-                IconButton(
-                    onClick = { onPinCategory(category.id, category.name) },
-                    modifier = Modifier.size(32.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(CoreRes.drawable.ic_symbol_push_pin),
-                        contentDescription = stringResource(Res.string.wardrobe_pin_category, category.name),
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            val selected = selectedCategoryId == category.id
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FilterChip(selected = selected, onClick = { onCategorySelect(category.id) }, label = { Text(category.name) })
+                if (selected) {
+                    IconButton(onClick = { onPinCategory(category.id, category.name) }) {
+                        Icon(
+                            painterResource(CoreRes.drawable.ic_symbol_push_pin),
+                            contentDescription = stringResource(Res.string.wardrobe_pin_category, category.name),
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-/**
- * A vertical grid displaying clothing items.
- *
- * @param items The list of clothing items to display.
- * @param onItemClick Callback for item interaction.
- * @param resolveImagePath Function to resolve relative paths to absolute files.
- * @param modifier The [Modifier] to be applied to the grid.
- */
+/** The pieces, two in a row. */
 @Composable
 private fun ClosetGrid(
     items: List<ClothingItemDetail>,
     onItemClick: (Long) -> Unit,
     resolveImagePath: (String?) -> String?,
-    gridState: LazyGridState = rememberLazyGridState(),
+    gridState: LazyGridState,
     modifier: Modifier = Modifier,
 ) {
     LazyVerticalGrid(
         state = gridState,
         columns = GridCells.Fixed(2),
-        contentPadding = PaddingValues(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        // Room at the end for the add button, so it never covers the last piece.
+        contentPadding = PaddingValues(start = Spacing.screen, end = Spacing.screen, top = Spacing.item, bottom = 88.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.screen),
+        verticalArrangement = Arrangement.spacedBy(Spacing.screen),
         modifier = modifier.fillMaxSize(),
     ) {
-        items(items, key = { it.item.id }) { itemDetail ->
-            ClothingItemCard(
-                name = itemDetail.item.name,
-                imageModel = resolveImagePath(itemDetail.item.imagePath),
-                subtitle = pluralStringResource(
-                    Res.plurals.wardrobe_worn_times,
-                    itemDetail.wearCount,
-                    itemDetail.wearCount,
-                ),
-                onClick = { onItemClick(itemDetail.item.id) },
-            )
+        items(items, key = { it.item.id }) { detail ->
+            ClosetPiece(detail, resolveImagePath(detail.item.imagePath), onClick = { onItemClick(detail.item.id) })
         }
+    }
+}
+
+/** A piece in the grid: its photo, and under it the name and how often it was worn. */
+@Composable
+private fun ClosetPiece(detail: ClothingItemDetail, image: String?, onClick: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Box(
+            Modifier.fillMaxWidth().aspectRatio(1f).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (image != null) {
+                AsyncImage(image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            } else {
+                Icon(painterResource(CoreRes.drawable.ic_symbol_image), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Text(
+            detail.item.name,
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = Spacing.item),
+        )
+        Text(
+            pluralStringResource(Res.plurals.wardrobe_worn_times, detail.wearCount, detail.wearCount),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -503,9 +514,9 @@ private fun EmptyClosetMessage(
 ) {
     Box(
         modifier = modifier.fillMaxSize(),
-        contentAlignment = androidx.compose.ui.Alignment.Center,
+        contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(Res.string.wardrobe_empty_closet))
             if (hiddenArchivedCount > 0) {
                 TextButton(onClick = onShowArchived) {
@@ -527,9 +538,9 @@ private fun FilteredEmptyMessage(
 ) {
     Box(
         modifier = modifier.fillMaxSize(),
-        contentAlignment = androidx.compose.ui.Alignment.Center,
+        contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = stringResource(Res.string.wardrobe_filter_empty_results),
                 style = MaterialTheme.typography.bodyLarge,

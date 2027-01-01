@@ -6,6 +6,7 @@ import com.closet.features.wardrobe.ClosetViewModel
 import com.closet.features.wardrobe.ClothingDetailViewModel
 import com.closet.features.wardrobe.ClothingFormViewModel
 import com.closet.features.wardrobe.ColorRedetector
+import com.closet.features.wardrobe.WearHistoryViewModel
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -21,4 +22,5 @@ val commonWardrobeModule = module {
     viewModelOf(::ClosetViewModel)
     viewModelOf(::ClothingDetailViewModel)
     viewModelOf(::ClothingFormViewModel)
+    viewModelOf(::WearHistoryViewModel)
 }

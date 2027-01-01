@@ -27,6 +27,11 @@ class WardrobeRouteTest {
     }
 
     @Test
+    fun `wear history item id survives toRoute`() {
+        assertEquals(42L, SavedStateHandle(mapOf("itemId" to 42L)).toRoute<WearHistoryDestination>().itemId)
+    }
+
+    @Test
     fun `detail item id throws when absent`() {
         assertFailsWith<Exception> { SavedStateHandle().toRoute<ClothingDetailDestination>() }
     }
