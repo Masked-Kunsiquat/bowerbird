@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,7 +29,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -141,7 +145,18 @@ private fun Photo(image: String?, name: String) {
     val shape = MaterialTheme.shapes.large
     Box(Modifier.fillMaxWidth().height(320.dp), contentAlignment = Alignment.Center) {
         if (image != null) {
-            AsyncImage(image, contentDescription = name, modifier = Modifier.clip(shape), contentScale = ContentScale.Fit)
+            // The photo's own shape once it is read, so that its corners are the round ones and a small photo still fills the room.
+            var ratio by remember(image) { mutableFloatStateOf(1f) }
+            AsyncImage(
+                image,
+                contentDescription = name,
+                modifier = Modifier.aspectRatio(ratio).clip(shape),
+                contentScale = ContentScale.Fit,
+                onSuccess = { done ->
+                    val read = done.result.image
+                    if (read.width > 0 && read.height > 0) ratio = read.width.toFloat() / read.height
+                },
+            )
         } else {
             Box(Modifier.fillMaxSize().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer), contentAlignment = Alignment.Center) {
                 Icon(
