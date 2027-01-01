@@ -37,6 +37,8 @@ The date and time are at the top. Change them to log last night, or last week.
 
 Lattice makes its own copy of each photo you add. The copy is at most 2048 pixels on its longest side, has its location and camera details removed, and is encrypted. The original stays where it was, and deleting it there changes nothing in Lattice.
 
+An HDR photo keeps its extra brightness in the copy. On Android 14 or newer, with a screen that can show it, its bright parts glow when you open the photo full screen. How much depends on the screen and its brightness: on a bright screen you may hardly see it.
+
 ## Read, change and delete
 
 Tap anything in the timeline to read it. The pencil :lattice-edit: opens it for editing. **Delete** is in the menu :lattice-more_vert: of the editing page, and asks first. A deleted entry can't be brought back, except from a [backup](backups.md).

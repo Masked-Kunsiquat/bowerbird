@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -24,6 +25,7 @@ import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.model.PhotoRef
 import com.lattice.core.data.photos.PhotoVariant
 import com.lattice.core.data.repository.JournalRepository
+import com.lattice.core.ui.photos.HdrWindow
 import com.lattice.core.ui.photos.PhotoImage
 import com.lattice.core.ui.photos.ZoomablePhoto
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,8 +80,9 @@ fun PhotoViewerScreen(
 
 /**
  * The entry's photos full screen, one per page: swipe between them, pinch to zoom (pan while
- * zoomed), Back to leave. There is deliberately no share action. [image] draws one photo (a seam
- * for tests).
+ * zoomed), Back to leave. There is deliberately no share action. An HDR photo is shown in HDR while
+ * it is the one on screen (#370). [image] draws one photo and says whether it is HDR, and [window]
+ * switches the window (seams for tests).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,12 +91,22 @@ internal fun PhotoViewerContent(
     initialIndex: Int,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    image: PhotoSlot = { photo, description, m -> PhotoImage(photo, PhotoVariant.FULL, description, m, contentScale = ContentScale.Fit) },
+    image: @Composable (
+        photo: PhotoRef,
+        contentDescription: String?,
+        modifier: Modifier,
+        onLoaded: (hdr: Boolean) -> Unit,
+    ) -> Unit = { photo, description, m, onLoaded ->
+        PhotoImage(photo, PhotoVariant.FULL, description, m, contentScale = ContentScale.Fit, onLoaded = onLoaded)
+    },
+    window: @Composable (hdr: Boolean) -> Unit = { HdrWindow(it) },
 ) {
     val pager = rememberPagerState(initialPage = initialIndex.coerceIn(0, (photos.size - 1).coerceAtLeast(0))) { photos.size }
     // The page whose photo is zoomed, if any. Swiping is off while it is the current page, so a pan
     // moves the photo; a page that leaves composition (or zooms out) clears it, so swiping never stays off.
     var zoomedPage by remember { mutableStateOf<Int?>(null) }
+    val hdrPhotos = remember { mutableStateSetOf<String>() }
+    window(photos.getOrNull(pager.settledPage)?.fileName in hdrPhotos)
     SubPageScaffold(
         modifier = modifier,
         title = {},
@@ -118,7 +131,7 @@ internal fun PhotoViewerContent(
                         zoomedPage = null
                     }
                 },
-                image = image,
+                image = { photo, description, m -> image(photo, description, m) { hdr -> if (hdr) hdrPhotos += photo.fileName } },
             )
         }
     }
