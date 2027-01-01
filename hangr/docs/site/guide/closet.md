@@ -17,10 +17,11 @@ A piece tagged "All Season" shows up when you filter by "All Season", not by a s
 
 Tap **Add piece** to add one. To edit, open the piece and tap the pencil. Only the name is required, but a category needs a subcategory too.
 
-- **Brand:** choose from your list. To add a new one, tap the gear beside the field first. Hangr can't save a piece while the brand field holds a name that isn't in your list.
-- **Colors:** filled in from the photo. Once you tap a color yourself, Hangr leaves your choice alone until you pick a new photo.
+- **Category**, **colors**, **seasons** and the other details: tap a line to choose from a list.
+- **Brand:** choose from your list. To add a new one, tap the gear beside the field first. Hangr can't save a piece while the brand field holds a name you haven't picked from the list.
+- **Colors:** filled in from the photo. Once you choose colors yourself, Hangr leaves your choice alone until you pick a new photo.
 - **Warmth** and **Rain-ready:** Hangr works these out. Change them if a piece is warmer or more waterproof than Hangr thinks.
-- **Purchase price:** needed for cost per wear and for the value of your wardrobe.
+- **Price:** needed for cost per wear and for the value of your wardrobe.
 
 ### Photos
 

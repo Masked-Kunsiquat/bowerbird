@@ -5,12 +5,12 @@ You don't need your whole wardrobe in Hangr to use it. A week's worth of clothes
 ## Add your first piece
 
 1. In **Closet**, tap **Add piece**.
-2. Tap **Add Photo** and choose a picture. Hangr picks the colors from it.
+2. Tap **Add photo** and choose a picture. Hangr picks the colors from it.
 3. Type a **name**. This is the only field you have to fill in.
 4. Choose a **category** and a **subcategory** and, if you can, the **occasions** and **seasons** it's for.
-5. Tap the check mark to save.
+5. Tap **Save**.
 
-![The Add Item form: photo, name, brand, category and colors](../images/add-item.png){ .phone }
+![The form for a new piece](../images/add-item.png){ .phone }
 /// caption
 Only the name is required
 ///
