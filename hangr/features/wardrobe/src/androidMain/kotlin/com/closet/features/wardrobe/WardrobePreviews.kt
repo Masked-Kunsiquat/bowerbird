@@ -58,7 +58,6 @@ import com.closet.core.data.model.OccasionEntity
 import com.closet.core.data.model.SeasonEntity
 import com.closet.core.data.model.SizeSystemEntity
 import com.closet.core.data.model.WashStatus
-import com.closet.core.ui.components.ClothingItemCard
 import com.closet.core.ui.components.StringErrorSnackbarEffect
 import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.core.ui.resources.ic_symbol_straighten

@@ -134,7 +134,7 @@ class OutfitBuilderViewModel(
         } else {
             val preselectedIds = savedStateHandle.toRoute<OutfitBuilderDestination>().preselectedItemIds
             if (preselectedIds.isNotEmpty()) {
-                _memberIds.value = preselectedIds
+                _memberIds.value = preselectedIds.distinct()
             }
         }
     }
@@ -193,10 +193,14 @@ class OutfitBuilderViewModel(
                     items = outfitItems,
                 )
             }
-            _isSaving.value = false
             when (result) {
+                // Still saving until the screen has closed, or a second tap would save the outfit twice.
                 is DataResult.Success -> _events.send(OutfitBuilderEvent.SaveSuccess)
-                is DataResult.Error -> _events.send(OutfitBuilderEvent.SaveError)
+
+                is DataResult.Error -> {
+                    _isSaving.value = false
+                    _events.send(OutfitBuilderEvent.SaveError)
+                }
             }
         }
     }

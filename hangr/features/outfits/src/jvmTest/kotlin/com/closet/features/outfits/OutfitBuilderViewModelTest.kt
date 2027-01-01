@@ -6,6 +6,9 @@ import com.closet.core.data.model.ClothingItemEntity
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.OutfitRepository
+import com.closet.core.data.util.AppError
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -13,6 +16,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +27,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import shared.base.result.DataResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class OutfitBuilderViewModelTest {
@@ -53,7 +58,7 @@ class OutfitBuilderViewModelTest {
         OutfitBuilderViewModel(handle, clothingRepository, outfitRepository, imagePathResolver)
 
     @Test fun `preselected item ids end up selected`() = runTest {
-        val vm = vm(SavedStateHandle(mapOf("preselectedItemIds" to longArrayOf(3L, 5L))))
+        val vm = vm(SavedStateHandle(mapOf("preselectedItemIds" to longArrayOf(3L, 5L, 3L))))
         backgroundScope.launch(testDispatcher) { vm.members.collect {} }
         assertEquals(listOf(3L, 5L), vm.members.value.map { it.item.item.id })
     }
@@ -63,6 +68,24 @@ class OutfitBuilderViewModelTest {
         backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
         verify { outfitRepository.getOutfitById(7L) }
         assertTrue(vm.uiState.value.isEditing)
+    }
+
+    @Test fun `a second tap on save saves nothing more`() = runTest {
+        coEvery { outfitRepository.createOutfit(any(), any(), any()) } returns DataResult.Success(1L)
+        val vm = vm(SavedStateHandle(mapOf("preselectedItemIds" to longArrayOf(3L))))
+        backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
+        vm.save()
+        vm.save()
+        coVerify(exactly = 1) { outfitRepository.createOutfit(any(), any(), any()) }
+        assertFalse(vm.uiState.value.canSave)
+    }
+
+    @Test fun `after a failed save it can be tried again`() = runTest {
+        coEvery { outfitRepository.createOutfit(any(), any(), any()) } returns DataResult.Error(AppError.DatabaseError.QueryError(IllegalStateException()))
+        val vm = vm(SavedStateHandle(mapOf("preselectedItemIds" to longArrayOf(3L))))
+        backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
+        vm.save()
+        assertTrue(vm.uiState.value.canSave)
     }
 
     @Test fun `resolveImagePath uses the resolver`() {
