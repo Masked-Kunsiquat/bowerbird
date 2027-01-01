@@ -32,9 +32,10 @@ import com.closet.features.outfits.resources.Res
 import com.closet.features.outfits.resources.journal_picker_back
 import com.closet.features.outfits.resources.journal_picker_empty
 import com.closet.features.outfits.resources.journal_picker_title
-import com.closet.features.outfits.resources.outfits_gallery_item_count
+import com.closet.features.outfits.resources.outfits_gallery_piece_count
 import com.closet.features.outfits.resources.outfits_gallery_untitled
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -167,8 +168,9 @@ private fun PickerOutfitCard(
                     maxLines = 1,
                 )
                 Text(
-                    text = stringResource(
-                        Res.string.outfits_gallery_item_count,
+                    text = pluralStringResource(
+                        Res.plurals.outfits_gallery_piece_count,
+                        outfitWithItems.items.size,
                         outfitWithItems.items.size,
                     ),
                     style = MaterialTheme.typography.bodySmall,

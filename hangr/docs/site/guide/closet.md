@@ -46,7 +46,7 @@ What Hangr knows about a pair of boots
 
 ## Laundry day
 
-To mark many pieces at once, open **Settings → Laundry day**, tick them, and tap **Mark Clean** or **Mark Dirty**. Suggestions leave dirty clothes out unless you say otherwise.
+To mark many pieces at once, open **Settings → Laundry day**, tick them, and tap **Mark clean** or **Mark dirty**. Suggestions leave dirty clothes out unless you say otherwise.
 
 ## Fix many photos at once
 

@@ -20,7 +20,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -90,6 +89,7 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.AddFab
 import shared.ui.components.EmptyState
 import shared.ui.components.FoldButton
 import shared.ui.components.SectionCard
@@ -191,10 +191,9 @@ internal fun PeopleListContent(
         contentWindowInsets = WindowInsets(0),
         topBar = { TodayAction(items.size, onOpenToday) },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            AddFab(
                 onClick = onAdd,
-                text = { Text(stringResource(Res.string.people_add)) },
-                icon = { Icon(AppIcons.Add, contentDescription = null) },
+                text = stringResource(Res.string.people_add),
             )
         },
     ) { padding ->

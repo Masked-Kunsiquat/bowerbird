@@ -52,7 +52,7 @@ class JournalContentTest {
     @Test fun theDayPickedAndEveryPieceWornAreUnderTheCalendar() = runComposeUiTest {
         show(open)
         onNodeWithContentDescription("December 17, outfit of the day logged", substring = true).assertIsSelected()
-        for (text in listOf("Thursday, December 17", "Winter commute", "2 items", "Gray scarf", "Brown boots")) {
+        for (text in listOf("Thursday, December 17", "Winter commute", "2 pieces", "Gray scarf", "Brown boots")) {
             onNodeWithText(text, useUnmergedTree = true).assertExists()
         }
     }

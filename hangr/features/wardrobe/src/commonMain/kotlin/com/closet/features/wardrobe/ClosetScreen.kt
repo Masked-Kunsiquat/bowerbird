@@ -24,7 +24,6 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -90,7 +89,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import shared.ui.icons.AppIcons
+import shared.ui.components.AddFab
 import shared.ui.navigation.OnTabTappedAgain
 import shared.ui.theme.Spacing
 
@@ -335,10 +334,9 @@ internal fun ClosetContent(
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            AddFab(
                 onClick = onAddItemClick,
-                text = { Text(stringResource(Res.string.wardrobe_add_piece)) },
-                icon = { Icon(AppIcons.Add, contentDescription = null) },
+                text = stringResource(Res.string.wardrobe_add_piece),
             )
         },
     ) { padding ->

@@ -12,21 +12,21 @@
 
     <!-- Wear Tracking -->
     <string name="outfits_wear_today">Wear today</string>
+    <string name="outfits_wear_named">Wear %1$s today</string>
     <string name="outfits_wear_success">Outfit logged — wear count updated!</string>
     <string name="outfits_wear_error">Failed to log outfit. Please try again.</string>
 
     <!-- Outfit Gallery -->
     <string name="outfits_gallery_title">Outfits</string>
-    <string name="outfits_gallery_create">Create Outfit</string>
-    <string name="outfits_gallery_empty">No outfits yet. Create your first one!</string>
+    <string name="outfits_gallery_empty">No outfits yet. Add one, or let Hangr suggest one.</string>
     <string name="outfits_gallery_untitled">Untitled outfit</string>
-    <string name="outfits_gallery_item_count">%1$d items</string>
-
-    <!-- Gallery FAB -->
-    <string name="outfits_fab_expand">More actions</string>
-    <string name="outfits_fab_collapse">Close menu</string>
-    <string name="outfits_fab_add_outfit">Add outfit</string>
-    <string name="outfits_fab_get_suggestions">Get suggestions</string>
+    <plurals name="outfits_gallery_piece_count">
+        <item quantity="one">%1$d piece</item>
+        <item quantity="other">%1$d pieces</item>
+    </plurals>
+    <string name="outfits_add_outfit">Add outfit</string>
+    <string name="outfits_suggest_title">What should I wear?</string>
+    <string name="outfits_suggest_body">Let Hangr put an outfit together</string>
 
     <!-- Journal -->
     <string name="journal_title">Journal</string>
@@ -38,8 +38,8 @@
     <string name="journal_day_logged">outfit logged</string>
     <string name="journal_day_ootd">outfit of the day logged</string>
     <plurals name="journal_item_count">
-        <item quantity="one">%1$d item</item>
-        <item quantity="other">%1$d items</item>
+        <item quantity="one">%1$d piece</item>
+        <item quantity="other">%1$d pieces</item>
     </plurals>
     <string name="journal_log_more">More options for %1$s</string>
     <string name="journal_log_edit">Edit</string>
@@ -65,12 +65,11 @@
     <string name="journal_forecast_temp_range">%1$s / %2$s</string>
 
     <!-- Outfit Actions Sheet -->
-    <string name="outfits_actions_open">Open outfit actions</string>
+    <string name="outfits_actions_open">More options for %1$s</string>
     <string name="outfits_actions_edit">Edit outfit</string>
     <string name="outfits_actions_delete">Delete outfit</string>
     <string name="outfits_actions_delete_confirm_title">Delete outfit?</string>
     <string name="outfits_actions_delete_confirm_message">This will permanently delete the outfit.</string>
-    <string name="outfits_actions_cancel">Cancel</string>
     <string name="outfits_actions_confirm_delete">Delete</string>
     <string name="outfits_delete_success">Outfit deleted</string>
     <string name="outfits_delete_error">Failed to delete outfit. Please try again.</string>

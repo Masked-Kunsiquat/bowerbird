@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -79,6 +78,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.AddFab
 import shared.ui.components.CardBottom
 import shared.ui.components.CardEdge
 import shared.ui.components.CardTop
@@ -147,13 +147,12 @@ internal fun TrackerBoardContent(
         onBack = onBack,
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            AddFab(
                 onClick = {
                     actions.clearError()
                     adding = true
                 },
-                text = { Text(stringResource(Res.string.tracker_add)) },
-                icon = { Icon(AppIcons.Add, contentDescription = null) },
+                text = stringResource(Res.string.tracker_add),
                 modifier = Modifier.testTag("tracker-add"),
             )
         },

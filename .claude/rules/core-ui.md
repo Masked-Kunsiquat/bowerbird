@@ -6,7 +6,7 @@ paths:
 
 # core/ui and shared/ui: the shared components
 
-`shared/ui` (#323, package `shared.ui`, also in Hangr) holds what knows nothing of the journal: `SubPageScaffold`, `ConfirmDialog`, `EmptyState`, `AddButton`, `SectionCard`, `GroupedCard`, `FoldButton`, `FoldedSection`, `TagChip`, `StatTile`, `SettingRow`, `ActionRow`, `SwitchRow`, `ChoiceRow`, `Reorder`, `StatusLine`, `StatusCard`, `FormHeader`, `PinnedSaveBar`, `ShowMessage`, `UiText` (a view model's message), the icons, `Spacing`, `StatusColors`, `reducedMotion`, `leave`, `OnTabTappedAgain`. Its tests use `TestTheme`. They are described below among the rest, which is `core/ui`.
+`shared/ui` (#323, package `shared.ui`, also in Hangr) holds what knows nothing of the journal: `SubPageScaffold`, `ConfirmDialog`, `EmptyState`, `AddButton`, `AddFab`, `isLargeText` (two buttons side by side go below each other), `SectionCard`, `GroupedCard`, `FoldButton`, `FoldedSection`, `TagChip`, `StatTile`, `SettingRow`, `ActionRow`, `SwitchRow`, `ChoiceRow`, `Reorder`, `StatusLine`, `StatusCard`, `FormHeader`, `PinnedSaveBar`, `ShowMessage`, `UiText` (a view model's message), the icons, `Spacing`, `StatusColors`, `reducedMotion`, `leave`, `OnTabTappedAgain`. Its tests use `TestTheme`. They are described below among the rest, which is `core/ui`.
 
 The rules for using these (sub-pages, confirmations, colors, icons, text) are in the root `CLAUDE.md`, under UI.
 
