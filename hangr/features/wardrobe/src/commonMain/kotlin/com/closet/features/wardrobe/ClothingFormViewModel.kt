@@ -359,14 +359,15 @@ class ClothingFormViewModel(
             isLoading = form.isLoading,
             errorMessage = form.errorMessage,
             categories = cats,
-            subcategories = subs,
+            // The lists of a category or size system just chosen arrive a moment later: never offer the last one's.
+            subcategories = subs.filter { it.categoryId == form.category?.id },
             allColors = colors,
             canSave = !form.loadFailed && form.name.isNotBlank() && !form.isSaving && !form.isSegmenting &&
                 !form.isDownloadingModel &&
                 !(form.brandQuery.isNotBlank() && form.selectedBrandId == null),
             isDirty = computeIsDirty(form),
             sizeSystems = systems,
-            sizeValues = values,
+            sizeValues = values.filter { it.sizeSystemId == form.selectedSizeSystemId },
             selectedSizeSystemId = form.selectedSizeSystemId,
             selectedSizeValueId = form.selectedSizeValueId,
             status = form.status,
@@ -411,6 +412,8 @@ class ClothingFormViewModel(
             form.purchaseLocation.isNotBlank() || form.notes.isNotBlank() ||
             form.imagePath != null || form.selectedColors.isNotEmpty() ||
             form.selectedSizeValueId != null ||
+            form.selectedSeasonIds.isNotEmpty() || form.selectedOccasionIds.isNotEmpty() ||
+            form.selectedMaterialIds.isNotEmpty() || form.selectedPatternIds.isNotEmpty() ||
             form.warmthOverride != null || form.rainReadyOverride != null
 
         val colorsChanged = form.selectedColors.size != originalColors.size ||
@@ -420,6 +423,7 @@ class ClothingFormViewModel(
 
         return form.name != original.name ||
             form.selectedBrandId != original.brandId ||
+            (form.selectedBrandId == null && form.brandQuery.isNotBlank()) ||
             form.category?.id != original.categoryId ||
             form.subcategory?.id != original.subcategoryId ||
             form.price != (original.purchasePrice?.toString() ?: "") ||

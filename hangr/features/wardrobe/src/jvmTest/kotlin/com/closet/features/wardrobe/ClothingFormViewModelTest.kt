@@ -12,6 +12,7 @@ import com.closet.core.data.model.ColorEntity
 import com.closet.core.data.model.ColorSource
 import com.closet.core.data.model.MaterialEntity
 import com.closet.core.data.model.SizeSystemEntity
+import com.closet.core.data.model.SizeValueEntity
 import com.closet.core.data.model.SubcategoryEntity
 import com.closet.core.data.model.TaggedColor
 import com.closet.core.data.repository.BrandRepository
@@ -47,6 +48,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -636,6 +638,39 @@ class ClothingFormViewModelTest {
 
     private fun TestScope.editViewModel(): ClothingFormViewModel =
         subscribed(buildViewModel(SavedStateHandle(mapOf("itemId" to 7L)))).also { advanceUntilIdle() }
+
+    @Test
+    fun `a category or size system just chosen never offers the last one's list`() = runTest {
+        // The second of each is still being read.
+        every { lookupRepository.getSubcategories(1) } returns flowOf(listOf(SubcategoryEntity(1, 1, "Polo", 1)))
+        every { lookupRepository.getSubcategories(2) } returns MutableSharedFlow()
+        every { lookupRepository.getSizeValues(1) } returns flowOf(listOf(SizeValueEntity(1, 1, "M", 1)))
+        every { lookupRepository.getSizeValues(2) } returns MutableSharedFlow()
+        val viewModel = subscribed(buildViewModel())
+
+        viewModel.onCategorySelected(CategoryEntity(id = 1, name = "Tops", sortOrder = 1))
+        viewModel.onSizeSystemSelected(1)
+        advanceUntilIdle()
+        assertEquals(listOf("Polo"), viewModel.uiState.value.subcategories.map { it.name })
+        assertEquals(listOf("M"), viewModel.uiState.value.sizeValues.map { it.value })
+
+        viewModel.onCategorySelected(CategoryEntity(id = 2, name = "Footwear", sortOrder = 2))
+        viewModel.onSizeSystemSelected(2)
+        advanceUntilIdle()
+        assertEquals(emptyList(), viewModel.uiState.value.subcategories)
+        assertEquals(emptyList(), viewModel.uiState.value.sizeValues)
+    }
+
+    @Test
+    fun `a brand typed but not picked counts as a change`() = runTest {
+        stubEditItem(rows = emptyList())
+        val viewModel = editViewModel()
+        assertFalse(viewModel.uiState.value.isDirty)
+
+        viewModel.onBrandQueryChange("Acme")
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isDirty)
+    }
 
     @Test
     fun `a colour toggle then save marks the item curated`() = runTest {

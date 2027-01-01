@@ -64,29 +64,30 @@
     <string name="wardrobe_size">Size</string>
 
     <!-- Add/Edit Clothing Form -->
-    <string name="wardrobe_add_item">Add Item</string>
-    <!-- The button on the closet that opens the form -->
+    <!-- The button on the closet that opens the form, and the form's title -->
     <string name="wardrobe_add_piece">Add piece</string>
-    <string name="wardrobe_edit_item">Edit Item</string>
+    <string name="wardrobe_edit_piece">Edit piece</string>
+    <!-- The form's first card: name, brand and category -->
+    <string name="wardrobe_section_piece">Piece</string>
     <string name="wardrobe_save">Save</string>
     <string name="wardrobe_field_name">Name</string>
     <string name="wardrobe_field_brand">Brand</string>
-    <string name="wardrobe_brand_add">Add "%1$s" as new brand</string>
+    <string name="wardrobe_brand_error">Pick a brand from your list, or add this one with the gear</string>
     <string name="wardrobe_field_category">Category</string>
     <string name="wardrobe_field_subcategory">Subcategory</string>
     <string name="wardrobe_subcategory_error">Choose a subcategory too</string>
-    <string name="wardrobe_field_price">Purchase Price</string>
+    <string name="wardrobe_field_price">Price</string>
     <string name="wardrobe_price_error">Enter the price as a number, like 12.50</string>
-    <string name="wardrobe_field_purchase_date">Purchase Date</string>
-    <string name="wardrobe_field_location">Purchase Location</string>
+    <string name="wardrobe_field_purchase_date">Date</string>
+    <string name="wardrobe_field_location">Where</string>
     <string name="wardrobe_field_notes">Notes</string>
     <string name="wardrobe_field_none">None</string>
-    <string name="wardrobe_field_size_system">Size System</string>
+    <string name="wardrobe_field_size_system">Size system</string>
     <string name="wardrobe_field_status">Status</string>
     <!-- Item warmth and rain-ready overrides (#147). Auto stores nothing and follows the derived value. -->
     <string name="wardrobe_field_warmth">Warmth</string>
     <string name="wardrobe_field_rain_ready">Rain-ready</string>
-    <!-- Auto option of an override dropdown. %1$s is the derived value, e.g. "medium" or "no". -->
+    <!-- Auto option of a list that overrides what Hangr works out. %1$s is the derived value, e.g. "medium" or "no". -->
     <string name="wardrobe_override_auto">Auto (%1$s)</string>
     <string name="wardrobe_warmth_none">None</string>
     <string name="wardrobe_warmth_light">Light</string>
@@ -96,12 +97,12 @@
     <string name="wardrobe_rain_ready_yes">Yes</string>
     <string name="wardrobe_rain_ready_no">No</string>
     <string name="wardrobe_change_status">Change status</string>
-    <string name="wardrobe_section_colors">Colors</string>
-    <string name="wardrobe_discard_title">Discard Changes?</string>
+    <string name="wardrobe_discard_title">Discard changes?</string>
     <string name="wardrobe_discard_message">You have unsaved changes. Are you sure you want to discard them?</string>
     <string name="wardrobe_discard_confirm">Discard</string>
-    <string name="wardrobe_discard_cancel">Keep Editing</string>
-    <string name="wardrobe_add_photo">Add Photo</string>
+    <string name="wardrobe_discard_cancel">Keep editing</string>
+    <string name="wardrobe_add_photo">Add photo</string>
+    <string name="wardrobe_change_photo">Change photo</string>
     <string name="wardrobe_error_load_failed">Failed to load item. Please try again.</string>
     <string name="wardrobe_remove_background">Remove background</string>
     <string name="wardrobe_revert_segmentation">Undo background removal</string>

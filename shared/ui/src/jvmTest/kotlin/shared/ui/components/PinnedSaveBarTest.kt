@@ -10,8 +10,10 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import shared.ui.testing.TestTheme
 
@@ -39,5 +41,12 @@ class PinnedSaveBarTest {
         onNodeWithText("Save").assertIsEnabled()
         onNodeWithText("Save").performClick()
         assertEquals(1, saved)
+    }
+
+    @Test fun saveStepsAsideOnlyForAKeyboardThatLeavesNoRoom() {
+        assertTrue(saveHasRoom(window = 640.dp, keyboard = 300.dp))
+        assertFalse(saveHasRoom(window = 360.dp, keyboard = 200.dp))
+        // No keyboard to close, so Save has to stay.
+        assertTrue(saveHasRoom(window = 200.dp, keyboard = 0.dp))
     }
 }

@@ -1,41 +1,32 @@
 package com.closet.features.wardrobe
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +36,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -55,30 +47,35 @@ import com.closet.core.data.model.ColorEntity
 import com.closet.core.data.model.SubcategoryEntity
 import com.closet.core.data.weather.WarmthLevel
 import com.closet.core.ui.components.ResErrorSnackbarEffect
+import com.closet.core.ui.format.parseHexColor
 import com.closet.core.ui.resources.Res as CoreRes
 import com.closet.core.ui.resources.ic_symbol_add_a_photo
-import com.closet.core.ui.resources.ic_symbol_arrow_back
-import com.closet.core.ui.resources.ic_symbol_check
-import com.closet.core.ui.resources.ic_symbol_palette
-import com.closet.core.ui.resources.ic_symbol_settings
+import com.closet.core.ui.util.IconMapper
 import com.closet.features.wardrobe.resources.Res
 import com.closet.features.wardrobe.resources.brand_management_manage_brands
-import com.closet.features.wardrobe.resources.wardrobe_add_item
 import com.closet.features.wardrobe.resources.wardrobe_add_photo
-import com.closet.features.wardrobe.resources.wardrobe_back
+import com.closet.features.wardrobe.resources.wardrobe_add_piece
+import com.closet.features.wardrobe.resources.wardrobe_change_photo
+import com.closet.features.wardrobe.resources.wardrobe_colors
+import com.closet.features.wardrobe.resources.wardrobe_detail_purchased
+import com.closet.features.wardrobe.resources.wardrobe_details
 import com.closet.features.wardrobe.resources.wardrobe_discard_cancel
 import com.closet.features.wardrobe.resources.wardrobe_discard_confirm
 import com.closet.features.wardrobe.resources.wardrobe_discard_message
 import com.closet.features.wardrobe.resources.wardrobe_discard_title
 import com.closet.features.wardrobe.resources.wardrobe_downloading_model
-import com.closet.features.wardrobe.resources.wardrobe_edit_item
+import com.closet.features.wardrobe.resources.wardrobe_edit_piece
 import com.closet.features.wardrobe.resources.wardrobe_field_category
 import com.closet.features.wardrobe.resources.wardrobe_field_location
 import com.closet.features.wardrobe.resources.wardrobe_field_name
+import com.closet.features.wardrobe.resources.wardrobe_field_none
 import com.closet.features.wardrobe.resources.wardrobe_field_notes
 import com.closet.features.wardrobe.resources.wardrobe_field_price
+import com.closet.features.wardrobe.resources.wardrobe_field_rain_ready
+import com.closet.features.wardrobe.resources.wardrobe_field_size_system
 import com.closet.features.wardrobe.resources.wardrobe_field_status
 import com.closet.features.wardrobe.resources.wardrobe_field_subcategory
+import com.closet.features.wardrobe.resources.wardrobe_field_warmth
 import com.closet.features.wardrobe.resources.wardrobe_materials
 import com.closet.features.wardrobe.resources.wardrobe_occasions
 import com.closet.features.wardrobe.resources.wardrobe_patterns
@@ -87,12 +84,19 @@ import com.closet.features.wardrobe.resources.wardrobe_remove_background
 import com.closet.features.wardrobe.resources.wardrobe_revert_segmentation
 import com.closet.features.wardrobe.resources.wardrobe_save
 import com.closet.features.wardrobe.resources.wardrobe_seasons
-import com.closet.features.wardrobe.resources.wardrobe_section_colors
+import com.closet.features.wardrobe.resources.wardrobe_section_piece
+import com.closet.features.wardrobe.resources.wardrobe_size
 import com.closet.features.wardrobe.resources.wardrobe_subcategory_error
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.ConfirmDialog
+import shared.ui.components.PinnedSaveBar
+import shared.ui.components.SectionCard
+import shared.ui.components.SubPageScaffold
+import shared.ui.icons.AppIcons
+import shared.ui.theme.Spacing
 
 /**
  * Unified screen for adding or editing a clothing item.
@@ -106,7 +110,7 @@ fun ClothingFormScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    var showDiscardDialog by remember { mutableStateOf(false) }
+    var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
 
     val launchPhotoPicker = rememberPhotoPicker(viewModel::onImageSelected)
@@ -137,32 +141,26 @@ fun ClothingFormScreen(
     PlatformBackHandler(enabled = true, onBack = handleBack)
 
     if (showDiscardDialog) {
-        AlertDialog(
-            onDismissRequest = { showDiscardDialog = false },
-            title = { Text(stringResource(Res.string.wardrobe_discard_title)) },
-            text = { Text(stringResource(Res.string.wardrobe_discard_message)) },
-            confirmButton = {
-                TextButton(onClick = viewModel::cancel) {
-                    Text(stringResource(Res.string.wardrobe_discard_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDiscardDialog = false }) {
-                    Text(stringResource(Res.string.wardrobe_discard_cancel))
-                }
-            },
+        ConfirmDialog(
+            title = stringResource(Res.string.wardrobe_discard_title),
+            text = stringResource(Res.string.wardrobe_discard_message),
+            confirmText = stringResource(Res.string.wardrobe_discard_confirm),
+            onConfirm = viewModel::cancel,
+            onDismiss = { showDiscardDialog = false },
+            dismissText = stringResource(Res.string.wardrobe_discard_cancel),
         )
     }
 
-    Scaffold(
+    SubPageScaffold(
+        title = stringResource(if (uiState.isEditMode) Res.string.wardrobe_edit_piece else Res.string.wardrobe_add_piece),
+        onBack = handleBack,
         modifier = modifier,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            ClothingFormTopBar(
-                isEditMode = uiState.isEditMode,
-                canSave = uiState.canSave,
-                onBackClick = handleBack,
-                onSaveClick = {
+        bottomBar = {
+            PinnedSaveBar(
+                saveText = stringResource(Res.string.wardrobe_save),
+                enabled = uiState.canSave,
+                onSave = {
                     // The keyboard would cover what is wrong when saving is refused.
                     focusManager.clearFocus()
                     viewModel.save()
@@ -185,7 +183,6 @@ fun ClothingFormScreen(
                 onNameChange = viewModel::onNameChange,
                 onBrandQueryChange = viewModel::onBrandQueryChange,
                 onBrandSelect = viewModel::onBrandSelected,
-                onAddNewBrand = null,
                 onManageBrands = onManageBrands,
                 onCategorySelect = viewModel::onCategorySelected,
                 onSubcategorySelect = viewModel::onSubcategorySelected,
@@ -212,53 +209,13 @@ fun ClothingFormScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun ClothingFormTopBar(
-    isEditMode: Boolean,
-    canSave: Boolean,
-    onBackClick: () -> Unit,
-    onSaveClick: () -> Unit,
-) {
-    TopAppBar(
-        title = {
-            Text(
-                if (isEditMode) {
-                    stringResource(Res.string.wardrobe_edit_item)
-                } else {
-                    stringResource(Res.string.wardrobe_add_item)
-                },
-            )
-        },
-        navigationIcon = {
-            IconButton(onClick = onBackClick) {
-                Icon(
-                    painter = painterResource(CoreRes.drawable.ic_symbol_arrow_back),
-                    contentDescription = stringResource(Res.string.wardrobe_back),
-                )
-            }
-        },
-        actions = {
-            IconButton(
-                onClick = onSaveClick,
-                enabled = canSave,
-            ) {
-                Icon(
-                    painter = painterResource(CoreRes.drawable.ic_symbol_check),
-                    contentDescription = stringResource(Res.string.wardrobe_save),
-                )
-            }
-        },
-    )
-}
-
+/** The form under its bar: the photo, the piece itself, and its details as rows that open a list. */
 @Composable
 internal fun ClothingFormContent(
     uiState: ClothingFormUiState,
     onNameChange: (String) -> Unit,
     onBrandQueryChange: (String) -> Unit,
     onBrandSelect: (BrandEntity) -> Unit,
-    onAddNewBrand: ((String) -> Unit)?,
     onManageBrands: () -> Unit,
     onCategorySelect: (CategoryEntity?) -> Unit,
     onSubcategorySelect: (SubcategoryEntity?) -> Unit,
@@ -281,88 +238,20 @@ internal fun ClothingFormContent(
     onColorToggle: (ColorEntity) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    var openList by rememberSaveable { mutableStateOf<FormList?>(null) }
+    val open = { list: FormList -> openList = list }
+    // Android can close the app with a list open and forget the category or size system it belonged to.
+    LaunchedEffect(Unit) {
+        val orphan = (openList == FormList.SUBCATEGORY && uiState.category == null) || (openList == FormList.SIZE && uiState.selectedSizeSystemId == null)
+        if (orphan) openList = null
+    }
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Spacing.screen, end = Spacing.screen, bottom = Spacing.screen),
+        verticalArrangement = Arrangement.spacedBy(Spacing.screen),
     ) {
-        // Image Section
-        item {
-            Column {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .clickable(enabled = !uiState.isSegmenting && !uiState.isDownloadingModel, onClick = onImageClick),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (uiState.imagePath != null) {
-                        AsyncImage(
-                            model = uiState.resolvedImagePath ?: uiState.imagePath,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .then(if (uiState.isSegmenting || uiState.isDownloadingModel) Modifier.alpha(0.4f) else Modifier),
-                            contentScale = ContentScale.Crop,
-                        )
-                    } else {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(
-                                painter = painterResource(CoreRes.drawable.ic_symbol_add_a_photo),
-                                contentDescription = null,
-                                modifier = Modifier.size(48.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = stringResource(Res.string.wardrobe_add_photo),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    if (uiState.isSegmenting || uiState.isDownloadingModel) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            CircularProgressIndicator()
-                            if (uiState.isDownloadingModel) {
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = stringResource(Res.string.wardrobe_downloading_model),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-                        }
-                    }
-                }
+        PhotoRow(uiState, onImageClick, onRemoveBackground, onRevertSegmentation)
 
-                if (uiState.isSegmentationSupported && uiState.resolvedImagePath != null && !uiState.isSegmenting && !uiState.isDownloadingModel &&
-                    !uiState.hasSegmentedImage
-                ) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = onRemoveBackground,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(Res.string.wardrobe_remove_background))
-                    }
-                }
-
-                if (uiState.hasSegmentedImage && !uiState.isSegmenting && uiState.resolvedOriginalImagePath != null) {
-                    TextButton(
-                        onClick = onRevertSegmentation,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(Res.string.wardrobe_revert_segmentation))
-                    }
-                }
-            }
-        }
-
-        // Basic Info Section
-        item {
+        SectionCard(stringResource(Res.string.wardrobe_section_piece)) {
             OutlinedTextField(
                 value = uiState.name,
                 onValueChange = onNameChange,
@@ -372,148 +261,32 @@ internal fun ClothingFormContent(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             )
-        }
-
-        item {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Box(modifier = Modifier.weight(1f)) {
-                    BrandAutocompleteField(
-                        query = uiState.brandQuery,
-                        allBrands = uiState.allBrands,
-                        onQueryChange = onBrandQueryChange,
-                        onBrandSelect = onBrandSelect,
-                        onAddNewBrand = onAddNewBrand,
-                    )
-                }
-                IconButton(onClick = onManageBrands) {
-                    Icon(
-                        painter = painterResource(CoreRes.drawable.ic_symbol_settings),
-                        contentDescription = stringResource(Res.string.brand_management_manage_brands),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.tight)) {
+                BrandAutocompleteField(
+                    query = uiState.brandQuery,
+                    isPicked = uiState.selectedBrandId != null,
+                    allBrands = uiState.allBrands,
+                    onQueryChange = onBrandQueryChange,
+                    onBrandSelect = onBrandSelect,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = onManageBrands, modifier = Modifier.padding(top = Spacing.item)) {
+                    Icon(AppIcons.Settings, contentDescription = stringResource(Res.string.brand_management_manage_brands))
                 }
             }
-        }
-
-        // Category & Subcategory
-        item {
-            DropdownSelector(
-                selectedItem = uiState.category,
-                items = uiState.categories,
-                onItemSelect = onCategorySelect,
-                label = stringResource(Res.string.wardrobe_field_category),
-                itemLabel = { it.name },
-            )
-        }
-
-        item {
-            DropdownSelector(
-                selectedItem = uiState.subcategory,
-                items = uiState.subcategories,
-                onItemSelect = onSubcategorySelect,
-                label = stringResource(Res.string.wardrobe_field_subcategory),
-                itemLabel = { it.name },
-                enabled = uiState.category != null,
+            FormRow(
+                stringResource(Res.string.wardrobe_field_category),
+                listOfNotNull(uiState.category?.name, uiState.subcategory?.name).joinToString(" · "),
+                // With only the subcategory missing, straight to those.
+                onClick = { open(if (uiState.isSubcategoryError) FormList.SUBCATEGORY else FormList.CATEGORY) },
                 error = if (uiState.isSubcategoryError) stringResource(Res.string.wardrobe_subcategory_error) else null,
             )
         }
 
-        // Size Section
-        item {
-            SizeSection(
-                sizeSystems = uiState.sizeSystems,
-                sizeValues = uiState.sizeValues,
-                selectedSizeSystemId = uiState.selectedSizeSystemId,
-                selectedSizeValueId = uiState.selectedSizeValueId,
-                onSizeSystemSelected = onSizeSystemSelected,
-                onSizeValueSelected = onSizeValueSelected,
-            )
-        }
+        DetailRows(uiState, open)
 
-        // Color Section
-        item {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        painter = painterResource(CoreRes.drawable.ic_symbol_palette),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(Res.string.wardrobe_section_colors),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                ColorSelectionGrid(
-                    selectedColors = uiState.selectedColors,
-                    allColors = uiState.allColors,
-                    onColorToggle = onColorToggle,
-                )
-            }
-        }
-
-        item {
-            AttributeChipRow(
-                label = stringResource(Res.string.wardrobe_seasons),
-                items = uiState.allSeasons.map { it.id to it.name },
-                selectedIds = uiState.selectedSeasonIds,
-                onToggle = onSeasonToggle,
-            )
-        }
-
-        item {
-            AttributeChipRow(
-                label = stringResource(Res.string.wardrobe_occasions),
-                items = uiState.allOccasions.map { it.id to it.name },
-                selectedIds = uiState.selectedOccasionIds,
-                onToggle = onOccasionToggle,
-            )
-        }
-
-        item {
-            AttributeChipRow(
-                label = stringResource(Res.string.wardrobe_materials),
-                items = uiState.allMaterials.map { it.id to it.name },
-                selectedIds = uiState.selectedMaterialIds,
-                onToggle = onMaterialToggle,
-            )
-        }
-
-        item {
-            AttributeChipRow(
-                label = stringResource(Res.string.wardrobe_patterns),
-                items = uiState.allPatterns.map { it.id to it.name },
-                selectedIds = uiState.selectedPatternIds,
-                onToggle = onPatternToggle,
-            )
-        }
-
-        // Auto shows the value derived from the category, subcategory and materials above.
-        item {
-            WarmthOverrideSelector(
-                selected = uiState.warmthOverride,
-                derived = uiState.derivedWarmth,
-                onSelect = onWarmthOverrideSelected,
-            )
-        }
-
-        item {
-            RainReadyOverrideSelector(
-                selected = uiState.rainReadyOverride,
-                derived = uiState.derivedRainReady,
-                onSelect = onRainReadyOverrideSelected,
-            )
-        }
-
-        item { HorizontalDivider() }
-
-        // Purchase Info Section
-        item {
+        SectionCard(stringResource(Res.string.wardrobe_detail_purchased)) {
+            PurchaseDateRow(uiState.purchaseDate, onDateChange)
             OutlinedTextField(
                 value = uiState.price,
                 onValueChange = onPriceChange,
@@ -526,21 +299,9 @@ internal fun ClothingFormContent(
                 } else {
                     null
                 },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Decimal,
-                    imeAction = ImeAction.Next,
-                ),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
             )
-        }
-
-        item {
-            DatePickerField(
-                selectedDate = uiState.purchaseDate,
-                onDateChange = onDateChange,
-            )
-        }
-
-        item {
             OutlinedTextField(
                 value = uiState.purchaseLocation,
                 onValueChange = onLocationChange,
@@ -551,29 +312,238 @@ internal fun ClothingFormContent(
             )
         }
 
-        // Notes Section
-        item {
+        SectionCard(title = null) {
             OutlinedTextField(
                 value = uiState.notes,
                 onValueChange = onNotesChange,
                 label = { Text(stringResource(Res.string.wardrobe_field_notes)) },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 3,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             )
         }
+    }
 
-        // Status Section (edit mode only — new items are always Active)
-        if (uiState.isEditMode) {
-            item {
-                DropdownSelector(
-                    selectedItem = uiState.status,
-                    items = ClothingStatus.entries,
-                    onItemSelect = { it?.let(onStatusSelected) },
-                    label = stringResource(Res.string.wardrobe_field_status),
-                    itemLabel = { it.label },
+    val close = { openList = null }
+    when (val list = openList) {
+        null -> Unit
+
+        FormList.COLORS -> MultiSelectSheet(
+            title = stringResource(Res.string.wardrobe_colors),
+            items = uiState.allColors.map { MultiSelectItem(it.id, it.name, it, colorHex = it.hex) },
+            selectedIds = uiState.selectedColors.map { it.id }.toSet(),
+            onDismiss = close,
+            onConfirm = { picked ->
+                val before = uiState.selectedColors.map { it.id }.toSet()
+                uiState.allColors.filter { (it.id in picked) != (it.id in before) }.forEach(onColorToggle)
+                close()
+            },
+        )
+
+        FormList.SEASONS -> TickSheet(
+            Res.string.wardrobe_seasons,
+            uiState.allSeasons.map { MultiSelectItem(it.id, it.name, Unit, icon = IconMapper.getIconResource(it.icon)) },
+            uiState.selectedSeasonIds,
+            onSeasonToggle,
+            close,
+        )
+
+        FormList.OCCASIONS -> TickSheet(
+            Res.string.wardrobe_occasions,
+            uiState.allOccasions.map { MultiSelectItem(it.id, it.name, Unit, icon = IconMapper.getIconResource(it.icon)) },
+            uiState.selectedOccasionIds,
+            onOccasionToggle,
+            close,
+        )
+
+        FormList.MATERIALS -> TickSheet(
+            Res.string.wardrobe_materials,
+            uiState.allMaterials.map { MultiSelectItem(it.id, it.name, Unit) },
+            uiState.selectedMaterialIds,
+            onMaterialToggle,
+            close,
+        )
+
+        FormList.PATTERNS -> TickSheet(
+            Res.string.wardrobe_patterns,
+            uiState.allPatterns.map { MultiSelectItem(it.id, it.name, Unit, icon = IconMapper.getIconResource(it.icon)) },
+            uiState.selectedPatternIds,
+            onPatternToggle,
+            close,
+        )
+
+        // One call for all of these, so that the sheet stays up from the category to its subcategories.
+        else -> ChoiceSheet(
+            title = stringResource(
+                when (list) {
+                    FormList.CATEGORY -> Res.string.wardrobe_field_category
+                    FormList.SUBCATEGORY -> Res.string.wardrobe_field_subcategory
+                    FormList.SIZE_SYSTEM -> Res.string.wardrobe_field_size_system
+                    FormList.SIZE -> Res.string.wardrobe_size
+                    FormList.WARMTH -> Res.string.wardrobe_field_warmth
+                    FormList.RAIN_READY -> Res.string.wardrobe_field_rain_ready
+                    else -> Res.string.wardrobe_field_status
+                },
+            ),
+            choices = when (list) {
+                FormList.CATEGORY -> listOf(Choice(stringResource(Res.string.wardrobe_field_none), uiState.category == null) { onCategorySelect(null) }) +
+                    uiState.categories.map { category ->
+                        val current = category.id == uiState.category?.id
+                        // Its own category again keeps the subcategory until another one is tapped.
+                        Choice(category.name, current, next = FormList.SUBCATEGORY) { if (!current) onCategorySelect(category) }
+                    }
+
+                FormList.SUBCATEGORY -> uiState.subcategories.map {
+                    val current = it.id == uiState.subcategory?.id
+                    // Another subcategory can change the size system; its own again changes nothing.
+                    Choice(it.name, current) { if (!current) onSubcategorySelect(it) }
+                }
+
+                FormList.SIZE_SYSTEM ->
+                    listOf(Choice(stringResource(Res.string.wardrobe_field_none), uiState.selectedSizeSystemId == null) { onSizeSystemSelected(null) }) +
+                        uiState.sizeSystems.map { system ->
+                            val current = system.id == uiState.selectedSizeSystemId
+                            Choice(system.name, current, next = FormList.SIZE) { if (!current) onSizeSystemSelected(system.id) }
+                        }
+
+                FormList.SIZE ->
+                    listOf(Choice(stringResource(Res.string.wardrobe_field_none), uiState.selectedSizeValueId == null) { onSizeValueSelected(null) }) +
+                        uiState.sizeValues.map { Choice(it.value, it.id == uiState.selectedSizeValueId) { onSizeValueSelected(it.id) } }
+
+                FormList.WARMTH -> listOf(Choice(warmthText(null, uiState.derivedWarmth), uiState.warmthOverride == null) { onWarmthOverrideSelected(null) }) +
+                    WarmthLevel.entries.map { level ->
+                        Choice(warmthText(level, uiState.derivedWarmth), level == uiState.warmthOverride) { onWarmthOverrideSelected(level) }
+                    }
+
+                FormList.RAIN_READY -> listOf(null, true, false).map { ready ->
+                    Choice(rainReadyText(ready, uiState.derivedRainReady), ready == uiState.rainReadyOverride) { onRainReadyOverrideSelected(ready) }
+                }
+
+                else -> ClothingStatus.entries.map { Choice(it.label, it == uiState.status) { onStatusSelected(it) } }
+            },
+            onNext = { openList = it },
+            onDismiss = close,
+        )
+    }
+}
+
+/** The lists the form's rows open. */
+internal enum class FormList { CATEGORY, SUBCATEGORY, COLORS, SEASONS, OCCASIONS, MATERIALS, PATTERNS, SIZE_SYSTEM, SIZE, WARMTH, RAIN_READY, STATUS }
+
+/** A small photo, and beside it what can be done with it. */
+@Composable
+private fun PhotoRow(uiState: ClothingFormUiState, onPick: () -> Unit, onRemoveBackground: () -> Unit, onRevert: () -> Unit) {
+    val busy = uiState.isSegmenting || uiState.isDownloadingModel
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.screen), verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier.size(112.dp).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (uiState.imagePath != null) {
+                AsyncImage(
+                    uiState.resolvedImagePath ?: uiState.imagePath,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize().alpha(if (busy) 0.4f else 1f),
+                    contentScale = ContentScale.Crop,
+                )
+            } else {
+                Icon(
+                    painterResource(CoreRes.drawable.ic_symbol_add_a_photo),
+                    contentDescription = null,
+                    modifier = Modifier.size(40.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (busy) CircularProgressIndicator()
         }
+        Column(Modifier.weight(1f)) {
+            OutlinedButton(onClick = onPick, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    stringResource(
+                        if (uiState.imagePath ==
+                            null
+                        ) {
+                            Res.string.wardrobe_add_photo
+                        } else {
+                            Res.string.wardrobe_change_photo
+                        },
+                    ),
+                    textAlign = TextAlign.Center,
+                )
+            }
+            when {
+                uiState.isDownloadingModel -> Text(stringResource(Res.string.wardrobe_downloading_model), style = MaterialTheme.typography.bodySmall)
+
+                busy -> Unit
+
+                uiState.hasSegmentedImage -> if (uiState.resolvedOriginalImagePath != null) {
+                    OutlinedButton(onClick = onRevert, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(Res.string.wardrobe_revert_segmentation), textAlign = TextAlign.Center)
+                    }
+                }
+
+                uiState.isSegmentationSupported && uiState.resolvedImagePath != null -> OutlinedButton(
+                    onClick = onRemoveBackground,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(Res.string.wardrobe_remove_background), textAlign = TextAlign.Center) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailRows(uiState: ClothingFormUiState, open: (FormList) -> Unit) {
+    fun picked(all: List<Pair<Long, String>>, ids: Set<Long>) = all.filter { it.first in ids }.joinToString { it.second }
+    SectionCard(stringResource(Res.string.wardrobe_details)) {
+        FormRow(
+            stringResource(Res.string.wardrobe_colors),
+            uiState.selectedColors.joinToString { it.name },
+            onClick = { open(FormList.COLORS) },
+            dots = uiState.selectedColors.mapNotNull { parseHexColor(it.hex) },
+        )
+        FormRow(
+            stringResource(Res.string.wardrobe_seasons),
+            picked(uiState.allSeasons.map { it.id to it.name }, uiState.selectedSeasonIds),
+            onClick = { open(FormList.SEASONS) },
+        )
+        FormRow(
+            stringResource(Res.string.wardrobe_occasions),
+            picked(uiState.allOccasions.map { it.id to it.name }, uiState.selectedOccasionIds),
+            onClick = { open(FormList.OCCASIONS) },
+        )
+        FormRow(
+            stringResource(Res.string.wardrobe_materials),
+            picked(uiState.allMaterials.map { it.id to it.name }, uiState.selectedMaterialIds),
+            onClick = { open(FormList.MATERIALS) },
+        )
+        FormRow(
+            stringResource(Res.string.wardrobe_patterns),
+            picked(uiState.allPatterns.map { it.id to it.name }, uiState.selectedPatternIds),
+            onClick = { open(FormList.PATTERNS) },
+        )
+        FormRow(
+            stringResource(Res.string.wardrobe_field_size_system),
+            uiState.sizeSystems.find { it.id == uiState.selectedSizeSystemId }?.name.orEmpty(),
+            onClick = { open(FormList.SIZE_SYSTEM) },
+        )
+        if (uiState.selectedSizeSystemId != null && uiState.sizeValues.isNotEmpty()) {
+            FormRow(
+                stringResource(Res.string.wardrobe_size),
+                uiState.sizeValues.find { it.id == uiState.selectedSizeValueId }?.value.orEmpty(),
+                onClick = { open(FormList.SIZE) },
+            )
+        }
+        // Auto shows what the category, subcategory and materials come to.
+        FormRow(
+            stringResource(Res.string.wardrobe_field_warmth),
+            warmthText(uiState.warmthOverride, uiState.derivedWarmth),
+            onClick = { open(FormList.WARMTH) },
+        )
+        FormRow(
+            stringResource(Res.string.wardrobe_field_rain_ready),
+            rainReadyText(uiState.rainReadyOverride, uiState.derivedRainReady),
+            onClick = { open(FormList.RAIN_READY) },
+        )
+        // A new piece is always in the closet.
+        if (uiState.isEditMode) FormRow(stringResource(Res.string.wardrobe_field_status), uiState.status.label, onClick = { open(FormList.STATUS) })
     }
 }
