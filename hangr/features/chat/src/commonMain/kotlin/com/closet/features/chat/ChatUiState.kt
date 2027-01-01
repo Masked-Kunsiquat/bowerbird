@@ -15,4 +15,8 @@ data class ChatUiState(
      * Refreshed each time [ChatViewModel.sendMessage] is called.
      */
     val isIndexReady: Boolean = true,
+    /** A piece still in use for the first questions to name; null when there is none. */
+    val examplePiece: String? = null,
+    /** Whether questions about what was worn are answered without AI. */
+    val answersFromRecords: Boolean = true,
 )

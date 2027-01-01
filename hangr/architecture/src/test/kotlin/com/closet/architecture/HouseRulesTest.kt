@@ -60,7 +60,6 @@ class HouseRulesTest {
         // Older code that still reads a DAO itself. Nothing new belongs here.
         "features/wardrobe/BatchSegmentationWorker",
         "features/chat/ChatRepository",
-        "features/chat/ChatViewModel",
         "features/wardrobe/ColorRedetectWorker",
         "platform/gms/wardrobe/MlKitImageCaptioner",
         "features/chat/PatternChatRouter",

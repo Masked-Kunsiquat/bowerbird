@@ -88,6 +88,9 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(libs.mockk)
+            // Screens in tests run on the desktop, whose main thread is Swing's.
+            implementation(libs.compose.mp.ui.test)
+            implementation(libs.kotlinx.coroutines.swing)
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.test)
             implementation(libs.ktor.client.okhttp)

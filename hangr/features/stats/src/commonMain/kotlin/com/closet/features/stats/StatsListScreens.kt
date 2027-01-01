@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.closet.core.data.dao.CostPerWearItem
 import com.closet.core.data.dao.StatItem
+import com.closet.core.ui.components.ItemRow
 import com.closet.features.stats.resources.Res
 import com.closet.features.stats.resources.stats_never_worn_empty
 import com.closet.features.stats.resources.stats_no_cost_per_wear

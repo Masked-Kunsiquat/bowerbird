@@ -15,7 +15,7 @@ An outfit for 40 °F and rain, without AI
 - "Show me a work outfit"
 - "Outfit for 40 degrees and rainy"
 
-The outfit comes from Hangr's own [suggestions](suggestions.md). If it's for today, **Wear today** puts it in your journal. **Save** opens it as a new outfit, so you can change it first, and **Alternatives** takes you to more.
+The outfit comes from Hangr's own [suggestions](suggestions.md). If it's for today, **Wear today** puts it in your journal. **Save outfit** opens it as a new outfit, so you can change it first, and **See other outfits** takes you to more.
 
 **About your wardrobe,** in the full version:
 
@@ -25,7 +25,7 @@ The outfit comes from Hangr's own [suggestions](suggestions.md). If it's for tod
 - "How many times have I worn my white leather sneakers?" Use the name you gave the piece.
 - "What's in my laundry?"
 
-These answers come from your own records, on the phone.
+These answers come from your own records, on the phone. An answer shows up to three pieces and when you last wore them. **Show all** opens the full list, and a tap on a piece opens its page.
 
 ## With AI
 
@@ -41,4 +41,4 @@ AI can be wrong. Outfits and instant answers don't use it, even when it's on.
 ## Good to know
 
 - Chats aren't saved. They're gone when Hangr closes.
-- **New chat**, the pencil at the top, starts over.
+- **New chat**, at the top, starts over.
