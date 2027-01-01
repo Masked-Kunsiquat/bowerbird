@@ -74,7 +74,6 @@ import com.closet.features.wardrobe.resources.brand_management_edit_hint
 import com.closet.features.wardrobe.resources.brand_management_empty
 import com.closet.features.wardrobe.resources.brand_management_new_brand_hint
 import com.closet.features.wardrobe.resources.brand_management_title
-import com.closet.features.wardrobe.resources.wardrobe_add_item
 import com.closet.features.wardrobe.resources.wardrobe_all_items
 import com.closet.features.wardrobe.resources.wardrobe_back
 import com.closet.features.wardrobe.resources.wardrobe_cancel

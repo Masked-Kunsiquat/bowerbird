@@ -1,6 +1,9 @@
 package com.closet.features.wardrobe
 
 import androidx.lifecycle.SavedStateHandle
+import com.closet.core.data.model.ClothingItemDetail
+import com.closet.core.data.model.ClothingItemEntity
+import com.closet.core.data.model.ClothingStatus
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LookupRepository
@@ -104,6 +107,40 @@ class ClosetViewModelTest {
         val request2 = Any()
         viewModel.consumeInitialCategoryRequest(initialCategoryId = 7L, requestIdentity = request2)
         assertEquals(7L, viewModel.uiState.value.selectedCategoryId)
+    }
+
+    @Test
+    fun `showing archived pieces counts as a filter, and clearing the panel hides them again`() = runTest {
+        val viewModel = buildViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        viewModel.toggleShowArchived()
+        assertEquals(1, viewModel.uiState.value.activeFilterCount)
+
+        viewModel.clearAdvancedFilters()
+        assertEquals(false, viewModel.uiState.value.showArchived)
+        assertEquals(0, viewModel.uiState.value.activeFilterCount)
+    }
+
+    @Test
+    fun `archived pieces that match the filters are counted, and only those`() = runTest {
+        fun piece(id: Long, category: Long, status: ClothingStatus) = ClothingItemDetail(
+            item = ClothingItemEntity(id = id, name = "Piece $id", categoryId = category, status = status), wearCount = 0,
+            category = null, subcategory = null, brand = null, sizeValue = null, colors = emptyList(), materials = emptyList(),
+            seasons = emptyList(), occasions = emptyList(), patterns = emptyList(),
+        )
+        every { clothingRepository.getAllItemDetails() } returns
+            flowOf(listOf(piece(1, 1, ClothingStatus.Active), piece(2, 2, ClothingStatus.Sold), piece(3, 1, ClothingStatus.Lost)))
+        val viewModel = buildViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        viewModel.selectCategory(2L)
+        assertEquals(emptyList(), viewModel.uiState.value.items)
+        assertEquals(1, viewModel.uiState.value.hiddenArchivedCount)
+
+        viewModel.toggleShowArchived()
+        assertEquals(listOf(2L), viewModel.uiState.value.items.map { it.item.id })
+        assertEquals(0, viewModel.uiState.value.hiddenArchivedCount)
     }
 
     @Test

@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraphBuilder
@@ -64,6 +65,8 @@ import com.closet.features.wardrobe.ClothingDetailDestination
 import com.closet.features.wardrobe.ClothingDetailScreen
 import com.closet.features.wardrobe.ClothingFormScreen
 import com.closet.features.wardrobe.EditClothingDestination
+import com.closet.features.wardrobe.WearHistoryDestination
+import com.closet.features.wardrobe.WearHistoryScreen
 import com.closet.features.wardrobe.bulkWashScreen
 import com.closet.shared.resources.Res
 import com.closet.shared.resources.nav_chat
@@ -216,13 +219,15 @@ private fun AppContent(
                     ClothingDetailScreen(
                         onBack = { navController.leave<ClothingDetailDestination>() },
                         onEdit = { itemId -> navController.navigate(EditClothingDestination(itemId)) },
-                        onNavigateToJournal = { date ->
-                            navController.navigate(JournalRoute(initialDate = date)) {
-                                popUpTo<ClosetDestination> { saveState = true }
-                                launchSingleTop = true
-                                restoreState = false
-                            }
-                        },
+                        onNavigateToJournal = { date -> navController.openJournalOn(date) },
+                        onShowAllWears = { itemId -> navController.navigate(WearHistoryDestination(itemId)) { launchSingleTop = true } },
+                    )
+                }
+
+                composable<WearHistoryDestination> {
+                    WearHistoryScreen(
+                        onBack = { navController.leave<WearHistoryDestination>() },
+                        onOpenDay = { date -> navController.openJournalOn(date) },
                     )
                 }
 
@@ -312,5 +317,14 @@ private fun ClosetBottomBar(
                 label = { Text(stringResource(topLevel.label)) },
             )
         }
+    }
+}
+
+/** Opens the journal tab on [date], an ISO day, over the closet. */
+private fun NavController.openJournalOn(date: String) {
+    navigate(JournalRoute(initialDate = date)) {
+        popUpTo<ClosetDestination> { saveState = true }
+        launchSingleTop = true
+        restoreState = false
     }
 }

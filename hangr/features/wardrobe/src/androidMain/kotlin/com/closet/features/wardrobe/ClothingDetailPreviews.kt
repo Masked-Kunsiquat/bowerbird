@@ -1,16 +1,9 @@
 package com.closet.features.wardrobe
 
 import android.content.res.Configuration
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.closet.core.data.model.BrandEntity
 import com.closet.core.data.model.CategoryEntity
 import com.closet.core.data.model.ClothingItemDetail
@@ -80,133 +73,45 @@ internal val previewDetailItemMinimal = ClothingItemDetail(
     patterns = emptyList(),
 )
 
-// ─── ClothingAttributes previews ─────────────────────────────────────────────
+// ─── The page ─────────────────────────────────────────────────────────────────
 
-@Preview(showBackground = true, name = "Attributes - Filled - Light")
-@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Attributes - Filled - Dark")
+@Preview(showBackground = true, heightDp = 1400, name = "Piece - Light")
+@Preview(showBackground = true, heightDp = 1400, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Piece - Dark")
+@Preview(showBackground = true, heightDp = 1800, widthDp = 360, fontScale = 1.5f, name = "Piece - Large text")
 @Composable
-private fun ClothingAttributesFilledPreview() {
+private fun ClothingDetailPreview() {
+    DetailPreview(previewDetailItem)
+}
+
+@Preview(showBackground = true, heightDp = 1200, name = "Piece - Nothing filled in")
+@Composable
+private fun ClothingDetailMinimalPreview() {
+    DetailPreview(previewDetailItemMinimal)
+}
+
+@Composable
+private fun DetailPreview(detail: ClothingItemDetail) {
     ClosetTheme {
         Surface {
-            Column(modifier = Modifier.padding(16.dp)) {
-                ClothingAttributes(
-                    item = previewDetailItem,
-                    sizeSystems = emptyList(),
-                    onEditSeasons = {},
-                    onEditOccasions = {},
-                    onEditColors = {},
-                    onEditMaterials = {},
-                    onEditPatterns = {},
-                    onEditSize = {},
-                    onRedetectColors = {},
-                    isRedetecting = false,
-                )
-            }
+            ClothingDetailContent(
+                detail = detail,
+                sizeSystems = emptyList(),
+                wearHistory = emptyList(),
+                image = null,
+                isRedetecting = false,
+                onToggleWash = {},
+                onLogWear = {},
+                onPickStatus = {},
+                onPick = {},
+                onEdit = {},
+                onOpenDay = {},
+                onShowAllWears = {},
+            )
         }
     }
 }
 
-@Preview(showBackground = true, name = "Attributes - Empty State")
-@Composable
-private fun ClothingAttributesEmptyPreview() {
-    ClosetTheme {
-        Surface {
-            Column(modifier = Modifier.padding(16.dp)) {
-                ClothingAttributes(
-                    item = previewDetailItemMinimal,
-                    sizeSystems = emptyList(),
-                    onEditSeasons = {},
-                    onEditOccasions = {},
-                    onEditColors = {},
-                    onEditMaterials = {},
-                    onEditPatterns = {},
-                    onEditSize = {},
-                    // No photo: the re-detect action is hidden.
-                    onRedetectColors = null,
-                    isRedetecting = false,
-                )
-            }
-        }
-    }
-}
-
-// ─── AttributeChip / AttributeSection previews ───────────────────────────────
-
-@Preview(showBackground = true, name = "AttributeChip - Text Only")
-@Composable
-private fun AttributeChipTextOnlyPreview() {
-    ClosetTheme {
-        Surface {
-            Row(
-                modifier = Modifier.padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                AttributeChip(label = "Casual", onClick = {})
-                AttributeChip(label = "Fall", onClick = {})
-                AttributeChip(label = "Spring", onClick = {})
-            }
-        }
-    }
-}
-
-@Preview(showBackground = true, name = "AttributeChip - With Color")
-@Composable
-private fun AttributeChipWithColorPreview() {
-    ClosetTheme {
-        Surface {
-            Row(
-                modifier = Modifier.padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                AttributeChip(label = "Blue", color = Color(0xFF3A6BAE), onClick = {})
-                AttributeChip(label = "White", color = Color(0xFFFFFFFF), onClick = {})
-                AttributeChip(label = "Black", color = Color(0xFF000000), onClick = {})
-            }
-        }
-    }
-}
-
-@Preview(showBackground = true, name = "AttributeSection - With Items")
-@Composable
-private fun AttributeSectionPreview() {
-    ClosetTheme {
-        Surface {
-            Column(modifier = Modifier.padding(16.dp)) {
-                AttributeSection(title = "Colors", onEditClick = {}) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AttributeChip(label = "Blue", color = Color(0xFF3A6BAE), onClick = {})
-                        AttributeChip(label = "White", color = Color(0xFFFFFFFF), onClick = {})
-                    }
-                }
-            }
-        }
-    }
-}
-
-// ─── Re-detect colors previews ────────────────────────────────────────────────
-
-@Preview(showBackground = true, name = "Re-detect - Measuring")
-@Composable
-private fun ClothingAttributesRedetectingPreview() {
-    ClosetTheme {
-        Surface {
-            Column(modifier = Modifier.padding(16.dp)) {
-                ClothingAttributes(
-                    item = previewDetailItem,
-                    sizeSystems = emptyList(),
-                    onEditSeasons = {},
-                    onEditOccasions = {},
-                    onEditColors = {},
-                    onEditMaterials = {},
-                    onEditPatterns = {},
-                    onEditSize = {},
-                    onRedetectColors = {},
-                    isRedetecting = true,
-                )
-            }
-        }
-    }
-}
+// ─── Re-detect colors ─────────────────────────────────────────────────────────
 
 @Preview(showBackground = true, name = "Re-detect sheet - Light")
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Re-detect sheet - Dark")
@@ -222,46 +127,6 @@ private fun RedetectColorsContentPreview() {
                 ),
                 onApply = {},
                 onCancel = {},
-            )
-        }
-    }
-}
-
-// ─── DetailStatRow previews ───────────────────────────────────────────────────
-
-// S25 Ultra: ~412dp wide, 560dpi
-private const val DEVICE_S25_ULTRA = "spec:width=412dp,height=916dp,dpi=560"
-
-@Preview(showBackground = true, name = "StatRow - Default")
-@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "StatRow - Default Dark")
-@Preview(showBackground = true, device = DEVICE_S25_ULTRA, name = "StatRow - S25 Ultra")
-@Preview(showBackground = true, device = DEVICE_S25_ULTRA, fontScale = 1.3f, name = "StatRow - S25 Ultra Large Text")
-@Composable
-private fun DetailStatRowFullPreview() {
-    ClosetTheme {
-        Surface {
-            DetailStatRow(
-                washStatus = previewDetailItem.item.washStatus,
-                wearCount = previewDetailItem.wearCount,
-                purchasePrice = previewDetailItem.item.purchasePrice,
-                onToggleWash = {},
-                modifier = Modifier.padding(16.dp),
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true, name = "StatRow - Minimal (Dirty, 0 wears, no price)")
-@Composable
-private fun DetailStatRowMinimalPreview() {
-    ClosetTheme {
-        Surface {
-            DetailStatRow(
-                washStatus = previewDetailItemMinimal.item.washStatus,
-                wearCount = previewDetailItemMinimal.wearCount,
-                purchasePrice = previewDetailItemMinimal.item.purchasePrice,
-                onToggleWash = {},
-                modifier = Modifier.padding(16.dp),
             )
         }
     }
