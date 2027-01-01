@@ -47,6 +47,8 @@ enum class StatPeriod {
  * Snapshot of all data needed to render the Stats screen.
  */
 data class StatsUiState(
+    /** False until the first read: an empty state is not an empty wardrobe yet. */
+    val loaded: Boolean = false,
     val overview: StatsOverview = StatsOverview(0, 0, 0, null),
     val mostWorn: List<StatItem> = emptyList(),
     val costPerWear: List<CostPerWearItem> = emptyList(),
@@ -118,6 +120,7 @@ class StatsViewModel(
         ) { wash, never -> wash to never },
     ) { pd, composition, misc ->
         StatsUiState(
+            loaded = true,
             overview = pd.overview,
             mostWorn = pd.mostWorn,
             costPerWear = pd.costPerWear,

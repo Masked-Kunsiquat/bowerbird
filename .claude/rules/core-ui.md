@@ -6,7 +6,7 @@ paths:
 
 # core/ui and shared/ui: the shared components
 
-`shared/ui` (#323, package `shared.ui`, also in Hangr) holds what knows nothing of the journal: `SubPageScaffold`, `ConfirmDialog`, `EmptyState`, `AddButton`, `SectionCard`, `GroupedCard`, `FoldButton`, `FoldedSection`, `TagChip`, `StatTile`, `Reorder`, `StatusLine`, `StatusCard`, `FormHeader`, `PinnedSaveBar`, `ShowMessage`, the icons, `Spacing`, `StatusColors`, `reducedMotion`, `leave`. Its tests use `TestTheme`. They are described below among the rest, which is `core/ui`.
+`shared/ui` (#323, package `shared.ui`, also in Hangr) holds what knows nothing of the journal: `SubPageScaffold`, `ConfirmDialog`, `EmptyState`, `AddButton`, `SectionCard`, `GroupedCard`, `FoldButton`, `FoldedSection`, `TagChip`, `StatTile`, `SettingRow`, `ActionRow`, `SwitchRow`, `ChoiceRow`, `Reorder`, `StatusLine`, `StatusCard`, `FormHeader`, `PinnedSaveBar`, `ShowMessage`, the icons, `Spacing`, `StatusColors`, `reducedMotion`, `leave`. Its tests use `TestTheme`. They are described below among the rest, which is `core/ui`.
 
 The rules for using these (sub-pages, confirmations, colors, icons, text) are in the root `CLAUDE.md`, under UI.
 
@@ -33,7 +33,7 @@ The rules for using these (sub-pages, confirmations, colors, icons, text) are in
 ## Cards, rows and lists
 - `SectionCard`: an outlined card with a heading and an optional "+" with a menu slot, or any `trailing` control. `GroupedCard` (#170: `CardTop(title, hint)`, `Modifier.cardPart(CardEdge)` rows, `CardBottom()`) is lazy items that read as one.
 - `FoldButton` and `FoldedSection` read as "Expanded" or "Collapsed".
-- `TagChip`: a small non-clickable pill for a row's trackers and people. `StatTile`: a value over a caption, one clickable item.
+- `TagChip`: a small non-clickable pill for a row's trackers and people. `StatTile`: a value over a caption, one item, clickable if it opens something. `SettingRow` (`shared/ui`): a settings card's row, a title over what it's set to, ending in › when it opens a page (an `ActionRow` instead ends in a button with its verb); `SwitchRow` is one that is switched. `ChoiceRow` (`shared/ui`): one of a few short options side by side, without its check mark for four or more.
 - `Reorder` (#170), one section of a `LazyColumn`: `ReorderState<K>` holds the dragged key, its offset and the live `order`. `Modifier.reorderHandle(state, key, keys, onMove)` reports one `ReorderMove(key, from, to)` on release, none when it ended where it started. `reorderItem` lifts the dragged row and animates the rest (still under reduced motion). A drag held near an edge auto-scrolls, asking for frames only then.
 
 ## Trackers

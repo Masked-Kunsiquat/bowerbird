@@ -1,12 +1,8 @@
 package com.closet.features.stats
 
 import android.content.res.Configuration
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.closet.core.data.dao.BreakdownRow
 import com.closet.core.data.dao.CategorySubcategoryRow
 import com.closet.core.data.dao.ColorBreakdownRow
@@ -75,6 +71,7 @@ private val previewNeverWorn = listOf(
 )
 
 private val previewUiState = StatsUiState(
+    loaded = true,
     overview = previewOverview,
     mostWorn = previewMostWorn,
     costPerWear = previewCostPerWear,
@@ -100,6 +97,8 @@ private fun StatsContentPopulatedPreview() {
             resolveImagePath = { null },
             onSelectPeriod = {},
             onItemClick = {},
+            onShowCostPerWear = {},
+            onShowNeverWorn = {},
         )
     }
 }
@@ -109,10 +108,12 @@ private fun StatsContentPopulatedPreview() {
 private fun StatsContentEmptyPreview() {
     ClosetTheme {
         StatsContent(
-            uiState = StatsUiState(),
+            uiState = StatsUiState(loaded = true),
             resolveImagePath = { null },
             onSelectPeriod = {},
             onItemClick = {},
+            onShowCostPerWear = {},
+            onShowNeverWorn = {},
         )
     }
 }
@@ -123,6 +124,7 @@ private fun StatsContentNoLogsPreview() {
     ClosetTheme {
         StatsContent(
             uiState = StatsUiState(
+                loaded = true,
                 overview = previewOverview,
                 categorySubcategoryBreakdown = previewCategorySubcategory,
                 colorBreakdown = previewColorBreakdown,
@@ -134,107 +136,8 @@ private fun StatsContentNoLogsPreview() {
             resolveImagePath = { null },
             onSelectPeriod = {},
             onItemClick = {},
+            onShowCostPerWear = {},
+            onShowNeverWorn = {},
         )
-    }
-}
-
-// ─── Headline cards ───────────────────────────────────────────────────────────
-
-@Preview(showBackground = true, name = "Headline Cards - With Value")
-@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Headline Cards - Dark")
-@Composable
-private fun HeadlineCardsPreview() {
-    ClosetTheme {
-        Surface {
-            HeadlineCardsRow(overview = previewOverview)
-        }
-    }
-}
-
-@Preview(showBackground = true, name = "Headline Cards - No Value")
-@Composable
-private fun HeadlineCardsNoValuePreview() {
-    ClosetTheme {
-        Surface {
-            HeadlineCardsRow(
-                overview = StatsOverview(totalItems = 10, wornItems = 4, neverWornItems = 6, totalValue = null),
-            )
-        }
-    }
-}
-
-// ─── Category + subcategory ───────────────────────────────────────────────────
-
-@Preview(showBackground = true, name = "Category Subcategory - Light")
-@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Category Subcategory - Dark")
-@Composable
-private fun CategorySubcategorySectionPreview() {
-    ClosetTheme {
-        Surface {
-            CategorySubcategorySection(rows = previewCategorySubcategory)
-        }
-    }
-}
-
-@Preview(showBackground = true, name = "Category Subcategory - Single Category No Subcats")
-@Composable
-private fun CategorySubcategoryFlatPreview() {
-    ClosetTheme {
-        Surface {
-            CategorySubcategorySection(
-                rows = listOf(
-                    CategorySubcategoryRow("Accessories", "Accessories", 7),
-                ),
-            )
-        }
-    }
-}
-
-// ─── Color breakdown ──────────────────────────────────────────────────────────
-
-@Preview(showBackground = true, name = "Color Breakdown - Light")
-@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Color Breakdown - Dark")
-@Composable
-private fun ColorBreakdownSectionPreview() {
-    ClosetTheme {
-        Surface {
-            ColorBreakdownSection(rows = previewColorBreakdown)
-        }
-    }
-}
-
-// ─── Segmented bar ────────────────────────────────────────────────────────────
-
-@Preview(showBackground = true, name = "Segmented Bar - Multiple Segments")
-@Composable
-private fun SegmentedBarPreview() {
-    ClosetTheme {
-        Surface {
-            val segments = listOf(
-                BarSegment("T-Shirts", 8, androidx.compose.ui.graphics.Color(0xFF38BDF8)),
-                BarSegment("Blouses", 3, androidx.compose.ui.graphics.Color(0xFF93C5FD)),
-                BarSegment("Tops", 2, androidx.compose.ui.graphics.Color(0xFFBFDBFE)),
-            )
-            SegmentedBar(
-                segments = segments,
-                modifier = Modifier.padding(16.dp),
-            )
-        }
-    }
-}
-
-// ─── Never worn ───────────────────────────────────────────────────────────────
-
-@Preview(showBackground = true, name = "Never Worn - With Items")
-@Composable
-private fun NeverWornSectionPreview() {
-    ClosetTheme {
-        Surface {
-            NeverWornSection(
-                items = previewNeverWorn,
-                resolveImagePath = { null },
-                onItemClick = {},
-            )
-        }
     }
 }

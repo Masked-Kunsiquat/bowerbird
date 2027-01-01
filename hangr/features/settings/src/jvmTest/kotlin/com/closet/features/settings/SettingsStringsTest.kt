@@ -3,6 +3,7 @@ package com.closet.features.settings
 import com.closet.features.settings.resources.Res
 import com.closet.features.settings.resources.settings_ai_nano_downloading
 import com.closet.features.settings.resources.settings_ai_nano_failed
+import com.closet.features.settings.resources.settings_ai_nano_problem_not_available
 import com.closet.features.settings.resources.settings_image_compress_result_with_failures
 import com.closet.features.settings.resources.settings_image_storage_used_summary
 import com.closet.features.settings.resources.settings_section_ai_tools
@@ -14,7 +15,6 @@ import com.closet.features.settings.resources.settings_wardrobe_color_redetect_r
 import com.closet.features.settings.resources.settings_wardrobe_color_redetect_result
 import com.closet.features.settings.resources.settings_wardrobe_color_redetecting
 import com.closet.features.settings.resources.settings_wardrobe_search_index_summary
-import com.closet.features.settings.resources.settings_weather_enabled_summary
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
@@ -44,8 +44,8 @@ class SettingsStringsTest {
     @Test
     fun apostropheIsNotEscaped() = runTest {
         assertEquals(
-            "Fetch today's forecast using your location",
-            getString(Res.string.settings_weather_enabled_summary),
+            "On-device AI isn't available on this phone.",
+            getString(Res.string.settings_ai_nano_problem_not_available),
         )
     }
 
@@ -59,7 +59,7 @@ class SettingsStringsTest {
 
     @Test
     fun ampersandIsUnescaped() = runTest {
-        assertEquals("AI & Image Tools", getString(Res.string.settings_section_ai_tools))
+        assertEquals("AI & image tools", getString(Res.string.settings_section_ai_tools))
     }
 
     @Test

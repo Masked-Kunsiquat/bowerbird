@@ -44,11 +44,11 @@ What Hangr knows about a pair of boots
 
 ## Laundry day
 
-To mark many pieces at once, open **Settings → Laundry Day**, tick them, and tap **Mark Clean** or **Mark Dirty**. Suggestions leave dirty clothes out unless you say otherwise.
+To mark many pieces at once, open **Settings → Laundry day**, tick them, and tap **Mark Clean** or **Mark Dirty**. Suggestions leave dirty clothes out unless you say otherwise.
 
 ## Fix many photos at once
 
-**Settings → AI & Image Tools** has tools for your whole closet:
+**Settings → AI & image tools** has tools for your whole closet:
 
 - **Re-detect colors** measures the colors again from each photo. You can leave out the pieces whose colors you set yourself.
 - **Compress existing images** makes large photos smaller. Hangr also does this by itself now and then, while your phone is idle.

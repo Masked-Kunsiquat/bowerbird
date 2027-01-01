@@ -10,7 +10,7 @@ Hangr needs at least a top and a bottom, or a dress. Check that enough of your c
 Tag more of your clothes with occasions, and mark washed ones as clean.
 
 **There's no forecast.**
-Check that **Show weather forecast** is on and that Hangr may use your approximate location. Then open an app that uses your location, such as a map, and try again.
+Check that **Weather forecast** is on and that Hangr may use your approximate location. Then open an app that uses your location, such as a map, and try again.
 
 **The assistant says it can only answer some questions.**
 AI features are off. [What works without them](assistant.md#without-ai).

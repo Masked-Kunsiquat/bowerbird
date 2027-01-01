@@ -17,7 +17,7 @@ description: Core engineering conventions for the Closet app. Use when writing a
 - WorkManager for background tasks
 - DataStore for preferences
 - Coil for image loading
-- Vico for charts
+- Stats draws its own bars; no chart library
 - Local filesystem for images (relative paths ONLY — never absolute)
 - Two product flavors: `full` (GMS features) and `foss` (no GMS, F-Droid target)
 

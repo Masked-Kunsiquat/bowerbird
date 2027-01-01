@@ -1,38 +1,42 @@
 package com.closet.features.stats
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.closet.features.stats.resources.Res
+import com.closet.features.stats.resources.stats_empty_no_items
 import com.closet.features.stats.resources.stats_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.EmptyState
+import shared.ui.theme.Spacing
 
 /**
- * Stats screen — wardrobe analytics and wear history.
+ * Stats tab: wardrobe analytics and wear history.
  *
- * Collects [StatsUiState] from [StatsViewModel] and delegates all rendering to
- * [StatsContent]. Navigation callbacks are passed in from the app module.
+ * Collects [StatsUiState] from [StatsViewModel] and delegates all rendering to [StatsContent].
  *
  * @param onItemClick Called with an item ID when the user taps a clothing item.
+ * @param onShowCostPerWear Opens the full cost-per-wear list, for the period shown.
+ * @param onShowNeverWorn Opens the list of never-worn items.
  * @param viewModel Koin-provided [StatsViewModel]; override in tests.
  */
 @Composable
 fun StatsScreen(
     onItemClick: (Long) -> Unit = {},
+    onShowCostPerWear: (StatPeriod) -> Unit = {},
+    onShowNeverWorn: () -> Unit = {},
     viewModel: StatsViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -42,97 +46,60 @@ fun StatsScreen(
         resolveImagePath = viewModel::resolveImagePath,
         onSelectPeriod = viewModel::selectPeriod,
         onItemClick = onItemClick,
+        onShowCostPerWear = { onShowCostPerWear(uiState.selectedPeriod) },
+        onShowNeverWorn = onShowNeverWorn,
     )
 }
 
 /**
- * Stateless rendering of the Stats screen.
+ * Stateless rendering of the Stats tab, laid out as Lattice's Insights: a title, the period, three
+ * tiles, then one card per question. A list that grows with the wardrobe shows its first few rows
+ * here and the rest on its own page; the page never scrolls through all of it.
  *
- * Layout (single vertically scrollable column):
- *
- * Period selector
- * Headline cards (items · worn % · value)
- *
- * ── Activity (only when totalLogsCount > 0) ──────────────────────────────────
- *   Most Worn · Cost Per Wear · Total Logs Callout · Wear by Category (Vico)
- *
- * ── Wardrobe Composition (always when totalItems > 0) ────────────────────────
- *   Wash Status · Category Breakdown · Subcategory · Color · Occasion
- *
- * ── Never Worn (collapsible, always when totalItems > 0) ─────────────────────
+ * What was worn (most worn, cost per wear, worn by category) needs a logged outfit; what is owned
+ * (never worn, laundry, categories, colors, occasions) is always there.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun StatsContent(
     uiState: StatsUiState,
     resolveImagePath: (String?) -> String?,
     onSelectPeriod: (StatPeriod) -> Unit,
     onItemClick: (Long) -> Unit,
+    onShowCostPerWear: () -> Unit,
+    onShowNeverWorn: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scrollState = rememberScrollState()
-
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(stringResource(Res.string.stats_title)) },
-            )
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(scrollState),
-        ) {
-            PeriodSelectorRow(
-                selectedPeriod = uiState.selectedPeriod,
-                onSelectPeriod = onSelectPeriod,
-            )
-
-            if (uiState.overview.totalItems == 0) {
-                StatsEmptyState()
-            } else {
-                HeadlineCardsRow(overview = uiState.overview)
-
-                // ── Activity ─────────────────────────────────────────────────
-                if (uiState.totalLogsCount == 0) {
-                    NoLogsInfoCard()
-                } else {
-                    if (uiState.mostWorn.isNotEmpty()) {
-                        MostWornSection(
-                            items = uiState.mostWorn,
-                            resolveImagePath = resolveImagePath,
-                            onItemClick = onItemClick,
-                        )
-                    }
-                    if (uiState.costPerWear.isNotEmpty()) {
-                        CostPerWearSection(
-                            items = uiState.costPerWear,
-                            resolveImagePath = resolveImagePath,
-                            onItemClick = onItemClick,
-                        )
-                    }
-                    TotalLogsCallout(count = uiState.totalLogsCount)
-                    CategoryWearSection(rows = uiState.categoryWear)
-                }
-
-                // ── Wardrobe Composition ──────────────────────────────────────
-                WashStatusSection(rows = uiState.washStatus)
-                CategorySubcategorySection(rows = uiState.categorySubcategoryBreakdown)
-                ColorBreakdownSection(rows = uiState.colorBreakdown)
-                OccasionBreakdownSection(rows = uiState.occasionBreakdown)
-
-                // ── Never Worn ────────────────────────────────────────────────
-                NeverWornSection(
-                    items = uiState.neverWorn,
-                    resolveImagePath = resolveImagePath,
-                    onItemClick = onItemClick,
-                )
-            }
-
-            Spacer(Modifier.height(32.dp))
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.screen),
+        verticalArrangement = Arrangement.spacedBy(Spacing.screen),
+    ) {
+        Text(
+            stringResource(Res.string.stats_title),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.semantics { heading() },
+        )
+        // Nothing until the first read, so a full wardrobe never opens on "your wardrobe is empty".
+        if (!uiState.loaded) return@Column
+        if (uiState.overview.totalItems == 0) {
+            EmptyState(stringResource(Res.string.stats_empty_no_items))
+            return@Column
         }
+
+        PeriodChoice(uiState.selectedPeriod, onSelectPeriod)
+        OverviewTiles(uiState.overview)
+
+        if (uiState.totalLogsCount == 0) {
+            NoLogsCard()
+        } else {
+            MostWornCard(uiState.mostWorn, resolveImagePath, onItemClick)
+            CostPerWearCard(uiState.costPerWear, resolveImagePath, onItemClick, onShowCostPerWear)
+        }
+        NeverWornCard(uiState.neverWorn.size, onShowNeverWorn)
+        if (uiState.totalLogsCount > 0) WornByCategoryCard(uiState.categoryWear, uiState.totalLogsCount)
+
+        LaundryCard(uiState.washStatus)
+        OwnedCard(uiState.categorySubcategoryBreakdown)
+        ColorsCard(uiState.colorBreakdown)
+        OccasionsCard(uiState.occasionBreakdown)
     }
 }

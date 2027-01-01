@@ -19,6 +19,7 @@ import java.io.File
 import java.util.concurrent.ExecutionException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import shared.nano.OnDeviceAiException
 import shared.nano.mlkit.mapGenAiErrorCode
 import timber.log.Timber
@@ -98,7 +100,10 @@ class MlKitImageCaptioner(
     /**
      * Returns `true` if the on-device Image Description model is downloaded and ready.
      */
-    override suspend fun isModelDownloaded(): Boolean {
+    override suspend fun isModelDownloaded(): Boolean = featureStatus() == FeatureStatus.AVAILABLE
+
+    /** What ML Kit says about the model; [FeatureStatus.UNAVAILABLE] if it can't say. */
+    private suspend fun featureStatus(): Int {
         val options = ImageDescriberOptions.builder(context).build()
         val describer = ImageDescription.getClient(options)
         return try {
@@ -106,15 +111,17 @@ class MlKitImageCaptioner(
                 val future = describer.checkFeatureStatus()
                 future.addListener({
                     try {
-                        cont.resume(future.get() == FeatureStatus.AVAILABLE)
+                        cont.resume(future.get())
                     } catch (_: Exception) {
-                        cont.resume(false)
+                        cont.resume(FeatureStatus.UNAVAILABLE)
                     }
                 }, { it.run() })
                 cont.invokeOnCancellation { future.cancel(true) }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
-            false
+            FeatureStatus.UNAVAILABLE
         } finally {
             describer.close()
         }
@@ -160,6 +167,13 @@ class MlKitImageCaptioner(
                     _result.value = BatchCaptionResult(done = 0, failed = 0)
                     return@launch
                 }
+                // No total yet: the page says "Getting ready…" while the model is fetched.
+                _progress.value = BatchCaptionProgress(done = 0, total = 0, failed = 0)
+                val problem = modelProblem()
+                if (problem != null) {
+                    _result.value = BatchCaptionResult(done = 0, failed = 0, stoppedReason = problem)
+                    return@launch
+                }
                 _progress.value = BatchCaptionProgress(done = 0, total = items.size, failed = 0)
                 val imagesDir = File(context.filesDir, "closet_images")
                 var done = 0
@@ -192,7 +206,11 @@ class MlKitImageCaptioner(
                         if (reason != null) {
                             // OS-level block affects every remaining item — stop instead of failing them all.
                             Timber.w(e, "Caption batch stopped at item ${item.id}")
-                            stoppedReason = reason.userMessage
+                            stoppedReason = when (reason) {
+                                OnDeviceAiException.Reason.NOT_AVAILABLE -> NOT_ON_THIS_PHONE
+                                OnDeviceAiException.Reason.QUOTA_EXCEEDED -> "On-device AI has hit its daily limit. Try again tomorrow."
+                                else -> reason.userMessage
+                            }
                             break
                         }
                         Timber.w(e, "Caption failed for item ${item.id}")
@@ -211,21 +229,46 @@ class MlKitImageCaptioner(
         }
     }
 
+    /** Fetches the model if the phone can have it; what to tell the user if it can't be used. */
+    private suspend fun modelProblem(): String? = when (featureStatus()) {
+        FeatureStatus.AVAILABLE -> null
+
+        FeatureStatus.UNAVAILABLE -> NOT_ON_THIS_PHONE
+
+        else -> try {
+            if (withTimeoutOrNull(MODEL_WAIT) { ensureModelDownloaded() } == null) NO_MODEL else null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.w(e, "Image description model could not be downloaded")
+            NO_MODEL
+        }
+    }
+
     /** Clears the last result so the UI does not show the same summary twice. */
     override fun consumeResult() {
         _result.value = null
+    }
+
+    private companion object {
+        const val NOT_ON_THIS_PHONE = "The AI that describes photos isn't available on this phone."
+        const val NO_MODEL = "The AI that describes photos couldn't be downloaded. Check your connection and try again."
+        val MODEL_WAIT = 10.minutes
     }
 }
 
 /**
  * The [OnDeviceAiException.Reason] if this failure (or its [ExecutionException] cause) means the
- * whole batch should stop: on-device AI blocked in the background, or the daily quota is spent.
+ * whole batch should stop: on-device AI blocked in the background, its daily quota spent, or not on
+ * this phone.
  */
 private fun Throwable.stopReason(): OnDeviceAiException.Reason? {
     val genAi = (this as? GenAiException) ?: (cause as? GenAiException) ?: return null
     return when (val reason = mapGenAiErrorCode(genAi.errorCode)) {
         OnDeviceAiException.Reason.BACKGROUND_BLOCKED,
         OnDeviceAiException.Reason.QUOTA_EXCEEDED,
+        OnDeviceAiException.Reason.NOT_AVAILABLE,
+        OnDeviceAiException.Reason.NEEDS_UPDATE,
         -> reason
 
         else -> null

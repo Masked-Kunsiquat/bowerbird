@@ -57,9 +57,6 @@ kotlin {
             // Image loading
             implementation(libs.coil.compose)
 
-            // Charts
-            implementation(libs.vico.compose.m3)
-
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.core)
             implementation(libs.koin.compose.viewmodel)
@@ -87,6 +84,9 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(libs.mockk)
+            // Headless Compose UI tests (runComposeUiTest) on the desktop JVM.
+            implementation(libs.compose.mp.ui.test)
+            implementation(libs.kotlinx.coroutines.swing)
         }
         getByName("androidHostTest").dependencies {
             implementation(libs.junit)

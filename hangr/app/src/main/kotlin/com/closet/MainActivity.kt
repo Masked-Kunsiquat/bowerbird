@@ -48,6 +48,7 @@ class MainActivity : ComponentActivity() {
                 pendingShortcut = pendingShortcut,
                 onShortcutConsumed = { _pendingShortcut.value = null },
                 onNavigateToBackup = { it.navigateToBackup() },
+                versionName = BuildConfig.VERSION_NAME,
                 platformDestinations = { nav ->
                     backupScreen(
                         onNavigateUp = { nav.leave<BackupRoute>() },

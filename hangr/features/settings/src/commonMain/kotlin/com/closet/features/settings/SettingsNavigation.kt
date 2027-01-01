@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 object SettingsRoute
 
-/** Route for the AI & Image Tools sub-screen. */
+/** Route for the AI & image tools sub-screen. */
 @Serializable
 object AiSettingsRoute
 
@@ -31,15 +31,17 @@ fun NavController.navigateToAiSettings() {
  * Registers the [SettingsRoute] composable destination in the [NavGraphBuilder].
  *
  * @param onNavigateUp         Called when the user taps the back arrow.
- * @param onNavigateToBulkWash Called when the user taps the Laundry Day row.
- * @param onNavigateToAiSettings Called when the user taps the AI & Image Tools row.
- * @param onNavigateToBackup   Called when the user taps the Backup & Restore row.
+ * @param onNavigateToBulkWash Called when the user taps the Laundry day row.
+ * @param onNavigateToAiSettings Called when the user taps the AI & image tools row.
+ * @param onNavigateToBackup   Called when the user taps the Backup & restore row.
+ * @param versionName          The app's version for the last line; null shows none.
  */
 fun NavGraphBuilder.settingsScreen(
     onNavigateUp: () -> Unit,
     onNavigateToBulkWash: () -> Unit = {},
     onNavigateToAiSettings: () -> Unit = {},
     onNavigateToBackup: () -> Unit = {},
+    versionName: String? = null,
 ) {
     composable<SettingsRoute> {
         SettingsScreen(
@@ -47,6 +49,7 @@ fun NavGraphBuilder.settingsScreen(
             onNavigateToBulkWash = onNavigateToBulkWash,
             onNavigateToAiSettings = onNavigateToAiSettings,
             onNavigateToBackup = onNavigateToBackup,
+            versionName = versionName,
         )
     }
 }

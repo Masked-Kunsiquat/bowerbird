@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Settings</string>
-    <string name="settings_navigate_up">Navigate up</string>
 
     <!-- Section headers -->
     <string name="settings_section_weather">Weather</string>
@@ -9,14 +8,14 @@
 
 
     <!-- Weather preferences -->
-    <string name="settings_weather_enabled">Show weather forecast</string>
-    <string name="settings_weather_enabled_summary">Fetch today's forecast using your location</string>
-    <string name="settings_weather_service">Weather service</string>
+    <string name="settings_weather_enabled">Weather forecast</string>
+    <string name="settings_weather_enabled_summary">For today, using your location</string>
+    <string name="settings_weather_service">Service</string>
     <string name="settings_weather_api_key">Google API key</string>
     <string name="settings_weather_api_key_placeholder">Paste your API key here</string>
-    <string name="settings_temperature_unit">Temperature unit</string>
-    <string name="settings_clear_cache">Clear cached forecast</string>
-    <string name="settings_clear_cache_summary">Remove stored forecast data</string>
+    <string name="settings_temperature_unit">Temperature</string>
+    <string name="settings_clear_cache">Clear saved forecast</string>
+    <string name="settings_clear_cache_summary">It is fetched again when needed</string>
 
     <!-- Location permission -->
     <string name="settings_location_snackbar">Location access is needed to fetch weather. You can enable it in System Settings.</string>
@@ -64,12 +63,10 @@
     <string name="settings_ai_gemini_model">Model</string>
 
     <!-- AI & Image Tools nav row (main settings screen) -->
-    <string name="settings_section_ai_tools">AI &amp; Image Tools</string>
-    <string name="settings_ai_tools_summary">Chat assistant, image tools, search index</string>
-    <string name="settings_ai_tools_navigate">Open AI &amp; Image Tools settings</string>
+    <string name="settings_section_ai_tools">AI &amp; image tools</string>
 
     <!-- AI settings sub-screen -->
-    <string name="settings_ai_title">AI &amp; Image Tools</string>
+    <string name="settings_ai_title">AI &amp; image tools</string>
     <string name="settings_ai_enable">AI features</string>
     <string name="settings_ai_enable_summary">The chat assistant's AI, and wardrobe tools</string>
     <string name="settings_wardrobe_management">Wardrobe management</string>
@@ -79,8 +76,8 @@
     <string name="settings_ai_nano_status_idle">Set up when you choose it</string>
     <string name="settings_ai_models_loading">Loading…</string>
     <string name="settings_wardrobe_search_index">Wardrobe search index</string>
-    <string name="settings_wardrobe_search_index_rebuilding">Building search index…</string>
-    <string name="settings_wardrobe_search_index_rebuild">Rebuild</string>
+    <string name="settings_wardrobe_search_index_rebuilding">Updating search index…</string>
+    <string name="settings_wardrobe_search_index_rebuild">Update</string>
     <string name="settings_wardrobe_all_backgrounds_removed">All backgrounds already removed</string>
     <string name="settings_ai_nano_not_supported_alternatives">Switch to a cloud provider</string>
 
@@ -92,14 +89,12 @@
     </plurals>
 
     <!-- Backup & Restore section -->
-    <string name="settings_section_backup">Backup &amp; Restore</string>
+    <string name="settings_section_backup">Backup &amp; restore</string>
     <string name="settings_backup_summary">Export or restore your wardrobe</string>
-    <string name="settings_backup_navigate">Open Backup &amp; Restore settings</string>
 
     <!-- Wardrobe section -->
     <string name="settings_section_wardrobe">Wardrobe</string>
-    <string name="settings_wardrobe_laundry_day">Laundry Day</string>
-    <string name="settings_wardrobe_laundry_day_summary">Bulk mark items as clean or dirty</string>
+    <string name="settings_wardrobe_laundry_day">Laundry day</string>
     <string name="settings_wardrobe_remove_backgrounds">Remove backgrounds</string>
     <string name="settings_wardrobe_removing_backgrounds">Removing backgrounds…</string>
     <string name="settings_wardrobe_removing_backgrounds_progress">%1$d of %2$d items</string>
@@ -131,8 +126,8 @@
         <item quantity="other">%1$d items updated</item>
     </plurals>
     <plurals name="settings_wardrobe_batch_result_with_failures">
-        <item quantity="one">%1$d item updated, %2$d skipped</item>
-        <item quantity="other">%1$d items updated, %2$d skipped</item>
+        <item quantity="one">%1$d item updated, %2$d failed</item>
+        <item quantity="other">%1$d items updated, %2$d failed</item>
     </plurals>
     <plurals name="settings_wardrobe_color_redetect_confirm_count">
         <item quantity="one">This will re-detect colors on %1$d item.</item>
@@ -151,8 +146,8 @@
         <item quantity="other">%1$d items enriched</item>
     </plurals>
     <plurals name="settings_wardrobe_caption_result_with_failures">
-        <item quantity="one">%1$d item enriched, %2$d skipped</item>
-        <item quantity="other">%1$d items enriched, %2$d skipped</item>
+        <item quantity="one">%1$d item enriched, %2$d failed</item>
+        <item quantity="other">%1$d items enriched, %2$d failed</item>
     </plurals>
 
     <!-- Image storage section -->
@@ -162,7 +157,8 @@
     <string name="settings_image_storage_used_summary">%1$s used by wardrobe images</string>
     <string name="settings_image_compress">Compress existing images</string>
     <string name="settings_image_compress_summary">Re-encode large photos to save space</string>
-    <string name="settings_image_compress_run">Run now</string>
+    <string name="settings_image_compress_run">Compress</string>
+    <string name="settings_image_compress_failed">The images couldn't be compressed. Try again.</string>
     <string name="settings_image_compress_running">Compressing images…</string>
     <string name="settings_image_compress_progress">%1$d of %2$d images</string>
     <plurals name="settings_image_compress_result">
@@ -173,4 +169,31 @@
         <item quantity="one">Compressed %1$d image, %3$d failed (%2$d skipped)</item>
         <item quantity="other">Compressed %1$d images, %3$d failed (%2$d skipped)</item>
     </plurals>
+
+    <!-- What the Settings rows say they are set to now -->
+    <string name="settings_card_data">Data</string>
+    <string name="settings_ai_off">AI off</string>
+    <string name="settings_ai_on">AI on · %1$s</string>
+    <string name="settings_laundry_clean">Nothing to wash</string>
+    <plurals name="settings_laundry_dirty">
+        <item quantity="one">%1$d item to wash</item>
+        <item quantity="other">%1$d items to wash</item>
+    </plurals>
+    <string name="settings_version">Hangr %1$s</string>
+
+    <!-- Enrich descriptions: adds words, leaves the photos alone -->
+    <string name="settings_wardrobe_enrich_confirm_title">Enrich descriptions?</string>
+    <string name="settings_wardrobe_enrich_confirm_message">Hangr describes your photos in words, on your phone. The photos stay as they are. Keep the app open until it's done.</string>
+    <string name="settings_wardrobe_enrich_confirm_ok">Enrich</string>
+
+    <!-- What an update of the search index came to -->
+    <string name="settings_wardrobe_search_index_current">The search index is up to date</string>
+    <string name="settings_wardrobe_search_index_failed">The search index couldn't be updated</string>
+    <plurals name="settings_wardrobe_search_index_result">
+        <item quantity="one">%1$d item indexed</item>
+        <item quantity="other">%1$d items indexed</item>
+    </plurals>
+    <string name="settings_wardrobe_preparing">Getting ready…</string>
+    <string name="settings_wardrobe_batch_failed">Backgrounds couldn't be removed. Connect to the internet and try again.</string>
+    <string name="settings_clear_cache_action">Clear</string>
 </resources>

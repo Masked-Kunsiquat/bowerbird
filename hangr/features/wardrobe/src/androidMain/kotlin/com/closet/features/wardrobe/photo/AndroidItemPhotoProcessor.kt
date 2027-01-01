@@ -40,9 +40,7 @@ class AndroidItemPhotoProcessor(
         storageRepository.deleteImage(relativePath)
     }
 
-    // Always call ensureModelDownloaded() — isModelDownloaded() returns true
-    // optimistically (no public Play Services status API), so using it as a gate
-    // would permanently skip this step and hide first-run delivery failures.
+    // Returns at once when the model is there already.
     override suspend fun ensureSegmentationModel() = withContext(Dispatchers.IO) {
         segmentationRepository.ensureModelDownloaded()
     }

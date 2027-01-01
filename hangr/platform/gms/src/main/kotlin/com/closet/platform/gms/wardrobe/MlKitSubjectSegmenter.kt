@@ -1,13 +1,23 @@
 package com.closet.platform.gms.wardrobe
 
+import android.content.Context
 import android.graphics.Bitmap
 import com.closet.features.wardrobe.repository.SubjectSegmenter
+import com.google.android.gms.common.api.OptionalModuleApi
+import com.google.android.gms.common.moduleinstall.InstallStatusListener
+import com.google.android.gms.common.moduleinstall.ModuleInstall
+import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
+import com.google.android.gms.common.moduleinstall.ModuleInstallStatusUpdate.InstallState
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions
+import java.io.IOException
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Removes the background from clothing item photos using ML Kit Subject Segmentation.
@@ -20,38 +30,49 @@ import kotlinx.coroutines.withContext
  * processing. The stored image will be the downsampled + masked PNG; original dimensions
  * are not restored. (Minimum 512×512 is required for accuracy per ML Kit docs.)
  */
-class MlKitSubjectSegmenter : SubjectSegmenter {
+class MlKitSubjectSegmenter(private val context: Context) : SubjectSegmenter {
 
     /** `true` in the full flavor; used by the ViewModel to hide the button in FOSS builds. */
     override val isSupported: Boolean = true
 
-    /**
-     * Returns `true` if the ML Kit Subject Segmentation model is ready for use.
-     *
-     * Play Services ML Kit manages model delivery automatically via GMS — there is no
-     * public synchronous API to query download status the way Firebase ML Kit's
-     * `RemoteModelManager` does for custom remote models. We optimistically return `true`
-     * here; [ensureModelDownloaded] serves as the actual gate and will throw if GMS cannot
-     * deliver the model (e.g. first cold-start with no network).
-     */
-    override suspend fun isModelDownloaded(): Boolean = true
+    override suspend fun isModelDownloaded(): Boolean = withContext(Dispatchers.IO) {
+        newClient().use { ModuleInstall.getClient(context).areModulesAvailable(it).await().areModulesAvailable() }
+    }
 
     /**
-     * Ensures the Subject Segmentation model is available before inference begins.
+     * Waits until Google Play services has the model, asking for it if it isn't there. Creating a
+     * client doesn't do that: the first photos would all fail with "waiting for the module".
      *
-     * Creating the [SubjectSegmentation] client registers a GMS module dependency that
-     * triggers Play Services to prepare (and if necessary download) the model in the
-     * background. If GMS is unavailable or client creation fails for any other reason,
-     * this function throws so the caller can surface an appropriate error to the user
-     * rather than letting the first [removeBackground] call fail silently.
+     * @throws IOException if it can't be had, or isn't there after [MODEL_WAIT].
      */
     override suspend fun ensureModelDownloaded(): Unit = withContext(Dispatchers.IO) {
-        val options = SubjectSegmenterOptions.Builder()
-            .enableForegroundConfidenceMask()
-            .build()
-        val client = SubjectSegmentation.getClient(options)
-        client.close()
+        newClient().use { client ->
+            withTimeoutOrNull(MODEL_WAIT) { install(client) } ?: throw IOException("The segmentation model took too long")
+        }
     }
+
+    private suspend fun install(client: OptionalModuleApi) {
+        val modules = ModuleInstall.getClient(context)
+        val installed = CompletableDeferred<Unit>()
+        val listener = InstallStatusListener { update ->
+            when (update.installState) {
+                InstallState.STATE_COMPLETED -> installed.complete(Unit)
+
+                // Paused: waiting for a connection, or for Wi-Fi.
+                InstallState.STATE_FAILED, InstallState.STATE_CANCELED, InstallState.STATE_DOWNLOAD_PAUSED ->
+                    installed.completeExceptionally(IOException("The segmentation model could not be installed: ${update.errorCode}"))
+            }
+        }
+        try {
+            val request = ModuleInstallRequest.newBuilder().addApi(client).setListener(listener).build()
+            if (!modules.installModules(request).await().areModulesAlreadyInstalled()) installed.await()
+        } finally {
+            modules.unregisterListener(listener)
+        }
+    }
+
+    private fun newClient() =
+        SubjectSegmentation.getClient(SubjectSegmenterOptions.Builder().enableForegroundConfidenceMask().build())
 
     /**
      * Removes the background from [bitmap] and returns a new `ARGB_8888` [Bitmap] where
@@ -62,10 +83,7 @@ class MlKitSubjectSegmenter : SubjectSegmenter {
      */
     override suspend fun removeBackground(bitmap: Bitmap): Bitmap = withContext(Dispatchers.IO) {
         val input = downsample(bitmap)
-        val options = SubjectSegmenterOptions.Builder()
-            .enableForegroundConfidenceMask()
-            .build()
-        val client = SubjectSegmentation.getClient(options)
+        val client = newClient()
         try {
             val image = InputImage.fromBitmap(input, 0)
             val result = client.process(image).await()
@@ -98,5 +116,9 @@ class MlKitSubjectSegmenter : SubjectSegmenter {
         val w = maxOf(1, (bitmap.width * scale).toInt())
         val h = maxOf(1, (bitmap.height * scale).toInt())
         return Bitmap.createScaledBitmap(bitmap, w, h, true)
+    }
+
+    private companion object {
+        val MODEL_WAIT = 1.minutes
     }
 }

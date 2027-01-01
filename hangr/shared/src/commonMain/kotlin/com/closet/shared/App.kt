@@ -48,6 +48,8 @@ import com.closet.features.settings.aiSettingsScreen
 import com.closet.features.settings.navigateToAiSettings
 import com.closet.features.settings.navigateToSettings
 import com.closet.features.settings.settingsScreen
+import com.closet.features.stats.CostPerWearRoute
+import com.closet.features.stats.NeverWornRoute
 import com.closet.features.stats.StatsRoute
 import com.closet.features.stats.statsScreen
 import com.closet.features.wardrobe.AddClothingDestination
@@ -107,6 +109,7 @@ private fun NavDestination?.isTopLevel() =
  * @param pendingShortcut latest shortcut request, or null; [onShortcutConsumed] is called after it is routed.
  *   Each delivery is a new [ShortcutRequest], so a repeated shortcut is routed again.
  * @param onNavigateToBackup Settings' backup entry; backup is platform-specific and owned by the host.
+ * @param versionName the app's version, shown at the foot of Settings; null shows none.
  * @param platformDestinations extra destinations a platform registers inside the [NavHost].
  */
 @Composable
@@ -116,6 +119,7 @@ fun App(
     pendingShortcut: StateFlow<ShortcutRequest?> = MutableStateFlow(null),
     onShortcutConsumed: () -> Unit = {},
     onNavigateToBackup: (NavHostController) -> Unit = {},
+    versionName: String? = null,
     platformDestinations: NavGraphBuilder.(NavHostController) -> Unit = {},
     overlay: @Composable () -> Unit = {},
 ) {
@@ -126,6 +130,7 @@ fun App(
             pendingShortcut = pendingShortcut,
             onShortcutConsumed = onShortcutConsumed,
             onNavigateToBackup = onNavigateToBackup,
+            versionName = versionName,
             platformDestinations = platformDestinations,
         )
         overlay()
@@ -139,6 +144,7 @@ private fun AppContent(
     pendingShortcut: StateFlow<ShortcutRequest?>,
     onShortcutConsumed: () -> Unit,
     onNavigateToBackup: (NavHostController) -> Unit,
+    versionName: String?,
     platformDestinations: NavGraphBuilder.(NavHostController) -> Unit,
 ) {
     // Route to the correct destination when a shortcut arrives, then clear it so
@@ -243,6 +249,9 @@ private fun AppContent(
             journalScreen()
 
             statsScreen(
+                navController = navController,
+                onBackFromCostPerWear = { navController.leave<CostPerWearRoute>() },
+                onBackFromNeverWorn = { navController.leave<NeverWornRoute>() },
                 onItemClick = { itemId -> navController.navigate(ClothingDetailDestination(itemId)) },
             )
 
@@ -251,6 +260,7 @@ private fun AppContent(
                 onNavigateToBulkWash = { navController.navigate(BulkWashDestination) },
                 onNavigateToAiSettings = { navController.navigateToAiSettings() },
                 onNavigateToBackup = { onNavigateToBackup(navController) },
+                versionName = versionName,
             )
 
             aiSettingsScreen(

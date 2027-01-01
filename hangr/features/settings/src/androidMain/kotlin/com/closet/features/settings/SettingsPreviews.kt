@@ -15,10 +15,12 @@ import com.closet.core.ui.theme.ClosetTheme
 private fun SettingsContentDefaultPreview() {
     ClosetTheme {
         SettingsContent(
-            weatherEnabled = false,
-            weatherService = WeatherService.OpenMeteo,
-            googleApiKey = "",
-            temperatureUnit = TemperatureUnit.Celsius,
+            state = SettingsUiState(
+                weatherEnabled = false,
+                weatherService = WeatherService.OpenMeteo,
+                googleApiKey = "",
+                temperatureUnit = TemperatureUnit.Celsius,
+            ),
             onWeatherEnabledChange = {},
             onWeatherServiceChange = {},
             onGoogleApiKeyChange = {},
@@ -37,10 +39,12 @@ private fun SettingsContentDefaultPreview() {
 private fun SettingsContentWeatherOpenMeteoPreview() {
     ClosetTheme {
         SettingsContent(
-            weatherEnabled = true,
-            weatherService = WeatherService.OpenMeteo,
-            googleApiKey = "",
-            temperatureUnit = TemperatureUnit.Celsius,
+            state = SettingsUiState(
+                weatherEnabled = true,
+                weatherService = WeatherService.OpenMeteo,
+                googleApiKey = "",
+                temperatureUnit = TemperatureUnit.Celsius,
+            ),
             onWeatherEnabledChange = {},
             onWeatherServiceChange = {},
             onGoogleApiKeyChange = {},
@@ -59,10 +63,12 @@ private fun SettingsContentWeatherOpenMeteoPreview() {
 private fun SettingsContentWeatherGooglePreview() {
     ClosetTheme {
         SettingsContent(
-            weatherEnabled = true,
-            weatherService = WeatherService.Google,
-            googleApiKey = "AIzaSy\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
-            temperatureUnit = TemperatureUnit.Fahrenheit,
+            state = SettingsUiState(
+                weatherEnabled = true,
+                weatherService = WeatherService.Google,
+                googleApiKey = "AIzaSy\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
+                temperatureUnit = TemperatureUnit.Fahrenheit,
+            ),
             onWeatherEnabledChange = {},
             onWeatherServiceChange = {},
             onGoogleApiKeyChange = {},

@@ -1,32 +1,24 @@
 package com.closet.features.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,16 +29,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.closet.core.data.ai.BatchCaptionProgress
-import com.closet.core.data.ai.BatchCaptionResult
 import com.closet.core.data.model.AiProvider
 import com.closet.core.data.worker.WorkState
 import com.closet.core.data.worker.WorkStatus
-import com.closet.core.ui.resources.Res as CoreRes
-import com.closet.core.ui.resources.ic_symbol_arrow_back
 import com.closet.features.settings.resources.Res
 import com.closet.features.settings.resources.settings_ai_anthropic_key
 import com.closet.features.settings.resources.settings_ai_anthropic_model
@@ -84,6 +74,7 @@ import com.closet.features.settings.resources.settings_ai_provider_nano
 import com.closet.features.settings.resources.settings_ai_provider_openai
 import com.closet.features.settings.resources.settings_ai_title
 import com.closet.features.settings.resources.settings_image_compress
+import com.closet.features.settings.resources.settings_image_compress_failed
 import com.closet.features.settings.resources.settings_image_compress_progress
 import com.closet.features.settings.resources.settings_image_compress_result
 import com.closet.features.settings.resources.settings_image_compress_result_with_failures
@@ -99,6 +90,7 @@ import com.closet.features.settings.resources.settings_wardrobe_batch_confirm_ca
 import com.closet.features.settings.resources.settings_wardrobe_batch_confirm_message
 import com.closet.features.settings.resources.settings_wardrobe_batch_confirm_ok
 import com.closet.features.settings.resources.settings_wardrobe_batch_confirm_title
+import com.closet.features.settings.resources.settings_wardrobe_batch_failed
 import com.closet.features.settings.resources.settings_wardrobe_batch_result
 import com.closet.features.settings.resources.settings_wardrobe_batch_result_with_failures
 import com.closet.features.settings.resources.settings_wardrobe_caption_result
@@ -115,29 +107,42 @@ import com.closet.features.settings.resources.settings_wardrobe_color_redetect_r
 import com.closet.features.settings.resources.settings_wardrobe_color_redetect_summary
 import com.closet.features.settings.resources.settings_wardrobe_color_redetecting
 import com.closet.features.settings.resources.settings_wardrobe_descriptions_up_to_date
+import com.closet.features.settings.resources.settings_wardrobe_enrich_confirm_message
+import com.closet.features.settings.resources.settings_wardrobe_enrich_confirm_ok
+import com.closet.features.settings.resources.settings_wardrobe_enrich_confirm_title
 import com.closet.features.settings.resources.settings_wardrobe_enrich_descriptions
 import com.closet.features.settings.resources.settings_wardrobe_enrich_descriptions_summary
 import com.closet.features.settings.resources.settings_wardrobe_enriching_descriptions
 import com.closet.features.settings.resources.settings_wardrobe_enriching_descriptions_progress
 import com.closet.features.settings.resources.settings_wardrobe_management
+import com.closet.features.settings.resources.settings_wardrobe_preparing
 import com.closet.features.settings.resources.settings_wardrobe_remove_backgrounds
 import com.closet.features.settings.resources.settings_wardrobe_remove_backgrounds_summary
 import com.closet.features.settings.resources.settings_wardrobe_removing_backgrounds
 import com.closet.features.settings.resources.settings_wardrobe_removing_backgrounds_progress
 import com.closet.features.settings.resources.settings_wardrobe_search_index
+import com.closet.features.settings.resources.settings_wardrobe_search_index_current
+import com.closet.features.settings.resources.settings_wardrobe_search_index_failed
 import com.closet.features.settings.resources.settings_wardrobe_search_index_rebuild
 import com.closet.features.settings.resources.settings_wardrobe_search_index_rebuilding
+import com.closet.features.settings.resources.settings_wardrobe_search_index_result
 import com.closet.features.settings.resources.settings_wardrobe_search_index_summary
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getPluralString
-import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import shared.nano.NanoSetupProblem
+import shared.ui.components.ActionRow
+import shared.ui.components.ConfirmDialog
+import shared.ui.components.SectionCard
+import shared.ui.components.SettingRow
+import shared.ui.components.SwitchRow
+import shared.ui.theme.Spacing
 
-private val AiProvider.labelRes: StringResource
+internal val AiProvider.labelRes: StringResource
     get() = when (this) {
         AiProvider.Nano -> Res.string.settings_ai_provider_nano
         AiProvider.OpenAi -> Res.string.settings_ai_provider_openai
@@ -151,6 +156,14 @@ private val AiProvider.labelRes: StringResource
  */
 internal fun WorkStatus.showsColorRedetectResult(lastHandledId: String?): Boolean =
     state == WorkState.SUCCEEDED && id != lastHandledId && total > 0
+
+/**
+ * Whether this is the end of a run started here: [before] is the run there was then ("" for none),
+ * null when none was started. WorkManager keeps a finished run for a day, so without this its
+ * result would show again each time the page opens.
+ */
+internal fun WorkStatus.finishedAfter(before: String?): Boolean =
+    before != null && id != before && (state == WorkState.SUCCEEDED || state == WorkState.FAILED)
 
 /**
  * Shows a result with [show] (a snackbar), then marks it handled with [acknowledge]. A [show]
@@ -172,7 +185,9 @@ fun AiSettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val snackbarScope = rememberCoroutineScope()
     var nanoNotSupportedDismissed by remember { mutableStateOf(false) }
-    var lastHandledCompressionId by rememberSaveable { mutableStateOf<String?>(null) }
+    // The run before the one started here, so an older run's result isn't told again on a later visit.
+    var indexRunBefore by rememberSaveable { mutableStateOf<String?>(null) }
+    var compressionRunBefore by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(viewModel) { viewModel.onAiPageShown() }
 
@@ -197,6 +212,9 @@ fun AiSettingsScreen(
                 )
             }
             snackbarHostState.showSnackbar(msg)
+        } else if (info.state == WorkState.FAILED && info.id != uiState.lastHandledBatchId) {
+            viewModel.onBatchResultHandled(info.id)
+            snackbarHostState.showSnackbar(getString(Res.string.settings_wardrobe_batch_failed))
         }
     }
 
@@ -250,8 +268,14 @@ fun AiSettingsScreen(
 
     LaunchedEffect(uiState.compressionWorkStatus?.id, uiState.compressionWorkStatus?.state) {
         val info = uiState.compressionWorkStatus ?: return@LaunchedEffect
-        if (info.state == WorkState.SUCCEEDED && info.id != lastHandledCompressionId) {
-            lastHandledCompressionId = info.id
+        // Only the button starts this, so a run still going when the page opens is the user's own.
+        if (info.isRunning && compressionRunBefore == null) compressionRunBefore = ""
+        if (info.finishedAfter(compressionRunBefore)) {
+            compressionRunBefore = null
+            if (info.state == WorkState.FAILED) {
+                snackbarHostState.showSnackbar(getString(Res.string.settings_image_compress_failed))
+                return@LaunchedEffect
+            }
             val done = info.done
             val skipped = info.skipped
             val failed = info.failed
@@ -272,6 +296,20 @@ fun AiSettingsScreen(
                 )
             }
             snackbarHostState.showSnackbar(msg)
+        }
+    }
+
+    LaunchedEffect(uiState.embeddingWorkStatus?.id, uiState.embeddingWorkStatus?.state) {
+        val info = uiState.embeddingWorkStatus ?: return@LaunchedEffect
+        if (info.finishedAfter(indexRunBefore)) {
+            indexRunBefore = null
+            snackbarHostState.showSnackbar(
+                when {
+                    info.state == WorkState.FAILED || info.failed > 0 -> getString(Res.string.settings_wardrobe_search_index_failed)
+                    info.done == 0 -> getString(Res.string.settings_wardrobe_search_index_current)
+                    else -> getPluralString(Res.plurals.settings_wardrobe_search_index_result, info.done, info.done)
+                },
+            )
         }
     }
 
@@ -335,10 +373,16 @@ fun AiSettingsScreen(
         geminiModelsLoading = uiState.geminiModelsLoading,
         storageUsedBytes = uiState.storageUsedBytes,
         compressionWorkStatus = uiState.compressionWorkStatus,
-        onCompressImages = viewModel::onCompressImages,
+        onCompressImages = {
+            compressionRunBefore = uiState.compressionWorkStatus?.id.orEmpty()
+            viewModel.onCompressImages()
+        },
         embeddingIndexSize = uiState.embeddingIndexSize,
         embeddingWorkStatus = uiState.embeddingWorkStatus,
-        onRebuildEmbeddingIndex = viewModel::onRebuildEmbeddingIndex,
+        onRebuildEmbeddingIndex = {
+            indexRunBefore = uiState.embeddingWorkStatus?.id.orEmpty()
+            viewModel.onRebuildEmbeddingIndex()
+        },
         segmentationSupported = uiState.segmentationSupported,
         segmentationEligibleCount = uiState.segmentationEligibleCount,
         batchSegWorkStatus = uiState.batchSegWorkStatus,
@@ -357,7 +401,6 @@ fun AiSettingsScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AiSettingsContent(
     aiEnabled: Boolean,
@@ -407,124 +450,60 @@ internal fun AiSettingsContent(
     onNavigateUp: () -> Unit,
     snackbarHostState: SnackbarHostState,
 ) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.settings_ai_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateUp) {
-                        Icon(painterResource(CoreRes.drawable.ic_symbol_arrow_back), contentDescription = null)
-                    }
-                },
+    SettingsPage(stringResource(Res.string.settings_ai_title), onNavigateUp, snackbarHostState) {
+        SectionCard(null) {
+            SwitchRow(
+                stringResource(Res.string.settings_ai_enable),
+                aiEnabled,
+                onAiToggled,
+                summary = stringResource(Res.string.settings_ai_enable_summary),
             )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-        ) {
-            ListItem(
-                headlineContent = { Text(stringResource(Res.string.settings_ai_enable)) },
-                supportingContent = { Text(stringResource(Res.string.settings_ai_enable_summary)) },
-                trailingContent = {
-                    Switch(checked = aiEnabled, onCheckedChange = onAiToggled)
-                },
+        }
+
+        if (aiEnabled) {
+            AiProviderSection(
+                selectedProvider = selectedAiProvider,
+                onProviderSelected = onAiProviderSelected,
+                nanoStatus = nanoStatus,
+                openAiKey = openAiKey,
+                openAiBaseUrl = openAiBaseUrl,
+                openAiModel = openAiModel,
+                onOpenAiKeyChanged = onOpenAiKeyChanged,
+                onOpenAiBaseUrlChanged = onOpenAiBaseUrlChanged,
+                onOpenAiModelChanged = onOpenAiModelChanged,
+                anthropicKey = anthropicKey,
+                anthropicModel = anthropicModel,
+                onAnthropicKeyChanged = onAnthropicKeyChanged,
+                onAnthropicModelChanged = onAnthropicModelChanged,
+                geminiKey = geminiKey,
+                geminiModel = geminiModel,
+                onGeminiKeyChanged = onGeminiKeyChanged,
+                onGeminiModelChanged = onGeminiModelChanged,
+                openAiModels = openAiModels,
+                openAiModelsLoading = openAiModelsLoading,
+                anthropicModels = anthropicModels,
+                anthropicModelsLoading = anthropicModelsLoading,
+                geminiModels = geminiModels,
+                geminiModelsLoading = geminiModelsLoading,
             )
+        }
 
-            if (aiEnabled) {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-
-                AiProviderSection(
-                    selectedProvider = selectedAiProvider,
-                    onProviderSelected = onAiProviderSelected,
-                    nanoStatus = nanoStatus,
-                    openAiKey = openAiKey,
-                    openAiBaseUrl = openAiBaseUrl,
-                    openAiModel = openAiModel,
-                    onOpenAiKeyChanged = onOpenAiKeyChanged,
-                    onOpenAiBaseUrlChanged = onOpenAiBaseUrlChanged,
-                    onOpenAiModelChanged = onOpenAiModelChanged,
-                    anthropicKey = anthropicKey,
-                    anthropicModel = anthropicModel,
-                    onAnthropicKeyChanged = onAnthropicKeyChanged,
-                    onAnthropicModelChanged = onAnthropicModelChanged,
-                    geminiKey = geminiKey,
-                    geminiModel = geminiModel,
-                    onGeminiKeyChanged = onGeminiKeyChanged,
-                    onGeminiModelChanged = onGeminiModelChanged,
-                    openAiModels = openAiModels,
-                    openAiModelsLoading = openAiModelsLoading,
-                    anthropicModels = anthropicModels,
-                    anthropicModelsLoading = anthropicModelsLoading,
-                    geminiModels = geminiModels,
-                    geminiModelsLoading = geminiModelsLoading,
-                )
-            }
-
-            // Wardrobe management: the AI-backed items need AI on; colour re-detect needs no AI,
-            // so it (and the header) stays reachable with AI off (#128).
-            if (aiEnabled || colorRedetectSupported) {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-
-                Text(
-                    text = stringResource(Res.string.settings_wardrobe_management),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-
-                if (aiEnabled) {
-                    EmbeddingIndexItem(
-                        indexSize = embeddingIndexSize,
-                        workStatus = embeddingWorkStatus,
-                        onRebuild = onRebuildEmbeddingIndex,
-                    )
-                }
-
-                if (aiEnabled && segmentationSupported) {
-                    BatchSegmentationItem(
-                        eligibleCount = segmentationEligibleCount,
-                        workStatus = batchSegWorkStatus,
-                        onStart = onStartBatchSegmentation,
-                    )
-                }
-
+        // Wardrobe management: the AI-backed items need AI on; colour re-detect needs no AI,
+        // so it (and the card) stays reachable with AI off (#128).
+        if (aiEnabled || colorRedetectSupported) {
+            SectionCard(stringResource(Res.string.settings_wardrobe_management)) {
+                if (aiEnabled) EmbeddingIndexItem(embeddingIndexSize, embeddingWorkStatus, onRebuildEmbeddingIndex)
+                if (aiEnabled && segmentationSupported) BatchSegmentationItem(segmentationEligibleCount, batchSegWorkStatus, onStartBatchSegmentation)
                 if (colorRedetectSupported) {
-                    ColorRedetectItem(
-                        uncuratedCount = colorRedetectUncuratedCount,
-                        allCount = colorRedetectAllCount,
-                        workStatus = colorRedetectWorkStatus,
-                        onStart = onStartColorRedetect,
-                    )
+                    ColorRedetectItem(colorRedetectUncuratedCount, colorRedetectAllCount, colorRedetectWorkStatus, onStartColorRedetect)
                 }
-
-                if (aiEnabled && captionSupported) {
-                    BatchCaptionItem(
-                        eligibleCount = captionEligibleCount,
-                        progress = batchCaptionProgress,
-                        onStart = onStartBatchCaption,
-                    )
-                }
+                if (aiEnabled && captionSupported) BatchCaptionItem(captionEligibleCount, batchCaptionProgress, onStartBatchCaption)
             }
+        }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-
-            Text(
-                text = stringResource(Res.string.settings_image_storage),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-
-            StorageUsedItem(storageUsedBytes = storageUsedBytes)
-
-            CompressImagesItem(
-                workStatus = compressionWorkStatus,
-                onStart = onCompressImages,
-            )
+        SectionCard(stringResource(Res.string.settings_image_storage)) {
+            StorageUsedItem(storageUsedBytes)
+            CompressImagesItem(compressionWorkStatus, onCompressImages)
         }
     }
 }
@@ -557,52 +536,38 @@ private fun AiProviderSection(
     geminiModels: List<String>,
     geminiModelsLoading: Boolean,
 ) {
-    Column {
-        Text(
-            text = stringResource(Res.string.settings_ai_provider),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-
+    SectionCard(stringResource(Res.string.settings_ai_provider)) {
         AiProvider.entries.forEach { provider ->
             val isNano = provider == AiProvider.Nano
             val isEnabled = !isNano || nanoStatus !is NanoStatus.NotSupported
 
-            ListItem(
-                headlineContent = {
+            // The row and its button are one choice for a finger and a screen reader.
+            SettingRow(
+                stringResource(provider.labelRes),
+                Modifier.selectable(
+                    selected = provider == selectedProvider,
+                    enabled = isEnabled,
+                    role = Role.RadioButton,
+                    onClick = { onProviderSelected(provider) },
+                ),
+                titleColor = if (isEnabled) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                trailing = { RadioButton(selected = provider == selectedProvider, onClick = null, enabled = isEnabled) },
+            ) {
+                if (isNano) {
                     Text(
-                        text = stringResource(provider.labelRes),
-                        color = if (isEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
+                        text = when (nanoStatus) {
+                            is NanoStatus.NotSupported -> stringResource(Res.string.settings_ai_nano_status_not_supported)
+                            is NanoStatus.Checking -> stringResource(Res.string.settings_ai_nano_status_loading)
+                            is NanoStatus.Downloading -> stringResource(Res.string.settings_ai_nano_downloading, nanoStatus.progressPct)
+                            is NanoStatus.Ready -> stringResource(Res.string.settings_ai_nano_status_ready)
+                            is NanoStatus.Idle -> stringResource(Res.string.settings_ai_nano_status_idle)
+                            is NanoStatus.Failed -> stringResource(Res.string.settings_ai_nano_failed, stringResource(nanoStatus.problem.text()))
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (isEnabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
                     )
-                },
-                supportingContent = if (isNano) {
-                    {
-                        val color = if (isEnabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
-                        Text(
-                            text = when (nanoStatus) {
-                                is NanoStatus.NotSupported -> stringResource(Res.string.settings_ai_nano_status_not_supported)
-                                is NanoStatus.Checking -> stringResource(Res.string.settings_ai_nano_status_loading)
-                                is NanoStatus.Downloading -> stringResource(Res.string.settings_ai_nano_downloading, nanoStatus.progressPct)
-                                is NanoStatus.Ready -> stringResource(Res.string.settings_ai_nano_status_ready)
-                                is NanoStatus.Idle -> stringResource(Res.string.settings_ai_nano_status_idle)
-                                is NanoStatus.Failed -> stringResource(Res.string.settings_ai_nano_failed, stringResource(nanoStatus.problem.text()))
-                            },
-                            color = color,
-                        )
-                    }
-                } else {
-                    null
-                },
-                trailingContent = {
-                    androidx.compose.material3.RadioButton(
-                        selected = provider == selectedProvider,
-                        onClick = { onProviderSelected(provider) },
-                        enabled = isEnabled,
-                    )
-                },
-                modifier = Modifier.clickable(enabled = isEnabled) { onProviderSelected(provider) },
-            )
+                }
+            }
 
             if (provider == selectedProvider) {
                 when (provider) {
@@ -670,8 +635,8 @@ private fun ProviderSettings(
     baseUrlLabel: String? = null,
 ) {
     Column(
-        modifier = Modifier.padding(start = 32.dp, end = 16.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.padding(bottom = Spacing.item),
+        verticalArrangement = Arrangement.spacedBy(Spacing.item),
     ) {
         val keyField = rememberFieldText(apiKey)
         androidx.compose.material3.OutlinedTextField(
@@ -762,7 +727,27 @@ private fun ModelSelector(
     }
 }
 
-// ── Embedding index ──────────────────────────────────────────────────────────
+// ── Wardrobe management ──────────────────────────────────────────────────────
+
+private val WorkStatus?.isRunning: Boolean
+    get() = this?.state == WorkState.RUNNING || this?.state == WorkState.ENQUEUED
+
+/** A tool at work: [title], [text] and how far it is; until it has counted its items, only that it is getting ready. */
+@Composable
+private fun ProgressRow(title: String, text: String, done: Int, total: Int) {
+    SettingRow(title, summary = if (total > 0) text else stringResource(Res.string.settings_wardrobe_preparing)) {
+        LinearProgressIndicator(
+            progress = { if (total > 0) done.toFloat() / total else 0f },
+            modifier = Modifier.fillMaxWidth().padding(top = Spacing.tight),
+        )
+    }
+}
+
+/** A tool with nothing to do. */
+@Composable
+private fun DoneRow(title: String, summary: String? = null) {
+    SettingRow(title, summary = summary, titleColor = MaterialTheme.colorScheme.onSurfaceVariant)
+}
 
 @Composable
 private fun EmbeddingIndexItem(
@@ -770,40 +755,23 @@ private fun EmbeddingIndexItem(
     workStatus: WorkStatus?,
     onRebuild: () -> Unit,
 ) {
-    val isRunning = workStatus?.state == WorkState.RUNNING ||
-        workStatus?.state == WorkState.ENQUEUED
-
-    ListItem(
-        headlineContent = { Text(stringResource(Res.string.settings_wardrobe_search_index)) },
-        supportingContent = {
-            if (isRunning) {
-                Text(stringResource(Res.string.settings_wardrobe_search_index_rebuilding))
-            } else {
-                Text(
-                    pluralStringResource(
-                        Res.plurals.settings_wardrobe_search_index_summary,
-                        indexSize,
-                        indexSize,
-                    ),
-                )
-            }
+    val running = workStatus.isRunning
+    SettingRow(
+        stringResource(Res.string.settings_wardrobe_search_index),
+        summary = if (running) {
+            stringResource(Res.string.settings_wardrobe_search_index_rebuilding)
+        } else {
+            pluralStringResource(Res.plurals.settings_wardrobe_search_index_summary, indexSize, indexSize)
         },
-        trailingContent = {
-            if (isRunning) {
-                androidx.compose.material3.CircularProgressIndicator(
-                    modifier = androidx.compose.ui.Modifier.padding(8.dp),
-                    strokeWidth = 2.dp,
-                )
+        trailing = {
+            if (running) {
+                CircularProgressIndicator(modifier = Modifier.padding(Spacing.item), strokeWidth = 2.dp)
             } else {
-                TextButton(onClick = onRebuild) {
-                    Text(stringResource(Res.string.settings_wardrobe_search_index_rebuild))
-                }
+                TextButton(onClick = onRebuild) { Text(stringResource(Res.string.settings_wardrobe_search_index_rebuild)) }
             }
         },
     )
 }
-
-// ── Batch segmentation item ────────────────────────────────────────────────────
 
 @Composable
 private fun BatchSegmentationItem(
@@ -811,84 +779,41 @@ private fun BatchSegmentationItem(
     workStatus: WorkStatus?,
     onStart: () -> Unit,
 ) {
-    val isRunning = workStatus?.state == WorkState.RUNNING ||
-        workStatus?.state == WorkState.ENQUEUED
-    var showConfirmDialog by remember { mutableStateOf(false) }
+    var asking by rememberSaveable { mutableStateOf(false) }
 
-    if (showConfirmDialog) {
-        AlertDialog(
-            onDismissRequest = { showConfirmDialog = false },
-            title = { Text(stringResource(Res.string.settings_wardrobe_batch_confirm_title)) },
-            text = { Text(stringResource(Res.string.settings_wardrobe_batch_confirm_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showConfirmDialog = false
-                    onStart()
-                }) {
-                    Text(stringResource(Res.string.settings_wardrobe_batch_confirm_ok))
-                }
+    if (asking) {
+        ConfirmDialog(
+            stringResource(Res.string.settings_wardrobe_batch_confirm_title),
+            stringResource(Res.string.settings_wardrobe_batch_confirm_message),
+            stringResource(Res.string.settings_wardrobe_batch_confirm_ok),
+            onConfirm = {
+                asking = false
+                onStart()
             },
-            dismissButton = {
-                TextButton(onClick = { showConfirmDialog = false }) {
-                    Text(stringResource(Res.string.settings_wardrobe_batch_confirm_cancel))
-                }
-            },
+            onDismiss = { asking = false },
         )
     }
 
-    if (isRunning) {
-        val done = workStatus!!.done
-        val total = workStatus.total
-        ListItem(
-            headlineContent = {
-                Text(stringResource(Res.string.settings_wardrobe_removing_backgrounds))
-            },
-            supportingContent = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        stringResource(
-                            Res.string.settings_wardrobe_removing_backgrounds_progress,
-                            done,
-                            total,
-                        ),
-                    )
-                    LinearProgressIndicator(
-                        progress = { if (total > 0) done.toFloat() / total else 0f },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            },
+    if (workStatus != null && workStatus.isRunning) {
+        ProgressRow(
+            stringResource(Res.string.settings_wardrobe_removing_backgrounds),
+            stringResource(Res.string.settings_wardrobe_removing_backgrounds_progress, workStatus.done, workStatus.total),
+            workStatus.done,
+            workStatus.total,
         )
     } else if (eligibleCount > 0) {
-        ListItem(
-            headlineContent = {
-                Text(stringResource(Res.string.settings_wardrobe_remove_backgrounds))
-            },
-            supportingContent = {
-                Text(
-                    pluralStringResource(
-                        Res.plurals.settings_wardrobe_remove_backgrounds_summary,
-                        eligibleCount,
-                        eligibleCount,
-                    ),
-                )
-            },
-            modifier = Modifier.clickable { showConfirmDialog = true },
+        ActionRow(
+            stringResource(Res.string.settings_wardrobe_remove_backgrounds),
+            stringResource(Res.string.settings_wardrobe_batch_confirm_ok),
+            { asking = true },
+            summary = pluralStringResource(Res.plurals.settings_wardrobe_remove_backgrounds_summary, eligibleCount, eligibleCount),
         )
     } else {
-        ListItem(
-            headlineContent = {
-                Text(
-                    stringResource(Res.string.settings_wardrobe_all_backgrounds_removed),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
-        )
+        DoneRow(stringResource(Res.string.settings_wardrobe_all_backgrounds_removed))
     }
 }
 
-// ── Bulk colour re-detect item (#128) ──────────────────────────────────────────
-
+/** Bulk colour re-detect (#128). */
 @Composable
 private fun ColorRedetectItem(
     uncuratedCount: Int,
@@ -896,73 +821,39 @@ private fun ColorRedetectItem(
     workStatus: WorkStatus?,
     onStart: (onlyUncurated: Boolean) -> Unit,
 ) {
-    val isRunning = workStatus?.state == WorkState.RUNNING ||
-        workStatus?.state == WorkState.ENQUEUED
-    var showConfirmDialog by remember { mutableStateOf(false) }
+    var asking by rememberSaveable { mutableStateOf(false) }
 
-    if (showConfirmDialog) {
+    if (asking) {
         ColorRedetectConfirmDialog(
             uncuratedCount = uncuratedCount,
             allCount = allCount,
             onConfirm = { onlyUncurated ->
-                showConfirmDialog = false
+                asking = false
                 onStart(onlyUncurated)
             },
-            onDismiss = { showConfirmDialog = false },
+            onDismiss = { asking = false },
         )
     }
 
-    if (isRunning) {
+    if (workStatus != null && workStatus.isRunning) {
         // Every item ends as re-detected (done), unchanged (skipped) or failed.
-        val processed = workStatus!!.done + workStatus.skipped + workStatus.failed
-        val total = workStatus.total
-        ListItem(
-            headlineContent = {
-                Text(stringResource(Res.string.settings_wardrobe_color_redetecting))
-            },
-            supportingContent = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        stringResource(
-                            Res.string.settings_wardrobe_color_redetect_progress,
-                            processed,
-                            total,
-                        ),
-                    )
-                    LinearProgressIndicator(
-                        progress = { if (total > 0) processed.toFloat() / total else 0f },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            },
+        val processed = workStatus.done + workStatus.skipped + workStatus.failed
+        ProgressRow(
+            stringResource(Res.string.settings_wardrobe_color_redetecting),
+            stringResource(Res.string.settings_wardrobe_color_redetect_progress, processed, workStatus.total),
+            processed,
+            workStatus.total,
+        )
+    } else if (allCount > 0) {
+        // The dialog's checkbox picks which items.
+        ActionRow(
+            stringResource(Res.string.settings_wardrobe_color_redetect),
+            stringResource(Res.string.settings_wardrobe_color_redetect_confirm_ok),
+            { asking = true },
+            summary = stringResource(Res.string.settings_wardrobe_color_redetect_summary),
         )
     } else {
-        // Disabled only when no item has a photo; the dialog's checkbox picks the mode.
-        val enabled = allCount > 0
-        ListItem(
-            headlineContent = {
-                Text(
-                    stringResource(Res.string.settings_wardrobe_color_redetect),
-                    color = if (enabled) {
-                        MaterialTheme.colorScheme.onSurface
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-            },
-            supportingContent = {
-                Text(
-                    stringResource(
-                        if (enabled) {
-                            Res.string.settings_wardrobe_color_redetect_summary
-                        } else {
-                            Res.string.settings_wardrobe_color_redetect_no_photos
-                        },
-                    ),
-                )
-            },
-            modifier = Modifier.clickable(enabled = enabled) { showConfirmDialog = true },
-        )
+        DoneRow(stringResource(Res.string.settings_wardrobe_color_redetect), stringResource(Res.string.settings_wardrobe_color_redetect_no_photos))
     }
 }
 
@@ -973,7 +864,7 @@ private fun ColorRedetectConfirmDialog(
     onConfirm: (onlyUncurated: Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var onlyUncurated by remember { mutableStateOf(true) }
+    var onlyUncurated by rememberSaveable { mutableStateOf(true) }
     val count = if (onlyUncurated) uncuratedCount else allCount
 
     AlertDialog(
@@ -1025,83 +916,43 @@ private fun ColorRedetectConfirmDialog(
     )
 }
 
-// ── Batch caption item ─────────────────────────────────────────────────────────
-
 @Composable
 private fun BatchCaptionItem(
     eligibleCount: Int,
     progress: BatchCaptionProgress?,
     onStart: () -> Unit,
 ) {
-    var showConfirmDialog by remember { mutableStateOf(false) }
+    var asking by rememberSaveable { mutableStateOf(false) }
 
-    if (showConfirmDialog) {
-        AlertDialog(
-            onDismissRequest = { showConfirmDialog = false },
-            title = { Text(stringResource(Res.string.settings_wardrobe_batch_confirm_title)) },
-            text = { Text(stringResource(Res.string.settings_wardrobe_batch_confirm_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showConfirmDialog = false
-                    onStart()
-                }) {
-                    Text(stringResource(Res.string.settings_wardrobe_batch_confirm_ok))
-                }
+    if (asking) {
+        ConfirmDialog(
+            stringResource(Res.string.settings_wardrobe_enrich_confirm_title),
+            stringResource(Res.string.settings_wardrobe_enrich_confirm_message),
+            stringResource(Res.string.settings_wardrobe_enrich_confirm_ok),
+            onConfirm = {
+                asking = false
+                onStart()
             },
-            dismissButton = {
-                TextButton(onClick = { showConfirmDialog = false }) {
-                    Text(stringResource(Res.string.settings_wardrobe_batch_confirm_cancel))
-                }
-            },
+            onDismiss = { asking = false },
         )
     }
 
     if (progress != null) {
-        ListItem(
-            headlineContent = {
-                Text(stringResource(Res.string.settings_wardrobe_enriching_descriptions))
-            },
-            supportingContent = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        stringResource(
-                            Res.string.settings_wardrobe_enriching_descriptions_progress,
-                            progress.done,
-                            progress.total,
-                        ),
-                    )
-                    LinearProgressIndicator(
-                        progress = { if (progress.total > 0) progress.done.toFloat() / progress.total else 0f },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            },
+        ProgressRow(
+            stringResource(Res.string.settings_wardrobe_enriching_descriptions),
+            stringResource(Res.string.settings_wardrobe_enriching_descriptions_progress, progress.done + progress.failed, progress.total),
+            progress.done + progress.failed,
+            progress.total,
         )
     } else if (eligibleCount > 0) {
-        ListItem(
-            headlineContent = {
-                Text(stringResource(Res.string.settings_wardrobe_enrich_descriptions))
-            },
-            supportingContent = {
-                Text(
-                    pluralStringResource(
-                        Res.plurals.settings_wardrobe_enrich_descriptions_summary,
-                        eligibleCount,
-                        eligibleCount,
-                    ),
-                )
-            },
-            modifier = Modifier.clickable { showConfirmDialog = true },
+        ActionRow(
+            stringResource(Res.string.settings_wardrobe_enrich_descriptions),
+            stringResource(Res.string.settings_wardrobe_enrich_confirm_ok),
+            { asking = true },
+            summary = pluralStringResource(Res.plurals.settings_wardrobe_enrich_descriptions_summary, eligibleCount, eligibleCount),
         )
     } else {
-        ListItem(
-            headlineContent = {
-                Text(
-                    stringResource(Res.string.settings_wardrobe_descriptions_up_to_date),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
-        )
+        DoneRow(stringResource(Res.string.settings_wardrobe_descriptions_up_to_date))
     }
 }
 
@@ -1109,14 +960,13 @@ private fun BatchCaptionItem(
 
 @Composable
 private fun StorageUsedItem(storageUsedBytes: Long) {
-    val summary = if (storageUsedBytes < 0) {
-        stringResource(Res.string.settings_image_storage_used_computing)
-    } else {
-        stringResource(Res.string.settings_image_storage_used_summary, formatBytes(storageUsedBytes))
-    }
-    ListItem(
-        headlineContent = { Text(stringResource(Res.string.settings_image_storage_used)) },
-        supportingContent = { Text(summary) },
+    SettingRow(
+        stringResource(Res.string.settings_image_storage_used),
+        summary = if (storageUsedBytes < 0) {
+            stringResource(Res.string.settings_image_storage_used_computing)
+        } else {
+            stringResource(Res.string.settings_image_storage_used_summary, formatBytes(storageUsedBytes))
+        },
     )
 }
 
@@ -1125,33 +975,20 @@ private fun CompressImagesItem(
     workStatus: WorkStatus?,
     onStart: () -> Unit,
 ) {
-    val isRunning = workStatus?.state == WorkState.RUNNING ||
-        workStatus?.state == WorkState.ENQUEUED
-
-    if (isRunning) {
-        val done = workStatus!!.done
-        val total = workStatus.total
-        ListItem(
-            headlineContent = { Text(stringResource(Res.string.settings_image_compress_running)) },
-            supportingContent = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(Res.string.settings_image_compress_progress, done, total))
-                    LinearProgressIndicator(
-                        progress = { if (total > 0) done.toFloat() / total else 0f },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            },
+    if (workStatus != null && workStatus.isRunning) {
+        val passed = workStatus.done + workStatus.skipped + workStatus.failed
+        ProgressRow(
+            stringResource(Res.string.settings_image_compress_running),
+            stringResource(Res.string.settings_image_compress_progress, passed, workStatus.total),
+            passed,
+            workStatus.total,
         )
     } else {
-        ListItem(
-            headlineContent = { Text(stringResource(Res.string.settings_image_compress)) },
-            supportingContent = { Text(stringResource(Res.string.settings_image_compress_summary)) },
-            trailingContent = {
-                androidx.compose.material3.TextButton(onClick = onStart) {
-                    Text(stringResource(Res.string.settings_image_compress_run))
-                }
-            },
+        ActionRow(
+            stringResource(Res.string.settings_image_compress),
+            stringResource(Res.string.settings_image_compress_run),
+            onStart,
+            summary = stringResource(Res.string.settings_image_compress_summary),
         )
     }
 }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,18 +19,19 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import shared.ui.theme.Spacing
 
 /**
  * A number at a glance: [value] over its [caption] ("Yesterday" / "Last with"), one item that reads
- * [description] ("Last with: Yesterday") and does [onClick]. Tiles in a row share the width; give
+ * [description] ("Last with: Yesterday") and does [onClick], if it has one. Tiles in a row share the width; give
  * the row `height(IntrinsicSize.Min)` and each tile `fillMaxHeight()` to keep them one height.
  */
 @Composable
 fun StatTile(
     value: String,
     caption: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     valueColor: Color = Color.Unspecified,
     description: String = "$caption: $value",
@@ -39,13 +41,15 @@ fun StatTile(
         shape = MaterialTheme.shapes.medium,
         modifier = modifier
             .clip(MaterialTheme.shapes.medium)
-            .clickable(onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .clearAndSetSemantics {
                 contentDescription = description
-                role = Role.Button
-                onClick {
-                    onClick()
-                    true
+                if (onClick != null) {
+                    role = Role.Button
+                    onClick {
+                        onClick()
+                        true
+                    }
                 }
             },
     ) {
@@ -54,8 +58,20 @@ fun StatTile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.tight),
         ) {
-            // A long value ("12 months ago") wraps in a narrow tile; it is never cut off.
-            Text(value, style = MaterialTheme.typography.titleLarge, color = valueColor, textAlign = TextAlign.Center)
+            // A value of words ("12 months ago") wraps in a narrow tile; a number shrinks instead of breaking.
+            val style = MaterialTheme.typography.titleLarge
+            if (value.any { it.isWhitespace() }) {
+                Text(value, style = style, color = valueColor, textAlign = TextAlign.Center)
+            } else {
+                Text(
+                    value,
+                    style = style,
+                    color = valueColor,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize),
+                )
+            }
             Text(caption, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
     }

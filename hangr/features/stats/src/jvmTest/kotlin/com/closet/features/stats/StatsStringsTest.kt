@@ -2,8 +2,8 @@ package com.closet.features.stats
 
 import com.closet.features.stats.resources.Res
 import com.closet.features.stats.resources.stats_cd_worn_pct
-import com.closet.features.stats.resources.stats_cost_per_wear_formatted
-import com.closet.features.stats.resources.stats_section_never_worn_count
+import com.closet.features.stats.resources.stats_never_worn_items
+import com.closet.features.stats.resources.stats_show_all
 import com.closet.features.stats.resources.stats_total_logs
 import com.closet.features.stats.resources.stats_wear_badge
 import kotlin.test.Test
@@ -20,8 +20,8 @@ class StatsStringsTest {
     }
 
     @Test
-    fun costPerWearFormatted() = runTest {
-        assertEquals("$2.50 / wear", getString(Res.string.stats_cost_per_wear_formatted, "$2.50"))
+    fun showAllSaysHowMany() = runTest {
+        assertEquals("Show all 80", getString(Res.string.stats_show_all, 80))
     }
 
     @Test
@@ -41,6 +41,7 @@ class StatsStringsTest {
 
     @Test
     fun neverWornCount() = runTest {
-        assertEquals("Never Worn (5)", getString(Res.string.stats_section_never_worn_count, 5))
+        assertEquals("5 items", getPluralString(Res.plurals.stats_never_worn_items, 5, 5))
+        assertEquals("1 item", getPluralString(Res.plurals.stats_never_worn_items, 1, 1))
     }
 }

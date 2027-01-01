@@ -15,9 +15,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -63,6 +60,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import shared.ui.components.ChoiceRow
 import shared.ui.components.EmptyState
 import shared.ui.icons.AppIcons
 import shared.ui.theme.Spacing
@@ -97,7 +95,7 @@ internal fun InsightsContent(
         verticalArrangement = Arrangement.spacedBy(Spacing.screen),
     ) {
         Text(stringResource(Res.string.insights_title), style = MaterialTheme.typography.headlineSmall)
-        Choices(
+        ChoiceRow(
             Span.entries,
             state.span,
             { span ->
@@ -111,7 +109,7 @@ internal fun InsightsContent(
             },
             onSpan,
         )
-        Choices(Metric.entries, state.metric, { stringResource(if (it == Metric.MOOD) Res.string.insights_mood else Res.string.insights_energy) }, onMetric)
+        ChoiceRow(Metric.entries, state.metric, { stringResource(if (it == Metric.MOOD) Res.string.insights_mood else Res.string.insights_energy) }, onMetric)
         when (val view = state.view) {
             InsightsView.Loading -> Box(Modifier.fillMaxWidth().padding(Spacing.screen), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
 
@@ -123,19 +121,6 @@ internal fun InsightsContent(
             }
 
             is InsightsView.Ready -> Ready(view, onYear, onSearch)
-        }
-    }
-}
-
-@Composable
-private fun <T> Choices(options: List<T>, selected: T, label: @Composable (T) -> String, onPick: (T) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        options.forEachIndexed { i, option ->
-            SegmentedButton(
-                selected = option == selected,
-                onClick = { onPick(option) },
-                shape = SegmentedButtonDefaults.itemShape(i, options.size),
-            ) { Text(label(option)) }
         }
     }
 }

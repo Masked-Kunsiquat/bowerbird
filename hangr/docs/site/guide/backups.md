@@ -4,7 +4,7 @@ A backup is one `.hangr` file with your clothes, photos, outfits, journal and se
 
 ## Make a backup
 
-1. Open **Settings → Backup & Restore**.
+1. Open **Settings → Backup & restore**.
 2. Tap **Export backup** and choose where to save it.
 
 !!! warning
@@ -16,7 +16,7 @@ Your API keys and the location of your last forecast aren't in it. **Backups mad
 
 Restoring replaces **everything** in Hangr with what's in the file.
 
-1. Open **Settings → Backup & Restore**.
+1. Open **Settings → Backup & restore**.
 2. Tap **Restore from backup**, choose the file, and confirm.
 3. Tap **Restart now**.
 

@@ -17,7 +17,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasText
@@ -104,6 +108,54 @@ class KitTest {
         setContent { StatTile("Yesterday", "Last with", onClick = { clicks++ }) }
         onNodeWithContentDescription("Last with: Yesterday").assertHasClickAction().performClick()
         assertEquals(1, clicks)
+    }
+
+    /** Hangr's numbers open nothing: no button for a screen reader to offer. */
+    @Test fun aStatTileWithoutAnActionIsNotAButton() = runComposeUiTest {
+        setContent { StatTile("85", "Items", description = "85 items in your wardrobe") }
+        onNodeWithContentDescription("85 items in your wardrobe").assertHasNoClickAction()
+    }
+
+    @Test fun aSettingRowIsOneButtonWithItsSummary() = runComposeUiTest {
+        var opens = 0
+        setContent { SettingRow("Laundry day", summary = "3 items to wash", onClick = { opens++ }) }
+        onNode(hasText("Laundry day") and hasText("3 items to wash")).assertHasClickAction().performClick()
+        assertEquals(1, opens)
+        onNodeWithTag("settings-row-chevron", useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun aRowThatOpensNothingHasNoArrow() = runComposeUiTest {
+        setContent {
+            SettingRow("Storage used", summary = "12 MB")
+            SettingRow("Clear saved forecast", onClick = {}, trailing = null)
+        }
+        onNodeWithTag("settings-row-chevron", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test fun anActionRowActsOnlyThroughItsButton() = runComposeUiTest {
+        var runs = 0
+        var enabled by mutableStateOf(false)
+        setContent { ActionRow("Remove backgrounds", "Remove", { runs++ }, enabled = enabled) }
+        onNodeWithText("Remove backgrounds").assertHasNoClickAction()
+        onNodeWithText("Remove").assertIsNotEnabled()
+        enabled = true
+        onNodeWithText("Remove").performClick()
+        assertEquals(1, runs)
+    }
+
+    @Test fun aSwitchRowIsOneSwitch() = runComposeUiTest {
+        var on = false
+        setContent { SwitchRow("Weather forecast", on, { on = it }, summary = "For today") }
+        onNode(hasText("Weather forecast") and hasText("For today")).assertIsOff().performClick()
+        assertTrue(on)
+    }
+
+    @Test fun aChoiceRowSaysWhatIsChosen() = runComposeUiTest {
+        var picked = "30 days"
+        setContent { ChoiceRow(listOf("30 days", "Year"), "30 days", { it }, { picked = it }, tick = false) }
+        onNodeWithText("30 days").assertIsSelected()
+        onNodeWithText("Year").assertIsNotSelected().performClick()
+        assertEquals("Year", picked)
     }
 
     @Test fun aSectionCardsAddIsALabeledIcon() = runComposeUiTest {
