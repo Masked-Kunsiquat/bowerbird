@@ -60,15 +60,36 @@ class OldNamesRepository(
         .conflate()
         .flowOn(computeContext)
 
-    private fun named(entries: List<EntryTextRow>, finder: NameFinder, names: Map<String, String>): List<NamedPerson> {
+    /**
+     * The entries where [personId] stands as [name] without a link. [named] shows an entry by the first name in it, which
+     * may be another one of theirs.
+     */
+    fun namedAs(personId: Long, name: String): Flow<List<NameInEntry>> = combine(
+        dao.entryTexts().distinctUntilChanged(),
+        people.people().distinctUntilChanged(),
+        journal.handleNames().distinctUntilChanged(),
+    ) { entries, everyone, names ->
+        named(entries, NameFinder(everyone), names) { text, found -> text.substring(found.start, found.end).equals(name, ignoreCase = true) }
+            .firstOrNull { it.person.id == personId }?.entries.orEmpty()
+    }
+        .conflate()
+        .flowOn(computeContext)
+
+    private fun named(
+        entries: List<EntryTextRow>,
+        finder: NameFinder,
+        names: Map<String, String>,
+        counts: (text: String, FoundName) -> Boolean = { _, _ -> true },
+    ): List<NamedPerson> {
         val byPerson = LinkedHashMap<Long, Pair<PersonSummary, MutableList<NameInEntry>>>()
         for (entry in entries) {
             val inThisEntry = HashSet<Long>()
             val shown by lazy(LazyThreadSafetyMode.NONE) { renderTokens(entry.text, names) }
             for (found in finder.unlinked(entry.text, names)) {
+                if (!counts(entry.text, found)) continue
                 val line by lazy(LazyThreadSafetyMode.NONE) { sentenceAround(shown.text, shown.rawToShown[found.start], shown.rawToShown[found.end]) }
                 for (person in found.people) {
-                    if (!inThisEntry.add(person.id) || entry.text.withLink(found, person) == null) continue
+                    if (!inThisEntry.add(person.id) || found.linkedIn(entry.text, person) == null) continue
                     byPerson.getOrPut(person.id) { person to mutableListOf() }.second +=
                         NameInEntry(entry.id, entry.createdAt, LocalDate.parse(entry.localDate), entry.text, line.first, line.second)
                 }
@@ -93,7 +114,10 @@ class OldNamesRepository(
                 entries.distinctBy { it.entryId }.mapNotNull { shown ->
                     val entry = dao.getEntry(shown.entryId)?.takeIf { it.text == shown.text } ?: return@mapNotNull null
                     val found = finder.unlinked(entry.text, names).firstOrNull { name -> name.people.any { it.id == personId } } ?: return@mapNotNull null
-                    val after = entry.text.withLink(found, person) ?: return@mapNotNull null
+                    // A nickname may have been removed since, and its handle be somebody else's by now.
+                    val handle = found.handleFor(person, entry.text).lowercase()
+                    if (db.peopleDao().getHandle(handle)?.personId != personId) return@mapNotNull null
+                    val after = found.linkedIn(entry.text, person) ?: return@mapNotNull null
                     write(entry, after)
                     LinkedText(entry.id, entry.text, after)
                 },
@@ -121,10 +145,6 @@ class OldNamesRepository(
         journal.rebuildTextRows(entry.id, text)
     }
 }
-
-/** This text with [person]'s handle over [name]; null if a token would be lost: a name that ends in a quote may be what lets the next "#coffee" be one. */
-private fun String.withLink(name: FoundName, person: PersonSummary): String? = replaceRange(name.start, name.end, "@${name.handleFor(person, this)}")
-    .takeIf { TokenParser.scan(it).size == TokenParser.scan(this).size + 1 }
 
 /** How much of a long sentence is shown before and after the name. */
 private const val BEFORE = 80

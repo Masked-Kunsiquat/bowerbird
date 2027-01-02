@@ -10,6 +10,13 @@ data class FoundName(val start: Int, val end: Int, val people: List<PersonSummar
         val nickname = person.nicknames.firstOrNull { it.name.equals(written, ignoreCase = true) } ?: return person.handle
         return written.replace(' ', '_').takeIf { it.lowercase() == nickname.handle } ?: nickname.handle
     }
+
+    /**
+     * [text] with [person]'s handle over this name; null if a token would be lost: a name that ends in a quote may be what
+     * lets the next "#coffee" be one.
+     */
+    fun linkedIn(text: String, person: PersonSummary): String? = text.replaceRange(start, end, "@${handleFor(person, text)}")
+        .takeIf { TokenParser.scan(it).size == TokenParser.scan(text).size + 1 }
 }
 
 /**
@@ -29,7 +36,7 @@ class NameFinder(people: List<PersonSummary>) {
 
     init {
         for (person in people) {
-            for ((name, handle) in person.nicknames) if (name.length > 1 && isReadable(handle)) byNickname.getOrPut(lower(name)) { mutableListOf() } += person
+            for ((name, handle) in person.nicknames) if (name.isNotEmpty() && isReadable(handle)) byNickname.getOrPut(lower(name)) { mutableListOf() } += person
         }
         nicknamesByFirstLetter = byNickname.keys.sortedByDescending { it.length }.groupBy { it[0] }
         for (person in people.filter { isReadable(it.handle) }) {
@@ -62,11 +69,7 @@ class NameFinder(people: List<PersonSummary>) {
             val afterApostrophe = at > 1 && text[at - 1] == '\'' && text[at - 2].isLetterOrDigit()
             val canStart = TokenParser.canStart(text, at) && !afterApostrophe
             val name = if (canStart) byFirstLetter[text[at]]?.firstOrNull { at + it.length <= room && isWordAt(text, at, it) } else null
-            val nickname = if (canStart && !isNotMine(text, at)) {
-                nicknamesByFirstLetter[text[at].lowercaseChar()]?.firstOrNull { at + it.length <= room && isWordAt(text, at, it, ignoreCase = true) }
-            } else {
-                null
-            }
+            val nickname = if (canStart && !isNotMine(text, at)) nicknameAt(text, at, room) else null
             val length = maxOf(name?.length ?: 0, nickname?.length ?: 0)
             if (length == 0) {
                 at++
@@ -86,13 +89,19 @@ class NameFinder(people: List<PersonSummary>) {
         }
     }
 
+    /** The longest nickname that stands at [at]. One letter needs its capital: "J called". */
+    private fun nicknameAt(text: String, at: Int, room: Int = text.length): String? = text.getOrNull(at)?.let { first ->
+        nicknamesByFirstLetter[first.lowercaseChar()]
+            ?.firstOrNull { at + it.length <= room && (it.length > 1 || !first.isLowerCase()) && isWordAt(text, at, it, ignoreCase = true) }
+    }
+
     /** "Sam Jones" is not Sam Lee. "Mira Friday" is Mira, and so is Mira with the name of somebody else after hers. */
     private fun isSomeoneElse(text: String, end: Int, name: String, fullName: String): Boolean {
         if (name == fullName || ' ' !in fullName || text.getOrNull(end) != ' ') return false
         var until = end + 1
         while (until < text.length && text[until].isLetter()) until++
         val next = text.substring(end + 1, until)
-        return next.length > 1 && next[0].isUpperCase() && next !in fullName.split(' ') && next !in DAYS && next !in byName && lower(next) !in byNickname
+        return next.length > 1 && next[0].isUpperCase() && next !in fullName.split(' ') && next !in DAYS && next !in byName && nicknameAt(text, end + 1) == null
     }
 }
 
@@ -106,10 +115,12 @@ private fun lower(name: String) = CharArray(name.length) { name[it].lowercaseCha
 
 /** The nickname at [at] is somebody else's: "her mom", "Anna's mom", "a mom". "My mom" and "it's Mom" are fine. */
 private fun isNotMine(text: String, at: Int): Boolean {
-    if (at < 2 || text[at - 1] != ' ') return false
-    var wordStart = at - 1
+    var wordEnd = at
+    while (wordEnd > 0 && text[wordEnd - 1].isWhitespace() && text[wordEnd - 1] != '\n') wordEnd--
+    if (wordEnd == at) return false
+    var wordStart = wordEnd
     while (wordStart > 0 && !text[wordStart - 1].isWhitespace()) wordStart--
-    val before = text.substring(wordStart, at - 1).lowercase().replace('’', '\'').trimStart { !it.isLetterOrDigit() }
+    val before = text.substring(wordStart, wordEnd).lowercase().replace('’', '\'').trimStart { !it.isLetterOrDigit() }
     return when {
         before in SOMEONES -> true
         before in ARTICLES -> text[at].isLowerCase()
@@ -154,11 +165,13 @@ private val DAYS = MONTHS + setOf("Monday", "Tuesday", "Wednesday", "Thursday", 
 private val ALSO_WORDS = MONTHS +
     setOf("Will", "Mark", "Grace", "Hope", "Faith", "Joy", "Rose", "Art", "Bill", "Rich") +
     setOf("Pat", "Sue", "Drew", "Chase", "Skip", "Miles", "Dawn", "Summer", "Autumn") +
-    setOf("An", "Can", "Do", "Go", "He", "In", "My", "No", "On", "Or", "So", "To", "We")
+    setOf("A", "An", "Can", "Do", "Go", "He", "In", "My", "No", "On", "Or", "So", "To", "We")
 private val BEFORE_A_MONTH = setOf("in", "on", "since", "last", "next", "this", "until", "till", "by", "of", "early", "late", "mid", "every") +
     setOf("during", "between", "around", "through", "before", "after")
 
 private fun isProbablyAWord(text: String, at: Int, end: Int, name: String): Boolean {
+    // Nobody nicknamed "I" is worth an offer in every sentence.
+    if (name == "I") return true
     // A nickname that is also a word ("will", "WILL") is the word, unless it is written as a name.
     val titled = name.lowercase().replaceFirstChar { it.uppercaseChar() }
     if (name != titled && titled in ALSO_WORDS) return true

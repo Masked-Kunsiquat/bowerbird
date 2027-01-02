@@ -48,7 +48,7 @@ internal fun NameLinks(
     val text = field.text.toString()
     val offer = remember(text, finder, shown, turnedDown) {
         finder.unlinked(text, shown).firstNotNullOfOrNull { name ->
-            name.people.filter { it.id !in turnedDown }.takeIf { it.isNotEmpty() }?.let { name.copy(people = it) }
+            name.people.filter { it.id !in turnedDown && name.linkedIn(text, it) != null }.takeIf { it.isNotEmpty() }?.let { name.copy(people = it) }
         }
     } ?: return
     // Only this one name is tried against the budget: trying each in a long text would copy it every time.

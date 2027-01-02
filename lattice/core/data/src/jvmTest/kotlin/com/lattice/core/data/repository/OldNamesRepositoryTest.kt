@@ -198,4 +198,11 @@ class OldNamesRepositoryTest {
         assertEquals(3, ok(names.undo(linked)))
         assertEquals("dinner at my mom's, then home", text(small))
     }
+
+    @Test fun aNicknameAfterTheirNameCountsToo() = runTest {
+        ok(f.people.addNickname(mira, "Mom"))
+        val both = entry("Saw Mira. Mom called.")
+        entry("Mira again")
+        assertEquals(listOf(both), names.namedAs(mira, "mom").first().map { it.entryId })
+    }
 }

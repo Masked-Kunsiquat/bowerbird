@@ -121,7 +121,7 @@ class NamesInTextTest {
 
     @Test fun somebodyElsesMomIsNotMine() {
         listOf("her mom called", "Her Mom", "Anna's mom", "Anna’s Mom", "the boys' mom", "a mom at school")
-            .plus(listOf("the mom", "(his mom)", "moms", "mom-to-be", "momentum"))
+            .plus(listOf("the mom", "(his mom)", "her  mom", "Anna's \tmom", "moms", "mom-to-be", "momentum"))
             .forEach { assertEquals(emptyList(), find(it, nadia), it) }
     }
 
@@ -168,5 +168,23 @@ class NamesInTextTest {
         for (text in listOf("İrem called", "my irem")) {
             assertEquals("irem", NameFinder(listOf(irem)).unlinked(text).first().handleFor(irem, text), text)
         }
+    }
+
+    @Test fun aNicknameOfSeveralWordsMayFollowAnother() {
+        val john = person("John Berg", "john").copy(nicknames = listOf(Nickname("Mom", "mom")))
+        val aunt = person("Nadia Park", "nadia").copy(nicknames = listOf(Nickname("Aunt Nadi", "aunt_nadi")))
+        assertEquals(listOf("Mom" to listOf("john"), "Aunt Nadi" to listOf("nadia")), find("Told Mom Aunt Nadi called", john, aunt))
+    }
+
+    @Test fun oneLetterNeedsItsCapital() {
+        val j = person("Nadia Berg", "nadia").copy(nicknames = listOf(Nickname("J", "j"), Nickname("A", "a"), Nickname("I", "i")))
+        assertEquals(listOf("J" to listOf("nadia")), find("J called", j))
+        listOf("plan j", "a dog", "A dog", "and I went").forEach { assertEquals(emptyList(), find(it, j), it) }
+    }
+
+    @Test fun aLinkNeverCostsTheNextToken() {
+        val sam = person("Sam Lee", "sam").copy(nicknames = listOf(Nickname("Mom'", "mom")))
+        val text = "Saw Mom'#coffee(2)"
+        assertEquals(null, NameFinder(listOf(sam)).unlinked(text).first().linkedIn(text, sam))
     }
 }

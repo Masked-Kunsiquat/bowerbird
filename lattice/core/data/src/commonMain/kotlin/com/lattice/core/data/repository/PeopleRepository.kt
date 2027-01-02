@@ -100,7 +100,7 @@ class PeopleRepository(
 
     /** Returns the handle it is linked with. [editing] is the handle of the nickname it replaces, if any. */
     private suspend fun writeNickname(id: Long, typed: String, editing: String? = null): String {
-        val name = validName(typed).split(whitespace).joinToString(" ")
+        val name = validName(typed).removePrefix("@").trim().split(whitespace).joinToString(" ")
         val h = nicknameHandle(name)
         if (h.isEmpty()) throw AppError.ValidationError.Refused(InputProblem.NICKNAME_BLANK)
         val person = dao.getPerson(id) ?: throw AppError.DatabaseError.NotFound()
@@ -122,7 +122,7 @@ class PeopleRepository(
         dao.getHandle(handle)?.takeIf { it.personId == id && it.nickname != null } ?: throw AppError.DatabaseError.NotFound()
 
     private suspend fun dropNickname(row: PersonHandleEntity) {
-        if (row.isPrimary || entriesMentioning(row.handle).isNotEmpty()) {
+        if (row.isPrimary || entriesMentioning(row.handle, everySpelling = true).isNotEmpty()) {
             dao.replaceOwnHandle(row.copy(nickname = null))
         } else {
             val _ = dao.deleteHandle(row.handle)
@@ -177,8 +177,9 @@ class PeopleRepository(
         for (entry in entriesMentioning(handle)) journal.linkMentions(entry.id, setOf(handle))
     }
 
-    private suspend fun entriesMentioning(handle: String): List<EntryEntity> {
-        val pattern = if (handle.all { it.code < 128 }) "%@" + escapeLike(handle) + "%" else "%@%"
+    /** [everySpelling]: also where a foreign sign is the letter's capital (the Kelvin sign for a K), which LIKE misses. */
+    private suspend fun entriesMentioning(handle: String, everySpelling: Boolean = false): List<EntryEntity> {
+        val pattern = if (!everySpelling && handle.all { it.code < 128 }) "%@" + escapeLike(handle) + "%" else "%@%"
         return journalDao.entriesWithTextLike(pattern).filter { handle in TokenParser.parse(it.text).people }
     }
 

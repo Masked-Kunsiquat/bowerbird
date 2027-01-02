@@ -403,12 +403,12 @@ class PersonViewModelTest {
 
     @Test fun aSavedNicknameSaysHowManyOlderEntriesHaveIt() {
         val sam = create("Sam Lee", "sam")
-        for (text in listOf("Mom called", "my mom came by", "Sam was here")) {
+        for (text in listOf("Mom called", "Saw Sam. My mom came by", "Sam was here")) {
             assertIs<DataResult.Success<*>>(await { journal.saveEntry(null, EntryDraft(text, null)) })
         }
         vm.open(sam)
         val saved = CompletableDeferred<Boolean>()
-        vm.addNickname("  Mom ") { saved.complete(it) }
+        vm.addNickname(" @Mom ") { saved.complete(it) }
         assertTrue(await { saved.await() })
         assertEquals(FoundNickname("Mom", 2), await { vm.state.first { it.foundNickname != null } }.foundNickname)
         vm.foundNicknameShown()

@@ -244,7 +244,7 @@ class PersonViewModel(
             if (result is DataResult.Success) {
                 // The last one saved is the one that is told.
                 looking?.cancel()
-                looking = viewModelScope.launch { foundNickname.value = lookFor(id, name.trim().replace(spaces, " ")) }
+                looking = viewModelScope.launch { foundNickname.value = lookFor(id, name.trim().removePrefix("@").trim().replace(spaces, " ")) }
             }
         }
     }
@@ -259,11 +259,9 @@ class PersonViewModel(
 
     /** Only an aside: a journal that can't be read says nothing here. */
     private suspend fun lookFor(id: Long, name: String): FoundNickname? {
-        val found = oldNames?.named()?.catch { if (it is CancellationException) throw it }?.firstOrNull()?.firstOrNull { it.person.id == id } ?: return null
+        val found = oldNames?.namedAs(id, name)?.catch { if (it is CancellationException) throw it }?.firstOrNull() ?: return null
         val turnedDown = oldNamesSettings?.turnedDown?.catch { if (it is CancellationException) throw it }?.firstOrNull() ?: return null
-        val entries = found.entries.count { entry ->
-            entry.sentence.substring(entry.name).equals(name, ignoreCase = true) && NotThem(entry.entryId, entry.createdAt, id) !in turnedDown
-        }
+        val entries = found.count { NotThem(it.entryId, it.createdAt, id) !in turnedDown }
         return if (entries == 0) null else FoundNickname(name, entries)
     }
 

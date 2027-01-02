@@ -269,4 +269,18 @@ class PeopleRepositoryTest {
         ok(people.addNickname(samId, "İrem"))
         assertEquals(setOf(Nickname("Mom", "mom"), Nickname("İrem", "irem")), nicknames().toSet())
     }
+
+    @Test fun aNicknameTypedAsAHandleIsKeptWithoutItsMark() = runTest {
+        ok(people.addNickname(samId, "@Mom"))
+        assertEquals(listOf(Nickname("Mom", "mom")), nicknames())
+        assertInvalid(people.addNickname(samId, "@"), InputProblem.NICKNAME_BLANK)
+    }
+
+    @Test fun aHandleWrittenWithAForeignSignIsStillInUse() = runTest {
+        ok(people.addNickname(samId, "Kim"))
+        // The Kelvin sign, which is a "k" in lowercase.
+        ok(journal.saveEntry(null, EntryDraft("Tea with @\u212Aim", null)))
+        ok(people.removeNickname(samId, "kim"))
+        assertTaken(people.addNickname(ok(people.create("Jo Park", "jo")), "Kim"))
+    }
 }
