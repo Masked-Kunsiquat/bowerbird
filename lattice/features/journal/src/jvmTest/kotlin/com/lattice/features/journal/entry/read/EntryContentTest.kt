@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -29,6 +30,7 @@ import com.lattice.core.data.model.PersonRef
 import com.lattice.core.data.model.PersonSummary
 import com.lattice.core.data.model.TimelineItem
 import com.lattice.core.data.model.TrackerUse
+import com.lattice.core.data.model.WithPerson
 import com.lattice.core.data.mood.Mood
 import com.lattice.core.ui.text.loggedWhen
 import com.lattice.core.ui.theme.LatticeTheme
@@ -40,6 +42,7 @@ import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import shared.ui.text.UiText
 
 @OptIn(ExperimentalTestApi::class)
 class EntryContentTest {
@@ -74,6 +77,8 @@ class EntryContentTest {
         val people = mutableListOf<Long>()
         val saves = mutableListOf<Triple<Long, SaveTarget, String>>()
         val sentences = mutableListOf<String>()
+        val marked = mutableListOf<Pair<Long, ContactMode>>()
+        var undone = 0
     }
 
     private var saveSucceeds = true
@@ -94,6 +99,8 @@ class EntryContentTest {
                     },
                     onFindDetails = {},
                     onMessageShown = {},
+                    onMarkWith = { id, mode -> r.marked += id to mode },
+                    onUndoWith = { r.undone++ },
                 )
             }
         }
@@ -148,7 +155,8 @@ class EntryContentTest {
         setContent {
             LatticeTheme {
                 EntryContent(state = state, onBack = {
-                }, onEdit = {}, onOpenPerson = {}, onSaveTo = { _, _, _, _, _ -> }, onFindDetails = {}, onMessageShown = {})
+                }, onEdit = {
+                }, onOpenPerson = {}, onSaveTo = { _, _, _, _, _ -> }, onFindDetails = {}, onMessageShown = {}, onMarkWith = { _, _ -> }, onUndoWith = {})
             }
         }
         onNodeWithText("Bad · Low energy").assertExists()
@@ -169,7 +177,8 @@ class EntryContentTest {
             expected = loggedWhen(LocalDateTime(2026, 12, 4, 9, 5), LocalDate(2026, 12, 22))
             LatticeTheme {
                 EntryContent(state = state, onBack = {
-                }, onEdit = {}, onOpenPerson = {}, onSaveTo = { _, _, _, _, _ -> }, onFindDetails = {}, onMessageShown = {})
+                }, onEdit = {
+                }, onOpenPerson = {}, onSaveTo = { _, _, _, _, _ -> }, onFindDetails = {}, onMessageShown = {}, onMarkWith = { _, _ -> }, onUndoWith = {})
             }
         }
         onNodeWithText(expected).assertExists()
@@ -218,6 +227,23 @@ class EntryContentTest {
         assertTrue(top("person-with-9") < top("person-mentioned-8"))
     }
 
+    /** Only someone mentioned has the buttons (#421); their name still opens their page. */
+    @Test fun aMentionBecomesContactWithOneTap() = runComposeUiTest {
+        val r = show()
+        onNodeWithContentDescription("Sam: Call").assertDoesNotExist()
+        onNodeWithContentDescription("Zoe: Call").performScrollTo().performClick()
+        onNodeWithTag("person-mentioned-8").performClick()
+        assertEquals(listOf(8L to ContactMode.CALL), r.marked)
+        assertEquals(listOf(8L), r.people)
+    }
+
+    @Test fun markingSomeoneCanBeUndone() = runComposeUiTest {
+        val r = show(state.copy(message = UiText.Raw("With Zoe, by call"), undoWith = WithPerson(8, ContactMode.CALL)))
+        onNodeWithText("Undo").performClick()
+        waitForIdle()
+        assertEquals(1, r.undone)
+    }
+
     @Test fun saveToStartsFromTheRenderedSentence() = runComposeUiTest {
         show()
         openSaveTo(0)
@@ -237,6 +263,8 @@ class EntryContentTest {
                     onSaveTo = { _, _, _, _, _ -> },
                     onFindDetails = { taps++ },
                     onMessageShown = {},
+                    onMarkWith = { _, _ -> },
+                    onUndoWith = {},
                 )
             }
         }
@@ -356,6 +384,8 @@ class EntryContentTest {
                     onSaveTo = { _, _, _, _, done -> finish = done },
                     onFindDetails = {},
                     onMessageShown = {},
+                    onMarkWith = { _, _ -> },
+                    onUndoWith = {},
                 )
             }
         }

@@ -102,6 +102,23 @@ class EntryViewModelTest {
         assertEquals(listOf("Notes", "Likes"), s.categories.map { it.name })
     }
 
+    @Test fun aMentionIsMarkedFromTheReadViewAndUndone() {
+        val zoe = create("Zoe", "zoe")
+        val sam = create("Sam", "sam")
+        val id = ok(await { journal.saveEntry(null, EntryDraft("Saw @zoe.", null, with = listOf(WithPerson(sam, ContactMode.CALL)))) })
+        vm.open(id, suggest = false)
+        until { it.entry != null }
+        vm.markWith(sam, ContactMode.IN_PERSON)
+        vm.markWith(zoe, ContactMode.IN_PERSON)
+        val s = until { it.undoWith != null }
+        assertEquals("With Zoe, in person", s.message.english())
+        assertEquals(mapOf(sam to ContactMode.CALL, zoe to ContactMode.IN_PERSON), await { journal.contactModes(id).first() })
+        assertEquals("Saw @zoe.", s.entry?.text)
+        vm.undoWith()
+        until { it.contactModes.keys == setOf(sam) }
+        assertEquals(mapOf<Long, ContactMode?>(sam to ContactMode.CALL), await { journal.contactModes(id).first() })
+    }
+
     @Test fun loadsNamesAndContactModes() {
         val sam = create("Sam", "sam")
         val id = ok(await { journal.saveEntry(null, EntryDraft("Lunch.", Mood(0.5, null), with = listOf(WithPerson(sam, ContactMode.IN_PERSON)))) })

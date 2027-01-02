@@ -73,6 +73,8 @@ data class EntryFormUiState(
     val board: List<BoardTracker> = emptyList(),
     /** What earlier entries today logged on the board's trackers, in board order. Display only. */
     val earlierToday: List<EarlierTracker> = emptyList(),
+    /** The people the text links, in its order, marked "with" or not (#421). They are not among [people]. */
+    val inText: List<PersonChip> = emptyList(),
     /**
      * The 3 most recent non-archived people, plus anyone selected or picked beyond them, in repository order;
      * then, in an edit, the archived people the entry was with.
@@ -140,6 +142,8 @@ interface EntryFormActions {
     fun setTrackerValue(id: Long, value: Double?)
 
     fun toggleWith(personId: Long)
+
+    /** How contact was made, which marks someone who wasn't; null only forgets how. */
     fun setMode(personId: Long, mode: ContactMode?)
 
     /** Moves the entry to [at]. */

@@ -22,7 +22,7 @@ Photos, restored drafts and save markers are in `photos.md`; the search screens 
 - After a save, `ComposerMoment`: the row animates in (unless `reducedMotion()`), one true line for `COMPOSER_LINE_MS`, and the once-only reminder offer, which a swipe answers as "Not now".
 
 ## Read view (#164) and photo viewer
-- A day-part title (`loggedWhen`), the mood word and energy, the rendered text, tapped-tracker pills, a People card with contact modes (`JournalRepository.contactModes`; someone both "with" and mentioned is listed once), the "Find details" card and a photo grid.
+- A day-part title (`loggedWhen`), the mood word and energy, the rendered text, tapped-tracker pills, a People card with contact modes (`JournalRepository.contactModes`; someone both "with" and mentioned is listed once; someone only mentioned has the mode buttons, which write that one contact, `addContact`, with Undo), the "Find details" card and a photo grid.
 - `PhotoViewerDestination`: a pager with pinch zoom and no share action.
 
 ## Save moment (`moment/`)
@@ -36,6 +36,7 @@ One form for every entry, new or saved before (design: `docs/superpowers/specs/2
 - **Mood:** a second tap on the chosen face clears it and its energy. An edit's face or energy left as read keeps the stored value exactly.
 - **Time:** a check-in's chips follow the clock and it saves at save time until they are moved. One opened for writing keeps the time it was opened (`form_opened`), so something begun before midnight stays on that day.
 - **Trackers:** board order, the first `TRACKERS_SHOWN` and "N more". "Today so far" comes from `JournalRepository.trackerDay`, a count adding this form's taps; display only, and only for a new entry on today. An edit folds a tracker's several taps into one: a count adds them (no value counts 1), a toggle is one tap, a value is the last.
+- **People the text links** (#421, `inText`) have a `ContactModeRow` each above the chips, unmarked: a button marks them with that mode, the same one again unmarks them, and their name marks without a mode. They aren't among the chips, and text first shows the card for them without the "Trackers and people" button.
 - **People:** the first 3 in `PeopleDao` order plus anyone selected or picked, who stay on the chips when unmarked. Each marked person has one `ContactModeRow`. Only this card writes contact; a name in the text is a mention.
 - **"Someone else"** (#199) opens features/people's picker through `onPickPeople`, wired in `App`. The choice comes back in this entry's `savedStateHandle` (`PICKED_PEOPLE`, set by `returnPickedPeople` only while the picker is right on top of a form). `setPeople` makes exactly those ids "with", keeps the modes of those kept, and waits until an edit is read.
 - **An edit loses nothing it didn't show:** off-board or archived trackers it tapped follow the board's, and archived people it was with have chips; all are kept unless unmarked. Someone archived since the read is left out at save unless the entry was already with them.

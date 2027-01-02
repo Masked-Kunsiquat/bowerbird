@@ -56,6 +56,7 @@ import com.lattice.features.journal.resources.delete_entry_title
 import com.lattice.features.journal.resources.discard
 import com.lattice.features.journal.resources.discard_text
 import com.lattice.features.journal.resources.discard_title
+import com.lattice.features.journal.resources.form_add_trackers
 import com.lattice.features.journal.resources.form_extras_title
 import com.lattice.features.journal.resources.form_pane
 import com.lattice.features.journal.resources.form_trackers_and_people
@@ -307,7 +308,7 @@ private fun FormPage(
     val pane = stringResource(Res.string.form_pane)
     // Opened by the button, or by a tap or person already there; it never closes again under the owner's hands.
     var restOpen by rememberSaveable { mutableStateOf(false) }
-    val restHeld = state.board.any { it.tapped } || state.people.any { it.selected }
+    val restHeld = state.board.any { it.tapped } || (state.people + state.inText).any { it.selected }
     LaunchedEffect(restHeld) { if (restHeld) restOpen = true }
     val showPhotos = onAddPhotos != null || state.photos.isNotEmpty()
 
@@ -323,7 +324,11 @@ private fun FormPage(
             if (restOpen || restHeld) {
                 trackersAndPeople(state, actions, onPickPeople)
             } else {
-                item(key = "rest") { AddButton(stringResource(Res.string.form_trackers_and_people), onClick = { restOpen = true }) }
+                // Someone the text links doesn't wait behind the button (#421). The same key, so the card stays the same one.
+                val linked = state.inText.isNotEmpty()
+                val rest = if (linked) Res.string.form_add_trackers else Res.string.form_trackers_and_people
+                item(key = "rest") { AddButton(stringResource(rest), onClick = { restOpen = true }) }
+                if (linked) item(key = "people") { PeopleCard(state, actions, onPickPeople) }
             }
         } else {
             item(key = "mood") { MoodCard(state, actions) }

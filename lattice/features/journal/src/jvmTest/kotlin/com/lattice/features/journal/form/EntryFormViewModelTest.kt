@@ -240,6 +240,36 @@ class EntryFormViewModelTest : EntryFormTest() {
         assertEquals(listOf(ada), item.withPeople.map { it.id })
     }
 
+    /** Linked people have a row of their own, unmarked, in the text's order, and leave the chips (#421). */
+    @Test fun whoTheTextLinksIsOfferedButNotMarked() {
+        val (ari, _, _, dana) = fourPeople()
+        val vm = vm()
+        vm.setText("Soup with @dana, then @ari called. @dana again, and @nobody")
+        val s = vm.until { it.inText.size == 2 }
+        assertEquals(listOf(dana, ari), s.inText.map { it.id })
+        assertTrue(s.inText.none { it.selected })
+        assertEquals(listOf("Bea", "Cora"), s.people.map { it.name }.take(2))
+        assertTrue(s.people.none { it.id == ari || it.id == dana })
+
+        // One tap on a button says both that and how.
+        vm.setMode(dana, ContactMode.IN_PERSON)
+        assertEquals(ContactMode.IN_PERSON, vm.until { st -> st.inText.any { it.selected } }.inText.first().mode)
+        assertTrue(vm.saveAndWait().peoplePrompt.pending.isNotEmpty())
+        assertEquals(mapOf<Long, ContactMode?>(dana to ContactMode.IN_PERSON), await { journal.contactModes(entries().single().id).first() })
+    }
+
+    /** Taking the name out of the text doesn't quietly drop someone who was marked. */
+    @Test fun someoneMarkedStaysWhenTheirNameLeavesTheText() {
+        val dana = fourPeople().last()
+        val vm = vm()
+        vm.setText("Soup with @dana")
+        vm.until { it.inText.size == 1 }
+        vm.toggleWith(dana)
+        vm.setText("Soup")
+        val s = vm.until { it.inText.isEmpty() && it.people.size == 4 }
+        assertTrue(s.people.single { it.id == dana }.selected)
+    }
+
     @Test fun someoneDeletedOrArchivedSinceTheyWereMarkedIsLeftOut() {
         val (sam, ada, zoe) = listOf("Sam", "Ada", "Zoe").map(::person)
         val vm = vm()

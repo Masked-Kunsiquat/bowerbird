@@ -87,6 +87,8 @@ class PhotoDisplayTest {
                 onSaveTo = { _, _, _, _, done -> done(false) },
                 onFindDetails = {},
                 onMessageShown = {},
+                onMarkWith = { _, _ -> },
+                onUndoWith = {},
                 onOpenPhoto = onOpenPhoto,
                 photo = fake,
             )

@@ -29,6 +29,8 @@ You can also just write the name. When Lattice knows a Mira and you write "Lunch
 !!! tip "With, or just mentioned?"
     "With" means you tapped someone under **Who were you with?** Writing `@sam` in the text only mentions Sam. Lattice keeps the two apart, so Sam's page can tell you when you were last with them.
 
+    Was Sam there? People you link are listed first under **Who were you with?**, as **In your text**: tap how you were in contact. On a saved entry, the same buttons are on its **People** card.
+
 ## Another day or time
 
 The date and time are at the top. Change them to log last night, or last week.

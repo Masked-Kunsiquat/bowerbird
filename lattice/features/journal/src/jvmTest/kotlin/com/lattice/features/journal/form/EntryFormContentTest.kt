@@ -97,7 +97,20 @@ class EntryFormContentTest {
         override fun setTrackerValue(id: Long, value: Double?) = edit("value $id $value") { it }
         override fun toggleWith(personId: Long) = edit("with $personId") { it }
         override fun setMode(personId: Long, mode: ContactMode?) =
-            edit("mode") { s -> s.copy(people = s.people.map { if (it.id == personId) it.copy(mode = mode) else it }) }
+            edit("mode") { s ->
+                s.copy(
+                    people = s.people.map {
+                        if (it.id ==
+                            personId
+                        ) {
+                            it.copy(mode = mode)
+                        } else {
+                            it
+                        }
+                    },
+                    inText = s.inText.map { if (it.id == personId) it.copy(selected = true, mode = mode) else it },
+                )
+            }
         override fun setOccurredAt(at: Instant) = edit("time") { it.copy(occurredAt = at) }
         override fun removePhoto(fileName: String) = edit("photo") { it }
         override fun writeInstead() = edit("write") { it.copy(writing = true) }
@@ -231,6 +244,19 @@ class EntryFormContentTest {
         waitForIdle()
         assertTrue(state.board.none { it.tapped })
         onNodeWithTag("tracker-2").assertExists()
+    }
+
+    /** They don't wait behind the button (#421): one tap marks them and says how, the same one takes it back. */
+    @Test fun whoTheTextLinksIsOneTapAway() = runComposeUiTest {
+        show(written.copy(inText = listOf(PersonChip(6, "Tomas Berg", selected = false, mode = null))))
+        onNodeWithTag("form-page").performScrollToNode(hasTestTag("in-text-6"))
+        onNodeWithContentDescription("Tomas Berg: In person").performClick()
+        waitForIdle()
+        assertEquals(ContactMode.IN_PERSON, state.inText.single().mode)
+        onNodeWithTag("form-page").performScrollToNode(hasTestTag("in-text-6"))
+        onNodeWithContentDescription("Tomas Berg: In person").performClick()
+        onNodeWithText("Tomas Berg").assertIsOn().performClick()
+        assertEquals(listOf("with 6", "with 6"), calls.filter { it.startsWith("with") })
     }
 
     // --- Mood ---

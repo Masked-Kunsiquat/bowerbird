@@ -67,6 +67,7 @@ import com.lattice.core.ui.text.timeText
 import com.lattice.core.ui.text.tokenText
 import com.lattice.core.ui.theme.LocalMoodColors
 import com.lattice.core.ui.theme.LocalMoodFaceStyle
+import com.lattice.features.journal.entry.ContactModeRow
 import com.lattice.features.journal.photos.PhotoGrid
 import com.lattice.features.journal.photos.PhotoSlot
 import com.lattice.features.journal.photos.ThumbnailSlot
@@ -88,6 +89,7 @@ import com.lattice.features.journal.resources.entry_person_with_messages
 import com.lattice.features.journal.resources.find_details
 import com.lattice.features.journal.resources.save_to
 import com.lattice.features.journal.resources.sentence_select
+import com.lattice.features.journal.resources.undo
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -152,6 +154,8 @@ fun EntryScreen(
         onSaveTo = viewModel::saveTo,
         onFindDetails = viewModel::findDetails,
         onMessageShown = viewModel::messageShown,
+        onMarkWith = viewModel::markWith,
+        onUndoWith = viewModel::undoWith,
         cardActions = remember(viewModel) {
             SuggestionCardActions(
                 onSave = viewModel::saveSuggestion,
@@ -181,6 +185,8 @@ internal fun EntryContent(
     onSaveTo: (sentence: String, personId: Long, target: SaveTarget, text: String, onResult: (saved: Boolean) -> Unit) -> Unit,
     onFindDetails: () -> Unit,
     onMessageShown: () -> Unit,
+    onMarkWith: (personId: Long, mode: ContactMode) -> Unit,
+    onUndoWith: () -> Unit,
     modifier: Modifier = Modifier,
     cardActions: SuggestionCardActions = SuggestionCardActions({ _, _, _, _ -> }, { _, _ -> }, {}, {}),
     onOpenPhoto: (index: Int) -> Unit = {},
@@ -192,7 +198,15 @@ internal fun EntryContent(
     // sheet it was submitted from, never one opened after it (even for the same sentence).
     var sheet by rememberSaveable { mutableStateOf(0) }
     val snackbar = remember { SnackbarHostState() }
-    ShowMessage(snackbar, state.message?.text(), onMessageShown)
+    ShowMessage(
+        snackbar,
+        state.message?.text(),
+        onMessageShown,
+        action = stringResource(Res.string.undo).takeIf {
+            state.undoWith != null
+        },
+        onAction = onUndoWith,
+    )
     val scheme = MaterialTheme.colorScheme
 
     SubPageScaffold(
@@ -278,7 +292,7 @@ internal fun EntryContent(
                     }
                 }
             }
-            PeopleCard(entry.withPeople, entry.mentioned, state.contactModes, onOpenPerson)
+            PeopleCard(entry.withPeople, entry.mentioned, state.contactModes, onOpenPerson, onMarkWith, enabled = !state.marking)
             SuggestionCard(state.card, state.saveTargets, cardActions)
             PhotoGrid(entry.photos, onOpenPhoto, photo)
         }
@@ -363,7 +377,7 @@ private fun EntryHeader(mood: Mood?, local: LocalDateTime, today: LocalDate) {
 
 /**
  * Who the entry is about: the people "with" it, in order, then those only mentioned (a person both
- * is listed once, as "with"). A mention is never contact, so it never reads as "with".
+ * is listed once, as "with"). A mention is never contact, so it never reads as "with"; its buttons say how it was one (#421).
  */
 @Composable
 private fun PeopleCard(
@@ -371,6 +385,8 @@ private fun PeopleCard(
     mentioned: List<PersonRef>,
     modes: Map<Long, ContactMode?>,
     onOpenPerson: (Long) -> Unit,
+    onMarkWith: (personId: Long, mode: ContactMode) -> Unit,
+    enabled: Boolean,
 ) {
     val onlyMentioned = mentioned.filter { m -> withPeople.none { it.id == m.id } }
     if (withPeople.isEmpty() && onlyMentioned.isEmpty()) return
@@ -386,7 +402,17 @@ private fun PeopleCard(
             )
             PersonRow(p, note, "person-with-${p.id}", onOpenPerson)
         }
-        onlyMentioned.forEach { p -> PersonRow(p, stringResource(Res.string.entry_person_mentioned), "person-mentioned-${p.id}", onOpenPerson) }
+        onlyMentioned.forEach { p ->
+            ContactModeRow(
+                personId = p.id,
+                name = p.displayName,
+                note = stringResource(Res.string.entry_person_mentioned),
+                mode = null,
+                onMode = { onMarkWith(p.id, it) },
+                nameModifier = Modifier.testTag("person-mentioned-${p.id}").clickable(role = Role.Button) { onOpenPerson(p.id) },
+                enabled = enabled,
+            )
+        }
     }
 }
 
