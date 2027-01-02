@@ -253,6 +253,8 @@ class EntryFormContentTest {
         onNodeWithContentDescription("Tomas Berg: In person").performClick()
         waitForIdle()
         assertEquals(ContactMode.IN_PERSON, state.inText.single().mode)
+        // The trackers stay behind their button: opening above the card, they would take the next tap.
+        onNodeWithText("What did today hold?").assertDoesNotExist()
         onNodeWithTag("form-page").performScrollToNode(hasTestTag("in-text-6"))
         onNodeWithContentDescription("Tomas Berg: In person").performClick()
         onNodeWithText("Tomas Berg").assertIsOn().performClick()

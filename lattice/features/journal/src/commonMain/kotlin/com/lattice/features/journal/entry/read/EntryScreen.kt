@@ -411,6 +411,9 @@ private fun PeopleCard(
                 onMode = { onMarkWith(p.id, it) },
                 nameModifier = Modifier.testTag("person-mentioned-${p.id}").clickable(role = Role.Button) { onOpenPerson(p.id) },
                 enabled = enabled,
+                // As in the rows above it.
+                faceSize = 40.dp,
+                nameStyle = MaterialTheme.typography.bodyLarge,
             )
         }
     }

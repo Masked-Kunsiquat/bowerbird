@@ -16,7 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lattice.core.data.db.ContactMode
 import com.lattice.core.ui.components.PersonFace
@@ -44,6 +46,8 @@ internal fun ContactModeRow(
     modifier: Modifier = Modifier,
     nameModifier: Modifier = Modifier,
     enabled: Boolean = true,
+    faceSize: Dp = 32.dp,
+    nameStyle: TextStyle = MaterialTheme.typography.bodyMedium,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -51,9 +55,9 @@ internal fun ContactModeRow(
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(nameModifier.weight(1f).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            PersonFace(name, personId = personId, size = 32.dp)
+            PersonFace(name, personId = personId, size = faceSize)
             Column(Modifier.padding(start = Spacing.item)) {
-                Text(name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(name, style = nameStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
