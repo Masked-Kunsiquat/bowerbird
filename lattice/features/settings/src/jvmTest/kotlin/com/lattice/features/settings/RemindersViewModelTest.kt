@@ -67,6 +67,31 @@ class RemindersViewModelTest {
 
     /** They write at 22:10 and the reminder comes at 21:00: a later time is shown until it is used. */
     @Test fun aLaterTimeIsShownUntilItIsUsed() {
+        writesLate()
+        val vm = vm()
+        assertNull(vm.state.value.later)
+        vm.setCheckInEnabled(true)
+        val shown = await { vm.state.first { it.later != null } }.later
+        assertEquals(LaterReminder(usual = 22 * 60 + 10, now = 21 * 60, suggested = 22 * 60 + 30), shown)
+        vm.setCheckInMinute(20 * 60)
+        assertEquals(20 * 60, await { vm.state.first { it.later != null } }.later?.now, "worked out again for the new time")
+        vm.setCheckInMinute(22 * 60 + 30)
+        assertNull(vm.state.value.later)
+    }
+
+    @Test fun retryAlsoLooksForALaterTimeAgain() {
+        writesLate()
+        val flaky = FlakySettings(settings).apply { failReads = true }
+        val vm = vms.track(RemindersViewModel(flaky, clock, times)).also { it.state.onEach { }.launchIn(scope) }
+        vm.setCheckInEnabled(true)
+        assertTrue(vm.state.value.loadError)
+        flaky.failReads = false
+        vm.retryLoad()
+        assertEquals(22 * 60 + 30, await { vm.state.first { it.later != null } }.later?.suggested)
+    }
+
+    /** An entry at 22:10 on each of the last twelve days. */
+    private fun writesLate() {
         await {
             repeat(12) { ago ->
                 val then = FixedAppClock(Instant.parse("2026-12-03T22:10:00Z") - ago.days, TimeZone.UTC)
@@ -74,13 +99,6 @@ class RemindersViewModelTest {
                 assertTrue(saved is DataResult.Success)
             }
         }
-        val vm = vm()
-        assertNull(vm.state.value.later)
-        vm.setCheckInEnabled(true)
-        val shown = await { vm.state.first { it.later != null } }.later
-        assertEquals(LaterReminder(usual = 22 * 60 + 10, now = 21 * 60, suggested = 22 * 60 + 30), shown)
-        vm.setCheckInMinute(22 * 60 + 30)
-        assertNull(vm.state.value.later)
     }
 
     @Test fun theStateCarriesToday() {

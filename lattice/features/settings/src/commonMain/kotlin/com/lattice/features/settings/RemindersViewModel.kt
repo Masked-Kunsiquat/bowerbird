@@ -105,9 +105,9 @@ class RemindersViewModel(
         }
     }
 
-    /** A later time for the reminder, looked for again on resume and after each change. The page never waits for it. */
-    private val later: Flow<LaterReminder?> = dayCheck.flatMapLatest {
-        combine(settings.checkInEnabled, settings.checkInMinute, ::Pair).mapLatest { (on, minute) ->
+    /** A later time for the reminder, looked for again on resume, on Retry and after each change. The page never waits for it. */
+    private val later: Flow<LaterReminder?> = combine(attempt, dayCheck, ::Pair).flatMapLatest {
+        combine(settings.checkInEnabled, settings.checkInMinute, ::Pair).distinctUntilChanged().mapLatest { (on, minute) ->
             if (on) (times.laterCheckIn(minute) as? DataResult.Success)?.data else null
         }.catch { e ->
             if (e is CancellationException) throw e

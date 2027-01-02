@@ -33,8 +33,8 @@ class LaterReminderTest {
 
     @Test fun timesAllOverTheDayAreNoUsualTime() {
         assertNull(laterReminder(List(12) { 9 * 60 + it * 70 }, 10 * 60))
-        // A few odd days don't hide it.
-        assertEquals(NINE + 90, laterReminder(List(9) { NINE + 70 } + List(4) { 8 * 60 }, NINE)?.suggested)
+        // A few odd days don't hide it, wherever they fall.
+        assertEquals(NINE + 90, laterReminder(List(5) { NINE + 70 } + List(4) { 8 * 60 } + List(4) { NINE + 70 }, NINE)?.suggested)
     }
 
     @Test fun nothingIsSuggestedNextToMidnight() {

@@ -85,7 +85,8 @@ interface JournalDao {
     @Query("SELECT * FROM entries WHERE created_at >= :sinceMs ORDER BY id DESC")
     suspend fun createdSince(sinceMs: Long): List<EntryEntity>
 
-    @Query("SELECT local_date, created_at FROM entries WHERE created_at >= :sinceMs")
+    /** In the order they were written. */
+    @Query("SELECT local_date, created_at FROM entries WHERE created_at >= :sinceMs ORDER BY created_at")
     suspend fun writtenSince(sinceMs: Long): List<WrittenRow>
 
     @Insert

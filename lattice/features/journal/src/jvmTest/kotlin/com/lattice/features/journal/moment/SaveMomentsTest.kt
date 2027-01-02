@@ -92,10 +92,27 @@ class SaveMomentsTest {
         val m = moments.build(checkIn(), Face.GOOD, null, clock.now())
         assertTrue(m.offer)
         assertEquals(LaterReminder(usual = 21 * 60 + 45, now = 20 * 60, suggested = 22 * 60 + 30), m.later)
+        // Turned off in Settings while the card waited: moving the time doesn't turn it on again.
+        reminders.setCheckInEnabled(false)
         moments.remindMe(m)
         assertEquals(22 * 60 + 30, reminders.checkInMinute.first())
+        assertFalse(reminders.checkInEnabled.first())
         assertTrue(reminders.laterOffered.first())
         assertFalse(reminders.checkInOffered.first())
+        reminders.setCheckInEnabled(true)
+        reminders.setCheckInMinute(20 * 60)
+        assertFalse(moments.build(checkIn(), Face.GOOD, null, clock.now()).offer)
+        db.close()
+    }
+
+    @Test fun aTimeThatCouldNotBeStoredIsAskedAgain() = runBlocking {
+        writesLate(12)
+        val broken = object : ReminderSettings by reminders {
+            override suspend fun setCheckInMinute(minute: Int) = throw IllegalStateException("disk full")
+        }
+        SaveMoments(journal, broken, times, clock).let { it.remindMe(it.build(checkIn(), Face.GOOD, null, clock.now())) }
+        assertFalse(reminders.laterOffered.first())
+        assertTrue(moments.build(checkIn(), Face.GOOD, null, clock.now()).offer)
         db.close()
     }
 

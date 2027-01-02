@@ -142,9 +142,7 @@ class ReminderRepository(
         val first = HashMap<String, Int>()
         for (row in journalDao.writtenSince(from.toEpochMilliseconds())) {
             val at = Instant.fromEpochMilliseconds(row.createdAt).toLocalDateTime(zone)
-            if (at.date.toString() != row.localDate) continue
-            val minute = at.hour * 60 + at.minute
-            first[row.localDate] = minOf(first[row.localDate] ?: minute, minute)
+            if (at.date.toString() == row.localDate && row.localDate !in first) first[row.localDate] = at.hour * 60 + at.minute
         }
         laterReminder(first.values.toList(), reminder)
     }
