@@ -1,6 +1,6 @@
+# LF on every computer: Git for Windows would check text out with CRLF, which Spotless then asks for.
+* text=auto eol=lf
 *.bat text eol=crlf
-gradlew text eol=lf
-*.sh text eol=lf
 
 # Read byte for byte by a test: its first line is a checksum of the rest.
 shared/backup/src/jvmTest/resources/backup-lock/backup.locks -text
