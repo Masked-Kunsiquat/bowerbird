@@ -18,12 +18,14 @@ import com.lattice.features.settings.resources.old_names_linked
 import com.lattice.features.settings.resources.old_names_nothing_linked
 import com.lattice.features.settings.resources.old_names_undo_changed
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -108,13 +110,18 @@ class PersonOldNamesViewModel(
         viewModelScope.launch { local.map { it.ticked }.distinctUntilChanged().collect { if (it != null) saved[TICKED] = it.toLongArray() } }
     }
 
-    val state: StateFlow<PersonOldNamesUiState> = combine(people.people().distinctUntilChanged(), openNames(names, settings), local) { everyone, open, local ->
+    val state: StateFlow<PersonOldNamesUiState> = combine(people.people().distinctUntilChanged(), openNames(names, settings), startTicked(), local) {
+            everyone,
+            open,
+            start,
+            local,
+        ->
         val entries = open.firstOrNull { it.person.id == personId }?.entries.orEmpty().filter { it !in local.handled }
         PersonOldNamesUiState(
             today = clock.today(),
             person = everyone.firstOrNull { it.id == personId },
             entries = entries,
-            ticked = local.ticked?.intersect(entries.mapTo(HashSet()) { it.entryId }) ?: startTicked(entries),
+            ticked = (local.ticked ?: start) intersect entries.mapTo(HashSet()) { it.entryId },
             working = local.working,
             notice = local.notice,
         )
@@ -125,11 +132,12 @@ class PersonOldNamesViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MS), PersonOldNamesUiState(clock.today()))
 
-    private fun startTicked(entries: List<NameInEntry>): Set<Long> =
-        if (ticked == null) emptySet() else entries.filter { it.sentence.substring(it.name).equals(ticked, ignoreCase = true) }.mapTo(HashSet()) { it.entryId }
+    /** The entries that say [ticked], also where another name of theirs comes first and is the one shown. */
+    private fun startTicked(): Flow<Set<Long>> =
+        if (ticked == null) flowOf(emptySet()) else names.namedAs(personId, ticked).map { found -> found.mapTo(HashSet()) { it.entryId } }
 
     override fun tick(entryId: Long, on: Boolean) = local.update {
-        val now = it.ticked ?: startTicked(state.value.entries.orEmpty())
+        val now = it.ticked ?: state.value.ticked
         if (it.working) it else it.copy(ticked = if (on) now + entryId else now - entryId)
     }
 
@@ -176,7 +184,7 @@ class PersonOldNamesViewModel(
         // The ticks of this moment: the page's state may be one tap behind.
         val now = local.value
         val entries = state.value.entries.orEmpty()
-        val on = now.ticked ?: startTicked(entries)
+        val on = now.ticked ?: state.value.ticked
         val ticked = entries.filter { it.entryId in on && it !in now.handled }
         if (ticked.isEmpty()) return
         run { action(ticked) }
@@ -223,4 +231,5 @@ class PersonOldNamesViewModel(
     override fun noticeShown(noticeId: Int) = local.update { if (it.notice?.id == noticeId) it.copy(notice = null, done = null) else it }
 }
 
-private const val TICKED = "ticked"
+/** Not "ticked": the route's own argument has that name, and its values are in the same [SavedStateHandle]. */
+private const val TICKED = "ticked_entries"

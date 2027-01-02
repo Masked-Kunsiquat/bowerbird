@@ -59,8 +59,8 @@ class NewNamesTest {
     }
 
     @Test fun somebodyElsesMomIsNotOffered() {
-        listOf("Her Mom called", "Anna's mom called", "Mom Smith called")
-            .forEach { assertEquals(emptyList(), find(it, "I saw her").filter { n -> n == "Mom" }, it) }
+        listOf("Her Mom called", "Anna's mom called", "Mom Smith called", "I visited her Aunt Carol")
+            .forEach { assertEquals(emptyList(), find(it, "I saw her").filter { n -> n == "Mom" || n == "Aunt Carol" }, it) }
         assertEquals(listOf("Mom"), find("Told Mom about it"))
         assertEquals(listOf("Grandma Rose"), find("I visited Grandma Rose"))
         assertEquals(listOf("Grandma"), find("I visited Grandma"))

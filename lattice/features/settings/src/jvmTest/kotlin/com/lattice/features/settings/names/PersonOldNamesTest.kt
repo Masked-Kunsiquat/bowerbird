@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -221,13 +222,22 @@ class PersonOldNamesTest {
         onNodeWithTag("old-names-link").assertIsNotEnabled()
     }
 
+    @Test fun aNameThatComesSecondInAnEntryIsTickedToo() = runComposeUiTest {
+        done { people.addNickname(mira, "Mimi") }
+        val both = done { journal.saveEntry(null, EntryDraft("Saw Mira. Mimi called.", null)) }
+        open(ticked = "Mimi")
+        shows("Link 1 entry")
+        onNodeWithTag("old-name-$both").assertIsOn()
+    }
+
     /** Android may stop the app and open the page again. */
     @Test fun whatWasUntickedStaysSo() = runComposeUiTest {
-        val saved = SavedStateHandle()
+        // As Navigation fills it: with the route's own arguments.
+        val saved = SavedStateHandle(mapOf("personId" to mira, "ticked" to "Mira"))
         val first = vms.track(PersonOldNamesViewModel(mira, names, people, settings, clock, "Mira", saved))
         runBlocking { first.state.first { it.ticked.size == 2 } }
         runOnUiThread { first.tick(tea, false) }
-        waitUntil(timeoutMillis = WAIT_MS) { saved.get<LongArray>("ticked") != null }
+        waitUntil(timeoutMillis = WAIT_MS) { saved.get<LongArray>("ticked_entries") != null }
         open(ticked = "Mira", saved = saved)
         onNodeWithTag("old-name-$tea").assertIsOff()
         shows("Link 1 entry")

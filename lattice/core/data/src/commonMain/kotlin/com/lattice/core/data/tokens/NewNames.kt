@@ -23,7 +23,8 @@ fun newNames(texts: List<String>, least: Int = 3, isKnown: (String) -> Boolean):
     for (i in texts.indices) {
         for (found in namesIn(texts[i], words[i], lowercase)) {
             // Only where the one added for it is found again, so that there is something to link.
-            if (!canBeLinked(texts[i], found.start, texts[i].substring(found.start, found.end))) continue
+            // (A nickname isn't looked for in "her Aunt Carol", so that is no offer either.)
+            if (!canBeLinked(texts[i], found.start, texts[i].substring(found.start, found.end)) || isNotMine(texts[i], found.start)) continue
             seen.getOrPut(found.name) { Seen() }.add(NewNamePlace(i, found.start, found.end), found)
         }
     }
