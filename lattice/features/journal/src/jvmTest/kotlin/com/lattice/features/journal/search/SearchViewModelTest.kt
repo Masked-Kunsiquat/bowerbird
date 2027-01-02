@@ -224,6 +224,12 @@ class SearchViewModelTest {
         v.onScreenPaused()
         v.onScreenResumed()
         assertTrue(storm in v.settled { it.related.isNotEmpty() }.related.map { it.item.id })
+
+        // Those go when it can't be opened again: one of them may be deleted by now.
+        model.broken = true
+        v.onScreenPaused()
+        v.onScreenResumed()
+        assertEquals(listOf(rain), v.settled { it.related.isEmpty() && it.results.isNotEmpty() }.results.map { it.item.id })
     }
 
     @Test fun emptyFilterIsIdle() {

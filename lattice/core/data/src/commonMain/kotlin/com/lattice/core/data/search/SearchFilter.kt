@@ -133,7 +133,7 @@ internal data class SearchTerm(val text: String, val prefix: Boolean)
 internal const val MAX_SEARCH_TERMS = 32
 
 /** How many words search looks for in [text], those in a phrase included: none for "..." or "?". */
-fun searchedWords(text: String): Int = searchTerms(text).sumOf { term -> term.text.split(Regex("\\s+")).count { it.isNotEmpty() } }
+fun searchedWords(text: String): Int = searchTerms(text).sumOf { term -> term.text.split(Regex("\\s+")).count(::hasIndexWord) }
 
 /** The first [MAX_SEARCH_TERMS] words and phrases of typed [text], in order, as [matchExpression] reads them. */
 internal fun searchTerms(text: String): List<SearchTerm> {

@@ -196,8 +196,9 @@ class SearchViewModel(
             combine(inFront, filter) { front, f -> front && searchedWords(f.text) > 0 }.distinctUntilChanged().collectLatest { needed ->
                 if (!needed) return@collectLatest
                 try {
-                    // An answer means it can't be opened; the next time search comes to the front, it is tried again.
-                    val _ = meaning.keepOpen { modelOpen.value = true }
+                    // It can't be opened, so nothing would ever replace the related entries from before. The next time search comes
+                    // to the front, it is tried again.
+                    if (meaning.keepOpen { modelOpen.value = true } is DataResult.Error) related.value = null
                 } finally {
                     modelOpen.value = false
                 }

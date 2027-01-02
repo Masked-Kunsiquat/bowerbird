@@ -92,6 +92,8 @@ class SearchContentTest {
         onNodeWithText("Related entries").assertDoesNotExist()
         filter = SearchFilter(text = "kayak ?")
         onNodeWithText("No entries have this word").assertExists()
+        filter = SearchFilter(text = "\"kayak ?\"")
+        onNodeWithText("No entries have this word").assertExists()
         filter = SearchFilter(text = "kayak trip")
         onNodeWithText("No entries have all these words").assertExists()
         filter = filter.copy(people = listOf(PersonFilter(1, PersonFilter.How.EITHER)))
