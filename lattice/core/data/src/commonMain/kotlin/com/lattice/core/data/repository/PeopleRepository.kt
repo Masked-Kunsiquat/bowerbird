@@ -1,17 +1,19 @@
 package com.lattice.core.data.repository
 
 import com.lattice.core.data.db.LatticeDatabase
+import com.lattice.core.data.db.entities.EntryEntity
 import com.lattice.core.data.db.entities.PersonEntity
 import com.lattice.core.data.db.entities.PersonHandleEntity
+import com.lattice.core.data.model.Nickname
 import com.lattice.core.data.model.PersonPage
 import com.lattice.core.data.model.PersonSummary
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.tokens.TokenParser
+import com.lattice.core.data.tokens.namesOf
 import com.lattice.core.data.util.AppError
 import com.lattice.core.data.util.InputProblem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
 import shared.base.result.DataResult
@@ -32,8 +34,9 @@ class PeopleRepository(
     private val journalDao = db.journalDao()
 
     /** Everyone, archived included: by `lastWith` descending (never-contacted last), then by name. A [labelId] keeps only people holding that label. */
-    fun people(labelId: Long? = null): Flow<List<PersonSummary>> = dao.summaries(labelId).map { rows ->
-        rows.map { PersonSummary(it.id, it.displayName, it.handle, it.lastWith?.let(LocalDate::parse), it.archived) }
+    fun people(labelId: Long? = null): Flow<List<PersonSummary>> = combine(dao.summaries(labelId), dao.nicknames()) { rows, handles ->
+        val nicknames = handles.groupBy({ it.personId }) { Nickname(it.nickname.orEmpty(), it.handle) }
+        rows.map { PersonSummary(it.id, it.displayName, it.handle, it.lastWith?.let(LocalDate::parse), it.archived, nicknames[it.id].orEmpty()) }
     }
 
     /** Creates a person with [handle] as the primary handle. Returns the new id. */
@@ -62,10 +65,67 @@ class PeopleRepository(
             if (holder != null && holder.personId != id) throw handleTaken(h)
             dao.updatePerson(person.copy(displayName = name))
             dao.clearPrimary(id)
-            val row = PersonHandleEntity(handle = h, personId = id, isPrimary = true)
+            val row = PersonHandleEntity(handle = h, personId = id, isPrimary = true, nickname = holder?.nickname)
             // REPLACE only rewrites this person's own alias row; a new handle is a plain insert.
             if (holder == null) dao.insertHandle(row) else dao.replaceOwnHandle(row)
             relinkMentions(h)
+        }
+    }
+
+    /**
+     * Adds [name] as something the person is also called (#418). It gets a handle of its own, so it is refused when another
+     * person holds that, and when it is a name they are found by anyway.
+     */
+    suspend fun addNickname(id: Long, name: String): DataResult<Unit> = dataCall {
+        db.writeTransaction {
+            val _ = writeNickname(id, name)
+        }
+    }
+
+    /** Spells the nickname with [handle] as [name] from now on. Links made with the old one stay, as after [removeNickname]. */
+    suspend fun changeNickname(id: Long, handle: String, name: String): DataResult<Unit> = dataCall {
+        db.writeTransaction {
+            val old = ownNickname(id, handle)
+            if (writeNickname(id, name, editing = old.handle) != old.handle) dropNickname(old)
+        }
+    }
+
+    /**
+     * The nickname with [handle] is no longer looked for. Entries linked with it stay linked, and show the person's name;
+     * with no such entry its handle is free again.
+     */
+    suspend fun removeNickname(id: Long, handle: String): DataResult<Unit> = dataCall {
+        db.writeTransaction { dropNickname(ownNickname(id, handle)) }
+    }
+
+    /** Returns the handle it is linked with. [editing] is the handle of the nickname it replaces, if any. */
+    private suspend fun writeNickname(id: Long, typed: String, editing: String? = null): String {
+        val name = validName(typed).removePrefix("@").trim().split(whitespace).joinToString(" ")
+        val h = nicknameHandle(name)
+        if (h.isEmpty()) throw AppError.ValidationError.Refused(InputProblem.NICKNAME_BLANK)
+        val person = dao.getPerson(id) ?: throw AppError.DatabaseError.NotFound()
+        if (namesOf(person.displayName).any { it.equals(name, ignoreCase = true) }) throw AppError.ValidationError.Refused(InputProblem.NICKNAME_KNOWN)
+        val holder = dao.getHandle(h)
+        if (holder != null && holder.personId != id) throw handleTaken(h)
+        // "M.O.M." has the handle of their "Mom", and must not replace it unasked.
+        if (holder?.nickname != null && h != editing) throw AppError.ValidationError.Refused(InputProblem.NICKNAME_KNOWN)
+        if (holder == null) {
+            dao.insertHandle(PersonHandleEntity(handle = h, personId = id, isPrimary = false, nickname = name))
+            relinkMentions(h)
+        } else {
+            dao.replaceOwnHandle(holder.copy(nickname = name))
+        }
+        return h
+    }
+
+    private suspend fun ownNickname(id: Long, handle: String): PersonHandleEntity =
+        dao.getHandle(handle)?.takeIf { it.personId == id && it.nickname != null } ?: throw AppError.DatabaseError.NotFound()
+
+    private suspend fun dropNickname(row: PersonHandleEntity) {
+        if (row.isPrimary || entriesMentioning(row.handle, everySpelling = true).isNotEmpty()) {
+            dao.replaceOwnHandle(row.copy(nickname = null))
+        } else {
+            val _ = dao.deleteHandle(row.handle)
         }
     }
 
@@ -114,10 +174,13 @@ class PeopleRepository(
      * transaction.
      */
     private suspend fun relinkMentions(handle: String) {
-        val pattern = if (handle.all { it.code < 128 }) "%@" + escapeLike(handle) + "%" else "%@%"
-        for (entry in journalDao.entriesWithTextLike(pattern)) {
-            if (handle in TokenParser.parse(entry.text).people) journal.linkMentions(entry.id, setOf(handle))
-        }
+        for (entry in entriesMentioning(handle)) journal.linkMentions(entry.id, setOf(handle))
+    }
+
+    /** [everySpelling]: also where a foreign sign is the letter's capital (the Kelvin sign for a K), which LIKE misses. */
+    private suspend fun entriesMentioning(handle: String, everySpelling: Boolean = false): List<EntryEntity> {
+        val pattern = if (!everySpelling && handle.all { it.code < 128 }) "%@" + escapeLike(handle) + "%" else "%@%"
+        return journalDao.entriesWithTextLike(pattern).filter { handle in TokenParser.parse(it.text).people }
     }
 
     private fun escapeLike(s: String): String =
@@ -138,6 +201,12 @@ class PeopleRepository(
         }
         return h
     }
+
+    /** "Aunt Nadi" is written `@aunt_nadi`; a mark no handle can have is left out, also one that lowercasing adds ("İ"). */
+    private fun nicknameHandle(name: String): String =
+        name.lowercase().map { if (it == ' ' || it == '-') '_' else it }.filter { it == '_' || isTokenName(it.toString()) }.joinToString("").trim('_')
+
+    private val whitespace = Regex("\\s+")
 
     private fun handleTaken(h: String) = AppError.ValidationError.HandleTaken(h)
 }

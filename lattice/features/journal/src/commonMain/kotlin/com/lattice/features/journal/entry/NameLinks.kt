@@ -48,7 +48,7 @@ internal fun NameLinks(
     val text = field.text.toString()
     val offer = remember(text, finder, shown, turnedDown) {
         finder.unlinked(text, shown).firstNotNullOfOrNull { name ->
-            name.people.filter { it.id !in turnedDown }.takeIf { it.isNotEmpty() }?.let { name.copy(people = it) }
+            name.people.filter { it.id !in turnedDown && name.linkedIn(text, it) != null }.takeIf { it.isNotEmpty() }?.let { name.copy(people = it) }
         }
     } ?: return
     // Only this one name is tried against the budget: trying each in a long text would copy it every time.
@@ -72,13 +72,14 @@ internal fun NameLinks(
 }
 
 /** At the end of the text a space, so the next word doesn't become part of the handle. */
-private fun handleFor(textLength: Int, name: FoundName, person: PersonSummary) = if (name.end == textLength) "@${person.handle} " else "@${person.handle}"
+private fun handleFor(text: CharSequence, name: FoundName, person: PersonSummary) =
+    "@${name.handleFor(person, text.toString())}" + if (name.end == text.length) " " else ""
 
-private fun String.withLink(name: FoundName, person: PersonSummary) = replaceRange(name.start, name.end, handleFor(length, name, person))
+private fun String.withLink(name: FoundName, person: PersonSummary) = replaceRange(name.start, name.end, handleFor(this, name, person))
 
 /** Puts [person]'s handle over [name], and leaves the cursor where the writer had it. */
 private fun TextFieldState.link(name: FoundName, person: PersonSummary) {
-    val handle = handleFor(text.length, name, person)
+    val handle = handleFor(text, name, person)
     val cursor = selection.max
     edit {
         replace(name.start, name.end, handle)

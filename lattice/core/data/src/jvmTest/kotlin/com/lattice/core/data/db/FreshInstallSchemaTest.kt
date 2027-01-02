@@ -172,14 +172,14 @@ class FreshInstallSchemaTest {
     }
 
     @Test
-    fun databaseIsVersionThree() = runBlocking {
+    fun databaseIsVersionFour() = runBlocking {
         val version = db.useReaderConnection { c ->
             c.usePrepared("PRAGMA user_version") {
                 it.step()
                 it.getLong(0)
             }
         }
-        assertEquals(3L, version)
+        assertEquals(4L, version)
     }
 
     @Test

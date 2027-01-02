@@ -18,7 +18,7 @@ Photos, restored drafts and save markers are in `photos.md`; the search screens 
 - `ComposerViewModel` saves a text with the face as its mood; the form holds the rest. Unknown `@handles` go through the shared `UnknownHandlesSheet`. A face tap with a blank box opens the form.
 - ↗ hands its text and face to `EntryFormDestination.write(text, face)`, where a restored draft still wins.
 - "Link Mira?" (#38, `NameLinks`, in the composer and the form) offers the first name written out and not linked: core/data's `NameFinder`, plain rules, no Nano and no setting. Its tests are the list of what counts as a name. A tap writes the `@handle`, so a mention and never contact. A name turned down stays away until the box gets another text (`generation`, the form's `textGeneration`), so `NameLinks` stays composed and is only hidden.
-- `@` suggestions are core/ui's `atWord`, `peopleMatching` and `PersonSuggestionRows`, shared with search. A pick inserts `atPickText`, shared with the form: a space after the handle only where none follows.
+- `@` suggestions are core/ui's `atWord`, `peopleMatching` and `PersonSuggestionRows`, shared with search. A nickname finds its person too, and is then what the pick writes (`handleForPrefix`). A pick inserts `atPickText`, shared with the form: a space after the handle only where none follows.
 - After a save, `ComposerMoment`: the row animates in (unless `reducedMotion()`), one true line for `COMPOSER_LINE_MS`, and the once-only reminder offer, which a swipe answers as "Not now".
 
 ## Read view (#164) and photo viewer

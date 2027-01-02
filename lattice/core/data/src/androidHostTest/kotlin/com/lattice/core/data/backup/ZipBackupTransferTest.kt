@@ -556,7 +556,7 @@ class ZipBackupTransferTest {
     @Test
     fun aZipOfAnOlderFormatIsRefusedAndLeavesNothing() = runTest {
         val old = json(document(listOf(row(1, A)))).decodeToString()
-            .replace("\"formatVersion\":$BACKUP_FORMAT_VERSION", "\"formatVersion\":3").encodeToByteArray()
+            .replace("\"formatVersion\":$BACKUP_FORMAT_VERSION", "\"formatVersion\":${BACKUP_FORMAT_VERSION + 1}").encodeToByteArray()
         assertRefused(transfer().prepareImport(source(zip("photos/$A.jpg" to image(A), "backup.json" to old))))
     }
 

@@ -11,10 +11,12 @@ import com.lattice.core.data.model.EntryDraft
 import com.lattice.core.data.model.WithPerson
 import com.lattice.core.data.mood.Mood
 import com.lattice.core.data.repository.JournalRepository
+import com.lattice.core.data.repository.OldNamesRepository
 import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.repository.PersonMemoryRepository
 import com.lattice.core.data.repository.RelationshipRepository
 import com.lattice.core.data.repository.ReminderRepository
+import com.lattice.core.data.testing.InMemoryOldNamesSettings
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.FixedAppClock
@@ -51,6 +53,7 @@ class PersonViewModelTest {
     private lateinit var relationships: RelationshipRepository
     private lateinit var reminders: ReminderRepository
     private lateinit var vm: PersonViewModel
+    private val turnedDown = InMemoryOldNamesSettings()
     private val scope = CoroutineScope(Dispatchers.Unconfined)
     private val viewModels = TestViewModels()
     private val clock = FixedAppClock(Instant.parse("2026-12-04T12:00:00Z"))
@@ -63,7 +66,16 @@ class PersonViewModelTest {
         memory = PersonMemoryRepository(db, clock)
         relationships = RelationshipRepository(db)
         reminders = ReminderRepository(db, clock)
-        vm = viewModels.track(PersonViewModel(people, journal, memory, relationships, reminders, InsightsRepository(db), clock))
+        vm =
+            viewModels.track(
+                PersonViewModel(
+                    people, journal, memory, relationships, reminders,
+                    InsightsRepository(
+                        db,
+                    ),
+                    clock, OldNamesRepository(db, journal, people, clock), turnedDown,
+                ),
+            )
         vm.state.onEach { }.launchIn(scope)
         vm.moodLine.onEach { }.launchIn(scope)
     }
@@ -387,5 +399,29 @@ class PersonViewModelTest {
         vm.link(sam, "friend", "friend") { saved.complete(it) }
         assertEquals("A person cannot be linked to themselves.", await { vm.message.first { it != null } }.english())
         assertEquals(false, await { saved.await() })
+    }
+
+    @Test fun aSavedNicknameSaysHowManyOlderEntriesHaveIt() {
+        val sam = create("Sam Lee", "sam")
+        for (text in listOf("Mom called", "Saw Sam. My mom came by", "Sam was here")) {
+            assertIs<DataResult.Success<*>>(await { journal.saveEntry(null, EntryDraft(text, null)) })
+        }
+        vm.open(sam)
+        val saved = CompletableDeferred<Boolean>()
+        vm.addNickname(" @Mom ") { saved.complete(it) }
+        assertTrue(await { saved.await() })
+        assertEquals(FoundNickname("Mom", 2), await { vm.state.first { it.foundNickname != null } }.foundNickname)
+        vm.foundNicknameShown()
+        assertEquals(null, await { vm.state.first { it.foundNickname == null } }.foundNickname)
+    }
+
+    @Test fun aNicknameSomebodyElseHasSaysSoInTheDialog() {
+        val sam = create("Sam Lee", "sam")
+        create("Mira Calder", "mira")
+        vm.open(sam)
+        val saved = CompletableDeferred<Boolean>()
+        vm.addNickname("Mira") { saved.complete(it) }
+        assertEquals(false, await { saved.await() })
+        assertEquals("Someone else has this name or handle.", vm.message.value?.english())
     }
 }

@@ -31,13 +31,16 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.lattice.core.data.db.GiftStatus
+import com.lattice.core.data.db.entities.PersonHandleEntity
 import com.lattice.core.data.insights.PersonLine
 import com.lattice.core.data.model.CategoryDetails
+import com.lattice.core.data.model.Nickname
 import com.lattice.core.data.model.PersonLinkView
 import com.lattice.core.data.repository.StayInTouchView
 import com.lattice.core.data.search.PersonFilter
 import com.lattice.core.data.search.SearchFilter
 import com.lattice.core.ui.theme.LatticeTheme
+import com.lattice.features.people.FoundNickname
 import com.lattice.features.people.PersonUiState
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -563,5 +566,46 @@ class PersonContentTest {
         showPerson(state(withHistory = entries(5)), tall = true)
         (1..5).forEach { onNodeWithText("Entry $it").assertExists() }
         onNodeWithTag("see-all-with").assertDoesNotExist()
+    }
+
+    private fun called(vararg names: Nickname): PersonUiState {
+        val s = state()
+        val page = s.page!!
+        return s.copy(page = page.copy(handles = page.handles + names.map { PersonHandleEntity(it.handle, 1, false, it.name) }))
+    }
+
+    @Test fun aNicknameIsAddedFromTheAboutCard() = runComposeUiTest {
+        val actions = RecordingActions()
+        show(state(), actions)
+        openAbout("about-add-nickname")
+        onNodeWithText("Your entries keep the word you wrote.", substring = true).assertExists()
+        onNodeWithText("Save").assertIsNotEnabled()
+        onNodeWithTag("nickname-text").performTextReplacement("Mom")
+        onNodeWithText("Save").performClick()
+        waitForIdle()
+        assertEquals(listOf("addNickname(Mom)"), actions.calls)
+    }
+
+    @Test fun removingANicknameAsksFirst() = runComposeUiTest {
+        val actions = RecordingActions()
+        show(called(Nickname("Mom", "mom")), actions)
+        onNodeWithText("also @mom").assertDoesNotExist()
+        onNodeWithTag("nickname-mom").assertTextEquals("Mom").performClick()
+        onNodeWithTag("nickname-remove").performClick()
+        onNodeWithText("Remove “Mom”?").assertExists()
+        assertTrue(actions.calls.isEmpty(), "calls ${actions.calls}")
+        onNodeWithTag("confirm-delete").performClick()
+        waitForIdle()
+        assertEquals(listOf("removeNickname(mom)"), actions.calls)
+    }
+
+    @Test fun olderEntriesWithTheNicknameAreOffered() = runComposeUiTest {
+        val actions = RecordingActions()
+        val managed = mutableListOf<String>()
+        showPerson(state().copy(foundNickname = FoundNickname("Mom", 23)), actions, managed = managed)
+        onNodeWithText("“Mom” is in 23 older entries").assertExists()
+        onNodeWithText("Look").performClick()
+        waitForIdle()
+        assertEquals(listOf("old names"), managed)
     }
 }

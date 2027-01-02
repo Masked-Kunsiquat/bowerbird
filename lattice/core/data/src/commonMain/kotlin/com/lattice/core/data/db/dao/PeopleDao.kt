@@ -40,7 +40,13 @@ interface PeopleDao {
     @Insert
     suspend fun insertHandle(handle: PersonHandleEntity)
 
-    /** For rename only: rewrites a handle row the same person already holds. */
+    @Query("SELECT * FROM person_handles WHERE nickname IS NOT NULL ORDER BY handle")
+    fun nicknames(): Flow<List<PersonHandleEntity>>
+
+    @Query("DELETE FROM person_handles WHERE handle = :handle")
+    suspend fun deleteHandle(handle: String): Int
+
+    /** Rewrites a handle row the same person already holds. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun replaceOwnHandle(handle: PersonHandleEntity)
 

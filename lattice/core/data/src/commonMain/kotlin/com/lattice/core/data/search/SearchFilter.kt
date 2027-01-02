@@ -114,7 +114,7 @@ internal fun termFitsAt(words: List<String>, i: Int, term: List<String>, prefix:
 /**
  * For each of [text]'s [searchTerms], the people whose name holds it as the index would match it
  * (#143): the ones a row shows by name where the text holds only their handle. [people] is each
- * person's id and name, archived people included.
+ * person's id and name, a nickname as one more, archived people included.
  */
 internal fun nameMatches(text: String, people: List<Pair<Long, String>>): List<List<Long>> {
     val terms = searchTerms(text)
@@ -122,7 +122,7 @@ internal fun nameMatches(text: String, people: List<Pair<Long, String>>): List<L
     val names = people.map { (id, name) -> id to indexWords(name) }
     return terms.map { t ->
         val termWords = indexWords(t.text)
-        names.filter { (_, words) -> containsTerm(words, termWords, t.prefix) }.map { it.first }
+        names.filter { (_, words) -> containsTerm(words, termWords, t.prefix) }.map { it.first }.distinct()
     }
 }
 

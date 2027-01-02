@@ -1,5 +1,6 @@
 package com.lattice.core.data.tokens
 
+import com.lattice.core.data.model.Nickname
 import com.lattice.core.data.model.PersonSummary
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -106,5 +107,84 @@ class NamesInTextTest {
 
     @Test fun aNameNeverCoversAToken() {
         assertEquals(listOf("Sam" to listOf("sam")), find("Saw Sam #1 today", person("Sam #1", "sam")))
+    }
+
+    private val nadia = person("Nadia Berg", "nadia")
+        .copy(nicknames = listOf(Nickname("Mom", "mom"), Nickname("Aunt Nadi", "aunt_nadi"), Nickname("Will", "will")))
+
+    @Test fun aNicknameIsFoundWithAndWithoutItsCapital() {
+        listOf("Mom called", "my mom called", "MOM!", "It's mom", "it’s Mom again", "Mom's garden", "Told Dad and mom", "Our mom", "saw Mom")
+            .forEach { assertEquals(listOf("mom" to listOf("nadia")), find(it, nadia).map { f -> f.first.lowercase() to f.second }, it) }
+        assertEquals(listOf("aunt nadi" to listOf("nadia")), find("with aunt nadi", nadia))
+        assertEquals(listOf("Nadia" to listOf("nadia")), find("nadia, Nadia", nadia))
+    }
+
+    @Test fun somebodyElsesMomIsNotMine() {
+        listOf("her mom called", "Her Mom", "Anna's mom", "Anna’s Mom", "the boys' mom", "a mom at school")
+            .plus(listOf("the mom", "(his mom)", "her  mom", "Anna's \tmom", "moms", "mom-to-be", "momentum"))
+            .forEach { assertEquals(emptyList(), find(it, nadia), it) }
+    }
+
+    @Test fun aNicknameThatIsAWordNeedsItsCapital() {
+        assertEquals(emptyList(), find("I will go", nadia))
+        assertEquals(listOf("Will" to listOf("nadia")), find("I saw Will", nadia))
+    }
+
+    @Test fun someoneLinkedByANicknameIsNotOfferedAgain() {
+        assertEquals(emptyList(), find("@Mom called. Nadia was late.", nadia))
+        assertEquals(emptyList(), find("@nadia called. My mom was late.", nadia))
+    }
+
+    @Test fun aNicknameSharedWithANameOffersBoth() {
+        val other = person("Mom Park", "mompark")
+        assertEquals(listOf("Mom" to listOf("nadia", "mompark")), find("Mom called", nadia, other))
+    }
+
+    @Test fun theHandleIsSpelledAsTheWordWas() {
+        fun handle(text: String) = NameFinder(listOf(nadia)).unlinked(text).first().handleFor(nadia, text)
+        assertEquals("mom", handle("my mom"))
+        assertEquals("Mom", handle("Mom"))
+        assertEquals("Aunt_nadi", handle("Aunt nadi"))
+        assertEquals("nadia", handle("Nadia"))
+    }
+
+    @Test fun aCapitalAfterANicknameMayBeAnotherOne() {
+        val john = person("John Berg", "john").copy(nicknames = listOf(Nickname("Dad", "dad")))
+        assertEquals(listOf("Mom" to listOf("nadia"), "Dad" to listOf("john")), find("Told Mom Dad called", nadia, john))
+        assertEquals(emptyList(), find("Saw Will Smith", nadia))
+    }
+
+    @Test fun aNameInsideSomebodyElsesNicknameIsStillFound() {
+        val patel = person("Nadi Patel", "nadi")
+        assertEquals(listOf("Nadi" to listOf("nadi")), find("saw her Aunt Nadi", nadia, patel))
+    }
+
+    @Test fun aWordInCapitalsIsTheWord() {
+        listOf("I WILL GO", "WILL IT RAIN?").forEach { assertEquals(emptyList(), find(it, nadia), it) }
+    }
+
+    @Test fun aForeignCapitalIsFoundToo() {
+        val irem = person("Nadia Berg", "nadia").copy(nicknames = listOf(Nickname("İrem", "irem")))
+        for (text in listOf("İrem called", "my irem")) {
+            assertEquals("irem", NameFinder(listOf(irem)).unlinked(text).first().handleFor(irem, text), text)
+        }
+    }
+
+    @Test fun aNicknameOfSeveralWordsMayFollowAnother() {
+        val john = person("John Berg", "john").copy(nicknames = listOf(Nickname("Mom", "mom")))
+        val aunt = person("Nadia Park", "nadia").copy(nicknames = listOf(Nickname("Aunt Nadi", "aunt_nadi")))
+        assertEquals(listOf("Mom" to listOf("john"), "Aunt Nadi" to listOf("nadia")), find("Told Mom Aunt Nadi called", john, aunt))
+    }
+
+    @Test fun oneLetterNeedsItsCapital() {
+        val j = person("Nadia Berg", "nadia").copy(nicknames = listOf(Nickname("J", "j"), Nickname("A", "a"), Nickname("I", "i")))
+        assertEquals(listOf("J" to listOf("nadia")), find("J called", j))
+        listOf("plan j", "a dog", "A dog", "and I went").forEach { assertEquals(emptyList(), find(it, j), it) }
+    }
+
+    @Test fun aLinkNeverCostsTheNextToken() {
+        val sam = person("Sam Lee", "sam").copy(nicknames = listOf(Nickname("Mom'", "mom")))
+        val text = "Saw Mom'#coffee(2)"
+        assertEquals(null, NameFinder(listOf(sam)).unlinked(text).first().linkedIn(text, sam))
     }
 }

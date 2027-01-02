@@ -29,6 +29,7 @@ import com.lattice.core.ui.components.MoodFaces
 import com.lattice.core.ui.components.PersonSuggestionRows
 import com.lattice.core.ui.components.atPickText
 import com.lattice.core.ui.components.atWord
+import com.lattice.core.ui.components.handleForPrefix
 import com.lattice.core.ui.components.peopleMatching
 import com.lattice.features.journal.entry.NameLinks
 import com.lattice.features.journal.form.DRAFT_RESERVE
@@ -71,7 +72,7 @@ internal fun Composer(
                     // Bounds from now, not from the last composition: a keystroke may have come in between.
                     val word = atWord(textState) ?: return@PersonSuggestionRows
                     val text = textState.text
-                    val insert = atPickText(text, word, person.handle)
+                    val insert = atPickText(text, word, handleForPrefix(person, word.prefix))
                     // edit {} skips the input transformation, so the budget is checked here: no room, no insert.
                     val proposed = StringBuilder(text.length + insert.length).append(text, 0, word.start).append(insert).append(text, word.end, text.length)
                     if (composerTextCut(proposed) == proposed.length) {

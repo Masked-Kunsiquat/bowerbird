@@ -421,9 +421,9 @@ internal class EntrySuggestions(
         return sameDay || (DateMath.isBirthday(label) && DateMath.isBirthday(found.label))
     }
 
-    /** Turns a raw sentence into what the entry shows for it, with the names as they are now. */
+    /** Turns a raw sentence into what the entry shows for it, with the names as they are now: whole ones, because "Mom" tells nobody who it is. */
     private suspend fun shownNow(): (String) -> String {
-        val names = journal.handleNames().first()
+        val names = journal.fullNames().first()
         return { renderTokens(it, names).text }
     }
 

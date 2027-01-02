@@ -11,6 +11,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
@@ -104,8 +105,8 @@ object BackupCodec {
     /**
      * Parses an export's `backup.json`. Throws [BackupFormatException], and nothing else, when the
      * bytes are not UTF-8 JSON, `app` is not `"lattice"`, `formatVersion` is not
-     * [BACKUP_FORMAT_VERSION] or 1 (a higher one asks for an update; 1 is read as having no
-     * people's photos), a field is missing, unknown or of
+     * [BACKUP_FORMAT_VERSION], 2 or 1 (a higher one asks for an update; 2 is read as having no
+     * nicknames, and 1 as having no people's photos either), a field is missing, unknown or of
      * the wrong type, or a row is invalid (non-positive or duplicate id, a reference to a row that
      * is not in the file, a bad date or one outside [ENTRY_YEARS], a mood outside `[-1, 1]`, a check-in without a valence).
      */
@@ -130,8 +131,12 @@ object BackupCodec {
         if (version > BACKUP_FORMAT_VERSION) {
             throw BackupFormatException(BackupProblem.NEWER_VERSION, version = version)
         }
-        if (version != BACKUP_FORMAT_VERSION && version != 1) throw BackupFormatException(BackupProblem.NO_VERSION)
-        val current = if (version == 1) upgradedFromOne(obj) else obj
+        if (version < 1) throw BackupFormatException(BackupProblem.NO_VERSION)
+        val current = when (version) {
+            1 -> upgradedFromTwo(upgradedFromOne(obj))
+            2 -> upgradedFromTwo(obj)
+            else -> obj
+        }
         val doc = try {
             json.decodeFromJsonElement(BackupDocument.serializer(), current)
         } catch (e: SerializationException) {
@@ -145,12 +150,24 @@ object BackupCodec {
     }
 
     /**
-     * A format 1 file read as format 2: no people's photos, and the version to match, so every
-     * other check runs on it as it always did. A file that has the field was never in format 1.
+     * A format 1 file read as format 2: no people's photos. Every other check runs on it as it
+     * always did. A file that has the field was never in format 1.
      */
     private fun upgradedFromOne(obj: JsonObject): JsonObject {
         if ("personPhotos" in obj) throw BackupFormatException(BackupProblem.DAMAGED, "a version 1 file has people's photos")
-        return JsonObject(obj + mapOf("formatVersion" to JsonPrimitive(BACKUP_FORMAT_VERSION), "personPhotos" to JsonArray(emptyList())))
+        return JsonObject(obj + ("personPhotos" to JsonArray(emptyList())))
+    }
+
+    /** A format 2 file read as format 3: no handle is a nickname, and the version to match. */
+    private fun upgradedFromTwo(obj: JsonObject): JsonObject {
+        val handles = (obj["personHandles"] as? JsonArray)?.map { row ->
+            if (row !is JsonObject) return@map row
+            if ("nickname" in row) throw BackupFormatException(BackupProblem.DAMAGED, "a version 2 file has nicknames")
+            JsonObject(row + ("nickname" to JsonNull))
+        }
+        val version = "formatVersion" to JsonPrimitive(BACKUP_FORMAT_VERSION)
+        // A list that is missing, or is no list, is refused with the rest of the document.
+        return JsonObject(if (handles == null) obj + version else obj + version + ("personHandles" to JsonArray(handles)))
     }
 
     /**
@@ -209,6 +226,7 @@ object BackupCodec {
             ref(r.entryId in entryIds && r.trackerId in trackerIds, "tracker event ${r.id} points at a missing row")
         }
         for (r in doc.personHandles) if (!isParsedName(r.handle)) damaged("a handle of person ${r.personId} is not one text can match")
+        for (r in doc.personHandles) if (r.nickname?.isBlank() == true) damaged("a nickname of person ${r.personId} is blank")
         if (doc.personHandles.map { it.handle }.toSet().size != doc.personHandles.size) damaged("a handle is repeated")
         for (r in doc.personHandles) ref(r.personId in personIds, "handle ${r.handle} points at a missing person")
         if (doc.contacts.map { it.entryId to it.personId }.toSet().size != doc.contacts.size) damaged("a contact is repeated")

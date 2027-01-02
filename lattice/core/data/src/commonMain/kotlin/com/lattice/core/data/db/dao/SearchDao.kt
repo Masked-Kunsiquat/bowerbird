@@ -23,8 +23,8 @@ interface SearchDao {
     @Query("SELECT value FROM entry_contexts WHERE kind = :kind GROUP BY value ORDER BY count(*) DESC, value")
     suspend fun usedTokens(kind: ContextKind): List<String>
 
-    /** Everyone's id and name, archived people included: a typed word may be part of a shown name (#143). */
-    @Query("SELECT id, display_name AS name FROM people")
+    /** Everyone's id and name, and each nickname (#418), archived people included: a typed word may be part of a shown name (#143). */
+    @Query("SELECT id, display_name AS name FROM people UNION SELECT person_id, nickname FROM person_handles WHERE nickname IS NOT NULL")
     suspend fun peopleNames(): List<PersonName>
 
     @Transaction

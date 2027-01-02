@@ -50,6 +50,8 @@ import com.lattice.features.people.resources.edit
 import com.lattice.features.people.resources.menu_add_gift
 import com.lattice.features.people.resources.menu_add_link
 import com.lattice.features.people.resources.menu_stay_in_touch
+import com.lattice.features.people.resources.nickname_found
+import com.lattice.features.people.resources.nickname_look
 import com.lattice.features.people.resources.person_archive
 import com.lattice.features.people.resources.person_delete_text
 import com.lattice.features.people.resources.person_delete_title
@@ -94,6 +96,16 @@ interface PersonActions {
 
     /** Deletes the person. */
     fun delete()
+
+    /** Something the person is also called (#418). */
+    fun addNickname(name: String, onDone: (saved: Boolean) -> Unit = {})
+
+    /** The nickname with [handle] is [name] from now on. */
+    fun changeNickname(handle: String, name: String, onDone: (saved: Boolean) -> Unit = {})
+    fun removeNickname(handle: String)
+
+    /** The line about older entries was shown, or its button tapped. */
+    fun foundNicknameShown()
 
     fun addDetail(categoryId: Long, text: String, onDone: (saved: Boolean) -> Unit = {})
     fun editDetail(id: Long, text: String, categoryId: Long, onDone: (saved: Boolean) -> Unit = {})
@@ -185,6 +197,7 @@ fun PersonContent(
     onViewPhoto: () -> Unit = {},
     onPickPhoto: (() -> Unit)? = null,
     onRemovePhoto: () -> Unit = {},
+    onOldNames: () -> Unit = {},
 ) {
     val messageText = message?.text()
     val page = state.page
@@ -206,6 +219,18 @@ fun PersonContent(
     var dialog by rememberSaveable(stateSaver = memoryDialogSaver(state)) { mutableStateOf<MemoryDialog?>(null) }
 
     ShowMessage(snackbar, messageText, onMessageShown, inDialog = dialog != null)
+    ShowMessage(
+        snackbar,
+        state.foundNickname?.let { pluralStringResource(Res.plurals.nickname_found, it.entries, it.name, it.entries) },
+        onShown = actions::foundNicknameShown,
+        inDialog = dialog != null || editing || confirmDelete || confirmRemovePhoto,
+        action = stringResource(Res.string.nickname_look),
+        onAction = {
+            actions.foundNicknameShown()
+            onOldNames()
+        },
+        key = state.foundNickname,
+    )
 
     val dialogs = rememberDialogSession(
         dialogSaves,
@@ -348,6 +373,9 @@ fun PersonContent(
                             dates = memory.dates,
                             categories = memory.categories,
                             today = today,
+                            nicknames = page.nicknames,
+                            onAddNickname = { openDialog(MemoryDialog.AddNickname) },
+                            onEditNickname = { openDialog(MemoryDialog.EditNickname(it)) },
                             onAddDate = { openDialog(MemoryDialog.AddDate) },
                             onAddDetail = { openDialog(MemoryDialog.AddDetail(it)) },
                             onAddGift = { openDialog(MemoryDialog.AddGift) },

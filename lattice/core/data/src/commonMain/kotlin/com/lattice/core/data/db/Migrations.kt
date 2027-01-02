@@ -17,6 +17,13 @@ internal val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+/** Version 3 to 4: `person_handles.nickname` (#418), null for every handle there is. */
+internal val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `person_handles` ADD COLUMN `nickname` TEXT")
+    }
+}
+
 /** Version 2 to 3: the table `person_photos` (#128), nothing else. Its SQL is copied from `schemas/.../3.json`. */
 internal val MIGRATION_2_3 = object : Migration(2, 3) {
     override fun migrate(connection: SQLiteConnection) {

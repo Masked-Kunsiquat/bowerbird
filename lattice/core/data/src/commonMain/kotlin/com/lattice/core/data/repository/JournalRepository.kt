@@ -26,6 +26,7 @@ import com.lattice.core.data.mood.Mood
 import com.lattice.core.data.photos.PhotoStore
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.tokens.TokenParser
+import com.lattice.core.data.tokens.shownNickname
 import com.lattice.core.data.util.AppError
 import com.lattice.core.data.util.InputProblem
 import kotlin.coroutines.cancellation.CancellationException
@@ -269,7 +270,18 @@ class JournalRepository(
     }
 
     /** Each handle, lowercase as stored, to its person's name: aliases and archived people too (#129). */
-    fun handleNames(): Flow<Map<String, String>> = dao.handleNames().map { rows -> rows.associate { it.handle to it.name } }
+    fun handleNames(): Flow<Map<String, String>> = dao.handleNames().map { rows ->
+        rows.associate { it.handle to (it.nickname?.let { name -> shownNickname(name, it.handle) } ?: it.name) }
+    }
+
+    /** As [handleNames], but a nickname is its person's name too: for a reader who doesn't know who "Mom" is. */
+    fun fullNames(): Flow<Map<String, String>> = dao.handleNames().map { rows -> rows.associate { it.handle to it.name } }
+
+    /** Each handle to every name search finds its person by: the full name and all nicknames. */
+    fun searchNames(): Flow<Map<String, List<String>>> = dao.handleNames().map { rows ->
+        val named = rows.groupBy { it.personId }.mapValues { (_, own) -> (own.map { it.name } + own.mapNotNull { it.nickname }).distinct() }
+        rows.associate { it.handle to named.getValue(it.personId) }
+    }
 
     /** Each handle, as [handleNames], to its person's id. */
     fun handlePeople(): Flow<Map<String, Long>> = dao.handleNames().map { rows -> rows.associate { it.handle to it.personId } }

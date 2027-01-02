@@ -53,7 +53,7 @@ fun NavController.openPeoplePicker(selected: Collection<Long>) {
 /**
  * [onOpenEntry] opens the entry read view, [onSearch] opens search on a filter (from the person
  * page), [onCheckIn] opens a check-in with that person marked "with" (from Today) and [onPicked]
- * takes the picker's choice back to the check-in under it; they are passed in so this module does not depend on the journal.
+ * takes the picker's choice back to the check-in under it, and [onOldNames] opens the older entries that name a person; they are passed in so this module does not depend on the journal.
  */
 fun NavGraphBuilder.peopleGraph(
     onOpenEntry: (Long) -> Unit,
@@ -61,6 +61,7 @@ fun NavGraphBuilder.peopleGraph(
     onCheckIn: (personId: Long) -> Unit,
     onPicked: (List<Long>) -> Unit,
     navController: NavController,
+    onOldNames: (personId: Long) -> Unit = {},
 ) {
     composable<PeopleDestination> {
         PeopleListScreen(
@@ -84,6 +85,7 @@ fun NavGraphBuilder.peopleGraph(
             onManageLabels = { navController.navigate(LabelsAndCategoriesDestination(PeopleOrganizeTab.LABELS)) },
             onManageCategories = { navController.navigate(LabelsAndCategoriesDestination(PeopleOrganizeTab.CATEGORIES)) },
             onSearch = onSearch,
+            onOldNames = onOldNames,
             onViewPhoto = { navController.navigate(PersonPhotoDestination(entry.toRoute<PersonDestination>().id)) { launchSingleTop = true } },
         )
     }

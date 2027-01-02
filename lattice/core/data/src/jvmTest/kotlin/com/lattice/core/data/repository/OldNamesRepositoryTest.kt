@@ -6,6 +6,7 @@ import com.lattice.core.data.model.WithPerson
 import com.lattice.core.data.mood.Mood
 import com.lattice.core.data.search.SearchFilter
 import com.lattice.core.data.search.SearchRepository
+import com.lattice.core.data.tokens.renderTokens
 import com.lattice.core.data.util.AppError
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -173,5 +174,35 @@ class OldNamesRepositoryTest {
         assertEquals("Is Mira 2.5 hours late?" to "Mira", around("Hm. Is Mira 2.5 hours late? Yes."))
         assertEquals("Mira" to "Mira", around("One\n  Mira  \nTwo"))
         assertEquals("Mira" to "Mira", around("Mira"))
+    }
+
+    @Test fun aNicknameIsFoundEitherWayAndItsWordStays() = runTest {
+        ok(f.people.addNickname(mira, "Mom"))
+        ok(f.people.addNickname(mira, "Aunt Mi"))
+        val big = entry("Mom called about the garden")
+        val small = entry("dinner at my mom's, then home", daysAgo = 1)
+        val two = entry("aunt mi was there", daysAgo = 2)
+        entry("Zed brought her mom", daysAgo = 3)
+        assertEquals(
+            mapOf("Mira Calder" to listOf("[Mom] called about the garden", "dinner at my [mom]'s, then home", "[aunt mi] was there")),
+            listed(),
+        )
+        val linked = ok(link(mira, big, small, two))
+        assertEquals(listOf("@Mom called about the garden", "dinner at my @mom's, then home", "@aunt_mi was there"), listOf(text(big), text(small), text(two)))
+        val shown = f.journal.handleNames().first()
+        assertEquals("Mom called about the garden", renderTokens(text(big), shown).text)
+        assertEquals("dinner at my mom's, then home", renderTokens(text(small), shown).text)
+        assertEquals("aunt mi was there", renderTokens(text(two), shown).text)
+        assertEquals(3, f.people.page(mira).first()!!.mentionedIn.size)
+        assertEquals(0, f.people.page(mira).first()!!.withHistory.size)
+        assertEquals(3, ok(names.undo(linked)))
+        assertEquals("dinner at my mom's, then home", text(small))
+    }
+
+    @Test fun aNicknameAfterTheirNameCountsToo() = runTest {
+        ok(f.people.addNickname(mira, "Mom"))
+        val both = entry("Saw Mira. Mom called.")
+        entry("Mira again")
+        assertEquals(listOf(both), names.namedAs(mira, "mom").first().map { it.entryId })
     }
 }

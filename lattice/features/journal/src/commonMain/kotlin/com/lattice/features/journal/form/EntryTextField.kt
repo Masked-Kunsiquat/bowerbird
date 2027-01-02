@@ -24,6 +24,7 @@ import com.lattice.core.data.tokens.renderTokens
 import com.lattice.core.ui.components.PersonSuggestionRows
 import com.lattice.core.ui.components.atPickText
 import com.lattice.core.ui.components.atWord
+import com.lattice.core.ui.components.handleForPrefix
 import com.lattice.core.ui.components.peopleMatching
 import com.lattice.core.ui.text.tokenText
 import com.lattice.features.journal.entry.NameLinks
@@ -77,13 +78,16 @@ internal fun EntryTextField(state: EntryFormUiState, field: TextFieldState, minL
 
         val at = if (state.editable) atWord(field) else null
         // Someone whose handle is already written in full has nothing left to complete.
-        val suggestions = at?.let { word -> peopleMatching(state.everyone, word.prefix).filter { it.handle != word.prefix } }.orEmpty()
+        val suggestions = at?.let { word ->
+            peopleMatching(state.everyone, word.prefix)
+                .filter { person -> person.handle != word.prefix && person.nicknames.none { it.handle.equals(word.prefix, ignoreCase = true) } }
+        }.orEmpty()
         if (suggestions.isNotEmpty()) {
             PersonSuggestionRows(suggestions, onPick = { person ->
                 // Bounds from now, not from the last composition: a keystroke may have come in between.
                 val word = atWord(field) ?: return@PersonSuggestionRows
                 val text = field.text
-                val insert = atPickText(text, word, person.handle)
+                val insert = atPickText(text, word, handleForPrefix(person, word.prefix))
                 // edit {} skips the input transformation, so the budget is checked here: no room, no insert.
                 val proposed = StringBuilder(text.length + insert.length).append(text, 0, word.start).append(insert).append(text, word.end, text.length)
                 if (escapedLength(proposed) <= maxOf(state.textBudget, escapedLength(text))) {

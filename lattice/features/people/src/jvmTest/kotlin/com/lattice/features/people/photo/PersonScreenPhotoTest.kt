@@ -102,6 +102,7 @@ class PersonScreenPhotoTest {
                                 onManageCategories = {},
                                 onSearch = {},
                                 onViewPhoto = {},
+                                onOldNames = {},
                                 viewModel = person,
                                 photoViewModel = photo,
                             )

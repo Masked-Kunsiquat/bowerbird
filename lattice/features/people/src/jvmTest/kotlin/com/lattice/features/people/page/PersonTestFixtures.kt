@@ -124,6 +124,18 @@ internal class RecordingActions(private val given: List<String> = emptyList()) :
     override fun delete() {
         calls += "delete"
     }
+    override fun addNickname(name: String, onDone: (Boolean) -> Unit) {
+        calls += "addNickname($name)"
+    }
+    override fun changeNickname(handle: String, name: String, onDone: (Boolean) -> Unit) {
+        calls += "changeNickname($handle,$name)"
+    }
+    override fun removeNickname(handle: String) {
+        calls += "removeNickname($handle)"
+    }
+    override fun foundNicknameShown() {
+        calls += "foundNicknameShown"
+    }
     override fun addDetail(categoryId: Long, text: String, onDone: (Boolean) -> Unit) {
         calls += "addDetail($categoryId,$text)"
     }
@@ -270,6 +282,7 @@ private fun PersonPage(
                         onBack = {},
                         onManageLabels = { managed += "labels" },
                         onManageCategories = { managed += "categories" },
+                        onOldNames = { managed += "old names" },
                         dialogSaves = dialogSaves,
                         moodLine = moodLine,
                         onSearch = { searched += it },

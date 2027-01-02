@@ -11,26 +11,37 @@ import com.lattice.core.data.model.PersonSummary
 import com.lattice.core.data.model.RelationshipLabel
 import com.lattice.core.data.model.Relationships
 import com.lattice.core.data.repository.JournalRepository
+import com.lattice.core.data.repository.OldNamesRepository
 import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.repository.PersonMemoryRepository
 import com.lattice.core.data.repository.RelationshipRepository
 import com.lattice.core.data.repository.ReminderRepository
 import com.lattice.core.data.repository.StayInTouchView
+import com.lattice.core.data.settings.NotThem
+import com.lattice.core.data.settings.OldNamesSettings
 import com.lattice.core.data.time.AppClock
+import com.lattice.core.data.util.AppError
+import com.lattice.core.ui.text.refusalText
 import com.lattice.features.people.page.PersonActions
 import com.lattice.features.people.resources.Res
+import com.lattice.features.people.resources.nickname_taken
 import com.lattice.features.people.resources.people_could_not_archive
 import com.lattice.features.people.resources.people_could_not_delete
 import com.lattice.features.people.resources.people_could_not_save
 import com.lattice.features.people.resources.people_could_not_unarchive
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -58,8 +69,13 @@ data class PersonUiState(
     val others: List<PersonSummary> = emptyList(),
     /** Handle to shown name, for the names in the entry rows. */
     val names: Map<String, String> = emptyMap(),
+    /** A nickname just saved that older entries hold, to say once. */
+    val foundNickname: FoundNickname? = null,
     val loaded: Boolean = false,
 )
+
+/** The nickname [name] stands in this many older [entries], not linked. */
+data class FoundNickname(val name: String, val entries: Int)
 
 class PersonViewModel(
     private val people: PeopleRepository,
@@ -69,11 +85,14 @@ class PersonViewModel(
     private val reminders: ReminderRepository,
     private val insights: InsightsRepository,
     private val clock: AppClock,
+    private val oldNames: OldNamesRepository? = null,
+    private val oldNamesSettings: OldNamesSettings? = null,
 ) : ViewModel(), PersonActions {
     /** Survives a rotation, so a save that finishes after it still closes its dialog. */
     val dialogSaves = DialogSaves()
 
     private val personId = MutableStateFlow<Long?>(null)
+    private val foundNickname = MutableStateFlow<FoundNickname?>(null)
     private val _today = MutableStateFlow(clock.today())
 
     /** The day "in N days", ages and new gift dates are counted from; see [refreshDay]. */
@@ -122,6 +141,7 @@ class PersonViewModel(
                 PersonUiState(page, memory, relationships, touch, labels, others, names, loaded = true)
             }
         }
+        .combine(foundNickname) { page, found -> page.copy(foundNickname = found) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PersonUiState())
 
     private val _editError = MutableStateFlow<EditError?>(null)
@@ -193,6 +213,56 @@ class PersonViewModel(
 
     private inline fun withPerson(block: (Long) -> Unit) {
         personId.value?.let(block)
+    }
+
+    override fun addNickname(name: String, onDone: (saved: Boolean) -> Unit) = withPerson { id ->
+        saveNickname(id, name, onDone) { people.addNickname(id, name) }
+    }
+
+    override fun changeNickname(handle: String, name: String, onDone: (saved: Boolean) -> Unit) = withPerson { id ->
+        saveNickname(id, name, onDone) { people.changeNickname(id, handle, name) }
+    }
+
+    override fun removeNickname(handle: String) = withPerson { id ->
+        forgetFound()
+        perform(uiText(Res.string.people_could_not_delete)) { people.removeNickname(id, handle) }
+    }
+
+    override fun foundNicknameShown() {
+        foundNickname.value = null
+    }
+
+    private fun saveNickname(id: Long, name: String, onDone: (saved: Boolean) -> Unit, step: suspend () -> DataResult<Unit>) {
+        forgetFound()
+        viewModelScope.launch {
+            val result = addLock.withLock { step() }
+            if (result is DataResult.Error) {
+                val taken = result.throwable is AppError.ValidationError.HandleTaken
+                _message.value = if (taken) uiText(Res.string.nickname_taken) else result.throwable.refusalText(uiText(Res.string.people_could_not_save))
+            }
+            onDone(result is DataResult.Success)
+            if (result is DataResult.Success) {
+                // The last one saved is the one that is told.
+                looking?.cancel()
+                looking = viewModelScope.launch { foundNickname.value = lookFor(id, name.trim().removePrefix("@").trim().replace(spaces, " ")) }
+            }
+        }
+    }
+
+    private var looking: Job? = null
+    private val spaces = Regex("\\s+")
+
+    private fun forgetFound() {
+        looking?.cancel()
+        foundNickname.value = null
+    }
+
+    /** Only an aside: a journal that can't be read says nothing here. */
+    private suspend fun lookFor(id: Long, name: String): FoundNickname? {
+        val found = oldNames?.namedAs(id, name)?.catch { if (it is CancellationException) throw it }?.firstOrNull() ?: return null
+        val turnedDown = oldNamesSettings?.turnedDown?.catch { if (it is CancellationException) throw it }?.firstOrNull() ?: return null
+        val entries = found.count { NotThem(it.entryId, it.createdAt, id) !in turnedDown }
+        return if (entries == 0) null else FoundNickname(name, entries)
     }
 
     override fun addDetail(categoryId: Long, text: String, onDone: (saved: Boolean) -> Unit) = withPerson { id ->

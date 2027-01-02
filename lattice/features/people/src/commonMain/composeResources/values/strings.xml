@@ -261,6 +261,21 @@
     <!-- The About card (#129) -->
     <string name="about_title">About</string>
     <string name="about_empty">Birthdays, notes, likes… Tap + to add the first.</string>
+    <string name="about_also_called">Also called</string>
+    <string name="about_add_nickname">Nickname</string>
+    <string name="nickname">Nickname</string>
+    <string name="nickname_add">Add nickname</string>
+    <string name="nickname_edit">Edit nickname</string>
+    <string name="nickname_about">Lattice will offer to link this name to %1$s. Your entries keep the word you wrote.</string>
+    <string name="nickname_remove">Remove</string>
+    <string name="nickname_remove_title">Remove “%1$s”?</string>
+    <string name="nickname_remove_text">Lattice won\'t look for “%1$s” anymore. Entries linked with it stay linked, and show %2$s instead.</string>
+    <string name="nickname_taken">Someone else has this name or handle.</string>
+    <plurals name="nickname_found">
+        <item quantity="one">“%1$s” is in %2$d older entry</item>
+        <item quantity="other">“%1$s” is in %2$d older entries</item>
+    </plurals>
+    <string name="nickname_look">Look</string>
     <string name="about_add_date">Date</string>
     <string name="about_add_gift">Gift idea</string>
     <string name="detail_from_entry_state">From your entry</string>

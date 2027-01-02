@@ -57,7 +57,7 @@ android {
         applicationId = "com.lattice"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 9
+        versionCode = 10
         versionName = "0.6.0"
     }
 

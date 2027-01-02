@@ -38,10 +38,10 @@ import kotlinx.serialization.encoding.Encoder
 const val BACKUP_APP = "lattice"
 
 /**
- * The [BackupDocument.formatVersion] this build writes. It also reads 1, which had no
- * [BackupDocument.personPhotos] (a version 1 file is read as having none).
+ * The [BackupDocument.formatVersion] this build writes. It also reads 2, whose handles had no
+ * nickname, and 1, which had no [BackupDocument.personPhotos] either (read as having none).
  */
-const val BACKUP_FORMAT_VERSION = 2
+const val BACKUP_FORMAT_VERSION = 3
 
 /**
  * The whole database as one JSON document: `backup.json` inside the export zip, next to the
@@ -141,6 +141,7 @@ data class PersonHandleRow(
     val handle: String,
     val personId: Long,
     val isPrimary: Boolean,
+    @Required val nickname: String? = null,
 )
 
 /** `entry_contacts`. */
@@ -298,8 +299,8 @@ internal fun TrackerEventRow.toEntity() = TrackerEventEntity(id, entryId, tracke
 internal fun PersonEntity.toRow() = PersonRow(id, displayName, createdAt, archived)
 internal fun PersonRow.toEntity() = PersonEntity(id, displayName, createdAt, archived)
 
-internal fun PersonHandleEntity.toRow() = PersonHandleRow(handle, personId, isPrimary)
-internal fun PersonHandleRow.toEntity() = PersonHandleEntity(handle, personId, isPrimary)
+internal fun PersonHandleEntity.toRow() = PersonHandleRow(handle, personId, isPrimary, nickname)
+internal fun PersonHandleRow.toEntity() = PersonHandleEntity(handle, personId, isPrimary, nickname)
 
 internal fun EntryContactEntity.toRow() = ContactRow(entryId, personId, mode)
 internal fun ContactRow.toEntity() = EntryContactEntity(entryId, personId, mode)

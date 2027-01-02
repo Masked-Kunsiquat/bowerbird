@@ -72,4 +72,9 @@ class RenderedTextTest {
     @Test fun anEmptyTrackerValueAddsNoSpace() {
         assertEquals("walk done", renderTokens("#walk() done", emptyMap()).text)
     }
+
+    @Test fun aNicknameShowsAsItWasWritten() {
+        val names = mapOf("sam" to "Sam", "mom" to shownNickname("Mom", "mom"), "nana_jo" to shownNickname("Nana-Jo", "nana_jo"))
+        assertEquals("mom, Mom and Nana-Jo met Sam", renderTokens("@mom, @Mom and @nana_jo met @sam", names).text)
+    }
 }
