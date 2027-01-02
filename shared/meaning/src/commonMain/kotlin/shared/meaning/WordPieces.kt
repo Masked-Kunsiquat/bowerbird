@@ -40,7 +40,7 @@ class WordPieces(vocabulary: List<String>) {
 
                 c.category == CharCategory.NON_SPACING_MARK || c.category == CharCategory.CONTROL || c.category == CharCategory.FORMAT || c == '\uFFFD' -> Unit
 
-                isMark(c) -> {
+                isMark(c) || isIdeograph(c) -> {
                     close()
                     words += c.toString()
                 }
@@ -53,6 +53,10 @@ class WordPieces(vocabulary: List<String>) {
     }
 
     private fun addPieces(word: String, into: MutableList<Long>) {
+        if (word.length > LONGEST_WORD) {
+            into += unknown
+            return
+        }
         val before = into.size
         var from = 0
         while (from < word.length) {
@@ -63,7 +67,7 @@ class WordPieces(vocabulary: List<String>) {
                 if (id != null) break
                 until--
             }
-            if (id == null || word.length > LONGEST_WORD) {
+            if (id == null) {
                 // A word with a part the model doesn't know is unknown as a whole.
                 while (into.size > before) into.removeAt(into.lastIndex)
                 into += unknown
@@ -76,6 +80,9 @@ class WordPieces(vocabulary: List<String>) {
 
     /** All ASCII signs count as punctuation, `$` and `+` too. */
     private fun isMark(c: Char): Boolean = c in '!'..'/' || c in ':'..'@' || c in '['..'`' || c in '{'..'~' || c.category in PUNCTUATION
+
+    /** Each of them is a word, as the model learned Chinese and Japanese. */
+    private fun isIdeograph(c: Char): Boolean = c in '\u4E00'..'\u9FFF' || c in '\u3400'..'\u4DBF' || c in '\uF900'..'\uFAFF'
 
     private companion object {
         const val LONGEST_WORD = 100

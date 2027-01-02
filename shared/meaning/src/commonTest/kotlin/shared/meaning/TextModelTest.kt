@@ -1,12 +1,11 @@
 package shared.meaning
 
 import kotlin.test.Test
-import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -17,7 +16,11 @@ class TextModelTest {
         var closed = 0
         override val id = "fake"
 
-        override suspend fun open() = object : TextModel {
+        var opening: suspend () -> Unit = {}
+
+        override suspend fun open() = run { opening() }.let { opened() }
+
+        private fun opened() = object : TextModel {
             init {
                 opened++
             }
@@ -32,8 +35,10 @@ class TextModelTest {
 
     @Test fun numbersComeBackAsTheyWere() {
         val numbers = FloatArray(MEANING_SIZE) { (it - 190) / 7f }
-        assertContentEquals(numbers, fromBytes(toBytes(numbers)))
-        assertNull(fromBytes(ByteArray(3)))
+        val two = toBytes(FloatArray(MEANING_SIZE)) + toBytes(numbers)
+        assertEquals(numbers.fold(0f) { sum, x -> sum + x * x }, closeness(numbers, two, MEANING_BYTES))
+        assertEquals(0f, closeness(numbers, two))
+        assertFailsWith<IllegalArgumentException> { closeness(numbers, two, MEANING_BYTES + 1) }
     }
 
     @Test fun twoUsersShareOneModelAndTheLastOneClosesIt() = runTest {
@@ -49,6 +54,17 @@ class TextModelTest {
         assertEquals(1 to 1, source.opened to source.closed)
         model.use { }
         assertEquals(2 to 2, source.opened to source.closed)
+    }
+
+    @Test fun itIsClosedWhenItsUserLeavesWhileItOpens() = runTest {
+        val source = Source()
+        val model = SharedTextModel(source)
+        source.opening = { delay(1000) }
+        val job = launch { model.use { } }
+        runCurrent()
+        job.cancel()
+        job.join()
+        assertEquals(1 to 1, source.opened to source.closed)
     }
 
     @Test fun itIsClosedAfterAFailureAndWhenItsUserLeaves() = runTest {

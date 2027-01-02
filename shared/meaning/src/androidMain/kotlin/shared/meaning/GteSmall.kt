@@ -4,6 +4,7 @@ import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
+import java.io.DataInputStream
 import java.nio.LongBuffer
 import kotlin.math.sqrt
 import kotlinx.coroutines.Dispatchers
@@ -14,15 +15,27 @@ class GteSmall(private val context: Context) : TextModelSource {
     override val id = "gte-small-q8"
 
     override suspend fun open(): TextModel = withContext(Dispatchers.IO) {
+        try {
+            opened()
+        } catch (e: Error) {
+            // The library can't be loaded, or there is no memory for it. Callers deal with exceptions; an Error would end the app.
+            throw IllegalStateException("the model can't be opened: ${e::class.java.simpleName}")
+        }
+    }
+
+    private fun opened(): TextModel {
         val pieces = WordPieces(context.assets.open("meaning/vocab.txt").bufferedReader().use { it.readLines() })
-        val model = context.assets.open("meaning/gte-small-q8.onnx").use { it.readBytes() }
+        val model = context.assets.open("meaning/gte-small-q8.onnx").use { file ->
+            // Into one array of the right size: readBytes() would hold its 34 MB twice.
+            ByteArray(file.available()).also { DataInputStream(file).readFully(it) }
+        }
         val environment = OrtEnvironment.getEnvironment()
         val session = OrtSession.SessionOptions().use { options ->
             // Two: reading a whole journal then leaves the phone's other fast cores alone.
             options.setIntraOpNumThreads(2)
             environment.createSession(model, options)
         }
-        Opened(environment, session, pieces)
+        return Opened(environment, session, pieces)
     }
 
     private class Opened(private val environment: OrtEnvironment, private val session: OrtSession, private val pieces: WordPieces) : TextModel {

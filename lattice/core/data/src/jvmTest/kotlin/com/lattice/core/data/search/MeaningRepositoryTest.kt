@@ -152,15 +152,40 @@ class MeaningRepositoryTest {
         assertTrue("No sleep" in fake.read)
     }
 
-    @Test fun aFailureKeepsWhatWasRead() = runTest {
+    @Test fun oneThatCannotBeReadKeepsNoOtherFromIt() = runTest {
         repeat(15) { write("storm $it") }
         fake.onRead = { if (it == "storm 2") error("no memory") }
         assertIs<DataResult.Error>(meanings.readNew())
-        assertEquals(MeaningProgress(10, 15), meanings.progress().first())
+        // Neither the newer ones nor the older ones wait for it.
+        assertEquals(MeaningProgress(14, 15), meanings.progress().first())
         assertEquals(1, fake.closed)
         fake.onRead = {}
         ok(meanings.readNew())
         assertTrue(meanings.progress().first().isDone)
+    }
+
+    @Test fun theModelStaysClosedWhileNothingIsReady() = runTest {
+        write("The storm came")
+        assertEquals(emptyList(), related("rain"))
+        assertEquals(0, fake.closed)
+    }
+
+    @Test fun aChangedTextIsForgottenAtOnce() = runTest {
+        val id = write("The storm came")
+        ok(meanings.readNew())
+        write("", id)
+        assertEquals(emptyList(), f.db.meaningDao().page("subjects/parts-1", 0, 10).map { it.entryId })
+        assertEquals(MeaningProgress(0, 0), meanings.progress().first())
+    }
+
+    @Test fun waitingTellsAnEditFromTheEditBefore() = runTest {
+        val id = write("The storm came")
+        val first = meanings.waiting().first()
+        ok(meanings.readNew())
+        assertEquals(emptySet(), meanings.waiting().first())
+        write("So tired", id)
+        assertEquals(1, meanings.waiting().first().size)
+        assertTrue(meanings.waiting().first() != first)
     }
 
     @Test fun anotherModelReadsEverythingAgain() = runTest {

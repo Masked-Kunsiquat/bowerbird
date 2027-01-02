@@ -17,14 +17,6 @@ interface TextModelSource {
 /** How many numbers a text becomes. */
 const val MEANING_SIZE = 384
 
-/** How close two texts are in meaning: 1 for the same, lower for less. Only good for putting texts in order: unrelated ones get 0.7 too. */
-fun closeness(a: FloatArray, b: FloatArray): Float {
-    require(a.size == b.size) { "not from the same model" }
-    var sum = 0f
-    for (i in a.indices) sum += a[i] * b[i]
-    return sum
-}
-
 /** [numbers] as bytes, lowest byte first. */
 fun toBytes(numbers: FloatArray): ByteArray {
     val bytes = ByteArray(numbers.size * Float.SIZE_BYTES)
@@ -35,12 +27,20 @@ fun toBytes(numbers: FloatArray): ByteArray {
     return bytes
 }
 
-/** What [toBytes] wrote, or null for bytes it can't have written. */
-fun fromBytes(bytes: ByteArray): FloatArray? {
-    if (bytes.size != MEANING_SIZE * Float.SIZE_BYTES) return null
-    return FloatArray(MEANING_SIZE) { i ->
+/** How many bytes [toBytes] makes of one text's numbers. */
+const val MEANING_BYTES = MEANING_SIZE * Float.SIZE_BYTES
+
+/**
+ * How close [question] is in meaning to the text whose numbers ([toBytes]) start at [at] in [bytes]: 1 for the same, lower for
+ * less. Only good for putting texts in order: unrelated ones get 0.7 too.
+ */
+fun closeness(question: FloatArray, bytes: ByteArray, at: Int = 0): Float {
+    require(question.size == MEANING_SIZE && at >= 0 && at + MEANING_BYTES <= bytes.size) { "not a text's numbers" }
+    var sum = 0f
+    for (i in question.indices) {
         var bits = 0
-        for (b in 0 until Float.SIZE_BYTES) bits = bits or ((bytes[i * Float.SIZE_BYTES + b].toInt() and 0xFF) shl (b * Byte.SIZE_BITS))
-        Float.fromBits(bits)
+        for (b in 0 until Float.SIZE_BYTES) bits = bits or ((bytes[at + i * Float.SIZE_BYTES + b].toInt() and 0xFF) shl (b * Byte.SIZE_BITS))
+        sum += question[i] * Float.fromBits(bits)
     }
+    return sum
 }

@@ -15,12 +15,23 @@ interface MeaningDao {
     @Query("SELECT entry_id, text_hash FROM entry_meanings WHERE model = :model")
     fun read(model: String): Flow<List<ReadEntryRow>>
 
-    /** Nothing is written for an entry that was deleted while it was read. */
+    /** Nothing is written for an entry that was deleted, or its text, while it was read. */
     @Query(
         "INSERT OR REPLACE INTO entry_meanings (entry_id, model, text_hash, numbers) " +
-            "SELECT :entryId, :model, :textHash, :numbers WHERE EXISTS (SELECT 1 FROM entries WHERE id = :entryId)",
+            "SELECT :entryId, :model, :textHash, :numbers WHERE EXISTS (SELECT 1 FROM entries WHERE id = :entryId AND text != '')",
     )
     suspend fun put(entryId: Long, model: String, textHash: Long, numbers: ByteArray)
+
+    /** An entry's text changed: what the old one meant goes at once, not when the new one is read. */
+    @Query("DELETE FROM entry_meanings WHERE entry_id = :entryId")
+    suspend fun forget(entryId: Long)
+
+    @Query("SELECT EXISTS (SELECT 1 FROM entry_meanings WHERE model = :model)")
+    suspend fun isAnyReady(model: String): Boolean
+
+    /** The texts of these entries, in no order; an entry without one is left out. */
+    @Query("SELECT id, local_date, created_at, text FROM entries WHERE id IN (:ids) AND text != ''")
+    suspend fun texts(ids: List<Long>): List<EntryTextRow>
 
     /** A page of them by entry, after [after]: all at once would be many megabytes. */
     @Query("SELECT * FROM entry_meanings WHERE model = :model AND entry_id > :after ORDER BY entry_id LIMIT :limit")

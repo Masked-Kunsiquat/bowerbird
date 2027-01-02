@@ -3,7 +3,8 @@ package shared.meaning
 /**
  * [text] in parts of whole sentences, each with at most [mostWords] words: one sentence of a long text is found better
  * by itself than in the middle of all of it. A sentence that is longer is cut between two words. The parts are ranges
- * in [text], in order, without the spaces around them; a text without a letter or digit has none.
+ * in [text], in order, without the spaces around them; a text without a letter or digit has none. What comes after
+ * [MOST_PARTS] of them (about 10,000 words) is left out.
  */
 fun partsOf(text: String, mostWords: Int = PART_WORDS): List<IntRange> {
     val parts = mutableListOf<IntRange>()
@@ -11,7 +12,7 @@ fun partsOf(text: String, mostWords: Int = PART_WORDS): List<IntRange> {
     var end = -1
     var words = 0
     fun close() {
-        if (start >= 0 && (start..end).any { text[it].isLetterOrDigit() }) parts += start..end
+        if (parts.size < MOST_PARTS && start >= 0 && (start..end).any { text[it].isLetterOrDigit() }) parts += start..end
         start = -1
         words = 0
     }
@@ -28,6 +29,9 @@ fun partsOf(text: String, mostWords: Int = PART_WORDS): List<IntRange> {
     close()
     return parts
 }
+
+/** A book pasted into one entry would be more than a phone reads from its database as one row (2 MB). */
+const val MOST_PARTS = 250
 
 /** About three sentences. */
 private const val PART_WORDS = 40

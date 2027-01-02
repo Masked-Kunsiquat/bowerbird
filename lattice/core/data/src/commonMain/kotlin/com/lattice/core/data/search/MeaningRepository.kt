@@ -1,7 +1,6 @@
 package com.lattice.core.data.search
 
 import com.lattice.core.data.db.LatticeDatabase
-import com.lattice.core.data.db.dao.EntryTextRow
 import com.lattice.core.data.model.TimelineItem
 import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.repository.dataCall
@@ -9,20 +8,23 @@ import com.lattice.core.data.repository.readTransaction
 import com.lattice.core.data.repository.writeTransaction
 import com.lattice.core.data.tokens.renderTokens
 import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import shared.base.result.DataResult
-import shared.meaning.MEANING_SIZE
+import shared.meaning.MEANING_BYTES
 import shared.meaning.SharedTextModel
+import shared.meaning.TextModel
 import shared.meaning.closeness
-import shared.meaning.fromBytes
 import shared.meaning.partsOf
 import shared.meaning.toBytes
 
@@ -52,44 +54,62 @@ class MeaningRepository(
     /** Another way to cut a text into parts is another version: the numbers are in the order of its parts. */
     private val version = "${model.id}/parts-1"
 
-    private class Unread(val id: Long, val text: String, val hash: Long)
+    private class State(val unread: Map<Long, Long>, val total: Int)
 
-    private class State(val unread: List<Unread>, val total: Int)
+    /** Each entry with a text and the hash of it as shown, newest first. Keeps no text: this is watched for as long as the app runs. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun hashes(): Flow<Map<Long, Long>> = journal.handleNames().distinctUntilChanged().flatMapLatest { names ->
+        journalDao.entryTexts().conflate().map { entries -> entries.associate { it.id to hashOf(renderTokens(it.text, names).text) } }
+    }.distinctUntilChanged()
 
-    private fun state(): Flow<State> = combine(
-        journalDao.entryTexts().distinctUntilChanged(),
-        journal.handleNames().distinctUntilChanged(),
-        dao.read(version).distinctUntilChanged(),
-    ) { entries, names, read ->
-        val hashes = read.associate { it.entryId to it.textHash }
-        State(entries.mapNotNull { unread(it, names, hashes) }, entries.size)
+    private fun state(): Flow<State> = combine(hashes(), dao.read(version).distinctUntilChanged()) { hashes, rows ->
+        val read = rows.associate { it.entryId to it.textHash }
+        State(hashes.filter { (id, hash) -> read[id] != hash }, hashes.size)
     }.conflate().flowOn(computeContext)
-
-    private fun unread(entry: EntryTextRow, names: Map<String, String>, read: Map<Long, Long>): Unread? {
-        val shown = renderTokens(entry.text, names).text
-        val hash = hashOf(shown)
-        return if (read[entry.id] == hash) null else Unread(entry.id, shown, hash)
-    }
 
     fun progress(): Flow<MeaningProgress> = state().map { MeaningProgress(it.total - it.unread.size, it.total) }.distinctUntilChanged()
 
-    /** Reads every entry that isn't ready, the newest first, until none is left. What is read stays, also when this is stopped. */
+    /** The texts that wait to be read, each as a number that says nothing about it: another one means there is something new to read. */
+    fun waiting(): Flow<Set<Long>> = state().map { it.unread.values.toSet() }.distinctUntilChanged()
+
+    /**
+     * Reads every entry that isn't ready, the newest first, until none is left. What is read stays, also when this is stopped.
+     * An entry that can't be read doesn't keep the others from it; the answer is then its error.
+     */
     suspend fun readNew(): DataResult<Unit> = dataCall {
         var unread = state().first().unread
         if (unread.isEmpty()) return@dataCall
+        val failed = HashMap<Long, Exception>()
         model.use { open ->
             while (unread.isNotEmpty()) {
-                for (batch in unread.chunked(WRITE_TOGETHER)) {
-                    val numbers = batch.map { entry ->
-                        val parts = partsOf(entry.text).map { toBytes(open.read(entry.text.substring(it))) }
-                        ByteArray(parts.size * PART_BYTES).also { all -> parts.forEachIndexed { i, part -> part.copyInto(all, i * PART_BYTES) } }
+                val names = journal.handleNames().first()
+                for (ids in unread.keys.chunked(WRITE_TOGETHER)) {
+                    val read = dao.texts(ids).mapNotNull { row ->
+                        val text = renderTokens(row.text, names).text
+                        val hash = hashOf(text)
+                        try {
+                            Triple(row.id, hash, numbersOf(text, open))
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            failed[hash] = e
+                            null
+                        }
                     }
-                    db.writeTransaction { batch.forEachIndexed { i, entry -> dao.put(entry.id, version, entry.hash, numbers[i]) } }
+                    db.writeTransaction { read.forEach { (id, hash, numbers) -> dao.put(id, version, hash, numbers) } }
                 }
                 // What was written or changed meanwhile.
-                unread = state().first().unread
+                unread = state().first().unread.filterValues { it !in failed }
             }
         }
+        failed.values.firstOrNull()?.let { throw it }
+    }
+
+    private suspend fun numbersOf(text: String, model: TextModel): ByteArray {
+        val parts = partsOf(text)
+        val numbers = ByteArray(parts.size * MEANING_BYTES)
+        parts.forEachIndexed { i, part -> toBytes(model.read(text.substring(part))).copyInto(numbers, i * MEANING_BYTES) }
+        return numbers
     }
 
     /**
@@ -97,8 +117,9 @@ class MeaningRepository(
      * None of them has the typed words: [SearchRepository.search] finds those, and with [ENOUGH_WITH_WORDS] of them this finds
      * nothing. Entries that aren't ready yet are left out, and of entries with the same text only one is given.
      */
-    suspend fun related(filter: SearchFilter, most: Int = MOST_RELATED): DataResult<List<RelatedEntry>> = dataCall {
-        if (searchTerms(filter.text).isEmpty()) return@dataCall emptyList()
+    suspend fun related(filter: SearchFilter): DataResult<List<RelatedEntry>> = dataCall {
+        // Opening the model takes a while, and it may not work on this phone: not for nothing.
+        if (searchTerms(filter.text).isEmpty() || !dao.isAnyReady(version)) return@dataCall emptyList()
         val candidates = candidates(filter)
         if (candidates.isEmpty()) return@dataCall emptyList()
         val question = model.use { it.read(filter.text.trim()) }
@@ -117,42 +138,43 @@ class MeaningRepository(
                     val part = partsOf(shown).getOrNull(close.part) ?: continue
                     // "Tired" on thirty days would take every place: the newest stands for all of them.
                     if (texts.add(shown.trim().lowercase())) found += RelatedEntry(journal.toTimelineItem(entry), part)
-                    if (found.size == most) return@withContext found
+                    if (found.size == MOST_RELATED) return@withContext found
                 }
             }
             found
         }
     }
 
-    private suspend fun candidates(filter: SearchFilter): Set<Long> = db.readTransaction {
+    /** Each entry that may be found, with its place among them, the newest first. */
+    private suspend fun candidates(filter: SearchFilter): Map<Long, Int> = db.readTransaction {
         val people = nameMatches(filter.text, searchDao.peopleNames().map { it.id to it.name })
-        val withWords = searchDao.ids(buildSearchQuery(filter, Int.MAX_VALUE, 0, people)).toSet()
-        if (withWords.size >= ENOUGH_WITH_WORDS) return@readTransaction emptySet()
-        searchDao.ids(buildSearchQuery(filter.copy(text = ""), Int.MAX_VALUE, 0)).toSet() - withWords
+        val withWords = searchDao.ids(buildSearchQuery(filter, ENOUGH_WITH_WORDS, 0, people)).toSet()
+        if (withWords.size >= ENOUGH_WITH_WORDS) return@readTransaction emptyMap()
+        val ids = searchDao.ids(buildSearchQuery(filter.copy(text = ""), Int.MAX_VALUE, 0))
+        HashMap<Long, Int>(ids.size * 2).apply { ids.forEachIndexed { i, id -> if (id !in withWords) put(id, i) } }
     }
 
-    private class Close(val entryId: Long, val textHash: Long, val part: Int, val closeness: Float)
+    private class Close(val entryId: Long, val textHash: Long, val part: Int, val closeness: Float, val place: Int)
 
     /** Each candidate that was read, by its closest part. */
-    private suspend fun closest(question: FloatArray, candidates: Set<Long>): List<Close> {
+    private suspend fun closest(question: FloatArray, candidates: Map<Long, Int>): List<Close> {
         val all = mutableListOf<Close>()
         var after = Long.MIN_VALUE
         while (true) {
             val page = dao.page(version, after, PAGE)
             for (entry in page) {
-                if (entry.entryId !in candidates) continue
+                val place = candidates[entry.entryId] ?: continue
                 var best: Close? = null
-                for (part in 0 until entry.numbers.size / PART_BYTES) {
-                    val numbers = fromBytes(entry.numbers.copyOfRange(part * PART_BYTES, (part + 1) * PART_BYTES)) ?: continue
-                    val close = closeness(question, numbers)
-                    if (best == null || close > best.closeness) best = Close(entry.entryId, entry.textHash, part, close)
+                for (part in 0 until entry.numbers.size / MEANING_BYTES) {
+                    val close = closeness(question, entry.numbers, part * MEANING_BYTES)
+                    if (best == null || close > best.closeness) best = Close(entry.entryId, entry.textHash, part, close, place)
                 }
                 best?.let { all += it }
             }
             if (page.size < PAGE) break
             after = page.last().entryId
         }
-        return all.sortedWith(compareByDescending<Close> { it.closeness }.thenByDescending { it.entryId })
+        return all.sortedWith(compareByDescending<Close> { it.closeness }.thenBy { it.place })
     }
 }
 
@@ -160,7 +182,6 @@ class MeaningRepository(
 const val ENOUGH_WITH_WORDS = 10
 
 private const val MOST_RELATED = 5
-private const val PART_BYTES = MEANING_SIZE * Float.SIZE_BYTES
 private const val WRITE_TOGETHER = 10
 private const val READ_TOGETHER = 10
 private const val PAGE = 200

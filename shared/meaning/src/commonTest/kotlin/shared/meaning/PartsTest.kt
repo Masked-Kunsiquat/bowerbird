@@ -29,6 +29,10 @@ class PartsTest {
         listOf("", "  \n ", "...", "🙂 !").forEach { assertEquals(emptyList(), partsOf(it), it) }
     }
 
+    @Test fun aWholeBookIsCutOff() {
+        assertEquals(MOST_PARTS, partsOf("word ".repeat(MOST_PARTS * 3 + 1), 3).size)
+    }
+
     @Test fun everyWordIsInExactlyOnePart() {
         val text = (1..500).joinToString(" ") { if (it % 17 == 0) "w$it." else "w$it" }
         val parts = parts(text, 40)

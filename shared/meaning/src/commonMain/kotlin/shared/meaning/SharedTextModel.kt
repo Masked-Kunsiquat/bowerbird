@@ -1,5 +1,6 @@
 package shared.meaning
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -14,22 +15,26 @@ class SharedTextModel(private val source: TextModelSource) {
     val id: String get() = source.id
 
     suspend fun <T> use(block: suspend (TextModel) -> T): T {
-        val open = lock.withLock {
-            (model ?: source.open().also { model = it }).also { users++ }
-        }
+        var using: TextModel? = null
         try {
-            return block(open)
-        } finally {
-            // Also when the user has left: nobody else would close it.
-            withContext(NonCancellable) {
-                lock.withLock {
-                    users--
-                    if (users == 0) {
-                        model = null
-                        open.close()
-                    }
+            lock.withLock {
+                // To the end, also when the user leaves meanwhile: a model that is open and that nobody holds would never be closed.
+                withContext(NonCancellable) {
+                    using = (model ?: source.open()).also { model = it }
+                    users++
                 }
             }
+            return block(checkNotNull(using))
+        } finally {
+            using?.let { withContext(NonCancellable + Dispatchers.Default) { leave(it) } }
+        }
+    }
+
+    private suspend fun leave(open: TextModel) = lock.withLock {
+        users--
+        if (users == 0) {
+            model = null
+            open.close()
         }
     }
 }
