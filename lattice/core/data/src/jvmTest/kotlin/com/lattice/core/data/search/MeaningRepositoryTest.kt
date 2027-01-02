@@ -178,6 +178,14 @@ class MeaningRepositoryTest {
         assertEquals(MeaningProgress(0, 0), meanings.progress().first())
     }
 
+    /** The edit drops the old numbers, and a read that began before it must not bring them back. */
+    @Test fun aTextChangedWhileItIsReadLeavesNothingOfTheOldOne() = runTest {
+        val id = write("The storm came")
+        fake.onRead = { if (it == "The storm came") write("So tired", id) else error("no memory") }
+        assertIs<DataResult.Error>(meanings.readNew())
+        assertEquals(emptyList(), f.db.meaningDao().page("subjects/parts-1", 0, 10).map { it.entryId })
+    }
+
     @Test fun waitingTellsAnEditFromTheEditBefore() = runTest {
         val id = write("The storm came")
         val first = meanings.waiting().first()

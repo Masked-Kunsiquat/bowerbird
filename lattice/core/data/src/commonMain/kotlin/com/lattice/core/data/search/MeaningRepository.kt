@@ -88,7 +88,7 @@ class MeaningRepository(
                         val text = renderTokens(row.text, names).text
                         val hash = hashOf(text)
                         try {
-                            Triple(row.id, hash, numbersOf(text, open))
+                            Read(row.id, row.text, hash, numbersOf(text, open))
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
@@ -96,7 +96,7 @@ class MeaningRepository(
                             null
                         }
                     }
-                    db.writeTransaction { read.forEach { (id, hash, numbers) -> dao.put(id, version, hash, numbers) } }
+                    db.writeTransaction { read.forEach { dao.put(it.entryId, it.text, version, it.textHash, it.numbers) } }
                 }
                 // What was written or changed meanwhile.
                 unread = state().first().unread.filterValues { it !in failed }
@@ -104,6 +104,8 @@ class MeaningRepository(
         }
         failed.values.firstOrNull()?.let { throw it }
     }
+
+    private class Read(val entryId: Long, val text: String, val textHash: Long, val numbers: ByteArray)
 
     private suspend fun numbersOf(text: String, model: TextModel): ByteArray {
         val parts = partsOf(text)

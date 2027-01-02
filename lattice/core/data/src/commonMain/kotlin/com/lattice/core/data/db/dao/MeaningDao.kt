@@ -15,12 +15,12 @@ interface MeaningDao {
     @Query("SELECT entry_id, text_hash FROM entry_meanings WHERE model = :model")
     fun read(model: String): Flow<List<ReadEntryRow>>
 
-    /** Nothing is written for an entry that was deleted, or its text, while it was read. */
+    /** Nothing is written for an entry that was deleted, or whose [text] as stored is another one by now. */
     @Query(
         "INSERT OR REPLACE INTO entry_meanings (entry_id, model, text_hash, numbers) " +
-            "SELECT :entryId, :model, :textHash, :numbers WHERE EXISTS (SELECT 1 FROM entries WHERE id = :entryId AND text != '')",
+            "SELECT :entryId, :model, :textHash, :numbers WHERE EXISTS (SELECT 1 FROM entries WHERE id = :entryId AND text = :text)",
     )
-    suspend fun put(entryId: Long, model: String, textHash: Long, numbers: ByteArray)
+    suspend fun put(entryId: Long, text: String, model: String, textHash: Long, numbers: ByteArray)
 
     /** An entry's text changed: what the old one meant goes at once, not when the new one is read. */
     @Query("DELETE FROM entry_meanings WHERE entry_id = :entryId")
