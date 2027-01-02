@@ -91,6 +91,8 @@ class NewNameTest {
         assertEquals("Tomas" to "tomas", person.displayName to person.handle)
         runOnUiThread { vm.add() }
         waitForIdle()
+        // Starting again would have cleared it.
+        assertEquals(done, vm.state.value.done)
         // A second one would be @tomas2, and would be in before this third one.
         done { people.create("Zed", "zed") }
         assertEquals(setOf("tomas", "zed"), everyone().map { it.handle }.toSet())

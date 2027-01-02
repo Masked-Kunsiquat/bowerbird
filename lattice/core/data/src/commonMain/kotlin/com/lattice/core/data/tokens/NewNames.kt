@@ -23,8 +23,9 @@ fun newNames(texts: List<String>, least: Int = 3, isKnown: (String) -> Boolean):
     for (i in texts.indices) {
         for (found in namesIn(texts[i], words[i], lowercase)) {
             // Only where the one added for it is found again, so that there is something to link.
-            // (A nickname isn't looked for in "her Aunt Carol", so that is no offer either.)
-            if (!canBeLinked(texts[i], found.start, texts[i].substring(found.start, found.end)) || isNotMine(texts[i], found.start)) continue
+            if (!canBeLinked(texts[i], found.start, texts[i].substring(found.start, found.end))) continue
+            // "Her Aunt Carol" is hers, and a nickname isn't looked for there. In "I told her Tomas called" it is still Tomas.
+            if (found.name.substringBefore(' ') in RELATIVES && isNotMine(texts[i], found.start)) continue
             seen.getOrPut(found.name) { Seen() }.add(NewNamePlace(i, found.start, found.end), found)
         }
     }
@@ -163,7 +164,7 @@ private fun namesIn(text: String, words: List<Word>, lowercase: Map<String, Int>
 private fun isSameName(text: String, word: Word, next: Word): Boolean {
     if (!isCapitalized(text.substring(next.start, next.end))) return false
     return text.isOneSpace(word.end, next.start) ||
-        (text.startsWith(". ", word.end) && next.start == word.end + 2 && text.substring(word.start, word.end) in TITLES)
+        (text.startsWith(". ", word.end) && next.start == word.end + 2 && text.substring(word.start, word.end) in SHORT_TITLES)
 }
 
 private fun String.isOneSpace(from: Int, until: Int) = until == from + 1 && this[from] == ' '
@@ -180,7 +181,11 @@ private fun startsSentence(text: String, at: Int): Boolean {
 
 /** What many write without a capital, and as a name. */
 internal val FAMILY = setOf("mom", "mum", "mama", "mommy", "mummy", "dad", "daddy", "papa", "grandma", "grandpa", "granny", "nana", "nan", "gran")
-private val TITLES = setOf("Aunt", "Uncle", "Auntie", "Mr", "Mrs", "Ms", "Mx", "Dr", "Prof", "Coach", "Cousin", "Grandma", "Grandpa")
+private val RELATIVES = setOf("Aunt", "Uncle", "Auntie", "Cousin", "Grandma", "Grandpa")
+
+/** Written with a period, which ends no sentence. In "Called Grandma. She was tired" it does. */
+private val SHORT_TITLES = setOf("Mr", "Mrs", "Ms", "Mx", "Dr", "Prof")
+private val TITLES = RELATIVES + SHORT_TITLES + "Coach"
 
 /** Languages, peoples, holidays, the best known apps and the like: capitals that are nobody's name. */
 private val NOBODY = setOf("English", "Spanish", "French", "German", "Italian", "Portuguese", "Japanese", "Chinese", "Korean", "Dutch", "Russian") +
