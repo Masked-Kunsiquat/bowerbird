@@ -182,6 +182,7 @@ class BitmapPhotoProcessorTest {
             val tagged = withExif(ours.full) { it.setLatLong(48.85, 2.35) }
             val restored = assertNotNull(processor.processRestored(tagged)).full
             assertNull(ExifInterface(ByteArrayInputStream(restored)).getAttribute(ExifInterface.TAG_GPS_LATITUDE))
+            assertNotNull(gainMap(restored))
             assertContentEquals(restored, assertNotNull(processor.processRestored(restored)).full)
         }
     }
