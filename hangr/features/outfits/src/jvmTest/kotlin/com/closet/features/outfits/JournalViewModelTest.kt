@@ -30,6 +30,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -252,6 +253,30 @@ class JournalViewModelTest {
         vm.dismissLogEdit()
         vm.openLogEdit(mockk<OutfitLogWithMeta>(relaxed = true))
         assertEquals(null, vm.uiState.value.editError)
+    }
+
+    @Test
+    fun `a save that ends after its sheet was closed leaves the next sheet alone`() = runTest {
+        val day = todayJava.toString()
+        val errors = mutableListOf<UiText>()
+        for (answer in listOf(DataResult.Error(AppError.DatabaseError.QueryError(IllegalStateException("disk full"))), DataResult.Success(Unit))) {
+            val gate = CompletableDeferred<Unit>()
+            coEvery { logRepository.updateNotesAndCondition(1, any(), any()) } coAnswers {
+                gate.await()
+                answer
+            }
+            val vm = buildViewModel()
+            backgroundScope.launch(testDispatcher) { vm.actionError.collect { errors += it } }
+            backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
+            vm.openLogEdit(log(1, day))
+            vm.saveLogEdit("Cold feet", null)
+            vm.dismissLogEdit()
+            vm.openLogEdit(log(2, day))
+            gate.complete(Unit)
+            assertEquals(2L to null, vm.uiState.value.run { editingLog?.id to editError })
+        }
+        // The one that failed is still said, by the journal itself.
+        assertEquals(1, errors.size)
     }
 
     @Test

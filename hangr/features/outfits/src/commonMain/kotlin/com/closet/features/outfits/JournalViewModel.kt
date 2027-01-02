@@ -132,6 +132,9 @@ class JournalViewModel(
     private val _pickerDate = MutableStateFlow<String?>(null)
     private val _editingLog = MutableStateFlow<OutfitLogWithMeta?>(null)
     private val _editError = MutableStateFlow<UiText?>(null)
+
+    /** Counts openings of the sheet, so a save that ends late never speaks in, or closes, a later one. */
+    private var editSession = 0
     private val _showForecastSheet = MutableStateFlow(false)
 
     // Emits today's 7-day forecast whenever weather is enabled; empty list when disabled.
@@ -269,7 +272,7 @@ class JournalViewModel(
         if (localDate > clock.today()) return
         _currentYearMonth.value = localDate.yearMonth
         _pickerDate.value = null
-        _editingLog.value = null
+        dismissLogEdit()
         pick(date)
     }
 
@@ -311,12 +314,14 @@ class JournalViewModel(
 
     /** Opens the log-edit sheet for [log]. */
     fun openLogEdit(log: OutfitLogWithMeta) {
+        editSession++
         _editError.value = null
         _editingLog.value = log
     }
 
     /** Closes the log-edit sheet without saving. */
     fun dismissLogEdit() {
+        editSession++
         _editingLog.value = null
     }
 
@@ -325,11 +330,16 @@ class JournalViewModel(
      */
     fun saveLogEdit(notes: String?, weatherCondition: WeatherCondition?) {
         val log = _editingLog.value ?: return
+        val session = editSession
         _editError.value = null
         viewModelScope.launch {
             val result = logRepository.updateNotesAndCondition(log.id, notes?.trim()?.ifEmpty { null }, weatherCondition)
             // After an error the sheet stays open, with what was typed.
-            if (result is DataResult.Error) _editError.value = messageFor(result.throwable) else _editingLog.value = null
+            when {
+                session != editSession -> if (result is DataResult.Error) handleActionError(result.throwable)
+                result is DataResult.Error -> _editError.value = messageFor(result.throwable)
+                else -> _editingLog.value = null
+            }
         }
     }
 

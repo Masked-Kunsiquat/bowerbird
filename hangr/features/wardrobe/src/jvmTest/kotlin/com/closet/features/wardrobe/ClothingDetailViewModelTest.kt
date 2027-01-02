@@ -457,9 +457,11 @@ class ClothingDetailViewModelTest {
         }
         coEvery { clothingRepository.isPhotoUsed("item.png") } returns DataResult.Success(false)
         val viewModel = buildViewModel()
-        viewModel.deleteItem {}
+        var wentBack = 0
+        viewModel.deleteItem { wentBack++ }
         viewModel.viewModelScope.cancel()
         gate.complete(Unit)
         assertEquals(listOf("item.png"), photoProcessor.deleted.toList())
+        assertEquals(0, wentBack)
     }
 }

@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import shared.base.result.DataResult
@@ -190,7 +191,8 @@ class ClothingDetailViewModel(
                     }
                 }
             }
-            result.fold(onSuccess = { onDeleted() }, onError = { handleActionError(it) })
+            // Left meanwhile, another piece may be open: going back would close that one.
+            result.fold(onSuccess = { if (isActive) onDeleted() }, onError = { handleActionError(it) })
         }
     }
 
