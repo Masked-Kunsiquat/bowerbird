@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import com.lattice.core.ui.text.formatShortDate
+import com.lattice.core.ui.text.minuteText
 import com.lattice.features.settings.faces.label
 import com.lattice.features.settings.home.LabelsSummary
 import com.lattice.features.settings.home.RemindersSummary

@@ -55,3 +55,7 @@ fun formatTime(time: LocalTime, uses24Hour: Boolean): String {
 /** [time] as this phone shows times. */
 @Composable
 fun timeText(time: LocalTime): String = formatTime(time, LocalUses24HourClock.current)
+
+/** A minute of the day as this phone shows times: 1140 is "7:00 PM", or "19:00". */
+@Composable
+fun minuteText(minute: Int): String = timeText(LocalTime(minute / 60, minute % 60))

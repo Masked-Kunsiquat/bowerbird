@@ -14,6 +14,7 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 - **People you link in the text are one tap away from "with"** (#421). They have their own rows under "Who were you with?": tap in person, call or messages, and both are said at once. On a saved entry, the same buttons are beside anyone who is only mentioned. Nobody is marked until you tap.
 - **Nicknames** (#418). Add "Mom" on someone's page, and Lattice offers to link it as it does their name, in new entries and older ones, with or without the capital. Your entries keep the word you wrote. Backups made with this version can't be read by older ones.
 - **Lattice finds people you haven't added yet** (#419). "Find people in old entries" also lists names that come up in your entries and belong to nobody. Add the person, or say it's another name for someone, and all their entries are ready to link. What isn't a person goes on a list you can change your mind about.
+- **A better time for the check-in reminder** (#63). If you usually write after it, Lattice offers once to move it a little later. The offer stays in Settings → Reminders, and nothing moves by itself.
 - **Select all or none** when you link older entries.
 - **Tap a tab again to start over.** The journal goes back to today, the other tabs to the top, and People clears its search and label.
 

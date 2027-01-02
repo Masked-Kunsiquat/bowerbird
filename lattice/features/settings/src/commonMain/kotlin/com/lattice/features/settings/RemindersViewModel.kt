@@ -2,6 +2,8 @@ package com.lattice.features.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lattice.core.data.reminders.LaterReminder
+import com.lattice.core.data.repository.ReminderRepository
 import com.lattice.core.data.settings.ReminderScheduleException
 import com.lattice.core.data.settings.ReminderSettings
 import com.lattice.core.data.time.AppClock
@@ -18,12 +20,14 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
+import shared.base.result.DataResult
 import shared.base.time.days
 import shared.ui.text.UiText
 import shared.ui.text.uiText
@@ -38,6 +42,8 @@ data class RemindersUiState(
     val today: LocalDate? = null,
     val checkInEnabled: Boolean = false,
     val checkInMinute: Int = 1260,
+    /** They usually write after the reminder (#63). */
+    val later: LaterReminder? = null,
     /** A reminder is on but the system blocks Lattice's notifications. */
     val notificationsOff: Boolean = false,
     /** One-shot: the screen should ask for notification access, then call [RemindersViewModel.requestHandled]. */
@@ -65,6 +71,7 @@ interface RemindersActions {
 class RemindersViewModel(
     private val settings: ReminderSettings,
     private val clock: AppClock,
+    private val times: ReminderRepository,
 ) : ViewModel(), RemindersActions {
     // Null until the screen first reports the system state. The ViewModel holds no platform object:
     // the screen owns the NotificationAccess (it is tied to the Activity) and reports back.
@@ -98,7 +105,23 @@ class RemindersViewModel(
         }
     }
 
-    val state: StateFlow<RemindersUiState> = combine(stored, granted, requestPermission, today, message) { f, ok, ask, day, text ->
+    /** A later time for the reminder, looked for again on resume, on Retry and after each change. The page never waits for it. */
+    private val later: Flow<LaterReminder?> = combine(attempt, dayCheck, ::Pair).flatMapLatest {
+        combine(settings.checkInEnabled, settings.checkInMinute, ::Pair).distinctUntilChanged().mapLatest { (on, minute) ->
+            if (on) (times.laterCheckIn(minute) as? DataResult.Success)?.data else null
+        }.catch { e ->
+            if (e is CancellationException) throw e
+            emit(null)
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val state: StateFlow<RemindersUiState> = combine(
+        stored,
+        granted,
+        requestPermission,
+        today,
+        combine(message, later, ::Pair),
+    ) { f, ok, ask, day, (text, later) ->
         if (f == null) {
             RemindersUiState(loadError = true, message = text)
         } else {
@@ -109,6 +132,8 @@ class RemindersViewModel(
                 today = day,
                 checkInEnabled = f.checkIn,
                 checkInMinute = f.checkInAt,
+                // Not one that was worked out for another time.
+                later = later?.takeIf { f.checkIn && it.now == f.checkInAt },
                 notificationsOff = (f.digest || f.checkIn) && ok == false,
                 requestPermission = ask,
                 loaded = true,

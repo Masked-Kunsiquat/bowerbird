@@ -657,6 +657,7 @@ class EntryFormViewModel(
 
     /** The moment's "Not now" (or Back while it asks). */
     fun notNow() {
-        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) { moments.notNow() }
+        val moment = form.value.moment ?: return
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) { moments.notNow(moment) }
     }
 }

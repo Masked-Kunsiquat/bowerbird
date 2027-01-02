@@ -22,6 +22,9 @@ data class DayEventRow(
     val value: Double?,
 )
 
+/** The day an entry is for, and when it was written. */
+data class WrittenRow(@ColumnInfo(name = "local_date") val localDate: String, @ColumnInfo(name = "created_at") val createdAt: Long)
+
 /** An entry's text and date, without its relations. */
 data class EntryTextRow(
     val id: Long,
@@ -81,6 +84,10 @@ interface JournalDao {
     /** Entries created at or after [sinceMs], newest first. */
     @Query("SELECT * FROM entries WHERE created_at >= :sinceMs ORDER BY id DESC")
     suspend fun createdSince(sinceMs: Long): List<EntryEntity>
+
+    /** In the order they were written. */
+    @Query("SELECT local_date, created_at FROM entries WHERE created_at >= :sinceMs ORDER BY created_at")
+    suspend fun writtenSince(sinceMs: Long): List<WrittenRow>
 
     @Insert
     suspend fun insertEntry(entry: EntryEntity): Long

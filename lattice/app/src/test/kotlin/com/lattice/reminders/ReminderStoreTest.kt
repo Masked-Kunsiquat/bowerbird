@@ -44,6 +44,7 @@ class ReminderStoreTest {
         assertNull(s.pausedUntil.first())
         assertFalse(s.checkInEnabled.first())
         assertEquals(1260, s.checkInMinute.first())
+        assertFalse(s.laterOffered.first())
         assertFalse(s.enabled.first())
         assertNull(s.lastDigestOn.first())
         assertNull(s.lastCheckInReminderOn.first())
@@ -57,6 +58,7 @@ class ReminderStoreTest {
         s.setCheckInEnabled(true)
         s.setCheckInMinute(-1)
         s.setEnabled(true)
+        s.markLaterOffered()
         s.recordDigestOn(LocalDate(2026, 12, 4))
         s.recordCheckInReminderOn(LocalDate(2026, 12, 3))
 
@@ -66,6 +68,7 @@ class ReminderStoreTest {
         assertTrue(s.checkInEnabled.first())
         assertEquals(0, s.checkInMinute.first())
         assertTrue(s.enabled.first())
+        assertTrue(s.laterOffered.first())
         assertEquals(LocalDate(2026, 12, 4), s.lastDigestOn.first())
         assertEquals(LocalDate(2026, 12, 3), s.lastCheckInReminderOn.first())
 

@@ -3,7 +3,9 @@ package com.lattice.features.journal.moment
 import co.touchlab.kermit.Logger
 import com.lattice.core.data.model.PhotoRef
 import com.lattice.core.data.mood.Face
+import com.lattice.core.data.reminders.LaterReminder
 import com.lattice.core.data.repository.JournalRepository
+import com.lattice.core.data.repository.ReminderRepository
 import com.lattice.core.data.settings.ReminderScheduleException
 import com.lattice.core.data.settings.ReminderSettings
 import com.lattice.core.data.time.AppClock
@@ -25,12 +27,13 @@ internal fun roundedMinute(at: LocalDateTime): Int = ((at.hour * 60 + at.minute 
 
 /**
  * The save moment's data (#125), shared by the entry form and the composer: the moment for a new entry,
- * and the answers to the once-only check-in reminder offer. The answers finish even if the form
+ * and the answers to the two once-only offers: the check-in reminder, and a later time for it (#63). The answers finish even if the form
  * closes meanwhile (the moment ends as they are given).
  */
 class SaveMoments(
     private val journal: JournalRepository,
     private val reminders: ReminderSettings,
+    private val times: ReminderRepository,
     private val clock: AppClock,
 ) {
     fun today(): LocalDate = clock.today()
@@ -51,8 +54,14 @@ class SaveMoments(
             null
         }
         val line = (journal.momentLine(entryId) as? DataResult.Success)?.data
+        var later: LaterReminder? = null
         val offer = try {
-            !reminders.checkInEnabled.first() && !reminders.checkInOffered.first()
+            if (reminders.checkInEnabled.first()) {
+                if (!reminders.laterOffered.first()) later = (times.laterCheckIn(reminders.checkInMinute.first()) as? DataResult.Success)?.data
+                later != null
+            } else {
+                !reminders.checkInOffered.first()
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -60,7 +69,7 @@ class SaveMoments(
             false
         }
         val zone = clock.timeZone()
-        return MomentUi(face, photo, (stored ?: at).toLocalDateTime(zone), line, offer, savedAt = savedAt.toLocalDateTime(zone))
+        return MomentUi(face, photo, (stored ?: at).toLocalDateTime(zone), line, offer, savedAt = savedAt.toLocalDateTime(zone), later = later)
     }
 
     /**
@@ -68,12 +77,13 @@ class SaveMoments(
      * backdated entry's time, nor when the answer came), rounded to 5 minutes, and the offer
      * answered. A [ReminderScheduleException] means the value was kept and only the reschedule
      * failed, so it carries on; a minute that was not kept leaves the reminder off and the offer
-     * unanswered, so it comes back.
+     * unanswered, so it comes back. For a [MomentUi.later] offer it is "Move it": only the time changes.
      */
     suspend fun remindMe(moment: MomentUi) = withContext(NonCancellable) {
-        if (!attempt("minute") { reminders.setCheckInMinute(roundedMinute(moment.savedAt)) }) return@withContext
-        attempt("enable") { reminders.setCheckInEnabled(true) }
-        answered()
+        val minute = moment.later?.suggested ?: roundedMinute(moment.savedAt)
+        if (!attempt("minute") { reminders.setCheckInMinute(minute) }) return@withContext
+        if (moment.later == null) attempt("enable") { reminders.setCheckInEnabled(true) }
+        answered(moment)
     }
 
     /** True when [block]'s value was kept (a reschedule failure after it was kept counts). */
@@ -90,12 +100,12 @@ class SaveMoments(
         false
     }
 
-    /** "Not now" (or Back): never asks again. */
-    suspend fun notNow() = withContext(NonCancellable) { answered() }
+    /** "Not now" or "Keep 9:00 PM" (or Back): never asks that again. */
+    suspend fun notNow(moment: MomentUi) = withContext(NonCancellable) { answered(moment) }
 
-    private suspend fun answered() {
+    private suspend fun answered(moment: MomentUi) {
         try {
-            reminders.markCheckInOffered()
+            if (moment.later == null) reminders.markCheckInOffered() else reminders.markLaterOffered()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

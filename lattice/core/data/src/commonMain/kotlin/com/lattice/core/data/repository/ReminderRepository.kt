@@ -5,9 +5,12 @@ import com.lattice.core.data.db.dao.TouchRow
 import com.lattice.core.data.db.entities.SnoozeEntity
 import com.lattice.core.data.db.entities.StayInTouchEntity
 import com.lattice.core.data.reminders.DateInput
+import com.lattice.core.data.reminders.LaterReminder
 import com.lattice.core.data.reminders.TodayPlan
 import com.lattice.core.data.reminders.TouchInput
+import com.lattice.core.data.reminders.USUAL_DAYS
 import com.lattice.core.data.reminders.dateKey
+import com.lattice.core.data.reminders.laterReminder
 import com.lattice.core.data.reminders.planToday
 import com.lattice.core.data.reminders.touchDueOn
 import com.lattice.core.data.reminders.touchKey
@@ -22,6 +25,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import shared.base.result.DataResult
@@ -126,6 +131,21 @@ class ReminderRepository(
     }
 
     suspend fun entriesToday(): DataResult<Int> = dataCall { journalDao.countOnDate(clock.today().toString()) }
+
+    /**
+     * A later time for the check-in reminder at minute [reminder], if they usually write after it ([laterReminder]). Only entries
+     * written on the day they are for count: a backdated or imported one doesn't say when somebody writes.
+     */
+    suspend fun laterCheckIn(reminder: Int): DataResult<LaterReminder?> = dataCall {
+        val zone = clock.timeZone()
+        val from = clock.today().minus(USUAL_DAYS - 1, DateTimeUnit.DAY).atStartOfDayIn(zone)
+        val first = HashMap<String, Int>()
+        for (row in journalDao.writtenSince(from.toEpochMilliseconds())) {
+            val at = Instant.fromEpochMilliseconds(row.createdAt).toLocalDateTime(zone)
+            if (at.date.toString() == row.localDate && row.localDate !in first) first[row.localDate] = at.hour * 60 + at.minute
+        }
+        laterReminder(first.values.toList(), reminder)
+    }
 
     private suspend fun itemExists(key: String): Boolean {
         val id = key.substringAfter(':', "").toLongOrNull() ?: return false

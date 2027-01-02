@@ -16,6 +16,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
@@ -41,11 +42,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lattice.core.data.reminders.LaterReminder
 import com.lattice.core.ui.components.rememberClockTimePickerState
 import com.lattice.core.ui.platform.AlwaysGrantedNotifications
 import com.lattice.core.ui.platform.NotificationAccess
 import com.lattice.core.ui.text.formatShortDate
-import com.lattice.core.ui.text.timeText
+import com.lattice.core.ui.text.minuteText
 import com.lattice.features.settings.resources.Res
 import com.lattice.features.settings.resources.cancel
 import com.lattice.features.settings.resources.ok
@@ -64,10 +66,11 @@ import com.lattice.features.settings.resources.reminders_pause_week
 import com.lattice.features.settings.resources.reminders_paused_until
 import com.lattice.features.settings.resources.reminders_resume
 import com.lattice.features.settings.resources.reminders_time
+import com.lattice.features.settings.resources.reminders_use_time
+import com.lattice.features.settings.resources.reminders_usually
 import com.lattice.features.settings.resources.retry
 import com.lattice.features.settings.resources.settings_reminders
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import shared.ui.components.SectionCard
@@ -77,10 +80,6 @@ import shared.ui.components.StatusKind
 import shared.ui.components.SubPageScaffold
 import shared.ui.text.text
 import shared.ui.theme.Spacing
-
-/** A minute of the day as this phone shows times: 1140 is "7:00 PM", or "19:00". */
-@Composable
-internal fun minuteText(minute: Int): String = timeText(LocalTime(minute / 60, minute % 60))
 
 /** The Reminders page. [notifications] is null where there is no permission to ask (access counts as granted). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -166,6 +165,7 @@ fun RemindersContent(
                 Note(stringResource(Res.string.reminders_checkin_note))
                 if (state.checkInEnabled) {
                     TimeRow("checkin-time", stringResource(Res.string.reminders_checkin_time), state.checkInMinute, actions::setCheckInMinute)
+                    state.later?.let { LaterLine(it, onUse = { actions.setCheckInMinute(it.suggested) }) }
                 }
             }
         }
@@ -205,6 +205,18 @@ private fun PauseLine(pausedUntil: LocalDate?, today: LocalDate?, actions: Remin
             Text(stringResource(Res.string.reminders_pause), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             AssistChip(onClick = { actions.pauseDays(1) }, label = { Text(stringResource(Res.string.reminders_pause_day)) })
             AssistChip(onClick = { actions.pauseDays(7) }, label = { Text(stringResource(Res.string.reminders_pause_week)) })
+        }
+    }
+}
+
+/** They usually write after the reminder (#63): said for as long as it is so, with the time that would suit better. */
+@Composable
+private fun LaterLine(later: LaterReminder, onUse: () -> Unit) {
+    HorizontalDivider()
+    Note(stringResource(Res.string.reminders_usually, minuteText(later.usual)))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        TextButton(onClick = onUse, modifier = Modifier.testTag("use-later")) {
+            Text(stringResource(Res.string.reminders_use_time, minuteText(later.suggested)))
         }
     }
 }

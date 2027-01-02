@@ -292,6 +292,7 @@ class ComposerViewModel(
 
     /** The moment's "Not now" (or swiping the offer away). */
     fun notNow() {
-        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) { moments.notNow() }
+        val moment = _state.value.moment ?: return
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) { moments.notNow(moment) }
     }
 }

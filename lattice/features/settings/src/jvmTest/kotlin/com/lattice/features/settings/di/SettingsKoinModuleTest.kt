@@ -48,6 +48,7 @@ class SettingsKoinModuleTest {
                 com.lattice.features.settings.AppInfo::class,
                 com.lattice.core.data.repository.RelationshipRepository::class,
                 com.lattice.core.data.repository.PersonMemoryRepository::class,
+                com.lattice.core.data.repository.ReminderRepository::class,
             ),
         )
     }

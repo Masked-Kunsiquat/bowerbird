@@ -38,6 +38,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.lattice.core.data.mood.Face
+import com.lattice.core.data.reminders.LaterReminder
 import com.lattice.core.data.repository.MomentLine
 import com.lattice.core.ui.components.face.MoodFace
 import com.lattice.core.ui.theme.LatticeTheme
@@ -98,6 +99,15 @@ class SaveMomentTest {
         onNodeWithTag("save-moment").performClick()
         mainClock.advanceTimeBy(2_000)
         assertEquals(1, calls.finished)
+    }
+
+    @Test fun aLaterTimeIsAskedWithBothTimes() = runComposeUiTest {
+        val calls = Calls()
+        show(moment(offer = true).copy(later = LaterReminder(usual = 1330, now = 1260, suggested = 1350)), calls)
+        onNodeWithText("You usually check in around 10:10 PM, after your 9:00 PM reminder. Move it to 10:30 PM?").assertExists()
+        onNodeWithText("Move it").assertExists()
+        onNodeWithText("Keep 9:00 PM").performScrollTo().performClick()
+        assertEquals(1, calls.notNow)
     }
 
     @Test fun theOfferWaits() = runComposeUiTest {

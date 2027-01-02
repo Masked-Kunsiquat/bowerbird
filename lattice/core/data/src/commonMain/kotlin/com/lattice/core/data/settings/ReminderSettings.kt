@@ -20,6 +20,9 @@ interface ReminderSettings {
     /** Whether the save moment has offered the check-in reminder (#125): it asks once, ever. */
     val checkInOffered: Flow<Boolean>
 
+    /** Whether the save moment has offered a later check-in reminder (#63): it asks once, ever. */
+    val laterOffered: Flow<Boolean>
+
     suspend fun setDigestEnabled(enabled: Boolean)
     suspend fun setDigestMinute(minute: Int)
     suspend fun pauseDigest(until: LocalDate?)
@@ -28,6 +31,9 @@ interface ReminderSettings {
 
     /** Records that the offer was answered; never reschedules. */
     suspend fun markCheckInOffered()
+
+    /** Records that the offer of a later time was answered; never reschedules. */
+    suspend fun markLaterOffered()
 }
 
 /** The setting was saved, but the reminders could not be rescheduled with it. */
