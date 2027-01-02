@@ -829,6 +829,20 @@ class ClothingFormViewModelTest {
     }
 
     @Test
+    fun `a replaced photo is deleted unless another piece has it`() = runTest {
+        for ((used, deleted) in listOf(true to emptyList(), false to listOf("shirt.jpg"))) {
+            photos.importResults.clear()
+            photos.importResults.add("picked.jpg")
+            stubEditItem(rows = listOf(autoRed), imagePath = "shirt.jpg")
+            coEvery { clothingRepository.isPhotoUsed("shirt.jpg") } returns DataResult.Success(used)
+            val viewModel = editViewModel()
+            viewModel.onImageSelected("content://media/picked/1")
+            savedUpdate(viewModel)
+            assertEquals(deleted, photos.deleted.toList())
+        }
+    }
+
+    @Test
     fun `undoing background removal restores the untouched auto selection and flag`() = runTest {
         stubEditItem(rows = listOf(autoRed), imagePath = "shirt.jpg")
         photos.colorsByPath["segmented.png"] = listOf(measured(blue, "#1A2B8C", 1.0))
