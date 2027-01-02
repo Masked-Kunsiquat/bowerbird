@@ -561,6 +561,23 @@ class BackupCodecTest {
         assertEquals(BackupProblem.DAMAGED, assertFailsWith<BackupFormatException> { BackupCodec.decode(noList.bytes()) }.problem)
     }
 
+    @Test fun ignoredNamesComeBackAndAreChecked() = runTest {
+        assertEquals(emptyList(), BackupCodec.decode(versionTwoJson.bytes()).ignoredNames)
+        val doc = BackupCodec.decode(versionTwoJson.bytes()).copy(ignoredNames = listOf(IgnoredNameRow("zoom", "Zoom", NOON.toEpochMilliseconds())))
+        assertIs<DataResult.Success<Unit>>(backup.replaceAll(BackupCodec.decode(BackupCodec.encode(doc))))
+        assertEquals(doc.ignoredNames, backup.snapshot().ignoredNames)
+        // The next import replaces them.
+        assertIs<DataResult.Success<Unit>>(backup.replaceAll(BackupCodec.decode(versionTwoJson.bytes())))
+        assertEquals(emptyList(), backup.snapshot().ignoredNames)
+
+        for (bad in listOf(doc.ignoredNames + doc.ignoredNames, listOf(IgnoredNameRow("zoom", "Slack", 1)), listOf(IgnoredNameRow(" ", " ", 1)))) {
+            val e = assertFailsWith<BackupFormatException> { BackupCodec.decode(BackupCodec.encode(doc.copy(ignoredNames = bad))) }
+            assertEquals(BackupProblem.DAMAGED, e.problem)
+        }
+        val odd = versionTwoJson.replace("\"people\":[", "\"ignoredNames\":[],\"people\":[")
+        assertEquals(BackupProblem.DAMAGED, assertFailsWith<BackupFormatException> { BackupCodec.decode(odd.bytes()) }.problem)
+    }
+
     @Test fun aNicknameComesBackAsItWasTyped() = runTest {
         val doc = BackupCodec.decode(versionTwoJson.bytes()).let { it.copy(personHandles = it.personHandles + PersonHandleRow("aunt_jo", 1, false, "Aunt Jo")) }
         assertIs<DataResult.Success<Unit>>(backup.replaceAll(BackupCodec.decode(BackupCodec.encode(doc))))

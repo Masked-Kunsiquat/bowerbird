@@ -18,6 +18,7 @@ internal fun importApplied(snapshot: BackupDocument, doc: BackupDocument): Boole
         entries.toSet(), trackers.toSet(), trackerEvents.toSet(), people.toSet(), personHandles.toSet(),
         contacts.toSet(), mentions.toSet(), contexts.toSet(), details.toSet(), dates.toSet(), gifts.toSet(),
         personLabels.toSet(), personLinks.toSet(), stayInTouch.toSet(), photos.toSet(), personPhotos.toSet(),
+        ignoredNames.toSet(),
     )
     if (snapshot.exactTables() != doc.exactTables()) return false
     return withRestoredBuiltIns(snapshot.detailCategories, doc.detailCategories, BUILTIN_CATEGORIES) { it.builtinKey } &&

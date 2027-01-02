@@ -6,14 +6,18 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.lifecycle.SavedStateHandle
 import com.lattice.core.data.db.LatticeDatabase
 import com.lattice.core.data.db.testing.inMemoryLatticeDatabase
 import com.lattice.core.data.model.EntryDraft
 import com.lattice.core.data.repository.JournalRepository
+import com.lattice.core.data.repository.NewNamesRepository
 import com.lattice.core.data.repository.OldNamesRepository
 import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.testing.InMemoryOldNamesSettings
@@ -66,8 +70,8 @@ class PersonOldNamesTest {
 
     private fun text(id: Long) = runBlocking { journal.item(id).first()!!.text }
 
-    private fun ComposeUiTest.open(): PersonOldNamesViewModel {
-        val vm = vms.track(PersonOldNamesViewModel(mira, names, people, settings, clock))
+    private fun ComposeUiTest.open(ticked: String? = null, saved: SavedStateHandle = SavedStateHandle()): PersonOldNamesViewModel {
+        val vm = vms.track(PersonOldNamesViewModel(mira, names, people, settings, clock, ticked, saved))
         setContent {
             val state by vm.state.collectAsState()
             LatticeTheme { PersonOldNamesContent(state, vm, onBack = {}) }
@@ -179,15 +183,64 @@ class PersonOldNamesTest {
     }
 
     @Test fun theListCountsEachPersonsEntriesAndOpensThem() = runComposeUiTest {
-        val vm = vms.track(OldNamesViewModel(names, settings))
+        val vm = vms.track(OldNamesViewModel(names, NewNamesRepository(db, journal, people, clock), settings))
         val opened = mutableListOf<Long>()
         setContent {
             val state by vm.state.collectAsState()
-            LatticeTheme { OldNamesContent(state, onPerson = { opened += it }, onBack = {}) }
+            LatticeTheme { OldNamesContent(state, onPerson = { opened += it }, onName = {}, onIgnored = {}, onBack = {}) }
         }
-        shows("2 entries")
+        shows("“Mira called”")
+        // The whole row is one thing to hear: who, what and how many.
+        onNodeWithTag("old-names-$mira").assertTextEquals("Mira Calder", "“Mira called”", "2 entries")
         onNodeWithTag("old-names-$mira").performClick()
         assertEquals(listOf(mira), opened)
+    }
+
+    @Test fun allAreTickedAndUntickedTogether() = runComposeUiTest {
+        open()
+        onNodeWithText("Select all").performClick()
+        shows("Link 2 entries")
+        tick(tea)
+        shows("Link 1 entry")
+        onNodeWithText("Select all").performClick()
+        onNodeWithText("Deselect all").performClick()
+        shows("Select all")
+        onNodeWithTag("old-names-link").assertIsNotEnabled()
+    }
+
+    /** As after "Add Mira" (#419). */
+    @Test fun aNameJustGivenStartsTicked() = runComposeUiTest {
+        open(ticked = "Mira")
+        shows("Link 2 entries")
+        tick(tea)
+        shows("Link 1 entry")
+        onNodeWithTag("old-names-link").performClick()
+        shows("Linked 1 entry")
+        assertEquals(listOf("Tea with Mira", "@mira called"), listOf(text(tea), text(call)))
+        // What was left out stays left out.
+        shows("Tea with Mira")
+        onNodeWithTag("old-names-link").assertIsNotEnabled()
+    }
+
+    @Test fun aNameThatComesSecondInAnEntryIsTickedToo() = runComposeUiTest {
+        done { people.addNickname(mira, "Mimi") }
+        val both = done { journal.saveEntry(null, EntryDraft("Saw Mira. Mimi called.", null)) }
+        open(ticked = "Mimi")
+        shows("Link 1 entry")
+        onNodeWithTag("old-name-$both").assertIsOn()
+    }
+
+    /** Android may stop the app and open the page again. */
+    @Test fun whatWasUntickedStaysSo() = runComposeUiTest {
+        // As Navigation fills it: with the route's own arguments.
+        val saved = SavedStateHandle(mapOf("personId" to mira, "ticked" to "Mira"))
+        val first = vms.track(PersonOldNamesViewModel(mira, names, people, settings, clock, "Mira", saved))
+        runBlocking { first.state.first { it.ticked.size == 2 } }
+        runOnUiThread { first.tick(tea, false) }
+        waitUntil(timeoutMillis = WAIT_MS) { saved.get<LongArray>("ticked_entries") != null }
+        open(ticked = "Mira", saved = saved)
+        onNodeWithTag("old-name-$tea").assertIsOff()
+        shows("Link 1 entry")
     }
 
     private companion object {

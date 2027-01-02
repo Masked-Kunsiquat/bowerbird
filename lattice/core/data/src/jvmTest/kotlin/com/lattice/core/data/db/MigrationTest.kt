@@ -122,7 +122,7 @@ class MigrationTest {
     }
 
     @Test
-    fun aVersionOneJournalReachesFour() = runBlocking {
+    fun aVersionOneJournalReachesFive() = runBlocking {
         helper.createDatabase(1).use { c ->
             c.insertEntry("Long walk by the river", 1)
             c.execSQL("INSERT INTO people (id, display_name, created_at, archived) VALUES (1, 'Sam', 0, 0)")
@@ -135,7 +135,7 @@ class MigrationTest {
                     it.getLong(0)
                 }
             }
-            assertEquals(4L, version)
+            assertEquals(5L, version)
             db.useWriterConnection { t ->
                 t.execSQL("INSERT INTO person_photos (person_id, file_name, width, height) VALUES (1, 'a-photo', 1024, 1024)")
             }
@@ -167,6 +167,19 @@ class MigrationTest {
             assertEquals(1L, c.count("entry_mentions"))
             assertEquals(2L, c.count("person_handles"))
             assertEquals(2L, c.count("person_handles WHERE nickname IS NULL"))
+        }
+    }
+
+    @Test
+    fun versionFourBecomesFive() {
+        helper.createDatabase(4).use { c ->
+            c.insertEntry("Lunch with @sam", 1)
+            c.execSQL("INSERT INTO people (id, display_name, created_at, archived) VALUES (1, 'Sam', 0, 0)")
+            c.execSQL("INSERT INTO person_handles (handle, person_id, is_primary, nickname) VALUES ('sam', 1, 1, NULL), ('mom', 1, 0, 'Mom')")
+        }
+        helper.runMigrationsAndValidate(5, listOf(MIGRATION_4_5)).use { c ->
+            assertEquals(1L, c.count("person_handles WHERE nickname = 'Mom'"))
+            assertEquals(0L, c.count("ignored_names"))
         }
     }
 }

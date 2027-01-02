@@ -2,18 +2,22 @@ package com.lattice.features.settings.names
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarDuration
@@ -22,58 +26,93 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lattice.core.data.repository.NameInEntry
-import com.lattice.core.data.repository.NamedPerson
+import com.lattice.core.ui.components.PersonFace
 import com.lattice.core.ui.text.formatShortDate
 import com.lattice.core.ui.text.tokenText
 import com.lattice.features.settings.Muted
 import com.lattice.features.settings.resources.Res
+import com.lattice.features.settings.resources.ignored_names_count
+import com.lattice.features.settings.resources.ignored_names_title
 import com.lattice.features.settings.resources.old_names_about
+import com.lattice.features.settings.resources.old_names_added
 import com.lattice.features.settings.resources.old_names_count
+import com.lattice.features.settings.resources.old_names_deselect_all
 import com.lattice.features.settings.resources.old_names_link
 import com.lattice.features.settings.resources.old_names_link_none
 import com.lattice.features.settings.resources.old_names_none
+import com.lattice.features.settings.resources.old_names_not_added
 import com.lattice.features.settings.resources.old_names_not_them
 import com.lattice.features.settings.resources.old_names_person_about
 import com.lattice.features.settings.resources.old_names_person_none
+import com.lattice.features.settings.resources.old_names_quote
 import com.lattice.features.settings.resources.old_names_read_failed
+import com.lattice.features.settings.resources.old_names_select_all
 import com.lattice.features.settings.resources.old_names_title
 import com.lattice.features.settings.resources.tracker_undo
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import shared.ui.components.CardBottom
+import shared.ui.components.CardEdge
+import shared.ui.components.CardTop
 import shared.ui.components.EmptyState
+import shared.ui.components.SettingRow
 import shared.ui.components.SubPageScaffold
-import shared.ui.icons.AppIcons
+import shared.ui.components.cardPart
 import shared.ui.text.resolve
 import shared.ui.theme.Spacing
 
 /** "Find people in old entries" (#48): everyone an entry names without a link. */
 @Composable
-fun OldNamesScreen(onPerson: (Long) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: OldNamesViewModel = koinViewModel()) {
+fun OldNamesScreen(
+    onPerson: (Long) -> Unit,
+    onName: (String) -> Unit,
+    onIgnored: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: OldNamesViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    OldNamesContent(state, onPerson, onBack, modifier)
+    OldNamesContent(state, onPerson, onName, onIgnored, onBack, modifier)
 }
 
 @Composable
-internal fun OldNamesContent(state: OldNamesUiState, onPerson: (Long) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun OldNamesContent(
+    state: OldNamesUiState,
+    onPerson: (Long) -> Unit,
+    onName: (String) -> Unit,
+    onIgnored: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     SubPageScaffold(title = stringResource(Res.string.old_names_title), onBack = onBack, modifier = modifier) { padding ->
         LazyColumn(
             Modifier.padding(padding).fillMaxSize(),
             contentPadding = PaddingValues(Spacing.screen),
-            verticalArrangement = Arrangement.spacedBy(Spacing.item),
         ) {
             val people = state.people
             when {
@@ -81,39 +120,100 @@ internal fun OldNamesContent(state: OldNamesUiState, onPerson: (Long) -> Unit, o
 
                 people == null -> Unit
 
-                people.isEmpty() -> item { EmptyState(stringResource(Res.string.old_names_none)) }
+                people.isEmpty() && state.unknown.isEmpty() -> item { EmptyState(stringResource(Res.string.old_names_none)) }
 
                 else -> {
-                    item { Muted(stringResource(Res.string.old_names_about)) }
-                    items(people, key = { it.person.id }) { PersonRow(it) { onPerson(it.person.id) } }
+                    item { Muted(stringResource(Res.string.old_names_about), Modifier.padding(bottom = Spacing.item)) }
+                    if (people.isNotEmpty()) {
+                        card(Res.string.old_names_added, people, key = { it.person.id }) { named ->
+                            NameRow(named.person.displayName, named.entries, "old-names-${named.person.id}", onClick = { onPerson(named.person.id) }) {
+                                PersonFace(named.person.displayName, named.person.id, size = FaceSize)
+                            }
+                        }
+                    }
+                    if (state.unknown.isNotEmpty()) {
+                        card(Res.string.old_names_not_added, state.unknown, key = { it.name }) { found ->
+                            NameRow(found.name, found.entries, "new-name-${found.name}", onClick = { onName(found.name) }) { NobodyFace() }
+                        }
+                    }
+                }
+            }
+            if (!state.failed && state.ignored > 0) {
+                item("ignored") {
+                    SettingRow(
+                        stringResource(Res.string.ignored_names_title),
+                        Modifier.testTag("ignored-names"),
+                        summary = pluralStringResource(Res.plurals.ignored_names_count, state.ignored, state.ignored),
+                        onClick = onIgnored,
+                    )
                 }
             }
         }
     }
 }
 
+/** [rows] as lazy items that read as one card, with a line between them. */
+private fun <T> LazyListScope.card(title: StringResource, rows: List<T>, key: (T) -> Any, row: @Composable (T) -> Unit) {
+    item("top-${title.key}") { CardTop(stringResource(title)) }
+    itemsIndexed(rows, key = { _, it -> key(it) }) { index, it ->
+        Column(Modifier.fillMaxWidth().cardPart(CardEdge.Middle).padding(horizontal = Spacing.screen)) {
+            if (index > 0) HorizontalDivider()
+            row(it)
+        }
+    }
+    item("bottom-${title.key}") { CardBottom(Modifier.padding(bottom = Spacing.item)) }
+}
+
+/** A name with its newest sentence and in how many entries it is. */
 @Composable
-private fun PersonRow(named: NamedPerson, onClick: () -> Unit) {
+private fun NameRow(name: String, entries: List<NameInEntry>, tag: String, onClick: () -> Unit, face: @Composable () -> Unit) {
+    val count = pluralStringResource(Res.plurals.old_names_count, entries.size, entries.size)
     Row(
-        Modifier.fillMaxWidth().testTag("old-names-${named.person.id}").clickable(role = Role.Button, onClick = onClick).padding(vertical = Spacing.tight),
+        Modifier.fillMaxWidth().testTag(tag).clickable(role = Role.Button, onClick = onClick).padding(vertical = Spacing.item),
         horizontalArrangement = Arrangement.spacedBy(Spacing.item),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        face()
         Column(Modifier.weight(1f)) {
-            Text(named.person.displayName, style = MaterialTheme.typography.titleMedium)
-            Muted(pluralStringResource(Res.plurals.old_names_count, named.entries.size, named.entries.size))
+            Text(name, style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(Res.string.old_names_quote, entries.first().sentence),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
-        Icon(AppIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("${entries.size}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(count) })
     }
 }
 
-/** The entries that may name [personId]. */
+private val FaceSize = 40.dp
+
+/** Where a person has their face: a dashed circle, decorative. */
+@Composable
+private fun NobodyFace() {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    Box(
+        Modifier.size(FaceSize).clearAndSetSemantics { hideFromAccessibility() }.drawBehind {
+            val stroke = 1.5.dp.toPx()
+            val dash = 3.dp.toPx()
+            drawCircle(color, size.minDimension / 2 - stroke, style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))))
+        },
+        contentAlignment = Alignment.Center,
+    ) { Text(NOBODY, color = color, style = MaterialTheme.typography.titleMedium) }
+}
+
+private const val NOBODY = "?"
+
+/** The entries that may name [personId], ticked at first where they say [ticked]. */
 @Composable
 fun PersonOldNamesScreen(
     personId: Long,
+    ticked: String?,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: PersonOldNamesViewModel = koinViewModel { parametersOf(personId) },
+    viewModel: PersonOldNamesViewModel = koinViewModel { parametersOf(personId, ticked) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     PersonOldNamesContent(state, viewModel, onBack, modifier)
@@ -155,6 +255,12 @@ internal fun PersonOldNamesContent(state: PersonOldNamesUiState, actions: Person
 
                 else -> {
                     item { Muted(stringResource(Res.string.old_names_person_about, name)) }
+                    item {
+                        val all = state.ticked.size == entries.size
+                        TextButton(onClick = { actions.tickAll(!all) }, enabled = !state.working, modifier = Modifier.testTag("old-names-all")) {
+                            Text(stringResource(if (all) Res.string.old_names_deselect_all else Res.string.old_names_select_all))
+                        }
+                    }
                     items(entries, key = { it.entryId }) { entry ->
                         EntryRow(entry, state.today, ticked = entry.entryId in state.ticked, enabled = !state.working) { actions.tick(entry.entryId, it) }
                     }

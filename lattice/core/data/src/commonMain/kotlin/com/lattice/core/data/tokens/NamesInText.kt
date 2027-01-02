@@ -66,8 +66,7 @@ class NameFinder(people: List<PersonSummary>) {
             }
             // Only where an @handle would count as one, never over a token, and not in "O'Mira", whose mark opens no quote.
             val room = token?.start ?: text.length
-            val afterApostrophe = at > 1 && text[at - 1] == '\'' && text[at - 2].isLetterOrDigit()
-            val canStart = TokenParser.canStart(text, at) && !afterApostrophe
+            val canStart = canStartName(text, at)
             val name = if (canStart) byFirstLetter[text[at]]?.firstOrNull { at + it.length <= room && isWordAt(text, at, it) } else null
             val nickname = if (canStart && !isNotMine(text, at)) nicknameAt(text, at, room) else null
             val length = maxOf(name?.length ?: 0, nickname?.length ?: 0)
@@ -107,6 +106,14 @@ class NameFinder(people: List<PersonSummary>) {
 
 private fun PersonSummary.isLinked(handles: Set<String>) = handle.lowercase() in handles || nicknames.any { it.handle in handles }
 
+/** Where a link can stand for [name] at [at]: somebody added as it is found here again. Not in "O'Mira", whose mark opens no quote. */
+internal fun canBeLinked(text: String, at: Int, name: String): Boolean = canStartName(text, at) && isWordAt(text, at, name)
+
+private fun canStartName(text: String, at: Int): Boolean {
+    val afterApostrophe = at > 1 && text[at - 1] == '\'' && text[at - 2].isLetterOrDigit()
+    return TokenParser.canStart(text, at) && !afterApostrophe
+}
+
 /** False for a handle that wouldn't be read back as it is, so it can't be written (an old backup may hold one). */
 private fun isReadable(handle: String) = TokenParser.parse("@$handle").people.singleOrNull() == handle.lowercase()
 
@@ -114,7 +121,7 @@ private fun isReadable(handle: String) = TokenParser.parse("@$handle").people.si
 private fun lower(name: String) = CharArray(name.length) { name[it].lowercaseChar() }.concatToString()
 
 /** The nickname at [at] is somebody else's: "her mom", "Anna's mom", "a mom". "My mom" and "it's Mom" are fine. */
-private fun isNotMine(text: String, at: Int): Boolean {
+internal fun isNotMine(text: String, at: Int): Boolean {
     var wordEnd = at
     while (wordEnd > 0 && text[wordEnd - 1].isWhitespace() && text[wordEnd - 1] != '\n') wordEnd--
     if (wordEnd == at) return false
@@ -145,7 +152,7 @@ internal fun namesOf(displayName: String): Set<String> {
 /** Words of a name that name nobody by themselves ("The neighbors", "Dr. Lee"). */
 private val NO_NAME = setOf("the", "my", "our", "a", "an", "mr", "mrs", "ms", "miss", "mx", "dr", "prof", "aunt", "uncle")
 
-private val MARKS = setOf(CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK)
+internal val MARKS = setOf(CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK)
 
 /** [name] stands at [at] as a word of its own: not in "Samuel", "Sam-Lee", "Sam.com" or, for a Don, "Don't". */
 private fun isWordAt(text: String, at: Int, name: String, ignoreCase: Boolean = false): Boolean {
@@ -161,8 +168,8 @@ private fun isWordAt(text: String, at: Int, name: String, ignoreCase: Boolean = 
 }
 
 private val MONTHS = setOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
-private val DAYS = MONTHS + setOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-private val ALSO_WORDS = MONTHS +
+internal val DAYS = MONTHS + setOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+internal val ALSO_WORDS = MONTHS +
     setOf("Will", "Mark", "Grace", "Hope", "Faith", "Joy", "Rose", "Art", "Bill", "Rich") +
     setOf("Pat", "Sue", "Drew", "Chase", "Skip", "Miles", "Dawn", "Summer", "Autumn") +
     setOf("A", "An", "Can", "Do", "Go", "He", "In", "My", "No", "On", "Or", "So", "To", "We")

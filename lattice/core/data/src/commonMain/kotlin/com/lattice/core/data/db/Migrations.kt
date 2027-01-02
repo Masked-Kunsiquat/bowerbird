@@ -17,6 +17,15 @@ internal val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+/** Version 4 to 5: the table `ignored_names` (#419), nothing else. Its SQL is copied from `schemas/.../5.json`. */
+internal val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `ignored_names` (`key` TEXT NOT NULL, `name` TEXT NOT NULL, `ignored_at` INTEGER NOT NULL, PRIMARY KEY(`key`))",
+        )
+    }
+}
+
 /** Version 3 to 4: `person_handles.nickname` (#418), null for every handle there is. */
 internal val MIGRATION_3_4 = object : Migration(3, 4) {
     override fun migrate(connection: SQLiteConnection) {

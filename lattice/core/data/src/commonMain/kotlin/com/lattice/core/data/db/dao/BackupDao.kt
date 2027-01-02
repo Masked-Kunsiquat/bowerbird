@@ -10,6 +10,7 @@ import com.lattice.core.data.db.entities.EntryEntity
 import com.lattice.core.data.db.entities.EntryMentionEntity
 import com.lattice.core.data.db.entities.EntryPhotoEntity
 import com.lattice.core.data.db.entities.GiftEntity
+import com.lattice.core.data.db.entities.IgnoredNameEntity
 import com.lattice.core.data.db.entities.PersonDateEntity
 import com.lattice.core.data.db.entities.PersonDetailEntity
 import com.lattice.core.data.db.entities.PersonEntity
@@ -85,6 +86,9 @@ interface BackupDao {
     @Query("SELECT * FROM person_photos ORDER BY person_id")
     suspend fun personPhotos(): List<PersonPhotoEntity>
 
+    @Query("SELECT * FROM ignored_names ORDER BY `key`")
+    suspend fun ignoredNames(): List<IgnoredNameEntity>
+
     // --- Built-ins missing after an import ---
 
     @Query("SELECT builtin_key FROM detail_categories WHERE builtin_key IS NOT NULL")
@@ -106,6 +110,9 @@ interface BackupDao {
 
     @Query("DELETE FROM person_photos")
     suspend fun deletePersonPhotos()
+
+    @Query("DELETE FROM ignored_names")
+    suspend fun deleteIgnoredNames()
 
     @Query("DELETE FROM snoozes")
     suspend fun deleteSnoozes()
@@ -201,6 +208,8 @@ interface BackupDao {
     @Insert suspend fun insertPersonLabels(rows: List<PersonLabelEntity>)
 
     @Insert suspend fun insertPersonLinks(rows: List<PersonLinkEntity>)
+
+    @Insert suspend fun insertIgnoredNames(rows: List<IgnoredNameEntity>)
 
     @Insert suspend fun insertStayInTouch(rows: List<StayInTouchEntity>)
 }

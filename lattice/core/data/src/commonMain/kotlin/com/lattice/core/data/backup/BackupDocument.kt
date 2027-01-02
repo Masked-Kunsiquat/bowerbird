@@ -13,6 +13,7 @@ import com.lattice.core.data.db.entities.EntryEntity
 import com.lattice.core.data.db.entities.EntryMentionEntity
 import com.lattice.core.data.db.entities.EntryPhotoEntity
 import com.lattice.core.data.db.entities.GiftEntity
+import com.lattice.core.data.db.entities.IgnoredNameEntity
 import com.lattice.core.data.db.entities.PersonDateEntity
 import com.lattice.core.data.db.entities.PersonDetailEntity
 import com.lattice.core.data.db.entities.PersonEntity
@@ -39,7 +40,7 @@ const val BACKUP_APP = "lattice"
 
 /**
  * The [BackupDocument.formatVersion] this build writes. It also reads 2, whose handles had no
- * nickname, and 1, which had no [BackupDocument.personPhotos] either (read as having none).
+ * nickname and which had no [BackupDocument.ignoredNames], and 1, which had no [BackupDocument.personPhotos] either (read as having none).
  */
 const val BACKUP_FORMAT_VERSION = 3
 
@@ -86,6 +87,8 @@ data class BackupDocument(
     val photos: List<PhotoRow>,
     // Format 2. Person photo rows only; their images travel in the archive beside the entries'.
     val personPhotos: List<PersonPhotoRow>,
+    // Format 3, like the nicknames.
+    @Required val ignoredNames: List<IgnoredNameRow> = emptyList(),
 )
 
 /** `entries`. Times are epoch ms; [localDate] is ISO `yyyy-MM-dd`. */
@@ -275,6 +278,14 @@ data class PersonPhotoRow(
     val height: Int,
 )
 
+/** `ignored_names`. [key] is the lowercase [name]; [ignoredAt] is epoch ms. */
+@Serializable
+data class IgnoredNameRow(
+    val key: String,
+    val name: String,
+    val ignoredAt: Long,
+)
+
 /** [Instant] as epoch milliseconds, the way the database stores time. */
 internal object InstantEpochMillisSerializer : KSerializer<Instant> {
     override val descriptor: SerialDescriptor =
@@ -340,3 +351,6 @@ internal fun PhotoRow.toEntity() = EntryPhotoEntity(id, entryId, fileName, posit
 
 internal fun PersonPhotoEntity.toRow() = PersonPhotoRow(personId, fileName, width, height)
 internal fun PersonPhotoRow.toEntity() = PersonPhotoEntity(personId, fileName, width, height)
+
+internal fun IgnoredNameEntity.toRow() = IgnoredNameRow(key, name, ignoredAt)
+internal fun IgnoredNameRow.toEntity() = IgnoredNameEntity(key, name, ignoredAt)

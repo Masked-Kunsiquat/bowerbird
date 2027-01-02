@@ -1,5 +1,6 @@
 package com.lattice.features.settings.names
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.model.PersonSummary
@@ -17,12 +18,15 @@ import com.lattice.features.settings.resources.old_names_linked
 import com.lattice.features.settings.resources.old_names_nothing_linked
 import com.lattice.features.settings.resources.old_names_undo_changed
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -51,19 +55,25 @@ data class OldNamesNotice(val id: Int, val text: UiText, val canUndo: Boolean)
 
 interface PersonOldNamesActions {
     fun tick(entryId: Long, on: Boolean)
+    fun tickAll(on: Boolean)
     fun link()
     fun turnDown()
     fun undo(noticeId: Int)
     fun noticeShown(noticeId: Int)
 }
 
-/** The entries that may name one person (#48): tick them, then link them together or say it is somebody else. */
+/**
+ * The entries that may name one person (#48): tick them, then link them together or say it is somebody else. They start
+ * ticked where the name is [ticked], which the owner just said is this person (#419).
+ */
 class PersonOldNamesViewModel(
     private val personId: Long,
     private val names: OldNamesRepository,
     people: PeopleRepository,
     private val settings: OldNamesSettings,
     private val clock: AppClock,
+    private val ticked: String? = null,
+    private val saved: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel(), PersonOldNamesActions {
     private sealed interface Done {
         val entries: Set<NameInEntry>
@@ -74,7 +84,8 @@ class PersonOldNamesViewModel(
 
     /** [handled] entries are off the page at once: reading a long journal again takes a moment, and a second tap would undo the Undo. */
     private data class Local(
-        val ticked: Set<Long> = emptySet(),
+        /** Null until the first tap: what the page starts with. */
+        val ticked: Set<Long>? = null,
         val handled: Set<NameInEntry> = emptySet(),
         val working: Boolean = false,
         val notice: OldNamesNotice? = null,
@@ -92,15 +103,25 @@ class PersonOldNamesViewModel(
         fun finished(text: UiText, done: Done) = copy(ticked = emptySet(), handled = handled + done.entries).say(text, done)
     }
 
-    private val local = MutableStateFlow(Local())
+    private val local = MutableStateFlow(Local(ticked = saved.get<LongArray>(TICKED)?.toSet()))
 
-    val state: StateFlow<PersonOldNamesUiState> = combine(people.people().distinctUntilChanged(), openNames(names, settings), local) { everyone, open, local ->
+    init {
+        // What was unticked must not be ticked again when Android has stopped the app in between.
+        viewModelScope.launch { local.map { it.ticked }.distinctUntilChanged().collect { if (it != null) saved[TICKED] = it.toLongArray() } }
+    }
+
+    val state: StateFlow<PersonOldNamesUiState> = combine(people.people().distinctUntilChanged(), openNames(names, settings), startTicked(), local) {
+            everyone,
+            open,
+            start,
+            local,
+        ->
         val entries = open.firstOrNull { it.person.id == personId }?.entries.orEmpty().filter { it !in local.handled }
         PersonOldNamesUiState(
             today = clock.today(),
             person = everyone.firstOrNull { it.id == personId },
             entries = entries,
-            ticked = local.ticked intersect entries.mapTo(HashSet()) { it.entryId },
+            ticked = (local.ticked ?: start) intersect entries.mapTo(HashSet()) { it.entryId },
             working = local.working,
             notice = local.notice,
         )
@@ -111,8 +132,17 @@ class PersonOldNamesViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MS), PersonOldNamesUiState(clock.today()))
 
+    /** The entries that say [ticked], also where another name of theirs comes first and is the one shown. */
+    private fun startTicked(): Flow<Set<Long>> =
+        if (ticked == null) flowOf(emptySet()) else names.namedAs(personId, ticked).map { found -> found.mapTo(HashSet()) { it.entryId } }
+
     override fun tick(entryId: Long, on: Boolean) = local.update {
-        if (it.working) it else it.copy(ticked = if (on) it.ticked + entryId else it.ticked - entryId)
+        val now = it.ticked ?: state.value.ticked
+        if (it.working) it else it.copy(ticked = if (on) now + entryId else now - entryId)
+    }
+
+    override fun tickAll(on: Boolean) = local.update {
+        if (it.working) it else it.copy(ticked = if (on) state.value.entries.orEmpty().mapTo(HashSet()) { e -> e.entryId } else emptySet())
     }
 
     override fun link() = withTicked { ticked ->
@@ -153,7 +183,9 @@ class PersonOldNamesViewModel(
     private fun withTicked(action: suspend (List<NameInEntry>) -> Unit) {
         // The ticks of this moment: the page's state may be one tap behind.
         val now = local.value
-        val ticked = state.value.entries.orEmpty().filter { it.entryId in now.ticked && it !in now.handled }
+        val entries = state.value.entries.orEmpty()
+        val on = now.ticked ?: state.value.ticked
+        val ticked = entries.filter { it.entryId in on && it !in now.handled }
         if (ticked.isEmpty()) return
         run { action(ticked) }
     }
@@ -198,3 +230,6 @@ class PersonOldNamesViewModel(
 
     override fun noticeShown(noticeId: Int) = local.update { if (it.notice?.id == noticeId) it.copy(notice = null, done = null) else it }
 }
+
+/** Not "ticked": the route's own argument has that name, and its values are in the same [SavedStateHandle]. */
+private const val TICKED = "ticked_entries"

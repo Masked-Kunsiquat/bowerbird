@@ -5,6 +5,7 @@ import com.lattice.core.data.backup.BackupRows
 import com.lattice.core.data.daylio.DaylioImporter
 import com.lattice.core.data.insights.InsightsRepository
 import com.lattice.core.data.repository.JournalRepository
+import com.lattice.core.data.repository.NewNamesRepository
 import com.lattice.core.data.repository.OldNamesRepository
 import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.repository.PersonMemoryRepository
@@ -28,6 +29,7 @@ val commonDataModule = module {
     singleOf(::JournalRepository)
     singleOf(::PeopleRepository)
     single { OldNamesRepository(get(), get(), get(), get()) }
+    single { NewNamesRepository(get(), get(), get(), get()) }
     singleOf(::PersonPhotoRepository)
     singleOf(::TrackerRepository)
     singleOf(::PersonMemoryRepository)
