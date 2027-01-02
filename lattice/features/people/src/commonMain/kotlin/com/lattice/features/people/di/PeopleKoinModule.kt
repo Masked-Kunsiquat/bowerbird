@@ -1,6 +1,7 @@
 package com.lattice.features.people.di
 
 import com.lattice.core.data.settings.AppearanceSettings
+import com.lattice.core.data.settings.OldNamesSettings
 import com.lattice.features.people.CategoriesViewModel
 import com.lattice.features.people.LabelsViewModel
 import com.lattice.features.people.PeopleListViewModel
@@ -14,7 +15,8 @@ import org.koin.dsl.module
 val peopleModule = module {
     // The sort is remembered where the app binds AppearanceSettings (Android).
     viewModel { PeopleListViewModel(get(), get(), get(), get(), getOrNull<AppearanceSettings>()) }
-    viewModelOf(::PersonViewModel)
+    // The names turned down in old entries are kept where the app binds OldNamesSettings (Android).
+    viewModel { PersonViewModel(get(), get(), get(), get(), get(), get(), get(), get(), getOrNull<OldNamesSettings>()) }
     viewModelOf(::CategoriesViewModel)
     viewModelOf(::LabelsViewModel)
     viewModelOf(::TodayViewModel)

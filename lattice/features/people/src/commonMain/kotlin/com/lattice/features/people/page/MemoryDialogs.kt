@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.Saver
 import com.lattice.core.data.model.Detail
 import com.lattice.core.data.model.Gift
+import com.lattice.core.data.model.Nickname
 import com.lattice.core.data.model.PersonDate
 import com.lattice.core.data.model.PersonLinkView
 import com.lattice.core.ui.components.DateDialog
@@ -23,6 +24,8 @@ import shared.ui.components.ConfirmDialog
 internal sealed interface MemoryDialog {
     data class AddDetail(val categoryId: Long) : MemoryDialog
     data class EditDetail(val detail: Detail) : MemoryDialog
+    data object AddNickname : MemoryDialog
+    data class EditNickname(val nickname: Nickname) : MemoryDialog
     data object AddDate : MemoryDialog
     data class EditDate(val date: PersonDate) : MemoryDialog
     data object AddGift : MemoryDialog
@@ -44,6 +47,8 @@ internal fun memoryDialogSaver(state: PersonUiState): Saver<MemoryDialog?, Any> 
             null -> null
             is MemoryDialog.AddDetail -> arrayListOf<Any>("AddDetail", d.categoryId)
             is MemoryDialog.EditDetail -> arrayListOf<Any>("EditDetail", d.detail.id)
+            MemoryDialog.AddNickname -> arrayListOf<Any>("AddNickname")
+            is MemoryDialog.EditNickname -> arrayListOf<Any>("EditNickname", d.nickname.handle)
             MemoryDialog.AddDate -> arrayListOf<Any>("AddDate")
             is MemoryDialog.EditDate -> arrayListOf<Any>("EditDate", d.date.id)
             MemoryDialog.AddGift -> arrayListOf<Any>("AddGift")
@@ -63,6 +68,8 @@ internal fun memoryDialogSaver(state: PersonUiState): Saver<MemoryDialog?, Any> 
         when (parts.firstOrNull()) {
             "AddDetail" -> id?.let { MemoryDialog.AddDetail(it) }
             "EditDetail" -> memory?.categories?.flatMap { it.details }?.firstOrNull { it.id == id }?.let { MemoryDialog.EditDetail(it) }
+            "AddNickname" -> MemoryDialog.AddNickname
+            "EditNickname" -> state.page?.nicknames?.firstOrNull { it.handle == parts.getOrNull(1) }?.let { MemoryDialog.EditNickname(it) }
             "AddDate" -> MemoryDialog.AddDate
             "EditDate" -> memory?.dates?.map { it.date }?.firstOrNull { it.id == id }?.let { MemoryDialog.EditDate(it) }
             "AddGift" -> MemoryDialog.AddGift
@@ -128,6 +135,29 @@ internal fun MemoryDialogs(
                     onOpenEntry(entryId)
                 }
             },
+        )
+
+        MemoryDialog.AddNickname -> NicknameDialog(
+            personName = name,
+            initial = null,
+            error = error,
+            saving = dialogs.saving,
+            onSave = { nickname -> dialogs.save { done -> actions.addNickname(nickname, done) } },
+            onRemove = null,
+            onDismiss = dialogs::close,
+        )
+
+        is MemoryDialog.EditNickname -> NicknameDialog(
+            personName = name,
+            initial = d.nickname.name,
+            error = error,
+            saving = dialogs.saving,
+            onSave = { nickname -> dialogs.save { done -> actions.changeNickname(d.nickname.handle, nickname, done) } },
+            onRemove = {
+                actions.removeNickname(d.nickname.handle)
+                dialogs.close()
+            },
+            onDismiss = dialogs::close,
         )
 
         MemoryDialog.AddDate -> DateDialog(

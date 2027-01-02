@@ -33,6 +33,8 @@ data class PersonHandleEntity(
     @PrimaryKey val handle: String,
     @ColumnInfo(name = "person_id") val personId: Long,
     @ColumnInfo(name = "is_primary") val isPrimary: Boolean,
+    /** What the person is also called, as it was typed ("Aunt Nadi"); null for a handle that is only a handle. */
+    val nickname: String? = null,
 )
 
 /** The only contact: written solely by an explicit "with" tap in a check-in. */

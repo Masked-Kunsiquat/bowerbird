@@ -95,7 +95,7 @@ internal fun ProfileHeader(
     face: FaceActions,
 ) {
     val primary = page.handles.firstOrNull { it.isPrimary } ?: page.handles.firstOrNull()
-    val aliases = page.handles.filter { it != primary }
+    val aliases = page.handles.filter { it != primary && it.nickname == null }
     Column(
         Modifier.fillMaxWidth().padding(horizontal = Spacing.screen, vertical = Spacing.item),
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -24,6 +24,7 @@ import com.lattice.core.ui.resources.input_label_taken
 import com.lattice.core.ui.resources.input_link_to_self
 import com.lattice.core.ui.resources.input_month_range
 import com.lattice.core.ui.resources.input_name_blank
+import com.lattice.core.ui.resources.input_nickname_known
 import com.lattice.core.ui.resources.input_not_in_link
 import com.lattice.core.ui.resources.input_photo_cant_add
 import com.lattice.core.ui.resources.input_photo_cant_add_now
@@ -41,6 +42,7 @@ fun InputProblem.text(): UiText = uiText(
         InputProblem.NAME_BLANK -> Res.string.input_name_blank
         InputProblem.HANDLE_BLANK -> Res.string.input_handle_blank
         InputProblem.HANDLE_INVALID -> Res.string.input_handle_invalid
+        InputProblem.NICKNAME_KNOWN -> Res.string.input_nickname_known
         InputProblem.CATEGORY_NAME_BLANK -> Res.string.input_category_name_blank
         InputProblem.CATEGORY_BUILTIN -> Res.string.input_category_builtin
         InputProblem.CATEGORY_TAKEN -> Res.string.input_category_taken

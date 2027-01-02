@@ -1,5 +1,6 @@
 package com.lattice.core.data.tokens
 
+import com.lattice.core.data.model.Nickname
 import com.lattice.core.data.model.PersonSummary
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -106,5 +107,44 @@ class NamesInTextTest {
 
     @Test fun aNameNeverCoversAToken() {
         assertEquals(listOf("Sam" to listOf("sam")), find("Saw Sam #1 today", person("Sam #1", "sam")))
+    }
+
+    private val nadia = person("Nadia Berg", "nadia")
+        .copy(nicknames = listOf(Nickname("Mom", "mom"), Nickname("Aunt Nadi", "aunt_nadi"), Nickname("Will", "will")))
+
+    @Test fun aNicknameIsFoundWithAndWithoutItsCapital() {
+        listOf("Mom called", "my mom called", "MOM!", "It's mom", "it’s Mom again", "Mom's garden", "Told Dad and mom", "Our mom", "saw Mom")
+            .forEach { assertEquals(listOf("mom" to listOf("nadia")), find(it, nadia).map { f -> f.first.lowercase() to f.second }, it) }
+        assertEquals(listOf("aunt nadi" to listOf("nadia")), find("with aunt nadi", nadia))
+        assertEquals(listOf("Nadia" to listOf("nadia")), find("nadia, Nadia", nadia))
+    }
+
+    @Test fun somebodyElsesMomIsNotMine() {
+        listOf("her mom called", "Her Mom", "Anna's mom", "Anna’s Mom", "the boys' mom", "a mom at school")
+            .plus(listOf("the mom", "(his mom)", "moms", "mom-to-be", "momentum"))
+            .forEach { assertEquals(emptyList(), find(it, nadia), it) }
+    }
+
+    @Test fun aNicknameThatIsAWordNeedsItsCapital() {
+        assertEquals(emptyList(), find("I will go", nadia))
+        assertEquals(listOf("Will" to listOf("nadia")), find("I saw Will", nadia))
+    }
+
+    @Test fun someoneLinkedByANicknameIsNotOfferedAgain() {
+        assertEquals(emptyList(), find("@Mom called. Nadia was late.", nadia))
+        assertEquals(emptyList(), find("@nadia called. My mom was late.", nadia))
+    }
+
+    @Test fun aNicknameSharedWithANameOffersBoth() {
+        val other = person("Mom Park", "mompark")
+        assertEquals(listOf("Mom" to listOf("nadia", "mompark")), find("Mom called", nadia, other))
+    }
+
+    @Test fun theHandleIsSpelledAsTheWordWas() {
+        fun handle(text: String) = NameFinder(listOf(nadia)).unlinked(text).first().handleFor(nadia, text)
+        assertEquals("mom", handle("my mom"))
+        assertEquals("Mom", handle("Mom"))
+        assertEquals("Aunt_nadi", handle("Aunt nadi"))
+        assertEquals("nadia", handle("Nadia"))
     }
 }

@@ -64,6 +64,7 @@ import com.lattice.features.people.openPeoplePicker
 import com.lattice.features.people.peopleGraph
 import com.lattice.features.settings.ArrivedBackupDestination
 import com.lattice.features.settings.DocumentActions
+import com.lattice.features.settings.PersonOldNamesDestination
 import com.lattice.features.settings.PhotoRecoveryNoticeDialog
 import com.lattice.features.settings.SettingsDestination
 import com.lattice.features.settings.faces.rememberMoodFaceStyle
@@ -222,6 +223,7 @@ fun App(
                             onSearch = { navController.openSearch(it, from = PersonDestination::class) },
                             onCheckIn = { navController.navigateToCheckIn(withPerson = it) },
                             onPicked = { navController.returnPickedPeople(it) },
+                            onOldNames = { navController.navigate(PersonOldNamesDestination(it)) { launchSingleTop = true } },
                             navController = navController,
                         )
                         insightsScreen(onSearch = { navController.openSearch(it, from = InsightsDestination::class) })

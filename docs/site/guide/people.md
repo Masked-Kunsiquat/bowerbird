@@ -22,6 +22,16 @@ Entries that already mention the handle are linked to them right away. If you ch
 
 The arrows :lattice-swap_vert: beside the search box sort the list: recently seen, longest ago, A–Z or Z–A. Lattice remembers your choice.
 
+## Nicknames
+
+Do you write "Mom" and not her name? On her page, tap **+** on the **About** card, then **Nickname**. A nickname can be more than one word, like "Aunt Nadi".
+
+Lattice then asks to link "Mom" the way it does for names, with or without the capital. It leaves out "her mom" and "Anna's mom", because those are probably someone else's. Your entries keep the word you wrote: "Mom called" still says "Mom called", and her name is on the entry's **People** card.
+
+If older entries have the nickname, Lattice says how many. Tap **Look** to tick the ones that mean her.
+
+Tap a nickname to change or remove it. Entries linked with a removed nickname stay linked, and show the person's name instead.
+
 ## Find people in old entries
 
 Did you write about someone before you added them, or without the `@`? **Settings → Find people in old entries** lists everyone your entries name without a link.

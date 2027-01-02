@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.lattice.core.data.model.CategoryDetails
 import com.lattice.core.data.model.Detail
+import com.lattice.core.data.model.Nickname
 import com.lattice.core.data.model.PersonDate
 import com.lattice.core.data.model.PersonDateView
 import com.lattice.core.ui.text.formatShortDate
@@ -35,6 +36,8 @@ import com.lattice.features.people.formatDateRow
 import com.lattice.features.people.resources.Res
 import com.lattice.features.people.resources.about_add_date
 import com.lattice.features.people.resources.about_add_gift
+import com.lattice.features.people.resources.about_add_nickname
+import com.lattice.features.people.resources.about_also_called
 import com.lattice.features.people.resources.about_empty
 import com.lattice.features.people.resources.about_title
 import com.lattice.features.people.resources.detail_from_entry
@@ -51,8 +54,8 @@ import shared.ui.theme.Spacing
 private val CHIP_CATEGORIES = setOf("likes", "dislikes")
 
 /**
- * The About card (#129): the person's dates first, then each category that has details under an
- * uppercase heading (Likes and Dislikes as chips, the rest as lines). Its "+" opens a menu: Date,
+ * The About card (#129): what they are also called (#418), the person's dates, then each category that has details under an
+ * uppercase heading (Likes and Dislikes as chips, the rest as lines). Its "+" opens a menu: Nickname, Date,
  * each visible category, Gift idea and Manage categories. With nothing noted it is one line.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -61,6 +64,9 @@ internal fun AboutCard(
     dates: List<PersonDateView>,
     categories: List<CategoryDetails>,
     today: LocalDate,
+    nicknames: List<Nickname>,
+    onAddNickname: () -> Unit,
+    onEditNickname: (Nickname) -> Unit,
     onAddDate: () -> Unit,
     onAddDetail: (categoryId: Long) -> Unit,
     onAddGift: () -> Unit,
@@ -80,6 +86,10 @@ internal fun AboutCard(
         addModifier = Modifier.testTag("about-add"),
         addMenu = {
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                MenuItem(stringResource(Res.string.about_add_nickname), "about-add-nickname") {
+                    menuOpen = false
+                    onAddNickname()
+                }
                 MenuItem(stringResource(Res.string.about_add_date), "about-add-date") {
                     menuOpen = false
                     onAddDate()
@@ -103,13 +113,25 @@ internal fun AboutCard(
     ) {
         val noted = categories.filter { it.details.isNotEmpty() }
         val fromEntry = stringResource(Res.string.detail_from_entry_state)
-        if (dates.isEmpty() && noted.isEmpty()) {
+        if (nicknames.isEmpty() && dates.isEmpty() && noted.isEmpty()) {
             Text(
                 stringResource(Res.string.about_empty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("about-empty"),
             )
+        }
+        if (nicknames.isNotEmpty()) {
+            GroupHeading(stringResource(Res.string.about_also_called), "about-nicknames")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.item)) {
+                nicknames.forEach { nickname ->
+                    SuggestionChip(
+                        onClick = { onEditNickname(nickname) },
+                        label = { Text(nickname.name) },
+                        modifier = Modifier.testTag("nickname-${nickname.handle}"),
+                    )
+                }
+            }
         }
         dates.forEach { view ->
             Text(
@@ -120,16 +142,7 @@ internal fun AboutCard(
             )
         }
         noted.forEach { group ->
-            Text(
-                group.category.name.uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                // Read as written: all capitals can be spelled out letter by letter.
-                modifier = Modifier.padding(top = Spacing.tight).testTag("about-category-${group.category.id}").semantics {
-                    heading()
-                    contentDescription = group.category.name
-                },
-            )
+            GroupHeading(group.category.name, "about-category-${group.category.id}")
             if (group.category.builtinKey in CHIP_CATEGORIES) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.item)) {
                     group.details.forEach { detail ->
@@ -154,6 +167,20 @@ internal fun AboutCard(
             }
         }
     }
+}
+
+@Composable
+private fun GroupHeading(text: String, tag: String) {
+    Text(
+        text.uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        // Read as written: all capitals can be spelled out letter by letter.
+        modifier = Modifier.padding(top = Spacing.tight).testTag(tag).semantics {
+            heading()
+            contentDescription = text
+        },
+    )
 }
 
 @Composable

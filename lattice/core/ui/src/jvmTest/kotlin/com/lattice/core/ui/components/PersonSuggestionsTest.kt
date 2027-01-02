@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.text.TextRange
+import com.lattice.core.data.model.Nickname
 import com.lattice.core.data.model.PersonSummary
 import com.lattice.core.ui.theme.LatticeTheme
 import kotlin.test.Test
@@ -56,5 +57,14 @@ class PersonSuggestionsTest {
         setContent { LatticeTheme { PersonSuggestionRows(listOf(mira), onPick = { picked = it }) } }
         onNodeWithText("Mira Calder  @mira").performClick()
         assertEquals(mira, picked)
+    }
+
+    @Test fun aNicknameFindsThemAndIsWhatThePickWrites() {
+        val nadia = person(1, "Nadia Berg", "nadia").copy(nicknames = listOf(Nickname("Mom", "mom"), Nickname("Aunt Nadi", "aunt_nadi")))
+        assertEquals(listOf(nadia), peopleMatching(listOf(nadia), "mo"))
+        assertEquals("Mom", handleForPrefix(nadia, "mo"))
+        assertEquals("Aunt_Nadi", handleForPrefix(nadia, "aunt"))
+        assertEquals("nadia", handleForPrefix(nadia, "nad"))
+        assertEquals(emptyList(), peopleMatching(listOf(nadia), "dad"))
     }
 }

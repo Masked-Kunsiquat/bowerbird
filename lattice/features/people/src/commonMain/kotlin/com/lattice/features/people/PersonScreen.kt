@@ -30,6 +30,7 @@ fun PersonScreen(
     onManageCategories: () -> Unit,
     onSearch: (SearchFilter) -> Unit,
     onViewPhoto: () -> Unit,
+    onOldNames: (personId: Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PersonViewModel = koinViewModel(key = "person-$id"),
     photoViewModel: PersonPhotoViewModel = koinViewModel(key = "person-photo-$id"),
@@ -89,6 +90,7 @@ fun PersonScreen(
             dialogSaves = viewModel.dialogSaves,
             moodLine = moodLine,
             onSearch = onSearch,
+            onOldNames = { onOldNames(id) },
         )
     }
 }

@@ -13,10 +13,11 @@ paths:
 `core/data/.../backup`. Changing any entity means changing its row DTO and, if the meaning changes, bumping `BACKUP_FORMAT_VERSION`.
 
 ## The document
-- `BackupRepository.snapshot()` reads every table in one read transaction. `BackupCodec` writes it as `BackupDocument` JSON: `app = "lattice"`, `formatVersion = 2`, values exactly as the DB stores them (epoch-ms instants, ISO `localDate`, lowercase enums, ids preserved). Snoozes are not exported.
+- `BackupRepository.snapshot()` reads every table in one read transaction. `BackupCodec` writes it as `BackupDocument` JSON: `app = "lattice"`, `formatVersion = 3`, values exactly as the DB stores them (epoch-ms instants, ISO `localDate`, lowercase enums, ids preserved). Snoozes are not exported.
 - `BackupCodec.decode` throws only `BackupFormatException`: a `BackupProblem` code, with `detail` for a damaged file and `version` for a newer one, never copy.
-- It refuses non-JSON, another app, any format but 1 or 2 (a higher one asks for an update), missing or unknown fields (every list is required, `photos` and `personPhotos` included) and broken references.
+- It refuses non-JSON, another app, any format but 1 to 3 (a higher one asks for an update), missing or unknown fields (every list is required, `photos` and `personPhotos` included) and broken references.
 - An entry's date and time, and a stay-in-touch's start, must fall in `ENTRY_YEARS` (1900 to 2100): some screens walk the calendar from the first entry. The entry form's date picker offers the same years, so change them together, or the app refuses its own backup. The Daylio import checks the same.
+- A format 2 file (Lattice 0.6.0 and older) is read as having no `nickname` on its handles (#418), and is refused as damaged if it has one. Format 3 requires the field, and refuses a blank one.
 - A format 1 file is read as having no `personPhotos`, with every other check unchanged, and is refused as damaged if it has that field.
 - Tracker tags and handles are trimmed and lowercased, as the repositories store them. One the token parser could not have written (`isTokenName`, allowing only the `i\u0307` that lowercasing `İ` makes) or a repeat is refused, so a bad file fails before the "Replace everything?" confirm, never by the unique index after it.
 - `personPhotos` rows need an existing person, one per person, the entry photos' name pattern and sizes, and no file name used twice across `photos` and `personPhotos`.

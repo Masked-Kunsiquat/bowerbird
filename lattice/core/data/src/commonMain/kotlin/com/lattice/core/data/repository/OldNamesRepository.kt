@@ -123,7 +123,7 @@ class OldNamesRepository(
 }
 
 /** This text with [person]'s handle over [name]; null if a token would be lost: a name that ends in a quote may be what lets the next "#coffee" be one. */
-private fun String.withLink(name: FoundName, person: PersonSummary): String? = replaceRange(name.start, name.end, "@${person.handle}")
+private fun String.withLink(name: FoundName, person: PersonSummary): String? = replaceRange(name.start, name.end, "@${name.handleFor(person, this)}")
     .takeIf { TokenParser.scan(it).size == TokenParser.scan(this).size + 1 }
 
 /** How much of a long sentence is shown before and after the name. */

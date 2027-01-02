@@ -1,6 +1,7 @@
 package com.lattice.core.data.repository
 
 import com.lattice.core.data.model.EntryDraft
+import com.lattice.core.data.model.Nickname
 import com.lattice.core.data.model.WithPerson
 import com.lattice.core.data.mood.Mood
 import com.lattice.core.data.testing.InMemoryPhotoStore
@@ -186,5 +187,69 @@ class PeopleRepositoryTest {
         val page = people.page(samId).first()!!
         assertEquals(2, page.withHistory.size)
         assertEquals(LocalDate(2026, 12, 4), page.lastWith)
+    }
+
+    // --- Nicknames (#418) ---
+
+    private suspend fun nicknames(id: Long = samId) = people.page(id).first()!!.nicknames
+
+    @Test fun aNicknameGetsAHandleAndLinksWhatAlreadyMentionsIt() = runTest {
+        ok(journal.saveEntry(null, EntryDraft("Called @aunt_jo", null, NOON)))
+        ok(people.addNickname(samId, "  Aunt   Jo "))
+        assertEquals(listOf(Nickname("Aunt Jo", "aunt_jo")), nicknames())
+        assertEquals(nicknames(), people.people().first().single { it.id == samId }.nicknames)
+        assertEquals(1, people.page(samId).first()!!.mentionedIn.size)
+        assertEquals("sam", people.page(samId).first()!!.handles.single { it.isPrimary }.handle)
+    }
+
+    @Test fun aNicknameIsRefusedWhenItIsTakenBlankOrTheirNameAlready() = runTest {
+        val jo = ok(people.create("Jo Park", "jo"))
+        assertTaken(people.addNickname(jo, "Sam"))
+        ok(people.addNickname(samId, "Mom"))
+        assertTaken(people.addNickname(jo, "mom"))
+        assertInvalid(people.addNickname(jo, " "), InputProblem.NAME_BLANK)
+        assertInvalid(people.addNickname(jo, "!!"), InputProblem.HANDLE_BLANK)
+        assertInvalid(people.addNickname(jo, "jo"), InputProblem.NICKNAME_KNOWN)
+        assertInvalid(people.addNickname(jo, "Jo Park"), InputProblem.NICKNAME_KNOWN)
+        assertEquals(emptyList(), nicknames(jo))
+    }
+
+    @Test fun aRemovedNicknameKeepsItsLinksButFreesAnUnusedHandle() = runTest {
+        val jo = ok(people.create("Jo Park", "jo"))
+        ok(people.addNickname(samId, "Mom"))
+        ok(people.removeNickname(samId, "mom"))
+        ok(people.addNickname(jo, "Mom"))
+
+        ok(journal.saveEntry(null, EntryDraft("@Mom called", null, NOON)))
+        ok(people.removeNickname(jo, "mom"))
+        assertEquals(emptyList(), nicknames(jo))
+        assertEquals(1, people.page(jo).first()!!.mentionedIn.size)
+        assertEquals("Jo Park", journal.handleNames().first()["mom"])
+        assertTaken(people.addNickname(samId, "Mom"))
+        ok(people.addNickname(jo, "Mom"))
+        assertEquals(listOf("Mom"), nicknames(jo).map { it.name })
+    }
+
+    @Test fun aChangedNicknameKeepsTheOldLinks() = runTest {
+        ok(people.addNickname(samId, "Mom"))
+        ok(journal.saveEntry(null, EntryDraft("@Mom called", null, NOON)))
+        ok(people.changeNickname(samId, "mom", "MOM"))
+        assertEquals(listOf(Nickname("MOM", "mom")), nicknames())
+        ok(people.changeNickname(samId, "mom", "Mum"))
+        assertEquals(listOf(Nickname("Mum", "mum")), nicknames())
+        assertEquals(1, people.page(samId).first()!!.mentionedIn.size)
+        ok(people.create("Jo Park", "jo"))
+        assertTaken(people.changeNickname(samId, "mum", "Jo"))
+        assertEquals(listOf("Mum"), nicknames().map { it.name })
+        assertIs<DataResult.Error>(people.changeNickname(samId, "sam", "Boss"))
+        assertIs<DataResult.Error>(people.removeNickname(samId, "sam"))
+    }
+
+    @Test fun aRenameToTheNicknamesHandleKeepsTheNickname() = runTest {
+        ok(people.addNickname(samId, "Mom"))
+        ok(people.rename(samId, "Samira Lee", "mom"))
+        assertEquals(listOf("Mom"), nicknames().map { it.name })
+        ok(people.removeNickname(samId, "mom"))
+        assertEquals("mom", people.page(samId).first()!!.handles.single { it.isPrimary }.handle)
     }
 }

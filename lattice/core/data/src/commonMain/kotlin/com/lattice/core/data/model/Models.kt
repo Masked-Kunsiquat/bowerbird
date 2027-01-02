@@ -66,7 +66,14 @@ data class PersonSummary(
     val handle: String,
     val lastWith: LocalDate?,
     val archived: Boolean = false,
+    val nicknames: List<Nickname> = emptyList(),
 )
+
+/** What a person is also called (#418): [name] as it was typed, and the [handle] it is linked with. */
+data class Nickname(val name: String, val handle: String) {
+    /** The handle as the nickname is spelled ("Aunt_Nadi"), so that a text shows it that way; the plain one if it can't be. */
+    val spelled: String get() = name.replace(' ', '_').takeIf { it.lowercase() == handle } ?: handle
+}
 
 /**
  * A person's page. [handles] lists the primary handle first, then the old aliases.
@@ -79,4 +86,6 @@ data class PersonPage(
     val withHistory: List<TimelineItem>,
     val mentionedIn: List<TimelineItem>,
     val lastWith: LocalDate?,
-)
+) {
+    val nicknames: List<Nickname> get() = handles.mapNotNull { h -> h.nickname?.let { Nickname(it, h.handle) } }
+}

@@ -46,7 +46,7 @@ const val LATTICE_DATABASE_NAME = "lattice.db"
 /**
  * Version 1 is the baseline (flattened before release); every later schema change needs a real
  * migration and a new committed schema file. 2 adds the search index ([MIGRATION_1_2]); 3 adds
- * `person_photos` ([MIGRATION_2_3]).
+ * `person_photos` ([MIGRATION_2_3]); 4 adds `person_handles.nickname` ([MIGRATION_3_4]).
  */
 @Database(
     entities = [
@@ -71,7 +71,7 @@ const val LATTICE_DATABASE_NAME = "lattice.db"
         PersonPhotoEntity::class,
         EntryFtsEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -105,7 +105,7 @@ expect object LatticeDatabaseConstructor : RoomDatabaseConstructor<LatticeDataba
  */
 fun RoomDatabase.Builder<LatticeDatabase>.configureLatticeDatabase(): RoomDatabase.Builder<LatticeDatabase> =
     setQueryCoroutineContext(Dispatchers.IO)
-        .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
         .addCallback(object : RoomDatabase.Callback() {
             override fun onCreate(connection: SQLiteConnection) {
                 seedTrackers(connection)

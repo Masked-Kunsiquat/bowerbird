@@ -37,7 +37,8 @@ fun renderTokens(raw: String, names: Map<String, String>): RenderedText {
         val body = raw.substring(span.start + 1, span.endExclusive)
         val shown = when (span.kind) {
             // A blank name (a hand-edited backup can carry one) shows the handle instead.
-            TokenKind.PERSON -> names[body.lowercase()]?.takeIf { it.isNotBlank() } ?: body
+            // A nickname is shown as it was written in this text: "mom" stays "mom" (see [shownNickname]).
+            TokenKind.PERSON -> names[body.lowercase()]?.takeIf { it.isNotBlank() }?.let { if (it == spaced(body).lowercase()) spaced(body) else it } ?: body
 
             TokenKind.TRACKER -> {
                 val open = body.indexOf('(')
@@ -69,6 +70,12 @@ fun renderTokens(raw: String, names: Map<String, String>): RenderedText {
     map[raw.length] = out.length
     return RenderedText(out.toString(), tokens, map)
 }
+
+/**
+ * What a map of names holds for a nickname: in lowercase if its [handle] spells it, which tells [renderTokens] to keep the
+ * written word; as it was typed if it has marks no handle can have ("Nana-Jo").
+ */
+internal fun shownNickname(name: String, handle: String): String = name.lowercase().let { if (it == spaced(handle)) it else name }
 
 /** A token name as shown: `_` read as a space, one char for one, so offsets still line up. */
 fun spaced(name: String): String = name.replace('_', ' ')

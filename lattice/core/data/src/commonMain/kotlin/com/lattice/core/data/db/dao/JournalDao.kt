@@ -31,7 +31,7 @@ data class EntryTextRow(
 )
 
 /** A handle and its person's name, for showing tokens as names (#129). */
-data class HandleNameRow(val handle: String, val name: String, @ColumnInfo(name = "person_id") val personId: Long)
+data class HandleNameRow(val handle: String, val name: String, val nickname: String?, @ColumnInfo(name = "person_id") val personId: Long)
 
 /** One contact of an entry and the mode written with it (#164). */
 data class ContactModeRow(
@@ -151,7 +151,9 @@ interface JournalDao {
     fun entryTexts(): Flow<List<EntryTextRow>>
 
     /** Every handle (aliases too) with its person's name, archived people included. */
-    @Query("SELECT h.handle AS handle, p.display_name AS name, p.id AS person_id FROM person_handles h JOIN people p ON p.id = h.person_id")
+    @Query(
+        "SELECT h.handle AS handle, p.display_name AS name, h.nickname AS nickname, p.id AS person_id FROM person_handles h JOIN people p ON p.id = h.person_id",
+    )
     fun handleNames(): Flow<List<HandleNameRow>>
 
     /** Each person this entry was "with" and the mode written with it; a mention is never here. */

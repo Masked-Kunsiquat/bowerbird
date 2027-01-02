@@ -101,8 +101,8 @@ class BackupCodecTest {
     @Test fun rejectsFutureVersionWithoutTouchingData() = runTest {
         val before = backup.snapshot()
         val json = BackupCodec.encode(before).decodeToString()
-        assertTrue("\"formatVersion\":2" in json)
-        val bytes = json.replace("\"formatVersion\":2", "\"formatVersion\":3").bytes()
+        assertTrue("\"formatVersion\":$BACKUP_FORMAT_VERSION" in json)
+        val bytes = json.replace("\"formatVersion\":$BACKUP_FORMAT_VERSION", "\"formatVersion\":4").bytes()
         assertFailsWith<BackupFormatException> { BackupCodec.decode(bytes) }
         assertEquals(before.entries, backup.snapshot().entries)
     }
@@ -113,7 +113,7 @@ class BackupCodecTest {
         assertTrue(current in json)
         fun refused(text: String) = assertFailsWith<BackupFormatException> { BackupCodec.decode(text.bytes()) }
         assertEquals(BackupProblem.NO_VERSION, refused(json.replace(current, "\"formatVersion\":0")).problem)
-        assertEquals(BackupProblem.NEWER_VERSION, refused(json.replace(current, "\"formatVersion\":3")).problem)
+        assertEquals(BackupProblem.NEWER_VERSION, refused(json.replace(current, "\"formatVersion\":4")).problem)
         assertEquals(BackupProblem.DAMAGED, refused(json.replace(",\"photos\":[]", "")).problem)
         // A format 2 file must list the people's photos, even none.
         assertEquals(BackupProblem.DAMAGED, refused(json.replace(",\"personPhotos\":[]", "")).problem)
@@ -223,7 +223,7 @@ class BackupCodecTest {
 
     @Test fun encodesDatabaseValues() = runTest {
         val json = BackupCodec.encode(backup.snapshot()).decodeToString()
-        assertTrue(json.startsWith("{\"app\":\"lattice\",\"formatVersion\":2,\"exportedAt\":${NOON.toEpochMilliseconds()}"), json.take(80))
+        assertTrue(json.startsWith("{\"app\":\"lattice\",\"formatVersion\":3,\"exportedAt\":${NOON.toEpochMilliseconds()}"), json.take(80))
         assertTrue("\"kind\":\"checkin\"" in json)
         assertTrue("\"mode\":\"in_person\"" in json)
         assertTrue("\"localDate\":\"2026-12-04\"" in json)
@@ -246,7 +246,7 @@ class BackupCodecTest {
         val json = BackupCodec.encode(backup.snapshot()).decodeToString()
         val cases = listOf(
             json.replace("\"app\":\"lattice\",", ""),
-            json.replace("\"formatVersion\":2,", ""),
+            json.replace("\"formatVersion\":3,", ""),
             json.replace(Regex("\"exportedAt\":\\d+,"), ""),
             json.replace(Regex(",\"contexts\":\\[[^]]*]"), ""),
             json.replaceFirst(Regex("\"localDate\":\"[^\"]*\","), ""),
@@ -261,8 +261,8 @@ class BackupCodecTest {
     @Test fun rejectsBadValues() = runTest {
         val json = BackupCodec.encode(backup.snapshot()).decodeToString()
         val cases = listOf(
-            json.replace("\"formatVersion\":2", "\"formatVersion\":0"),
-            json.replace("\"formatVersion\":2", "\"formatVersion\":\"2\""),
+            json.replace("\"formatVersion\":3", "\"formatVersion\":0"),
+            json.replace("\"formatVersion\":3", "\"formatVersion\":\"3\""),
             json.replace("\"kind\":\"checkin\"", "\"kind\":\"dream\""),
             // v0.4.0 refuses a check-in without a mood too; an edit that takes the mood away writes an entry.
             json.replaceFirst("\"valence\":0.5", "\"valence\":null"),
@@ -448,7 +448,7 @@ class BackupCodecTest {
 
     @Test fun aVersionOneFileImportsWithNoPeoplesPhotos() = runTest {
         val doc = BackupCodec.decode(versionOneJson.bytes())
-        assertEquals(2, doc.formatVersion)
+        assertEquals(BACKUP_FORMAT_VERSION, doc.formatVersion)
         assertEquals(emptyList(), doc.personPhotos)
         assertEquals(listOf(nameA), doc.photos.map { it.fileName })
         assertEquals(listOf("Sam"), doc.people.map { it.displayName })
@@ -472,11 +472,11 @@ class BackupCodecTest {
         assertEquals(BackupProblem.DAMAGED, assertFailsWith<BackupFormatException> { BackupCodec.decode(json.bytes()) }.problem)
     }
 
-    @Test fun versionThreeAsksForAnUpdate() = runTest {
-        val json = BackupCodec.encode(backup.snapshot()).decodeToString().replace("\"formatVersion\":2", "\"formatVersion\":3")
+    @Test fun aNewerVersionAsksForAnUpdate() = runTest {
+        val json = BackupCodec.encode(backup.snapshot()).decodeToString().replace("\"formatVersion\":3", "\"formatVersion\":4")
         val e = assertFailsWith<BackupFormatException> { BackupCodec.decode(json.bytes()) }
         assertEquals(BackupProblem.NEWER_VERSION, e.problem)
-        assertEquals(3, e.version)
+        assertEquals(4, e.version)
     }
 
     private fun withPersonPhotos(vararg rows: PersonPhotoRow, photos: List<PhotoRow>? = null): BackupDocument {
@@ -541,5 +541,35 @@ class BackupCodecTest {
             BackupCodec.decode("{\"formatVersion\":1,\"items\":[]}".bytes())
         }
         assertEquals(BackupProblem.NOT_LATTICE, e.problem)
+    }
+
+    /** As Lattice 0.6.0 wrote it: version 1's file with the list of people's photos. */
+    private val versionTwoJson = versionOneJson.replace(
+        "\"formatVersion\":1",
+        "\"formatVersion\":2",
+    ).replace("\"photos\":[", "\"personPhotos\":[],\"photos\":[")
+
+    @Test fun aVersionTwoFileImportsWithNoNicknames() = runTest {
+        val doc = BackupCodec.decode(versionTwoJson.bytes())
+        assertEquals(listOf(PersonHandleRow("sam", 1, true, null)), doc.personHandles)
+        assertIs<DataResult.Success<Unit>>(backup.replaceAll(doc))
+        assertEquals(doc.personHandles, backup.snapshot().personHandles)
+        // A version 2 file never had one.
+        val odd = versionTwoJson.replace("\"isPrimary\":true", "\"isPrimary\":true,\"nickname\":\"Mom\"")
+        assertEquals(BackupProblem.DAMAGED, assertFailsWith<BackupFormatException> { BackupCodec.decode(odd.bytes()) }.problem)
+        val noList = versionTwoJson.replace("\"personHandles\":[", "\"personHandlez\":[")
+        assertEquals(BackupProblem.DAMAGED, assertFailsWith<BackupFormatException> { BackupCodec.decode(noList.bytes()) }.problem)
+    }
+
+    @Test fun aNicknameComesBackAsItWasTyped() = runTest {
+        val doc = BackupCodec.decode(versionTwoJson.bytes()).let { it.copy(personHandles = it.personHandles + PersonHandleRow("aunt_jo", 1, false, "Aunt Jo")) }
+        assertIs<DataResult.Success<Unit>>(backup.replaceAll(BackupCodec.decode(BackupCodec.encode(doc))))
+        assertEquals("Aunt Jo", backup.snapshot().personHandles.single { it.handle == "aunt_jo" }.nickname)
+
+        val blank = doc.copy(personHandles = doc.personHandles.map { it.copy(nickname = " ") })
+        assertEquals(BackupProblem.DAMAGED, assertFailsWith<BackupFormatException> { BackupCodec.decode(BackupCodec.encode(blank)) }.problem)
+        // Version 3 always writes the field.
+        val missing = BackupCodec.encode(doc).decodeToString().replace(",\"nickname\":null", "")
+        assertEquals(BackupProblem.DAMAGED, assertFailsWith<BackupFormatException> { BackupCodec.decode(missing.bytes()) }.problem)
     }
 }

@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.lattice.core.data.model.Nickname
 import com.lattice.core.data.model.PersonSummary
 import shared.ui.theme.Spacing
 
@@ -32,14 +33,23 @@ fun atPickText(text: CharSequence, word: AtWord, handle: String): String {
     return if (spaced) "@$handle " else "@$handle"
 }
 
-/** True when [prefix] (case ignored) starts [person]'s handle or a space-separated word of their name; an empty prefix matches no one. */
+/** The handle an `@` pick of [person] writes: a nickname's, if it is only the nickname that [prefix] starts, so that the text says it. */
+fun handleForPrefix(person: PersonSummary, prefix: String): String =
+    if (namedBy(person, prefix.lowercase())) person.handle else person.nicknames.firstOrNull { it.startsWith(prefix.lowercase()) }?.spelled ?: person.handle
+
+private fun namedBy(person: PersonSummary, prefix: String) =
+    person.handle.lowercase().startsWith(prefix) || person.displayName.lowercase().split(' ').any { it.startsWith(prefix) }
+
+private fun Nickname.startsWith(prefix: String) = handle.startsWith(prefix) || name.lowercase().split(' ').any { it.startsWith(prefix) }
+
+/** True when [prefix] (case ignored) starts [person]'s handle or a space-separated word of their name or of a nickname; an empty prefix matches no one. */
 fun personMatches(person: PersonSummary, prefix: String): Boolean {
     val p = prefix.lowercase()
     if (p.isEmpty()) return false
-    return person.handle.lowercase().startsWith(p) || person.displayName.lowercase().split(' ').any { it.startsWith(p) }
+    return namedBy(person, p) || person.nicknames.any { it.startsWith(p) }
 }
 
-/** People whose handle, or a word of whose name, starts with [prefix]: live people first, at most [limit]. */
+/** People whose handle, or a word of whose name or nickname, starts with [prefix]: live people first, at most [limit]. */
 fun peopleMatching(people: List<PersonSummary>, prefix: String, limit: Int = 5): List<PersonSummary> =
     people
         .filter { personMatches(it, prefix) }
