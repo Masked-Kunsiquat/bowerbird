@@ -4,9 +4,11 @@ import com.lattice.core.data.db.ContactMode
 import com.lattice.core.data.model.EntryDraft
 import com.lattice.core.data.model.WithPerson
 import com.lattice.core.data.mood.Mood
+import com.lattice.core.data.reminders.LaterReminder
 import com.lattice.core.data.reminders.dateKey
 import com.lattice.core.data.reminders.touchKey
 import com.lattice.core.data.testing.InMemoryPhotoStore
+import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.data.util.AppError
 import com.lattice.core.data.util.InputProblem
 import kotlin.test.AfterTest
@@ -15,6 +17,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -53,6 +57,22 @@ class ReminderRepositoryTest {
     }
 
     private fun fixedClockRepo(at: Instant) = JournalRepository(f.db, com.lattice.core.data.time.FixedAppClock(at), InMemoryPhotoStore())
+
+    /** The first entry of a day counts, and only when it was written on that day. */
+    @Test fun theUsualTimeComesFromTheFirstEntryOfEachDay() = runTest {
+        val late = FixedAppClock(Instant.parse("2026-12-20T22:10:00Z"))
+        val times = ReminderRepository(f.db, late)
+        repeat(12) { ago ->
+            val day = late.now() - ago.days
+            ok(fixedClockRepo(day).saveEntry(null, EntryDraft("Day $ago", null)))
+            ok(fixedClockRepo(day + 1.hours).saveEntry(null, EntryDraft("Once more", null)))
+            // Written in the morning about the day before.
+            ok(fixedClockRepo(day - 14.hours).saveEntry(null, EntryDraft("Yesterday", null, day - 1.days)))
+        }
+        assertEquals(LaterReminder(usual = 22 * 60 + 10, now = 21 * 60, suggested = 22 * 60 + 30), ok(times.laterCheckIn(21 * 60)))
+        // Older than four weeks: nothing is known.
+        assertNull(ok(ReminderRepository(f.db, FixedAppClock(late.now() + 30.days)).laterCheckIn(21 * 60)))
+    }
 
     @Test fun stayInTouchOffReturnsNull() = runTest {
         assertNull(repo.stayInTouch(sam).first())

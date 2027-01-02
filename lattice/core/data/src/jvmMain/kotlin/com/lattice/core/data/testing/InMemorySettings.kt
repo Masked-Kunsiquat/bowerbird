@@ -20,6 +20,7 @@ class InMemoryReminderSettings : ReminderSettings {
     private val checkIn = MutableStateFlow(false)
     private val checkInAt = MutableStateFlow(1260)
     private val offered = MutableStateFlow(false)
+    private val later = MutableStateFlow(false)
 
     override val digestEnabled: Flow<Boolean> = digest
     override val digestMinute: Flow<Int> = digestAt
@@ -27,6 +28,7 @@ class InMemoryReminderSettings : ReminderSettings {
     override val checkInEnabled: Flow<Boolean> = checkIn
     override val checkInMinute: Flow<Int> = checkInAt
     override val checkInOffered: Flow<Boolean> = offered
+    override val laterOffered: Flow<Boolean> = later
 
     override suspend fun setDigestEnabled(enabled: Boolean) {
         digest.value = enabled
@@ -45,6 +47,9 @@ class InMemoryReminderSettings : ReminderSettings {
     }
     override suspend fun markCheckInOffered() {
         offered.value = true
+    }
+    override suspend fun markLaterOffered() {
+        later.value = true
     }
 }
 

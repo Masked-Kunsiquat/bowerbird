@@ -24,6 +24,7 @@ private val PAUSED_UNTIL = stringPreferencesKey("digest_paused_until")
 private val CHECKIN_ENABLED = booleanPreferencesKey("checkin_enabled")
 private val CHECKIN_MINUTE = intPreferencesKey("checkin_minute")
 private val CHECKIN_OFFERED = booleanPreferencesKey("check_in_offered")
+private val LATER_OFFERED = booleanPreferencesKey("later_check_in_offered")
 private val SUGGESTIONS_ENABLED = booleanPreferencesKey("suggestions_enabled")
 private val LAST_DIGEST_ON = stringPreferencesKey("last_digest_on")
 private val LAST_CHECKIN_ON = stringPreferencesKey("last_checkin_reminder_on")
@@ -61,6 +62,7 @@ class ReminderStore internal constructor(
     override val checkInEnabled: Flow<Boolean> = data.map { it[CHECKIN_ENABLED] ?: false }
     override val checkInMinute: Flow<Int> = data.map { clampMinute(it[CHECKIN_MINUTE] ?: DEFAULT_CHECKIN_MINUTE) }
     override val checkInOffered: Flow<Boolean> = data.map { it[CHECKIN_OFFERED] ?: false }
+    override val laterOffered: Flow<Boolean> = data.map { it[LATER_OFFERED] ?: false }
     override val enabled: Flow<Boolean> = data.map { it[SUGGESTIONS_ENABLED] ?: false }
 
     /** The day the digest worker last reached a decision (sent or skipped, R4). */
@@ -96,6 +98,10 @@ class ReminderStore internal constructor(
 
     override suspend fun markCheckInOffered() {
         store.edit { it[CHECKIN_OFFERED] = true }
+    }
+
+    override suspend fun markLaterOffered() {
+        store.edit { it[LATER_OFFERED] = true }
     }
 
     override suspend fun setEnabled(enabled: Boolean) {

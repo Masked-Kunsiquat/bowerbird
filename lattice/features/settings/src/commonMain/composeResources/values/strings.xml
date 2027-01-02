@@ -136,6 +136,8 @@
     <string name="reminders_checkin">Check-in reminder</string>
     <string name="reminders_checkin_time">Check-in reminder time</string>
     <string name="reminders_time">Time</string>
+    <string name="reminders_usually">You usually check in around %1$s.</string>
+    <string name="reminders_use_time">Use %1$s</string>
     <string name="cancel">Cancel</string>
     <string name="reminders_paused_until">Paused until %1$s</string>
     <string name="tracker_board_title">On the entry page</string>

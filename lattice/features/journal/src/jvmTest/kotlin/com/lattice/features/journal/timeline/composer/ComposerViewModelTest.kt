@@ -10,6 +10,7 @@ import com.lattice.core.data.mood.Face
 import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.repository.MomentLine
 import com.lattice.core.data.repository.PeopleRepository
+import com.lattice.core.data.repository.ReminderRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.testing.InMemoryReminderSettings
 import com.lattice.core.data.testing.await
@@ -71,7 +72,7 @@ class ComposerViewModelTest {
         handle: SavedStateHandle = SavedStateHandle(),
         j: JournalRepository = journal,
     ): ComposerViewModel {
-        val c = vms.track(ComposerViewModel(j, people, clock, handle, SaveMoments(j, InMemoryReminderSettings(), clock)))
+        val c = vms.track(ComposerViewModel(j, people, clock, handle, SaveMoments(j, InMemoryReminderSettings(), ReminderRepository(db, clock), clock)))
         c.state.onEach { }.launchIn(scope)
         return c
     }
@@ -452,7 +453,8 @@ class ComposerViewModelTest {
     @Test fun theMomentKeepsTheSaveTimeThroughAnOpenPrompt() {
         val step = StepClock(now)
         val j = JournalRepository(db, step, InMemoryPhotoStore())
-        val c = vms.track(ComposerViewModel(j, people, step, SavedStateHandle(), SaveMoments(j, InMemoryReminderSettings(), step)))
+        val moments = SaveMoments(j, InMemoryReminderSettings(), ReminderRepository(db, step), step)
+        val c = vms.track(ComposerViewModel(j, people, step, SavedStateHandle(), moments))
         c.state.onEach { }.launchIn(scope)
         c.setText("with @newbie")
         c.send(c.state.value.text)

@@ -51,12 +51,16 @@ import androidx.compose.ui.unit.sp
 import com.lattice.core.data.model.PhotoRef
 import com.lattice.core.data.mood.Face
 import com.lattice.core.data.photos.PhotoVariant
+import com.lattice.core.data.reminders.LaterReminder
 import com.lattice.core.data.repository.MomentLine
 import com.lattice.core.ui.components.face.MoodFace
 import com.lattice.core.ui.photos.PhotoImage
 import com.lattice.core.ui.resources.Res
 import com.lattice.core.ui.resources.moment_close
 import com.lattice.core.ui.resources.moment_entries_week
+import com.lattice.core.ui.resources.moment_later
+import com.lattice.core.ui.resources.moment_later_keep
+import com.lattice.core.ui.resources.moment_later_move
 import com.lattice.core.ui.resources.moment_logged
 import com.lattice.core.ui.resources.moment_not_now
 import com.lattice.core.ui.resources.moment_offer
@@ -66,6 +70,7 @@ import com.lattice.core.ui.resources.moment_spoken
 import com.lattice.core.ui.resources.moment_spoken_line
 import com.lattice.core.ui.resources.moment_welcome_back
 import com.lattice.core.ui.text.loggedWhen
+import com.lattice.core.ui.text.minuteText
 import com.lattice.core.ui.theme.LocalMoodColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -89,6 +94,8 @@ data class MomentUi(
     val offer: Boolean,
     /** When the save finished, which "Remind me" uses: never a backdated entry's time, nor the time of the answer. */
     val savedAt: LocalDateTime = at,
+    /** The [offer] is a later time for the reminder that is on (#63), instead of a reminder. */
+    val later: LaterReminder? = null,
 )
 
 /** An entry with no mood or photo shows a notebook: content, like the faces, never a control. */
@@ -248,6 +255,7 @@ fun SaveMoment(
             }
             if (moment.offer) {
                 MomentOfferCard(
+                    later = moment.later,
                     onRemindMe = {
                         if (!ended) {
                             onRemindMe()
@@ -267,16 +275,22 @@ fun SaveMoment(
 }
 
 /**
- * The once-only reminder offer (#125): its question and the two answers. The save moment shows it
+ * The once-only reminder offer (#125), or a later time for it ([later], #63): its question and the two answers. The save moment shows it
  * full screen and the timeline composer as a card; each callback is the answer, nothing more.
  */
 @Composable
-fun MomentOfferCard(onRemindMe: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = Modifier) {
+fun MomentOfferCard(later: LaterReminder?, onRemindMe: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = Modifier) {
+    val question = when (later) {
+        null -> stringResource(Res.string.moment_offer)
+        else -> stringResource(Res.string.moment_later, minuteText(later.usual), minuteText(later.now), minuteText(later.suggested))
+    }
+    val no = if (later == null) stringResource(Res.string.moment_not_now) else stringResource(Res.string.moment_later_keep, minuteText(later.now))
+    val yes = if (later == null) stringResource(Res.string.moment_remind_me) else stringResource(Res.string.moment_later_move)
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.screen)) {
-        Text(stringResource(Res.string.moment_offer), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        Text(question, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.item)) {
-            TextButton(onClick = onNotNow, modifier = Modifier.testTag("moment-not-now")) { Text(stringResource(Res.string.moment_not_now)) }
-            Button(onClick = onRemindMe, modifier = Modifier.testTag("moment-remind-me")) { Text(stringResource(Res.string.moment_remind_me)) }
+            TextButton(onClick = onNotNow, modifier = Modifier.testTag("moment-not-now")) { Text(no) }
+            Button(onClick = onRemindMe, modifier = Modifier.testTag("moment-remind-me")) { Text(yes) }
         }
     }
 }

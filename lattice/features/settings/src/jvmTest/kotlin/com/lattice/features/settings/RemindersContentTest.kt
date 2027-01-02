@@ -16,6 +16,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.lattice.core.data.db.testing.inMemoryLatticeDatabase
+import com.lattice.core.data.reminders.LaterReminder
+import com.lattice.core.data.repository.ReminderRepository
 import com.lattice.core.data.testing.InMemoryReminderSettings
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.ui.testing.TestViewModels
@@ -74,6 +77,15 @@ class RemindersContentTest {
         assertEquals(listOf("pause=7", "pause=1", "checkin=false"), actions.calls)
     }
 
+    @Test fun aLaterTimeIsOneTap() = runComposeUiTest {
+        val actions = RecordingReminders()
+        val state = RemindersUiState(checkInEnabled = true, later = LaterReminder(usual = 1330, now = 1260, suggested = 1350), loaded = true)
+        setContent { LatticeTheme { RemindersContent(state, actions, {}) } }
+        onNodeWithText("You usually check in around 10:10 PM.").assertExists()
+        onNodeWithText("Use 10:30 PM").performClick()
+        assertEquals(listOf("checkinAt=1350"), actions.calls)
+    }
+
     @Test fun theTimeHidesWhileOff() = runComposeUiTest {
         setContent { LatticeTheme { RemindersContent(RemindersUiState(loaded = true), RecordingReminders(), {}) } }
         onNodeWithTag("digest-switch").assertIsOff()
@@ -113,11 +125,13 @@ class RemindersContentTest {
     @Test fun aStoredPauseShowsWhenTheDigestIsOn() = runComposeUiTest {
         Dispatchers.setMain(Dispatchers.Unconfined)
         val settings = InMemoryReminderSettings()
+        val db = inMemoryLatticeDatabase()
+        val clock = FixedAppClock(Instant.parse("2026-12-24T12:00:00Z"), TimeZone.UTC)
         val vms = TestViewModels()
         val scope = CoroutineScope(SupervisorJob())
         try {
             runBlocking { settings.pauseDigest(LocalDate(2026, 12, 29)) }
-            val vm = vms.track(RemindersViewModel(settings, FixedAppClock(Instant.parse("2026-12-24T12:00:00Z"), TimeZone.UTC)))
+            val vm = vms.track(RemindersViewModel(settings, clock, ReminderRepository(db, clock)))
             vm.refreshAccess(true)
             setContent {
                 val state by vm.state.collectAsState()
@@ -132,6 +146,7 @@ class RemindersContentTest {
             onNodeWithText("1 day").assertDoesNotExist()
         } finally {
             vms.clear(scope)
+            db.close()
             Dispatchers.resetMain()
         }
     }

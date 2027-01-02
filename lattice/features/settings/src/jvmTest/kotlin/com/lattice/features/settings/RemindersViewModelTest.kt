@@ -1,8 +1,15 @@
 package com.lattice.features.settings
 
+import com.lattice.core.data.db.testing.inMemoryLatticeDatabase
+import com.lattice.core.data.model.EntryDraft
+import com.lattice.core.data.reminders.LaterReminder
+import com.lattice.core.data.repository.JournalRepository
+import com.lattice.core.data.repository.ReminderRepository
 import com.lattice.core.data.settings.ReminderScheduleException
 import com.lattice.core.data.settings.ReminderSettings
+import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.testing.InMemoryReminderSettings
+import com.lattice.core.data.testing.await
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.data.time.FixedAppClock
 import com.lattice.core.ui.testing.TestViewModels
@@ -14,6 +21,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,11 +39,14 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import shared.base.result.DataResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RemindersViewModelTest {
     private val clock = FixedAppClock(Instant.parse("2026-12-04T12:00:00Z"), TimeZone.UTC)
     private val settings = InMemoryReminderSettings()
+    private val db = inMemoryLatticeDatabase()
+    private val times = ReminderRepository(db, clock)
     private val scope = CoroutineScope(SupervisorJob())
     private val vms = TestViewModels()
 
@@ -45,12 +56,31 @@ class RemindersViewModelTest {
 
     @AfterTest fun tearDown() {
         vms.clear(scope)
+        db.close()
         Dispatchers.resetMain()
     }
 
-    private fun vm(granted: Boolean? = true) = vms.track(RemindersViewModel(settings, clock)).also {
+    private fun vm(granted: Boolean? = true) = vms.track(RemindersViewModel(settings, clock, times)).also {
         it.state.onEach { }.launchIn(scope)
         if (granted != null) it.refreshAccess(granted)
+    }
+
+    /** They write at 22:10 and the reminder comes at 21:00: a later time is shown until it is used. */
+    @Test fun aLaterTimeIsShownUntilItIsUsed() {
+        await {
+            repeat(12) { ago ->
+                val then = FixedAppClock(Instant.parse("2026-12-03T22:10:00Z") - ago.days, TimeZone.UTC)
+                val saved = JournalRepository(db, then, InMemoryPhotoStore()).saveEntry(null, EntryDraft("Day $ago", null))
+                assertTrue(saved is DataResult.Success)
+            }
+        }
+        val vm = vm()
+        assertNull(vm.state.value.later)
+        vm.setCheckInEnabled(true)
+        val shown = await { vm.state.first { it.later != null } }.later
+        assertEquals(LaterReminder(usual = 22 * 60 + 10, now = 21 * 60, suggested = 22 * 60 + 30), shown)
+        vm.setCheckInMinute(22 * 60 + 30)
+        assertNull(vm.state.value.later)
     }
 
     @Test fun theStateCarriesToday() {
@@ -129,7 +159,7 @@ class RemindersViewModelTest {
     @Test fun expiredPauseIsNotShown() {
         val vm = vm()
         vm.pauseDays(1)
-        val later = RemindersViewModel(settings, FixedAppClock(Instant.parse("2026-12-05T12:00:00Z"), TimeZone.UTC))
+        val later = RemindersViewModel(settings, FixedAppClock(Instant.parse("2026-12-05T12:00:00Z"), TimeZone.UTC), times)
         vms.track(later)
         later.state.onEach { }.launchIn(scope)
         assertNull(later.state.value.pausedUntil)
@@ -137,7 +167,7 @@ class RemindersViewModelTest {
 
     @Test fun aReadFailureShowsAnErrorAndRetryReadsAgain() {
         val flaky = FlakySettings(settings).apply { failReads = true }
-        val vm = vms.track(RemindersViewModel(flaky, clock)).also { it.state.onEach { }.launchIn(scope) }
+        val vm = vms.track(RemindersViewModel(flaky, clock, times)).also { it.state.onEach { }.launchIn(scope) }
         assertTrue(vm.state.value.loadError)
         assertFalse(vm.state.value.loaded)
         flaky.failReads = false
@@ -148,7 +178,7 @@ class RemindersViewModelTest {
 
     @Test fun aFailedWriteShowsAMessage() {
         val flaky = FlakySettings(settings).apply { writeFailure = IllegalStateException("disk full") }
-        val vm = vms.track(RemindersViewModel(flaky, clock)).also { it.state.onEach { }.launchIn(scope) }
+        val vm = vms.track(RemindersViewModel(flaky, clock, times)).also { it.state.onEach { }.launchIn(scope) }
         vm.setDigestMinute(600)
         assertEquals("Couldn't save that setting.", vm.state.value.message.english())
         assertEquals(1140, vm.state.value.digestMinute)
@@ -158,7 +188,7 @@ class RemindersViewModelTest {
 
     @Test fun aSavedValueThatCouldNotBeScheduledSaysSo() {
         val flaky = FlakySettings(settings).apply { scheduleFails = true }
-        val vm = vms.track(RemindersViewModel(flaky, clock)).also { it.state.onEach { }.launchIn(scope) }
+        val vm = vms.track(RemindersViewModel(flaky, clock, times)).also { it.state.onEach { }.launchIn(scope) }
         vm.setDigestMinute(600)
         assertEquals("Saved, but the reminder couldn't be scheduled.", vm.state.value.message.english())
         assertEquals(600, vm.state.value.digestMinute)
@@ -166,7 +196,7 @@ class RemindersViewModelTest {
 
     @Test fun aPauseThatEndedOvernightStopsShowingOnResume() {
         val moving = MovingClock(Instant.parse("2026-12-04T12:00:00Z"))
-        val vm = vms.track(RemindersViewModel(settings, moving)).also { it.state.onEach { }.launchIn(scope) }
+        val vm = vms.track(RemindersViewModel(settings, moving, times)).also { it.state.onEach { }.launchIn(scope) }
         vm.refreshAccess(true)
         vm.pauseDays(1)
         assertEquals(LocalDate(2026, 12, 5), vm.state.value.pausedUntil)
@@ -178,7 +208,7 @@ class RemindersViewModelTest {
     /** With the page left open across midnight, a pause that ends gives way to the chips with no resume. */
     @Test fun aPauseThatEndsWhileThePageIsOpenStopsShowing() {
         val moving = MovingClock(Instant.parse("2026-12-04T12:00:00Z"))
-        val vm = vms.track(RemindersViewModel(settings, moving)).also { it.state.onEach { }.launchIn(scope) }
+        val vm = vms.track(RemindersViewModel(settings, moving, times)).also { it.state.onEach { }.launchIn(scope) }
         vm.refreshAccess(true)
         vm.pauseDays(1)
         assertEquals(LocalDate(2026, 12, 5), vm.state.value.pausedUntil)
@@ -219,6 +249,7 @@ private class FlakySettings(private val inner: InMemoryReminderSettings) : Remin
     override val checkInEnabled = read(inner.checkInEnabled)
     override val checkInMinute = read(inner.checkInMinute)
     override val checkInOffered = read(inner.checkInOffered)
+    override val laterOffered = read(inner.laterOffered)
 
     override suspend fun setDigestEnabled(enabled: Boolean) = write { inner.setDigestEnabled(enabled) }
     override suspend fun setDigestMinute(minute: Int) = write { inner.setDigestMinute(minute) }
@@ -226,4 +257,5 @@ private class FlakySettings(private val inner: InMemoryReminderSettings) : Remin
     override suspend fun setCheckInEnabled(enabled: Boolean) = write { inner.setCheckInEnabled(enabled) }
     override suspend fun setCheckInMinute(minute: Int) = write { inner.setCheckInMinute(minute) }
     override suspend fun markCheckInOffered() = write { inner.markCheckInOffered() }
+    override suspend fun markLaterOffered() = write { inner.markLaterOffered() }
 }

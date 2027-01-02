@@ -14,6 +14,8 @@ If your phone hides sensitive notifications on the lock screen, the digest shows
 
 A nudge at the time you choose, 21:00 to begin with. It stays quiet on a day you've already written something.
 
+If you usually write a while after it, Lattice asks once whether to move it later, and **Settings → Reminders** shows the time it would use. It goes by your first entry of each day in the last four weeks. Nothing moves unless you tap.
+
 ## If one comes late
 
 Android decides when apps may run in the background to save battery, so a reminder can arrive late, especially if the phone has been lying unused. Each comes at most once a day.

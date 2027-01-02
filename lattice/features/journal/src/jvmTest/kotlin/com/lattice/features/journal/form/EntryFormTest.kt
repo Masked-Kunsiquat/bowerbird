@@ -9,6 +9,7 @@ import com.lattice.core.data.model.PhotoRef
 import com.lattice.core.data.photos.PhotoStore
 import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.repository.PeopleRepository
+import com.lattice.core.data.repository.ReminderRepository
 import com.lattice.core.data.repository.TrackerRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
 import com.lattice.core.data.testing.InMemoryReminderSettings
@@ -69,7 +70,7 @@ abstract class EntryFormTest {
     ): EntryFormViewModel {
         // Saved by the form's own clock, as in the app.
         val journal = JournalRepository(db, clock, store)
-        val moments = SaveMoments(journal, InMemoryReminderSettings(), clock)
+        val moments = SaveMoments(journal, InMemoryReminderSettings(), ReminderRepository(db, clock), clock)
         val vm = vms.track(EntryFormViewModel(start, journal, trackers, people, photos, handle, clock, moments))
         // Keep the WhileSubscribed state flow hot.
         vm.state.onEach { }.launchIn(scope)

@@ -120,6 +120,7 @@ internal fun ComposerMoment(
             SwipeToDismissBox(state = dismiss, backgroundContent = {}, modifier = Modifier.testTag("moment-offer")) {
                 Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
                     MomentOfferCard(
+                        later = moment.later,
                         onRemindMe = {
                             answer {
                                 remindMe()

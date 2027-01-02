@@ -6,8 +6,10 @@ import com.lattice.core.data.db.testing.inMemoryLatticeDatabase
 import com.lattice.core.data.model.EntryDraft
 import com.lattice.core.data.mood.Face
 import com.lattice.core.data.mood.Mood
+import com.lattice.core.data.reminders.LaterReminder
 import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.repository.MomentLine
+import com.lattice.core.data.repository.ReminderRepository
 import com.lattice.core.data.settings.ReminderScheduleException
 import com.lattice.core.data.settings.ReminderSettings
 import com.lattice.core.data.testing.InMemoryPhotoStore
@@ -19,6 +21,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
@@ -32,7 +35,8 @@ class SaveMomentsTest {
     private val db = inMemoryLatticeDatabase()
     private val journal = JournalRepository(db, clock, InMemoryPhotoStore())
     private val reminders = InMemoryReminderSettings()
-    private val moments = SaveMoments(journal, reminders, clock)
+    private val times = ReminderRepository(db, clock)
+    private val moments = SaveMoments(journal, reminders, times, clock)
 
     private fun checkIn(): Long = runBlocking {
         (journal.saveEntry(null, EntryDraft("", Mood(0.5, null))) as DataResult.Success).data
@@ -60,7 +64,7 @@ class SaveMomentsTest {
     @Test fun theOfferIsMadeOnceWhileTheReminderIsOff() = runBlocking {
         val id = checkIn()
         assertTrue(moments.build(id, Face.GOOD, null, clock.now()).offer)
-        moments.notNow()
+        moments.notNow(moments.build(id, Face.GOOD, null, clock.now()))
         assertTrue(reminders.checkInOffered.first())
         assertFalse(reminders.checkInEnabled.first())
         assertFalse(moments.build(id, Face.GOOD, null, clock.now()).offer)
@@ -70,6 +74,38 @@ class SaveMomentsTest {
     @Test fun noOfferWhileTheReminderIsOn() = runBlocking {
         reminders.setCheckInEnabled(true)
         assertFalse(moments.build(checkIn(), Face.GOOD, null, clock.now()).offer)
+        db.close()
+    }
+
+    /** Writes at 21:47 on each of the last [days] days, with the reminder on at 20:00. */
+    private suspend fun writesLate(days: Int) {
+        reminders.setCheckInEnabled(true)
+        reminders.setCheckInMinute(20 * 60)
+        repeat(days) { ago ->
+            val then = JournalRepository(db, FixedAppClock(clock.now() - ago.days), InMemoryPhotoStore())
+            assertTrue(then.saveEntry(null, EntryDraft("", Mood(0.5, null))) is DataResult.Success)
+        }
+    }
+
+    @Test fun aLaterTimeIsOfferedOnceAndOnlyTheTimeMoves() = runBlocking {
+        writesLate(12)
+        val m = moments.build(checkIn(), Face.GOOD, null, clock.now())
+        assertTrue(m.offer)
+        assertEquals(LaterReminder(usual = 21 * 60 + 45, now = 20 * 60, suggested = 22 * 60 + 30), m.later)
+        moments.remindMe(m)
+        assertEquals(22 * 60 + 30, reminders.checkInMinute.first())
+        assertTrue(reminders.laterOffered.first())
+        assertFalse(reminders.checkInOffered.first())
+        db.close()
+    }
+
+    @Test fun keepingTheTimeIsNotAskedAgain() = runBlocking {
+        writesLate(12)
+        moments.notNow(moments.build(checkIn(), Face.GOOD, null, clock.now()))
+        assertEquals(20 * 60, reminders.checkInMinute.first())
+        val next = moments.build(checkIn(), Face.GOOD, null, clock.now())
+        assertFalse(next.offer)
+        assertNull(next.later)
         db.close()
     }
 
@@ -102,7 +138,7 @@ class SaveMomentsTest {
                 throw ReminderScheduleException(IllegalStateException("enqueue failed"))
             }
         }
-        SaveMoments(journal, flaky, clock).let { it.remindMe(it.build(checkIn(), Face.GOOD, null, clock.now())) }
+        SaveMoments(journal, flaky, times, clock).let { it.remindMe(it.build(checkIn(), Face.GOOD, null, clock.now())) }
         assertTrue(reminders.checkInEnabled.first())
         assertTrue(reminders.checkInOffered.first())
         db.close()
@@ -112,7 +148,7 @@ class SaveMomentsTest {
     @Test fun remindMeUsesTheSaveTimeNotTheAnswerTime() = runBlocking {
         val moment = moments.build(checkIn(), Face.GOOD, null, clock.now())
         val later = FixedAppClock(Instant.parse("2026-12-16T22:31:00Z"))
-        SaveMoments(journal, reminders, later).remindMe(moment)
+        SaveMoments(journal, reminders, times, later).remindMe(moment)
         assertEquals(21 * 60 + 45, reminders.checkInMinute.first())
         db.close()
     }
@@ -130,7 +166,7 @@ class SaveMomentsTest {
         val broken = object : ReminderSettings by reminders {
             override suspend fun setCheckInMinute(minute: Int) = throw IllegalStateException("disk full")
         }
-        SaveMoments(journal, broken, clock).let { it.remindMe(it.build(checkIn(), Face.GOOD, null, clock.now())) }
+        SaveMoments(journal, broken, times, clock).let { it.remindMe(it.build(checkIn(), Face.GOOD, null, clock.now())) }
         assertFalse(reminders.checkInEnabled.first())
         assertFalse(reminders.checkInOffered.first())
         db.close()
@@ -142,7 +178,7 @@ class SaveMomentsTest {
             override suspend fun setCheckInMinute(minute: Int) = throw CancellationException("gone")
         }
         val m = moments.build(checkIn(), Face.GOOD, null, clock.now())
-        assertFailsWith<CancellationException> { SaveMoments(journal, cancelled, clock).remindMe(m) }
+        assertFailsWith<CancellationException> { SaveMoments(journal, cancelled, times, clock).remindMe(m) }
         assertFalse(reminders.checkInEnabled.first())
         db.close()
     }
