@@ -65,6 +65,14 @@ class ImportAppliedTest {
     }
 
     @Test
+    fun ignoredNamesAreCompared() = runTest {
+        val doc = docWithoutBuiltIns().copy(ignoredNames = listOf(IgnoredNameRow("zoom", "Zoom", 5)))
+        ok(backup.replaceAll(doc))
+        assertTrue(importApplied(backup.snapshot(), doc))
+        assertFalse(importApplied(backup.snapshot().copy(ignoredNames = emptyList()), doc))
+    }
+
+    @Test
     fun rolledBackRowsDoNotCountAsApplied() = runTest {
         val doc = docWithoutBuiltIns()
         // Nothing was replaced: the seeded journal is still there.

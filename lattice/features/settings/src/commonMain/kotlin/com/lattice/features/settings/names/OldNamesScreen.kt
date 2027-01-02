@@ -39,9 +39,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -184,7 +184,7 @@ private fun NameRow(name: String, entries: List<NameInEntry>, tag: String, onCli
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Text("${entries.size}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.semantics { contentDescription = count })
+        Text("${entries.size}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(count) })
     }
 }
 

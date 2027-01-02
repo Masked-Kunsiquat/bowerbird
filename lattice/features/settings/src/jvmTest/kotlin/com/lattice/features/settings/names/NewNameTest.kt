@@ -85,11 +85,25 @@ class NewNameTest {
             vm.add()
             vm.add()
         }
+        val done = endsWith(vm)
         val person = everyone().single()
-        assertEquals(NewNameDone.Person(person.id), endsWith(vm))
+        assertEquals(NewNameDone.Person(person.id), done)
         assertEquals("Tomas" to "tomas", person.displayName to person.handle)
         runOnUiThread { vm.add() }
-        assertEquals(1, everyone().size)
+        waitForIdle()
+        // A second one would be @tomas2, and would be in before this third one.
+        done { people.create("Zed", "zed") }
+        assertEquals(setOf("tomas", "zed"), everyone().map { it.handle }.toSet())
+    }
+
+    @Test fun thePageGoesOnOnceItIsSaved() = runComposeUiTest {
+        var person: Long? = null
+        val vm = vms.track(NewNameViewModel("Tomas", newNames, people, clock))
+        setContent { LatticeTheme { NewNameScreen("Tomas", onPerson = { person = it }, onBack = {}, viewModel = vm) } }
+        shows("Tomas called")
+        onNodeWithTag("new-name-add").performClick()
+        waitUntil(timeoutMillis = WAIT_MS) { person != null }
+        assertEquals(everyone().single().id, person)
     }
 
     @Test fun itCanBeAnotherNameForSomebody() = runComposeUiTest {

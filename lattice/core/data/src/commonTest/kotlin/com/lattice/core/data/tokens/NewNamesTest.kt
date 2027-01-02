@@ -48,12 +48,21 @@ class NewNamesTest {
     }
 
     @Test fun oddTextsNeverFail() {
-        listOf("", "A", "I", "'", "I and ", "Mr. ", "Mr.", "-", "X-", "O'", "Told", " and I ", "🙂 Told 🙂", "Sam-", "İ İstanbul").forEach {
-            assertEquals(
-                true,
-                find(it).size <= 2,
-                it,
-            )
-        }
+        listOf("", "A", "I", "'", "I and ", "Mr. ", "Mr.", "-", "X-", "O'", "Told", " and I ", "🙂 Told 🙂", "Sam-", "İ İstanbul")
+            .forEach { assertEquals(emptyList(), find(it), it) }
+    }
+
+    @Test fun whatCouldNotBeLinkedIsNotOffered() {
+        listOf("“Tomas called”", "—Tomas called", "d'Artagnan called", "I told Tomas-san", "I told Tomas_")
+            .forEach { assertEquals(emptyList(), find(it), it) }
+        assertEquals(listOf("Tomas"), find("\"Tomas called\""))
+    }
+
+    @Test fun somebodyElsesMomIsNotOffered() {
+        listOf("Her Mom called", "Anna's mom called", "Mom Smith called")
+            .forEach { assertEquals(emptyList(), find(it, "I saw her").filter { n -> n == "Mom" }, it) }
+        assertEquals(listOf("Mom"), find("Told Mom about it"))
+        assertEquals(listOf("Grandma Rose"), find("I visited Grandma Rose"))
+        assertEquals(listOf("Grandma"), find("I visited Grandma"))
     }
 }

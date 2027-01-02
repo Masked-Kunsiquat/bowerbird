@@ -39,7 +39,7 @@ val settingsModule = module {
     viewModelOf(::MoodFacesViewModel)
     // OldNamesSettings too.
     viewModelOf(::OldNamesViewModel)
-    viewModel { params -> PersonOldNamesViewModel(params.get(), get(), get(), get(), get(), params.getOrNull<String>()) }
+    viewModel { params -> PersonOldNamesViewModel(params.get(), get(), get(), get(), get(), params.getOrNull<String>(), get()) }
     viewModel { (name: String) -> NewNameViewModel(name, get(), get(), get()) }
     viewModelOf(::IgnoredNamesViewModel)
     // AutoBackupSettings and AppInfo are bound on Android only; elsewhere those rows keep their

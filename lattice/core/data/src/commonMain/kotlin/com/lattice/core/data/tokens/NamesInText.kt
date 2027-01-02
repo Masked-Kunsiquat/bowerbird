@@ -66,8 +66,7 @@ class NameFinder(people: List<PersonSummary>) {
             }
             // Only where an @handle would count as one, never over a token, and not in "O'Mira", whose mark opens no quote.
             val room = token?.start ?: text.length
-            val afterApostrophe = at > 1 && text[at - 1] == '\'' && text[at - 2].isLetterOrDigit()
-            val canStart = TokenParser.canStart(text, at) && !afterApostrophe
+            val canStart = canStartName(text, at)
             val name = if (canStart) byFirstLetter[text[at]]?.firstOrNull { at + it.length <= room && isWordAt(text, at, it) } else null
             val nickname = if (canStart && !isNotMine(text, at)) nicknameAt(text, at, room) else null
             val length = maxOf(name?.length ?: 0, nickname?.length ?: 0)
@@ -106,6 +105,14 @@ class NameFinder(people: List<PersonSummary>) {
 }
 
 private fun PersonSummary.isLinked(handles: Set<String>) = handle.lowercase() in handles || nicknames.any { it.handle in handles }
+
+/** Where a link can stand for [name] at [at]: somebody added as it is found here again. Not in "O'Mira", whose mark opens no quote. */
+internal fun canBeLinked(text: String, at: Int, name: String): Boolean = canStartName(text, at) && isWordAt(text, at, name)
+
+private fun canStartName(text: String, at: Int): Boolean {
+    val afterApostrophe = at > 1 && text[at - 1] == '\'' && text[at - 2].isLetterOrDigit()
+    return TokenParser.canStart(text, at) && !afterApostrophe
+}
 
 /** False for a handle that wouldn't be read back as it is, so it can't be written (an old backup may hold one). */
 private fun isReadable(handle: String) = TokenParser.parse("@$handle").people.singleOrNull() == handle.lowercase()

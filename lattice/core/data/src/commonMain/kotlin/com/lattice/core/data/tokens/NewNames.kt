@@ -22,6 +22,8 @@ fun newNames(texts: List<String>, least: Int = 3, isKnown: (String) -> Boolean):
     val seen = LinkedHashMap<String, Seen>()
     for (i in texts.indices) {
         for (found in namesIn(texts[i], words[i], lowercase)) {
+            // Only where the one added for it is found again, so that there is something to link.
+            if (!canBeLinked(texts[i], found.start, texts[i].substring(found.start, found.end))) continue
             seen.getOrPut(found.name) { Seen() }.add(NewNamePlace(i, found.start, found.end), found)
         }
     }
@@ -108,8 +110,11 @@ private fun namesIn(text: String, words: List<Word>, lowercase: Map<String, Int>
     var i = 0
     while (i < words.size) {
         val first = text.substring(words[i].start, words[i].end)
-        if (first.lowercase() in FAMILY) {
-            if (!isNotMine(text, words[i].start) && !isCapitals(first)) {
+        // "Grandma Rose" is a name of two words, below; "Mom Smith" is somebody's, but not the writer's mom.
+        val next = words.getOrNull(i + 1)?.takeIf { isSameName(text, words[i], it) }?.let { text.substring(it.start, it.end) }
+        val hasLastName = next != null && next !in DAYS && next.lowercase() !in FAMILY
+        if (first.lowercase() in FAMILY && !(hasLastName && first in TITLES)) {
+            if (!hasLastName && !isNotMine(text, words[i].start) && !isCapitals(first)) {
                 found +=
                     Found(first.lowercase().replaceFirstChar { it.uppercaseChar() }, words[i].start, words[i].end, startsSentence = false, CLEAR, place = false)
             }
@@ -129,6 +134,8 @@ private fun namesIn(text: String, words: List<Word>, lowercase: Map<String, Int>
         if (startsSentence && last > i && first !in TITLES && isThatWord) {
             i++
             startsSentence = false
+            // "Her Mom": read again from "Mom", which has rules of its own.
+            if (text.substring(words[i].start, words[i].end).lowercase() in FAMILY) continue
         }
         val start = words[i].start
         val end = words[last].end

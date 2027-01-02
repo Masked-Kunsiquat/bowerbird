@@ -6,11 +6,12 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.lifecycle.SavedStateHandle
 import com.lattice.core.data.db.LatticeDatabase
 import com.lattice.core.data.db.testing.inMemoryLatticeDatabase
 import com.lattice.core.data.model.EntryDraft
@@ -68,8 +69,8 @@ class PersonOldNamesTest {
 
     private fun text(id: Long) = runBlocking { journal.item(id).first()!!.text }
 
-    private fun ComposeUiTest.open(ticked: String? = null): PersonOldNamesViewModel {
-        val vm = vms.track(PersonOldNamesViewModel(mira, names, people, settings, clock, ticked))
+    private fun ComposeUiTest.open(ticked: String? = null, saved: SavedStateHandle = SavedStateHandle()): PersonOldNamesViewModel {
+        val vm = vms.track(PersonOldNamesViewModel(mira, names, people, settings, clock, ticked, saved))
         setContent {
             val state by vm.state.collectAsState()
             LatticeTheme { PersonOldNamesContent(state, vm, onBack = {}) }
@@ -187,7 +188,9 @@ class PersonOldNamesTest {
             val state by vm.state.collectAsState()
             LatticeTheme { OldNamesContent(state, onPerson = { opened += it }, onName = {}, onIgnored = {}, onBack = {}) }
         }
-        waitUntil(timeoutMillis = WAIT_MS) { runCatching { onNodeWithContentDescription("2 entries", useUnmergedTree = true).assertExists() }.isSuccess }
+        shows("“Mira called”")
+        // The whole row is one thing to hear: who, what and how many.
+        onNodeWithTag("old-names-$mira").assertTextEquals("Mira Calder", "“Mira called”", "2 entries")
         onNodeWithTag("old-names-$mira").performClick()
         assertEquals(listOf(mira), opened)
     }
@@ -216,6 +219,18 @@ class PersonOldNamesTest {
         // What was left out stays left out.
         shows("Tea with Mira")
         onNodeWithTag("old-names-link").assertIsNotEnabled()
+    }
+
+    /** Android may stop the app and open the page again. */
+    @Test fun whatWasUntickedStaysSo() = runComposeUiTest {
+        val saved = SavedStateHandle()
+        val first = vms.track(PersonOldNamesViewModel(mira, names, people, settings, clock, "Mira", saved))
+        runBlocking { first.state.first { it.ticked.size == 2 } }
+        runOnUiThread { first.tick(tea, false) }
+        waitUntil(timeoutMillis = WAIT_MS) { saved.get<LongArray>("ticked") != null }
+        open(ticked = "Mira", saved = saved)
+        onNodeWithTag("old-name-$tea").assertIsOff()
+        shows("Link 1 entry")
     }
 
     private companion object {

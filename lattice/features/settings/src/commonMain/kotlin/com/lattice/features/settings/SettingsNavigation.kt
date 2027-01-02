@@ -6,6 +6,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
@@ -149,9 +150,12 @@ fun NavGraphBuilder.settingsGraph(
             name = name,
             // In this page's place: Back leads to the list.
             onPerson = {
-                navController.navigate(PersonOldNamesDestination(it, ticked = name)) {
-                    launchSingleTop = true
-                    popUpTo<NewNameDestination> { inclusive = true }
+                // Not once the owner has left: saving may end while this page is on its way out.
+                if (navController.currentBackStackEntry?.destination?.hasRoute<NewNameDestination>() == true) {
+                    navController.navigate(PersonOldNamesDestination(it, ticked = name)) {
+                        launchSingleTop = true
+                        popUpTo<NewNameDestination> { inclusive = true }
+                    }
                 }
             },
             onBack = { navController.leave<NewNameDestination>() },

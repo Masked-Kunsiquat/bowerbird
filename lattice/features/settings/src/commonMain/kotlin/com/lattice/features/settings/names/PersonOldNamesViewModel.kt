@@ -1,5 +1,6 @@
 package com.lattice.features.settings.names
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lattice.core.data.model.PersonSummary
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -69,6 +71,7 @@ class PersonOldNamesViewModel(
     private val settings: OldNamesSettings,
     private val clock: AppClock,
     private val ticked: String? = null,
+    private val saved: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel(), PersonOldNamesActions {
     private sealed interface Done {
         val entries: Set<NameInEntry>
@@ -98,7 +101,12 @@ class PersonOldNamesViewModel(
         fun finished(text: UiText, done: Done) = copy(ticked = emptySet(), handled = handled + done.entries).say(text, done)
     }
 
-    private val local = MutableStateFlow(Local())
+    private val local = MutableStateFlow(Local(ticked = saved.get<LongArray>(TICKED)?.toSet()))
+
+    init {
+        // What was unticked must not be ticked again when Android has stopped the app in between.
+        viewModelScope.launch { local.map { it.ticked }.distinctUntilChanged().collect { if (it != null) saved[TICKED] = it.toLongArray() } }
+    }
 
     val state: StateFlow<PersonOldNamesUiState> = combine(people.people().distinctUntilChanged(), openNames(names, settings), local) { everyone, open, local ->
         val entries = open.firstOrNull { it.person.id == personId }?.entries.orEmpty().filter { it !in local.handled }
@@ -214,3 +222,5 @@ class PersonOldNamesViewModel(
 
     override fun noticeShown(noticeId: Int) = local.update { if (it.notice?.id == noticeId) it.copy(notice = null, done = null) else it }
 }
+
+private const val TICKED = "ticked"
