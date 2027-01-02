@@ -56,6 +56,7 @@ import com.lattice.features.journal.resources.delete_entry_title
 import com.lattice.features.journal.resources.discard
 import com.lattice.features.journal.resources.discard_text
 import com.lattice.features.journal.resources.discard_title
+import com.lattice.features.journal.resources.form_add_trackers
 import com.lattice.features.journal.resources.form_extras_title
 import com.lattice.features.journal.resources.form_pane
 import com.lattice.features.journal.resources.form_trackers_and_people
@@ -217,7 +218,7 @@ internal fun EntryFormContent(
                     actions = actions,
                     field = field,
                     onAddPhotos = onAddPhotos,
-                    onPickPeople = { onPickPeople(state.people.filter { it.selected }.map { it.id }) },
+                    onPickPeople = { onPickPeople((state.inText + state.people).filter { it.selected }.map { it.id }) },
                 )
             }
         }
@@ -305,10 +306,14 @@ private fun FormPage(
     onPickPeople: () -> Unit,
 ) {
     val pane = stringResource(Res.string.form_pane)
-    // Opened by the button, or by a tap or person already there; it never closes again under the owner's hands.
+    // Opened by the button, or by a tap already there; it never closes again under the owner's hands.
     var restOpen by rememberSaveable { mutableStateOf(false) }
-    val restHeld = state.board.any { it.tapped } || state.people.any { it.selected }
+    val restHeld = state.board.any { it.tapped }
     LaunchedEffect(restHeld) { if (restHeld) restOpen = true }
+    // People open by themselves: trackers opening above them would move the card away under the next tap (#421).
+    var peopleOpen by rememberSaveable { mutableStateOf(false) }
+    val peopleHeld = (state.people + state.inText).any { it.selected }
+    LaunchedEffect(peopleHeld) { if (peopleHeld) peopleOpen = true }
     val showPhotos = onAddPhotos != null || state.photos.isNotEmpty()
 
     LazyColumn(
@@ -323,7 +328,11 @@ private fun FormPage(
             if (restOpen || restHeld) {
                 trackersAndPeople(state, actions, onPickPeople)
             } else {
-                item(key = "rest") { AddButton(stringResource(Res.string.form_trackers_and_people), onClick = { restOpen = true }) }
+                // Someone the text links doesn't wait behind the button. The same key, so the card stays the same one.
+                val showPeople = state.inText.isNotEmpty() || peopleOpen || peopleHeld
+                val rest = if (showPeople) Res.string.form_add_trackers else Res.string.form_trackers_and_people
+                if (!showPeople || state.board.isNotEmpty()) item(key = "rest") { AddButton(stringResource(rest), onClick = { restOpen = true }) }
+                if (showPeople) item(key = "people") { PeopleCard(state, actions, onPickPeople) }
             }
         } else {
             item(key = "mood") { MoodCard(state, actions) }

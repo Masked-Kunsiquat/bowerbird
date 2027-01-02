@@ -1,45 +1,56 @@
 package com.lattice.features.journal.form
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedIconToggleButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import com.lattice.core.data.db.ContactMode
-import com.lattice.core.ui.components.PersonFace
+import androidx.compose.ui.semantics.Role
+import com.lattice.features.journal.entry.ContactModeRow
+import com.lattice.features.journal.entry.label
 import com.lattice.features.journal.resources.Res
-import com.lattice.features.journal.resources.contact_call
-import com.lattice.features.journal.resources.contact_in_person
-import com.lattice.features.journal.resources.contact_messages
-import com.lattice.features.journal.resources.contact_mode_description
+import com.lattice.features.journal.resources.form_in_your_text
+import com.lattice.features.journal.resources.form_others
 import com.lattice.features.journal.resources.form_someone_else
 import com.lattice.features.journal.resources.form_who_with
+import com.lattice.features.journal.resources.form_with
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.components.SectionCard
-import shared.ui.icons.AppIcons
 import shared.ui.theme.Spacing
 
-/** "Who were you with?": the only part of the form that writes contact. [onPickPeople] opens the people picker. */
+/**
+ * "Who were you with?": the only part of the form that writes contact. People the text links have a row each, not
+ * marked until one of its buttons or their name is tapped (#421). [onPickPeople] opens the people picker.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PeopleCard(state: EntryFormUiState, actions: EntryFormActions, onPickPeople: () -> Unit) {
     SectionCard(title = stringResource(Res.string.form_who_with)) {
+        val small = MaterialTheme.typography.bodySmall
+        if (state.inText.isNotEmpty()) {
+            Text(stringResource(Res.string.form_in_your_text), style = small, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            state.inText.forEach { person ->
+                val note = person.mode?.label() ?: if (person.selected) stringResource(Res.string.form_with) else null
+                ContactModeRow(
+                    personId = person.id,
+                    name = person.name,
+                    note = note,
+                    mode = person.mode,
+                    // One tap says both that and how; the same one again takes both back.
+                    onMode = { if (it == person.mode) actions.unmarkWith(person.id) else actions.setMode(person.id, it) },
+                    modifier = Modifier.testTag("in-text-${person.id}"),
+                    nameModifier = Modifier.toggleable(person.selected, enabled = state.editable, role = Role.Checkbox) { actions.toggleWith(person.id) },
+                    enabled = state.editable,
+                )
+            }
+            Text(stringResource(Res.string.form_others), style = small, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.tight), verticalArrangement = Arrangement.spacedBy(Spacing.tight)) {
             state.people.forEach { person ->
                 FilterChip(selected = person.selected, onClick = { actions.toggleWith(person.id) }, label = { Text(person.name) })
@@ -52,56 +63,15 @@ internal fun PeopleCard(state: EntryFormUiState, actions: EntryFormActions, onPi
             )
         }
         state.people.filter { it.selected }.forEach { person ->
-            ContactModeRow(person, onMode = { actions.setMode(person.id, it) })
+            ContactModeRow(
+                personId = person.id,
+                name = person.name,
+                note = person.mode?.label(),
+                mode = person.mode,
+                onMode = { actions.setMode(person.id, if (it == person.mode) null else it) },
+                modifier = Modifier.testTag("with-${person.id}"),
+                enabled = state.editable,
+            )
         }
     }
-}
-
-/**
- * How contact with one marked person was made, on one line (#199): their face, the name with the chosen
- * mode's word under it, and an icon button per mode, in the same place on every row. All optional.
- */
-@Composable
-private fun ContactModeRow(person: PersonChip, onMode: (ContactMode?) -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
-        modifier = Modifier.fillMaxWidth().testTag("with-${person.id}"),
-    ) {
-        PersonFace(person.name, personId = person.id, size = 32.dp)
-        Column(Modifier.weight(1f).padding(start = Spacing.tight)) {
-            Text(person.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            person.mode?.let {
-                Text(it.label(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        ContactMode.entries.forEach { mode ->
-            OutlinedIconToggleButton(
-                checked = person.mode == mode,
-                onCheckedChange = { onMode(if (person.mode == mode) null else mode) },
-                modifier = Modifier.testTag("mode-${person.id}-${mode.name}"),
-                // The chips' colors, so a chosen mode reads as a chosen person does.
-                colors = IconButtonDefaults.outlinedIconToggleButtonColors(
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                ),
-                border = if (person.mode == mode) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) { Icon(mode.icon(), contentDescription = stringResource(Res.string.contact_mode_description, person.name, mode.label())) }
-        }
-    }
-}
-
-@Composable
-private fun ContactMode.icon() = when (this) {
-    ContactMode.IN_PERSON -> AppIcons.InPerson
-    ContactMode.CALL -> AppIcons.Call
-    ContactMode.MESSAGES -> AppIcons.Messages
-}
-
-@Composable
-private fun ContactMode.label() = when (this) {
-    ContactMode.IN_PERSON -> stringResource(Res.string.contact_in_person)
-    ContactMode.CALL -> stringResource(Res.string.contact_call)
-    ContactMode.MESSAGES -> stringResource(Res.string.contact_messages)
 }

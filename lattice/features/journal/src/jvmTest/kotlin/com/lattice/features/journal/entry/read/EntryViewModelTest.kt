@@ -36,6 +36,7 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import shared.base.result.DataResult
+import shared.ui.text.UiText
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EntryViewModelTest {
@@ -100,6 +101,38 @@ class EntryViewModelTest {
         val s = until { it.loaded && it.people.size == 3 && it.categories.isNotEmpty() }
         assertEquals(listOf(sam, zoe), s.people.take(2).map { it.id })
         assertEquals(listOf("Notes", "Likes"), s.categories.map { it.name })
+    }
+
+    @Test fun aMentionIsMarkedFromTheReadViewAndUndone() {
+        val zoe = create("Zoe", "zoe")
+        val sam = create("Sam", "sam")
+        val id = ok(await { journal.saveEntry(null, EntryDraft("Saw @sam and @zoe.", null, with = listOf(WithPerson(sam, ContactMode.CALL)))) })
+        vm.open(id, suggest = false)
+        until { it.entry != null }
+        vm.markWith(sam, ContactMode.IN_PERSON)
+        vm.markWith(zoe, ContactMode.IN_PERSON)
+        val s = until { it.undoWith != null }
+        assertEquals("With Zoe, in person", s.message.english())
+        assertEquals(mapOf(sam to ContactMode.CALL, zoe to ContactMode.IN_PERSON), await { journal.contactModes(id).first() })
+        assertEquals("Saw @sam and @zoe.", s.entry?.text)
+        vm.undoWith()
+        until { it.contactModes.keys == setOf(sam) }
+        assertEquals(mapOf<Long, ContactMode?>(sam to ContactMode.CALL), await { journal.contactModes(id).first() })
+    }
+
+    /** Undo belongs to its own message, and isn't offered again after the screen was left. */
+    @Test fun undoGoesWithItsMessage() {
+        val zoe = create("Zoe", "zoe")
+        val id = ok(await { journal.saveEntry(null, EntryDraft("Saw @zoe.", null)) })
+        vm.open(id, suggest = false)
+        until { it.entry != null }
+        vm.markWith(zoe, ContactMode.CALL)
+        val marked = until { it.undoWith != null }
+        assertEquals(null, marked.copy(message = UiText.Raw("Saved to Zoe")).undoWith)
+        vm.dropUndo()
+        assertEquals(listOf(null, null), vm.state.value.run { listOf(message, undoWith) })
+        vm.undoWith()
+        assertEquals(setOf(zoe), await { journal.contactModes(id).first() }.keys)
     }
 
     @Test fun loadsNamesAndContactModes() {

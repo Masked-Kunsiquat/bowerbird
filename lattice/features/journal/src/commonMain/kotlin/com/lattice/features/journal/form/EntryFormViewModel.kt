@@ -23,6 +23,7 @@ import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.repository.TrackerRepository
 import com.lattice.core.data.time.AppClock
+import com.lattice.core.data.tokens.TokenParser
 import com.lattice.core.ui.components.MomentUi
 import com.lattice.features.journal.entry.PeoplePrompt
 import com.lattice.features.journal.entry.PeoplePromptActions
@@ -180,6 +181,7 @@ private class Around(
     val trackers: List<TrackerEntity> = emptyList(),
     val everyone: List<PersonSummary> = emptyList(),
     val names: Map<String, String> = emptyMap(),
+    val handles: Map<String, Long> = emptyMap(),
 )
 
 /**
@@ -366,10 +368,10 @@ class EntryFormViewModel(
         trackers.board(),
         trackers.all(),
         people.people().orEmpty("people list", emptyList()),
-        journal.handleNames().orEmpty("handle names", emptyMap()),
-    ) { board, all, everyone, names ->
+        journal.handleNames().orEmpty("handle names", emptyMap()).combine(journal.handlePeople().orEmpty("handles", emptyMap()), ::Pair),
+    ) { board, all, everyone, (names, handles) ->
         trackerKinds = all.associate { it.id to it.kind }
-        Around(board, all, everyone, names)
+        Around(board, all, everyone, names, handles)
     }
 
     // The first value holds the form itself, so a field starts from its text and the header's chips from the device's zone.
@@ -379,6 +381,7 @@ class EntryFormViewModel(
     private fun uiState(f: Form, around: Around, day: LocalDate, soFar: Map<Long, TrackerDay>): EntryFormUiState {
         val zone = clock.timeZone()
         val at = f.occurredAt ?: openedAt
+        val inText = inText(f, around)
         val isToday = at == null || at.toLocalDateTime(zone).date == day
         return EntryFormUiState(
             loading = f.unread,
@@ -387,7 +390,8 @@ class EntryFormViewModel(
             energy = f.energy,
             board = tiles(f, around),
             earlierToday = if (entryId == null && isToday) earlierToday(f, around.board, soFar) else emptyList(),
-            people = chips(f, around.everyone),
+            inText = inText,
+            people = chips(f, around.everyone, inText),
             text = f.text,
             textGeneration = f.textGeneration,
             textBudget = f.toDraft().textBudget(DRAFT_TEXT_CAP),
@@ -444,11 +448,24 @@ class EntryFormViewModel(
             EarlierTracker(t.id, t.emoji, t.label, t.kind, t.unit, amount)
         }
 
-    private fun chips(f: Form, everyone: List<PersonSummary>): List<PersonChip> {
-        fun chip(p: PersonSummary) = PersonChip(p.id, p.displayName, p.id in f.with, f.with[p.id])
-        val all = everyone.filter { !it.archived }.map(::chip)
+    private fun chip(f: Form, p: PersonSummary) = PersonChip(p.id, p.displayName, p.id in f.with, f.with[p.id])
+
+    /** Who the text links; nobody archived, except in an edit of an entry that was with them. */
+    private fun inText(f: Form, around: Around): List<PersonChip> {
+        if ('@' !in f.text) return emptyList()
+        val byId = around.everyone.associateBy { it.id }
+        return TokenParser.parse(f.text).people.mapNotNull { around.handles[it] }.distinct().mapNotNull { byId[it] }
+            .filter { !it.archived || f.loaded?.with?.containsKey(it.id) == true }
+            .map { chip(f, it) }
+    }
+
+    private fun chips(f: Form, everyone: List<PersonSummary>, inText: List<PersonChip>): List<PersonChip> {
+        val shown = inText.mapTo(HashSet()) { it.id }
+        val others = everyone.filter { it.id !in shown }
+        fun chip(p: PersonSummary) = chip(f, p)
+        val all = others.filter { !it.archived }.map(::chip)
         // An edit shows the archived people it was with (marked or not), so none is lost unseen.
-        val archivedWith = everyone.filter { it.archived && f.loaded?.with?.containsKey(it.id) == true }.map(::chip)
+        val archivedWith = others.filter { it.archived && f.loaded?.with?.containsKey(it.id) == true }.map(::chip)
         return all.take(RECENT_PEOPLE) + all.drop(RECENT_PEOPLE).filter { it.selected || it.id in f.picked } + archivedWith
     }
 
@@ -506,6 +523,8 @@ class EntryFormViewModel(
         f.copy(with = if (personId in f.with) f.with - personId else f.with + (personId to null))
     }
 
+    override fun unmarkWith(personId: Long) = edit { it.copy(with = it.with - personId) }
+
     /**
      * The people picker's choice (#199): exactly [ids] are "with". Someone already marked keeps their mode,
      * and all of them stay on the chips for this entry even if unmarked later. The choice can come back
@@ -518,7 +537,7 @@ class EntryFormViewModel(
     }
 
     override fun setMode(personId: Long, mode: ContactMode?) = edit { f ->
-        if (personId in f.with) f.copy(with = f.with + (personId to mode)) else f
+        if (mode != null || personId in f.with) f.copy(with = f.with + (personId to mode)) else f
     }
 
     fun addPhotos(sources: List<suspend () -> ByteArray>) = photos.add(sources)

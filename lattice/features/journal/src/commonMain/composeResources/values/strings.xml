@@ -108,6 +108,14 @@
     <string name="entry_person_with_call">with · call</string>
     <string name="entry_person_with_messages">with · messages</string>
     <string name="entry_person_mentioned">mentioned</string>
+    <string name="entry_mark_in_person">Mark as with %1$s, in person</string>
+    <string name="entry_mark_call">Mark as with %1$s, by call</string>
+    <string name="entry_mark_messages">Mark as with %1$s, by messages</string>
+    <!-- After saying on a saved entry how you were in contact with someone its text names. -->
+    <string name="message_with_in_person">With %1$s, in person</string>
+    <string name="message_with_call">With %1$s, by call</string>
+    <string name="message_with_messages">With %1$s, by messages</string>
+    <string name="undo">Undo</string>
     <string name="sentence_select">Select</string>
     <string name="suggestions_title">Suggested details</string>
     <string name="suggestions_dismiss">Dismiss suggestions</string>
@@ -165,6 +173,7 @@
     <!-- The entry form -->
     <string name="form_write_instead">Write instead</string>
     <string name="form_trackers_and_people">Trackers and people</string>
+    <string name="form_add_trackers">Trackers</string>
     <string name="form_today_so_far">Today so far: %1$s</string>
     <string name="form_who_with">Who were you with?</string>
     <string name="form_close">Close</string>
@@ -172,6 +181,11 @@
     <string name="form_pane">Entry details</string>
     <string name="form_trackers_title">What did today hold?</string>
     <string name="form_extras_title">Anything else?</string>
+    <!-- Above the people the text links, and above the chips of everyone else. -->
+    <string name="form_in_your_text">In your text</string>
+    <string name="form_others">Others</string>
+    <!-- Under the name of someone marked as "with", when it isn't said how. -->
+    <string name="form_with">With</string>
     <string name="form_someone_else">Someone else</string>
     <plurals name="form_trackers_more">
         <item quantity="one">%1$d more tracker</item>

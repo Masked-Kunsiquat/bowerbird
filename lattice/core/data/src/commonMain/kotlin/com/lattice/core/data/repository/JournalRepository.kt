@@ -139,6 +139,29 @@ class JournalRepository(
         dao.insertContacts(with.distinctBy { it.personId }.map { EntryContactEntity(entryId = entryId, personId = it.personId, mode = it.mode) })
     }
 
+    /**
+     * Says that [entryId] was "with" [with], from a tap on the saved entry (#421); everyone it already was with stays as
+     * they are, this person included: then it is false, and nothing was written. [AppError.DatabaseError.NotFound] if the entry is gone.
+     */
+    suspend fun addContact(entryId: Long, with: WithPerson): DataResult<Boolean> = dataCall {
+        db.writeTransaction {
+            val entry = dao.getEntry(entryId) ?: throw AppError.DatabaseError.NotFound()
+            val added = dao.insertContact(EntryContactEntity(entryId = entryId, personId = with.personId, mode = with.mode)) != -1L
+            if (added) dao.updateEntry(entry.copy(updatedAt = clock.now().toEpochMilliseconds()))
+            added
+        }
+    }
+
+    /** Takes back what [addContact] wrote, unless the entry says something else about them by now: then it is false. */
+    suspend fun removeContact(entryId: Long, with: WithPerson): DataResult<Boolean> = dataCall {
+        db.writeTransaction {
+            val entry = dao.getEntry(entryId) ?: throw AppError.DatabaseError.NotFound()
+            val removed = dao.deleteContact(entryId, with.personId, with.mode) > 0
+            if (removed) dao.updateEntry(entry.copy(updatedAt = clock.now().toEpochMilliseconds()))
+            removed
+        }
+    }
+
     /** Deletes an entry and (by cascade) all its rows. [AppError.DatabaseError.NotFound] if absent. */
     suspend fun delete(id: Long): DataResult<Unit> = dataCall {
         val names = journalPhotoLock.withLock {
@@ -247,6 +270,9 @@ class JournalRepository(
 
     /** Each handle, lowercase as stored, to its person's name: aliases and archived people too (#129). */
     fun handleNames(): Flow<Map<String, String>> = dao.handleNames().map { rows -> rows.associate { it.handle to it.name } }
+
+    /** Each handle, as [handleNames], to its person's id. */
+    fun handlePeople(): Flow<Map<String, Long>> = dao.handleNames().map { rows -> rows.associate { it.handle to it.personId } }
 
     /** Person id to the mode written with that contact (null when none was given); only people "with" the entry are keys. */
     fun contactModes(entryId: Long): Flow<Map<Long, ContactMode?>> =

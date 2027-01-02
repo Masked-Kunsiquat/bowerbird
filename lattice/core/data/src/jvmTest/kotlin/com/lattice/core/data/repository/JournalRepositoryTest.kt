@@ -85,6 +85,20 @@ class JournalRepositoryTest {
         assertEquals(mapOf(samId to ContactMode.CALL, zoe to null), journal.contactModes(id).first())
     }
 
+    /** From a tap on a saved entry (#421): it adds one person, and undo takes back only what it added. */
+    @Test fun addingOneContactLeavesTheOthersAndUndoLeavesWhatWasSaidSince() = runTest {
+        val zoe = ok(people.create("Zoe", "zoe"))
+        val id = ok(journal.saveEntry(null, EntryDraft("Saw @zoe", null, with = listOf(WithPerson(samId, ContactMode.CALL)))))
+        assertEquals(false, ok(journal.addContact(id, WithPerson(samId, ContactMode.MESSAGES))))
+        assertEquals(true, ok(journal.addContact(id, WithPerson(zoe, ContactMode.IN_PERSON))))
+        assertEquals(mapOf<Long, ContactMode?>(samId to ContactMode.CALL, zoe to ContactMode.IN_PERSON), journal.contactModes(id).first())
+        assertEquals(false, ok(journal.removeContact(id, WithPerson(zoe, ContactMode.CALL))))
+        assertEquals(2, journal.contactModes(id).first().size)
+        assertEquals(true, ok(journal.removeContact(id, WithPerson(zoe, ContactMode.IN_PERSON))))
+        assertEquals(setOf(samId), journal.contactModes(id).first().keys)
+        assertTrue(journal.addContact(999, WithPerson(zoe, null)) is DataResult.Error)
+    }
+
     @Test fun contactModesIsEmptyForAnEntryWithNoContacts() = runTest {
         val id = ok(journal.saveEntry(null, EntryDraft("Thinking about @sam", null, clock.now())))
         assertEquals(emptyMap(), journal.contactModes(id).first())
