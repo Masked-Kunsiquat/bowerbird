@@ -77,6 +77,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import shared.ui.components.EmptyState
 import shared.ui.navigation.OnTabTappedAgain
+import shared.ui.text.text
 import shared.ui.theme.Spacing
 
 // ─── Public entry point ───────────────────────────────────────────────────────
@@ -254,7 +255,7 @@ internal fun JournalContent(
 
     val editingLog = uiState.editingLog
     if (editingLog != null) {
-        LogEditSheet(log = editingLog, onDismiss = onDismissEdit, onSave = onSaveEdit)
+        LogEditSheet(log = editingLog, error = uiState.editError?.text(), onDismiss = onDismissEdit, onSave = onSaveEdit)
     } else if (uiState.pickerDate != null) {
         OutfitPickerForDate(
             date = uiState.pickerDate,

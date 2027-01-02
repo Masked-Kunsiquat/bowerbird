@@ -8,6 +8,14 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Deleting one of two pieces with the same photo no longer deletes the other's photo.** Two taps on Save could make such a pair before 0.12.0. Replacing the photo of one, or removing its background, keeps it for the other too.
+- A journal note that couldn't be saved says so where you can see it. The message was hidden behind the sheet.
+- A size that already fits the new category stays when you correct a piece's category.
+- Discarding a new piece while it is being saved no longer takes away its photo, and Undo right after "Wear today" works even if you leave the screen at once.
+- An outfit you log for the last day of a month just after midnight is shown, instead of an empty new month.
+
 ---
 
 ## [0.12.0] — 2027-01-01

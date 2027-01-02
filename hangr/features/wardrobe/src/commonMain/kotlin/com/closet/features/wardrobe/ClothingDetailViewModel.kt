@@ -21,6 +21,7 @@ import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LogRepository
 import com.closet.core.data.repository.LookupRepository
+import com.closet.core.data.repository.isPhotoFree
 import com.closet.core.data.util.AppError
 import com.closet.core.data.util.fold
 import com.closet.core.ui.util.asUserMessage
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import shared.base.result.DataResult
@@ -174,23 +176,23 @@ class ClothingDetailViewModel(
     }
 
     /**
-     * Deletes the item and its associated image file, then calls [onDeleted] on success.
-     * Emits [actionError] if the delete fails.
+     * Deletes the item and its photo, unless another piece has the same one, then calls [onDeleted] on success.
+     * Leaving the screen doesn't stop it halfway. Emits [actionError] if the delete fails.
      */
     fun deleteItem(onDeleted: () -> Unit) {
         viewModelScope.launch {
-            val photo = (uiState.value as? ClothingDetailUiState.Success)?.item?.item?.imagePath
-            clothingRepository.deleteItem(itemId).fold(
-                onSuccess = {
+            val result = withContext(NonCancellable) {
+                // From the repository: background removal may have replaced the photo since uiState last looked.
+                val photo = (clothingRepository.getItemEntityById(itemId) as? DataResult.Success)?.data?.imagePath
+                clothingRepository.deleteItem(itemId).also { deleted ->
                     // Only once the piece is gone: one that couldn't be deleted keeps its photo.
-                    if (photo != null) {
-                        runCatching { withContext(NonCancellable) { photoProcessor.deleteImage(photo) } }
-                            .onFailure { Logger.w(it) { "a deleted piece's photo is still there" } }
+                    if (deleted is DataResult.Success && photo != null && clothingRepository.isPhotoUsed(photo).isPhotoFree) {
+                        runCatching { photoProcessor.deleteImage(photo) }.onFailure { Logger.w(it) { "a deleted piece's photo is still there" } }
                     }
-                    onDeleted()
-                },
-                onError = { handleActionError(it) },
-            )
+                }
+            }
+            // Left meanwhile, another piece may be open: going back would close that one.
+            result.fold(onSuccess = { if (isActive) onDeleted() }, onError = { handleActionError(it) })
         }
     }
 

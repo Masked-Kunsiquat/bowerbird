@@ -147,7 +147,11 @@ fun ClothingFormScreen(
             title = stringResource(Res.string.wardrobe_discard_title),
             text = stringResource(Res.string.wardrobe_discard_message),
             confirmText = stringResource(Res.string.wardrobe_discard_confirm),
-            onConfirm = viewModel::cancel,
+            onConfirm = {
+                // Closed either way: refused during a save, it would stay over the form if that fails.
+                showDiscardDialog = false
+                viewModel.cancel()
+            },
             onDismiss = { showDiscardDialog = false },
             dismissText = stringResource(Res.string.wardrobe_discard_cancel),
         )

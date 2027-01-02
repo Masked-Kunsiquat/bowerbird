@@ -334,6 +334,10 @@ interface ClothingDao {
     @Query("SELECT image_path FROM clothing_items WHERE image_path IS NOT NULL")
     suspend fun getAllImagePaths(): List<String>
 
+    /** Two pieces can share a photo: a double tap on Save made such pairs before 0.12.0. */
+    @Query("SELECT EXISTS (SELECT 1 FROM clothing_items WHERE image_path = :path)")
+    suspend fun isImageUsed(path: String): Boolean
+
     // ── Chat router queries ───────────────────────────────────────────────────
 
     /**

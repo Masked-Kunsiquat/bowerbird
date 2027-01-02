@@ -25,6 +25,7 @@ import com.closet.core.data.repository.BrandRepository
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.ImagePathResolver
 import com.closet.core.data.repository.LookupRepository
+import com.closet.core.data.repository.isPhotoFree
 import com.closet.core.data.shortcuts.ShortcutUsageReporter
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.weather.ItemWarmth
@@ -589,9 +590,11 @@ class ClothingFormViewModel(
 
     fun onSubcategorySelected(subcategory: SubcategoryEntity?) {
         val targetName = defaultSizeSystemName(subcategory?.name)
-        // From a T-shirt to a polo, an M stays an M. Only another kind of size (shoes) clears it, or a size
-        // chosen before there was any subcategory would be lost without a word.
-        val sizeStays = _form.value.selectedSizeValueId != null && (usualSizeSystem == null || usualSizeSystem == targetName)
+        // From a T-shirt to a polo, an M stays an M, and so does one that was chosen for shoes by hand. Only another kind
+        // of size clears it, or a size chosen before there was any subcategory would be lost without a word.
+        val chosenSystem = sizeSystems.value.find { it.id == _form.value.selectedSizeSystemId }?.name
+        val sizeStays = _form.value.selectedSizeValueId != null &&
+            (usualSizeSystem == null || usualSizeSystem == targetName || chosenSystem == targetName)
         usualSizeSystem = targetName
         if (!sizeSystemUserOverridden && !sizeStays) {
             val systemId = sizeSystems.value.find { it.name == targetName }?.id
@@ -1071,8 +1074,11 @@ class ClothingFormViewModel(
                     }
                     // Best-effort cleanup — failures must not block navigation or show a save error
                     if (isEditMode && originalImagePath != null && originalImagePath != state.imagePath) {
-                        runCatching { withContext(NonCancellable) { photoProcessor.deleteImage(originalImagePath!!) } }
-                            .onFailure { log.e(it) { "save: failed to delete old image $originalImagePath" } }
+                        runCatching {
+                            withContext(NonCancellable) {
+                                if (clothingRepository.isPhotoUsed(originalImagePath!!).isPhotoFree) photoProcessor.deleteImage(originalImagePath!!)
+                            }
+                        }.onFailure { log.e(it) { "save: failed to delete old image $originalImagePath" } }
                     }
                     val segOrigPath = state.originalSegmentationImagePath
                     if (segOrigPath != null && segOrigPath != originalImagePath) {
@@ -1120,6 +1126,8 @@ class ClothingFormViewModel(
     }
 
     fun cancel() {
+        // The piece being saved has this photo; saving leaves the form by itself, or says why it couldn't.
+        if (_form.value.isSaving) return
         val currentPath = _form.value.imagePath
         val segOrigPath = _form.value.originalSegmentationImagePath
         viewModelScope.launch {

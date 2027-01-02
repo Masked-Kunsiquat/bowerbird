@@ -284,6 +284,15 @@ class ClothingRepository(
         DataResult.Error(AppError.DatabaseError.QueryError(e))
     }
 
+    /** Whether a piece still has the photo [path], so that it must not be deleted. An error isn't a no: see [isPhotoFree]. */
+    suspend fun isPhotoUsed(path: String): DataResult<Boolean> = try {
+        DataResult.Success(clothingDao.isImageUsed(path))
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        Logger.withTag("ClothingRepository").e(e) { "Error looking up a photo's pieces" }
+        DataResult.Error(AppError.DatabaseError.QueryError(e))
+    }
+
     /**
      * Updates the wash status for a specific clothing item.
      * @param id The ID of the item.
@@ -519,3 +528,6 @@ class ClothingRepository(
         DataResult.Error(AppError.DatabaseError.QueryError(e))
     }
 }
+
+/** [ClothingRepository.isPhotoUsed] said for sure that no piece has the photo. */
+val DataResult<Boolean>.isPhotoFree: Boolean get() = this is DataResult.Success && !data

@@ -19,6 +19,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
+import shared.ui.text.UiText
 
 @OptIn(ExperimentalTestApi::class)
 class JournalContentTest {
@@ -55,6 +56,11 @@ class JournalContentTest {
         for (text in listOf("Thursday, December 17", "Winter commute", "2 pieces", "Gray scarf", "Brown boots")) {
             onNodeWithText(text, useUnmergedTree = true).assertExists()
         }
+    }
+
+    @Test fun aSaveThatFailedSaysSoInTheSheet() = runComposeUiTest {
+        show(open.copy(editingLog = log(7, "Winter commute"), editError = UiText.Raw("The phone is full")))
+        onNodeWithText("The phone is full").assertExists()
     }
 
     @Test fun aTapOnADayPicksItAndADayToComeCannotBePicked() = runComposeUiTest {

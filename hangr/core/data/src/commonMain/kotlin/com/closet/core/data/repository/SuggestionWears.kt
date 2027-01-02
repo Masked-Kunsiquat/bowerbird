@@ -64,7 +64,8 @@ class SuggestionWears(
     fun undo(worn: WearResult.Worn) {
         val logId = worn.logId ?: return
         scope.launch {
-            when (wearer.undo(logId)) {
+            // As in wear: leaving the screen right after the tap must not leave the outfit logged.
+            when (withContext(NonCancellable) { wearer.undo(logId) }) {
                 is DataResult.Success -> forget(worn.itemIds, worn.day)
                 else -> _results.send(WearResult.Failed)
             }
