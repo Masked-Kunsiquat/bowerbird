@@ -8,6 +8,12 @@ Versions correspond to `versionName` in `app/build.gradle.kts`.
 
 ## [Unreleased]
 
+---
+
+## [0.12.1] — 2027-01-01
+
+Small fixes, mostly for photos that two pieces share and for the journal. Nothing looks different.
+
 ### Fixed
 
 - **Deleting one of two pieces with the same photo no longer deletes the other's photo.** Two taps on Save could make such a pair before 0.12.0. Replacing the photo of one, or removing its background, keeps it for the other too.
