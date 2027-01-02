@@ -14,3 +14,11 @@ fun interface SampleDataHook {
      */
     fun start(days: Int)
 }
+
+/**
+ * Debug builds only (`--ez people_replay true`): counts how often each way of ordering the people would have shown the
+ * right person, over the journal as it is (#64). It writes nothing, and only counts are logged and shown.
+ */
+fun interface PeopleReplayHook {
+    fun start()
+}

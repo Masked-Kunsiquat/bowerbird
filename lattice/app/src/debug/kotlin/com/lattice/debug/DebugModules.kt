@@ -12,8 +12,10 @@ import android.widget.Toast
 import com.lattice.core.data.db.LatticeDatabase
 import com.lattice.core.data.db.closeAndReset
 import com.lattice.core.data.photos.PhotoStore
+import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.sample.SampleDataResult
+import com.lattice.core.sample.replayPeople
 import com.lattice.core.sample.seedSampleData
 import com.lattice.restartProcess
 import java.io.ByteArrayOutputStream
@@ -33,6 +35,7 @@ import org.koin.dsl.module
 val debugModules: List<Module> = listOf(
     module {
         single<SampleDataHook> { AndroidSampleDataHook(androidContext(), get(), get(), get()) }
+        single<PeopleReplayHook> { AndroidPeopleReplayHook(androidContext(), get()) }
     },
 )
 
@@ -79,6 +82,31 @@ private class AndroidSampleDataHook(
 
     private companion object {
         const val TAG = "SampleData"
+    }
+}
+
+private class AndroidPeopleReplayHook(private val app: Context, private val journal: JournalRepository) : PeopleReplayHook {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    override fun start() {
+        scope.launch {
+            val message = try {
+                val r = replayPeople(journal)
+                Log.i(TAG, "asked ${r.asked}, first times ${r.firstTimes}, in the text ${r.linked}")
+                r.rules.forEach { Log.i(TAG, "${it.rule}: ${it.found} (better ${it.better}, worse ${it.worse})") }
+                "People replay done: ${r.asked} counted"
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "failed: ${e::class.simpleName}")
+                "People replay failed"
+            }
+            withContext(Dispatchers.Main) { Toast.makeText(app, message, Toast.LENGTH_LONG).show() }
+        }
+    }
+
+    private companion object {
+        const val TAG = "PeopleReplay"
     }
 }
 
