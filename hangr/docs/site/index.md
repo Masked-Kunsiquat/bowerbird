@@ -66,4 +66,4 @@ An outfit for work, and why
 3. [Make a backup](guide/backups.md).
 
 !!! note
-    This guide describes version 0.12.0. The screenshots show an invented wardrobe.
+    This guide describes version 0.12.1. The screenshots show an invented wardrobe.
