@@ -69,6 +69,9 @@ sealed interface SaveRequest {
     data class Date(val personId: Long, val suggestion: DateSuggestion) : SaveRequest
 }
 
+/** Someone just marked "with" on the saved entry, and the [message] that offers to undo it. */
+data class Marked(val message: UiText, val with: WithPerson)
+
 data class EntryUiState(
     val loaded: Boolean = false,
     /** The entry is gone (deleted, or never existed); the screen leaves. */
@@ -97,11 +100,14 @@ data class EntryUiState(
     val savesInFlight: Set<SaveRequest> = emptySet(),
     /** A one-shot snackbar message. */
     val message: UiText? = null,
-    /** Who was just marked "with" here: [message] says so, and offers to undo it. */
-    val undoWith: WithPerson? = null,
+    /** The last mark made here and the message that says so. */
+    val marked: Marked? = null,
     /** That is still being written: another tap waits. */
     val marking: Boolean = false,
 ) {
+    /** Who Undo takes back. Only while the mark's own message shows: another one has nothing to undo. */
+    val undoWith: WithPerson? get() = marked?.takeIf { it.message === message }?.with
+
     /** "Find details" is shown only while suggestions are on. */
     val showFindDetails: Boolean get() = suggestionsEnabled == true
 
@@ -226,11 +232,15 @@ class EntryViewModel(
     /** Closes the card (and stops a search still running). */
     fun dismissCard() = suggestions.dismissCard()
 
-    fun messageShown() = _state.update { it.copy(message = null, undoWith = null) }
+    fun messageShown() = _state.update { it.copy(message = null, marked = null) }
+
+    /** The screen was left: an Undo offered again on return could take back what an edit has said since. */
+    fun dropUndo() = _state.update { if (it.undoWith != null) it.copy(message = null, marked = null) else it }
 
     /** Someone the text only mentions was there, or called, or wrote (#421): the tap that makes it contact. */
     fun markWith(personId: Long, mode: ContactMode) {
         val entry = _state.value.entry ?: return
+        if (entry.withPeople.any { it.id == personId }) return
         val name = entry.mentioned.firstOrNull { it.id == personId }?.displayName ?: return
         val with = WithPerson(personId, mode)
         val said = when (mode) {
@@ -238,25 +248,27 @@ class EntryViewModel(
             ContactMode.CALL -> Res.string.message_with_call
             ContactMode.MESSAGES -> Res.string.message_with_messages
         }
-        changeContact(uiText(said, name), undo = with) { journal.addContact(entry.id, with) }
+        changeContact(Marked(uiText(said, name), with)) { journal.addContact(entry.id, with) }
     }
 
     /** Takes back the last [markWith]. */
     fun undoWith() {
         val entry = _state.value.entry ?: return
         val with = _state.value.undoWith ?: return
-        changeContact(message = null, undo = null) { journal.removeContact(entry.id, with) }
+        changeContact(marked = null) { journal.removeContact(entry.id, with) }
     }
 
-    private fun changeContact(message: UiText?, undo: WithPerson?, block: suspend () -> DataResult<Unit>) {
+    /** [marked] is said only if [block] did write something. */
+    private fun changeContact(marked: Marked?, block: suspend () -> DataResult<Boolean>) {
         if (_state.value.marking) return
-        _state.update { it.copy(marking = true, message = null, undoWith = null) }
+        _state.update { it.copy(marking = true, message = null, marked = null) }
         viewModelScope.launch {
             val result = block()
             if (result is DataResult.Error) log.e { "contact not saved: ${result.throwable::class.simpleName}" }
             _state.update {
                 if (result is DataResult.Success) {
-                    it.copy(marking = false, message = message, undoWith = undo)
+                    val said = marked.takeIf { result.data }
+                    it.copy(marking = false, message = said?.message, marked = said)
                 } else {
                     it.copy(marking = false, message = uiText(Res.string.message_could_not_save))
                 }

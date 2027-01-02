@@ -95,7 +95,11 @@ class EntryFormContentTest {
         override fun tapTracker(id: Long) = edit("tap $id") { s -> s.copy(board = s.board.map { if (it.id == id) it.copy(active = !it.active) else it }) }
         override fun resetTracker(id: Long) = edit("reset $id") { it }
         override fun setTrackerValue(id: Long, value: Double?) = edit("value $id $value") { it }
-        override fun toggleWith(personId: Long) = edit("with $personId") { it }
+        private fun chips(s: EntryFormUiState, id: Long, change: (PersonChip) -> PersonChip) =
+            s.copy(people = s.people.map { if (it.id == id) change(it) else it }, inText = s.inText.map { if (it.id == id) change(it) else it })
+        override fun toggleWith(personId: Long) =
+            edit("with $personId") { s -> chips(s, personId) { it.copy(selected = !it.selected, mode = null) } }
+        override fun unmarkWith(personId: Long) = edit("unmark $personId") { s -> chips(s, personId) { it.copy(selected = false, mode = null) } }
         override fun setMode(personId: Long, mode: ContactMode?) =
             edit("mode") { s ->
                 s.copy(
@@ -257,8 +261,31 @@ class EntryFormContentTest {
         onNodeWithText("What did today hold?").assertDoesNotExist()
         onNodeWithTag("form-page").performScrollToNode(hasTestTag("in-text-6"))
         onNodeWithContentDescription("Tomas Berg: In person").performClick()
-        onNodeWithText("Tomas Berg").assertIsOn().performClick()
-        assertEquals(listOf("with 6", "with 6"), calls.filter { it.startsWith("with") })
+        onNodeWithText("Tomas Berg").assertIsOff().performClick()
+        onNodeWithText("Tomas Berg").assertIsOn()
+        assertEquals(listOf("unmark 6", "with 6"), calls.filter { it.startsWith("with") || it.startsWith("unmark") })
+    }
+
+    /** The picker's answer replaces everyone marked: left out here, someone in the text would be unmarked (#421). */
+    @Test fun thePickerKnowsWhoIsMarkedInTheText() = runComposeUiTest {
+        show(
+            written.copy(
+                inText = listOf(
+                    PersonChip(6, "Tomas Berg", selected = true, mode = ContactMode.CALL),
+                    PersonChip(7, "Uma Reyes", selected = false, mode = null),
+                ),
+                people = listOf(PersonChip(8, "Vic Lund", selected = true, mode = null)),
+            ),
+        )
+        onNodeWithTag("form-page").performScrollToNode(hasTestTag("people-open-picker"))
+        onNodeWithTag("people-open-picker").performClick()
+        assertEquals(listOf(6L, 8L), asked?.toList())
+    }
+
+    @Test fun withNoTrackersThereIsNoButtonForThem() = runComposeUiTest {
+        show(written.copy(board = emptyList(), inText = listOf(PersonChip(6, "Tomas Berg", selected = false, mode = null))))
+        onNodeWithTag("form-page").performScrollToNode(hasTestTag("in-text-6"))
+        onNodeWithText("Trackers").assertDoesNotExist()
     }
 
     // --- Mood ---

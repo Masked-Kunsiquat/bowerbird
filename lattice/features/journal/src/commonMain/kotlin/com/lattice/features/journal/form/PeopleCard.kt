@@ -43,7 +43,7 @@ internal fun PeopleCard(state: EntryFormUiState, actions: EntryFormActions, onPi
                     note = note,
                     mode = person.mode,
                     // One tap says both that and how; the same one again takes both back.
-                    onMode = { if (it == person.mode) actions.toggleWith(person.id) else actions.setMode(person.id, it) },
+                    onMode = { if (it == person.mode) actions.unmarkWith(person.id) else actions.setMode(person.id, it) },
                     modifier = Modifier.testTag("in-text-${person.id}"),
                     nameModifier = Modifier.toggleable(person.selected, enabled = state.editable, role = Role.Checkbox) { actions.toggleWith(person.id) },
                     enabled = state.editable,
@@ -70,6 +70,7 @@ internal fun PeopleCard(state: EntryFormUiState, actions: EntryFormActions, onPi
                 mode = person.mode,
                 onMode = { actions.setMode(person.id, if (it == person.mode) null else it) },
                 modifier = Modifier.testTag("with-${person.id}"),
+                enabled = state.editable,
             )
         }
     }

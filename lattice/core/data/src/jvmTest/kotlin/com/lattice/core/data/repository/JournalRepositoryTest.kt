@@ -89,12 +89,12 @@ class JournalRepositoryTest {
     @Test fun addingOneContactLeavesTheOthersAndUndoLeavesWhatWasSaidSince() = runTest {
         val zoe = ok(people.create("Zoe", "zoe"))
         val id = ok(journal.saveEntry(null, EntryDraft("Saw @zoe", null, with = listOf(WithPerson(samId, ContactMode.CALL)))))
-        ok(journal.addContact(id, WithPerson(samId, ContactMode.MESSAGES)))
-        ok(journal.addContact(id, WithPerson(zoe, ContactMode.IN_PERSON)))
+        assertEquals(false, ok(journal.addContact(id, WithPerson(samId, ContactMode.MESSAGES))))
+        assertEquals(true, ok(journal.addContact(id, WithPerson(zoe, ContactMode.IN_PERSON))))
         assertEquals(mapOf<Long, ContactMode?>(samId to ContactMode.CALL, zoe to ContactMode.IN_PERSON), journal.contactModes(id).first())
-        ok(journal.removeContact(id, WithPerson(zoe, ContactMode.CALL)))
+        assertEquals(false, ok(journal.removeContact(id, WithPerson(zoe, ContactMode.CALL))))
         assertEquals(2, journal.contactModes(id).first().size)
-        ok(journal.removeContact(id, WithPerson(zoe, ContactMode.IN_PERSON)))
+        assertEquals(true, ok(journal.removeContact(id, WithPerson(zoe, ContactMode.IN_PERSON))))
         assertEquals(setOf(samId), journal.contactModes(id).first().keys)
         assertTrue(journal.addContact(999, WithPerson(zoe, null)) is DataResult.Error)
     }

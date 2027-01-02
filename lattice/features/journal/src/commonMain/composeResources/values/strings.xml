@@ -108,6 +108,9 @@
     <string name="entry_person_with_call">with · call</string>
     <string name="entry_person_with_messages">with · messages</string>
     <string name="entry_person_mentioned">mentioned</string>
+    <string name="entry_mark_in_person">Mark as with %1$s, in person</string>
+    <string name="entry_mark_call">Mark as with %1$s, by call</string>
+    <string name="entry_mark_messages">Mark as with %1$s, by messages</string>
     <!-- After saying on a saved entry how you were in contact with someone its text names. -->
     <string name="message_with_in_person">With %1$s, in person</string>
     <string name="message_with_call">With %1$s, by call</string>

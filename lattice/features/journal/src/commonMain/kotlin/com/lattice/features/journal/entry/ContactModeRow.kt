@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedIconToggleButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +28,9 @@ import com.lattice.features.journal.resources.contact_call
 import com.lattice.features.journal.resources.contact_in_person
 import com.lattice.features.journal.resources.contact_messages
 import com.lattice.features.journal.resources.contact_mode_description
+import com.lattice.features.journal.resources.entry_mark_call
+import com.lattice.features.journal.resources.entry_mark_in_person
+import com.lattice.features.journal.resources.entry_mark_messages
 import org.jetbrains.compose.resources.stringResource
 import shared.ui.icons.AppIcons
 import shared.ui.theme.Spacing
@@ -46,6 +50,7 @@ internal fun ContactModeRow(
     modifier: Modifier = Modifier,
     nameModifier: Modifier = Modifier,
     enabled: Boolean = true,
+    marks: Boolean = false,
     faceSize: Dp = 32.dp,
     nameStyle: TextStyle = MaterialTheme.typography.bodyMedium,
 ) {
@@ -62,10 +67,21 @@ internal fun ContactModeRow(
             }
         }
         ContactMode.entries.forEach { each ->
+            val tag = Modifier.testTag("mode-$personId-${each.name}")
+            if (marks) {
+                OutlinedIconButton(
+                    onClick = { onMode(each) },
+                    modifier = tag,
+                    enabled = enabled,
+                    colors = IconButtonDefaults.outlinedIconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) { Icon(each.icon(), contentDescription = each.markLabel(name)) }
+                return@forEach
+            }
             OutlinedIconToggleButton(
                 checked = mode == each,
                 onCheckedChange = { onMode(each) },
-                modifier = Modifier.testTag("mode-$personId-${each.name}"),
+                modifier = tag,
                 enabled = enabled,
                 // The chips' colors, so a chosen mode reads as a chosen person does.
                 colors = IconButtonDefaults.outlinedIconToggleButtonColors(
@@ -84,6 +100,14 @@ private fun ContactMode.icon() = when (this) {
     ContactMode.IN_PERSON -> AppIcons.InPerson
     ContactMode.CALL -> AppIcons.Call
     ContactMode.MESSAGES -> AppIcons.Messages
+}
+
+/** On a saved entry "Zoe: Call" would sound like calling Zoe. */
+@Composable
+private fun ContactMode.markLabel(name: String) = when (this) {
+    ContactMode.IN_PERSON -> stringResource(Res.string.entry_mark_in_person, name)
+    ContactMode.CALL -> stringResource(Res.string.entry_mark_call, name)
+    ContactMode.MESSAGES -> stringResource(Res.string.entry_mark_messages, name)
 }
 
 @Composable

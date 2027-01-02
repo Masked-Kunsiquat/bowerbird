@@ -218,7 +218,7 @@ internal fun EntryFormContent(
                     actions = actions,
                     field = field,
                     onAddPhotos = onAddPhotos,
-                    onPickPeople = { onPickPeople(state.people.filter { it.selected }.map { it.id }) },
+                    onPickPeople = { onPickPeople((state.inText + state.people).filter { it.selected }.map { it.id }) },
                 )
             }
         }
@@ -331,7 +331,7 @@ private fun FormPage(
                 // Someone the text links doesn't wait behind the button. The same key, so the card stays the same one.
                 val showPeople = state.inText.isNotEmpty() || peopleOpen || peopleHeld
                 val rest = if (showPeople) Res.string.form_add_trackers else Res.string.form_trackers_and_people
-                item(key = "rest") { AddButton(stringResource(rest), onClick = { restOpen = true }) }
+                if (!showPeople || state.board.isNotEmpty()) item(key = "rest") { AddButton(stringResource(rest), onClick = { restOpen = true }) }
                 if (showPeople) item(key = "people") { PeopleCard(state, actions, onPickPeople) }
             }
         } else {

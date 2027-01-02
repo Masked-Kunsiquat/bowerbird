@@ -230,15 +230,15 @@ class EntryContentTest {
     /** Only someone mentioned has the buttons (#421); their name still opens their page. */
     @Test fun aMentionBecomesContactWithOneTap() = runComposeUiTest {
         val r = show()
-        onNodeWithContentDescription("Sam: Call").assertDoesNotExist()
-        onNodeWithContentDescription("Zoe: Call").performScrollTo().performClick()
+        onNodeWithContentDescription("Mark as with Sam, by call").assertDoesNotExist()
+        onNodeWithContentDescription("Mark as with Zoe, by call").performScrollTo().performClick()
         onNodeWithTag("person-mentioned-8").performClick()
         assertEquals(listOf(8L to ContactMode.CALL), r.marked)
         assertEquals(listOf(8L), r.people)
     }
 
     @Test fun markingSomeoneCanBeUndone() = runComposeUiTest {
-        val r = show(state.copy(message = UiText.Raw("With Zoe, by call"), undoWith = WithPerson(8, ContactMode.CALL)))
+        val r = UiText.Raw("With Zoe, by call").let { show(state.copy(message = it, marked = Marked(it, WithPerson(8, ContactMode.CALL)))) }
         onNodeWithText("Undo").performClick()
         waitForIdle()
         assertEquals(1, r.undone)

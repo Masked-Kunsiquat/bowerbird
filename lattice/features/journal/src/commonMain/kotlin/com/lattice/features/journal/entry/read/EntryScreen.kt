@@ -141,6 +141,7 @@ fun EntryScreen(
     // Suggestions only run while Lattice is on screen: leaving the read view (another screen on
     // top, the app in the background) stops a search; the card then offers Try again.
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.stopSuggestions() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.dropUndo() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.refreshToday()
         viewModel.resumeSuggestions()
@@ -206,6 +207,8 @@ internal fun EntryContent(
             state.undoWith != null
         },
         onAction = onUndoWith,
+        // Two people of the same name have the same message.
+        key = state.undoWith,
     )
     val scheme = MaterialTheme.colorScheme
 
@@ -237,7 +240,7 @@ internal fun EntryContent(
                     modifier = Modifier.testTag("find-details"),
                 ) { Text(stringResource(Res.string.find_details)) }
             }
-            IconButton(onClick = onEdit, enabled = state.entry != null, modifier = Modifier.testTag("edit")) {
+            IconButton(onClick = onEdit, enabled = state.entry != null && !state.marking, modifier = Modifier.testTag("edit")) {
                 Icon(AppIcons.Edit, contentDescription = editLabel)
             }
         },
@@ -411,6 +414,7 @@ private fun PeopleCard(
                 onMode = { onMarkWith(p.id, it) },
                 nameModifier = Modifier.testTag("person-mentioned-${p.id}").clickable(role = Role.Button) { onOpenPerson(p.id) },
                 enabled = enabled,
+                marks = true,
                 // As in the rows above it.
                 faceSize = 40.dp,
                 nameStyle = MaterialTheme.typography.bodyLarge,

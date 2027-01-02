@@ -141,22 +141,24 @@ class JournalRepository(
 
     /**
      * Says that [entryId] was "with" [with], from a tap on the saved entry (#421); everyone it already was with stays as
-     * they are, this person included. [AppError.DatabaseError.NotFound] if the entry is gone.
+     * they are, this person included: then it is false, and nothing was written. [AppError.DatabaseError.NotFound] if the entry is gone.
      */
-    suspend fun addContact(entryId: Long, with: WithPerson): DataResult<Unit> = dataCall {
+    suspend fun addContact(entryId: Long, with: WithPerson): DataResult<Boolean> = dataCall {
         db.writeTransaction {
             val entry = dao.getEntry(entryId) ?: throw AppError.DatabaseError.NotFound()
-            dao.insertContacts(listOf(EntryContactEntity(entryId = entryId, personId = with.personId, mode = with.mode)))
-            dao.updateEntry(entry.copy(updatedAt = clock.now().toEpochMilliseconds()))
+            val added = dao.insertContact(EntryContactEntity(entryId = entryId, personId = with.personId, mode = with.mode)) != -1L
+            if (added) dao.updateEntry(entry.copy(updatedAt = clock.now().toEpochMilliseconds()))
+            added
         }
     }
 
-    /** Takes back what [addContact] wrote, unless the entry says something else about them by now. */
-    suspend fun removeContact(entryId: Long, with: WithPerson): DataResult<Unit> = dataCall {
+    /** Takes back what [addContact] wrote, unless the entry says something else about them by now: then it is false. */
+    suspend fun removeContact(entryId: Long, with: WithPerson): DataResult<Boolean> = dataCall {
         db.writeTransaction {
             val entry = dao.getEntry(entryId) ?: throw AppError.DatabaseError.NotFound()
-            dao.deleteContact(entryId, with.personId, with.mode)
-            dao.updateEntry(entry.copy(updatedAt = clock.now().toEpochMilliseconds()))
+            val removed = dao.deleteContact(entryId, with.personId, with.mode) > 0
+            if (removed) dao.updateEntry(entry.copy(updatedAt = clock.now().toEpochMilliseconds()))
+            removed
         }
     }
 

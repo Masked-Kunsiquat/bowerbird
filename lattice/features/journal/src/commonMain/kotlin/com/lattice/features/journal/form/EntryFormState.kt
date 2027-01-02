@@ -143,6 +143,9 @@ interface EntryFormActions {
 
     fun toggleWith(personId: Long)
 
+    /** Not "with" them after all. Said twice, as by a double tap, it stays so. */
+    fun unmarkWith(personId: Long)
+
     /** How contact was made, which marks someone who wasn't; null only forgets how. */
     fun setMode(personId: Long, mode: ContactMode?)
 

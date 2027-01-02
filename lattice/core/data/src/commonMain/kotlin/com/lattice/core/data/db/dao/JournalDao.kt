@@ -117,7 +117,11 @@ interface JournalDao {
 
     /** Only while it still says [mode]: what was said since stays. */
     @Query("DELETE FROM entry_contacts WHERE entry_id = :entryId AND person_id = :personId AND mode IS :mode")
-    suspend fun deleteContact(entryId: Long, personId: Long, mode: ContactMode?)
+    suspend fun deleteContact(entryId: Long, personId: Long, mode: ContactMode?): Int
+
+    /** -1 when the entry already was with them. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertContact(contact: EntryContactEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertContacts(contacts: List<EntryContactEntity>)

@@ -13,6 +13,7 @@ import androidx.compose.runtime.rememberUpdatedState
  * clearing the message first would cancel the snackbar at once. While [inDialog], the open dialog
  * shows the message itself and nothing appears behind it. An empty text (not read yet) is never shown.
  * With an [action] ("Undo") it stays longer, and a tap on that calls [onAction] instead of [onShown].
+ * [key] tells apart two messages with the same words.
  */
 @Composable
 fun ShowMessage(
@@ -22,11 +23,12 @@ fun ShowMessage(
     inDialog: Boolean = false,
     action: String? = null,
     onAction: () -> Unit = {},
+    key: Any? = null,
 ) {
     val shown by rememberUpdatedState(onShown)
     val acted by rememberUpdatedState(onAction)
-    LaunchedEffect(snackbar, message, inDialog) {
-        if (message.isNullOrEmpty() || inDialog) return@LaunchedEffect
+    LaunchedEffect(snackbar, message, inDialog, action, key) {
+        if (message.isNullOrEmpty() || inDialog || action?.isEmpty() == true) return@LaunchedEffect
         val duration = if (action == null) SnackbarDuration.Short else SnackbarDuration.Long
         if (snackbar.showSnackbar(message, action, duration = duration) == SnackbarResult.ActionPerformed) acted() else shown()
     }

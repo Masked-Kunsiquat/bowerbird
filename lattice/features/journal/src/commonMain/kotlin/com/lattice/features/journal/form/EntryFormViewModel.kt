@@ -523,6 +523,8 @@ class EntryFormViewModel(
         f.copy(with = if (personId in f.with) f.with - personId else f.with + (personId to null))
     }
 
+    override fun unmarkWith(personId: Long) = edit { it.copy(with = it.with - personId) }
+
     /**
      * The people picker's choice (#199): exactly [ids] are "with". Someone already marked keeps their mode,
      * and all of them stay on the chips for this entry even if unmarked later. The choice can come back
