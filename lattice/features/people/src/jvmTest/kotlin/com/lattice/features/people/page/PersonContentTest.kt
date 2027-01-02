@@ -601,10 +601,11 @@ class PersonContentTest {
 
     @Test fun olderEntriesWithTheNicknameAreOffered() = runComposeUiTest {
         val actions = RecordingActions()
-        show(state().copy(foundNickname = FoundNickname("Mom", 23)), actions)
+        val managed = mutableListOf<String>()
+        showPerson(state().copy(foundNickname = FoundNickname("Mom", 23)), actions, managed = managed)
         onNodeWithText("“Mom” is in 23 older entries").assertExists()
         onNodeWithText("Look").performClick()
         waitForIdle()
-        assertEquals(listOf("foundNicknameShown"), actions.calls)
+        assertEquals(listOf("old names"), managed)
     }
 }

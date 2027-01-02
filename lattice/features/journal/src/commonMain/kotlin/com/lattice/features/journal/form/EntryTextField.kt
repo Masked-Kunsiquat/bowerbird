@@ -78,7 +78,10 @@ internal fun EntryTextField(state: EntryFormUiState, field: TextFieldState, minL
 
         val at = if (state.editable) atWord(field) else null
         // Someone whose handle is already written in full has nothing left to complete.
-        val suggestions = at?.let { word -> peopleMatching(state.everyone, word.prefix).filter { it.handle != word.prefix } }.orEmpty()
+        val suggestions = at?.let { word ->
+            peopleMatching(state.everyone, word.prefix)
+                .filter { person -> person.handle != word.prefix && person.nicknames.none { it.handle.equals(word.prefix, ignoreCase = true) } }
+        }.orEmpty()
         if (suggestions.isNotEmpty()) {
             PersonSuggestionRows(suggestions, onPick = { person ->
                 // Bounds from now, not from the last composition: a keystroke may have come in between.

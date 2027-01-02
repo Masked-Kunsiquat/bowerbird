@@ -62,7 +62,7 @@ class NameFinder(people: List<PersonSummary>) {
             val afterApostrophe = at > 1 && text[at - 1] == '\'' && text[at - 2].isLetterOrDigit()
             val canStart = TokenParser.canStart(text, at) && !afterApostrophe
             val name = if (canStart) byFirstLetter[text[at]]?.firstOrNull { at + it.length <= room && isWordAt(text, at, it) } else null
-            val nickname = if (canStart) {
+            val nickname = if (canStart && !isNotMine(text, at)) {
                 nicknamesByFirstLetter[text[at].lowercaseChar()]?.firstOrNull { at + it.length <= room && isWordAt(text, at, it, ignoreCase = true) }
             } else {
                 null
@@ -76,7 +76,7 @@ class NameFinder(people: List<PersonSummary>) {
             at += length
             val written = text.substring(start, at)
             if (isProbablyAWord(text, start, at, written)) continue
-            val byTheirNickname = if (nickname?.length == length && !isNotMine(text, start)) byNickname.getValue(nickname) else emptyList()
+            val byTheirNickname = if (nickname?.length == length) byNickname.getValue(nickname) else emptyList()
             val called = (byTheirNickname + (if (name?.length == length) byName.getValue(name) else emptyList())).distinctBy { it.id }
             val named = called.filterNot { isSomeoneElse(text, at, written, it.displayName.trim()) }
             // One of two Sams is linked: the other "Sam" in the text is most likely the same one.
@@ -92,7 +92,7 @@ class NameFinder(people: List<PersonSummary>) {
         var until = end + 1
         while (until < text.length && text[until].isLetter()) until++
         val next = text.substring(end + 1, until)
-        return next.length > 1 && next[0].isUpperCase() && next !in fullName.split(' ') && next !in DAYS && next !in byName
+        return next.length > 1 && next[0].isUpperCase() && next !in fullName.split(' ') && next !in DAYS && next !in byName && lower(next) !in byNickname
     }
 }
 
@@ -102,7 +102,7 @@ private fun PersonSummary.isLinked(handles: Set<String>) = handle.lowercase() in
 private fun isReadable(handle: String) = TokenParser.parse("@$handle").people.singleOrNull() == handle.lowercase()
 
 /** One char for one, so that a length still fits the text. */
-private fun lower(name: String) = String(CharArray(name.length) { name[it].lowercaseChar() })
+private fun lower(name: String) = CharArray(name.length) { name[it].lowercaseChar() }.concatToString()
 
 /** The nickname at [at] is somebody else's: "her mom", "Anna's mom", "a mom". "My mom" and "it's Mom" are fine. */
 private fun isNotMine(text: String, at: Int): Boolean {
@@ -159,8 +159,9 @@ private val BEFORE_A_MONTH = setOf("in", "on", "since", "last", "next", "this", 
     setOf("during", "between", "around", "through", "before", "after")
 
 private fun isProbablyAWord(text: String, at: Int, end: Int, name: String): Boolean {
-    // A nickname in lowercase that is also a word ("will") is the word.
-    if (name[0].isLowerCase() && name.replaceFirstChar { it.uppercaseChar() } in ALSO_WORDS) return true
+    // A nickname that is also a word ("will", "WILL") is the word, unless it is written as a name.
+    val titled = name.lowercase().replaceFirstChar { it.uppercaseChar() }
+    if (name != titled && titled in ALSO_WORDS) return true
     if (name !in ALSO_WORDS) return false
     // "Will's birthday" is a name wherever it stands.
     if (text.getOrNull(end)?.let { it in "'’" } == true) return false

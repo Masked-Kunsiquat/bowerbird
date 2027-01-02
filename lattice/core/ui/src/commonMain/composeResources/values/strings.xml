@@ -17,6 +17,7 @@
     <!-- Refusals the repositories report as InputProblem (#110) -->
     <string name="input_name_blank">Name is blank</string>
     <string name="input_handle_blank">Handle is blank</string>
+    <string name="input_nickname_blank">A nickname needs a letter or a number.</string>
     <string name="input_nickname_known">Lattice already finds them by this name.</string>
     <string name="input_handle_invalid">Handle may contain only letters, digits and _</string>
     <string name="input_category_name_blank">Give the category a name.</string>

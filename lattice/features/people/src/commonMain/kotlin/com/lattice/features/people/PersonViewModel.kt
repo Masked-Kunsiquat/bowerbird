@@ -31,6 +31,7 @@ import com.lattice.features.people.resources.people_could_not_save
 import com.lattice.features.people.resources.people_could_not_unarchive
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -223,7 +224,7 @@ class PersonViewModel(
     }
 
     override fun removeNickname(handle: String) = withPerson { id ->
-        foundNickname.value = null
+        forgetFound()
         perform(uiText(Res.string.people_could_not_delete)) { people.removeNickname(id, handle) }
     }
 
@@ -232,7 +233,7 @@ class PersonViewModel(
     }
 
     private fun saveNickname(id: Long, name: String, onDone: (saved: Boolean) -> Unit, step: suspend () -> DataResult<Unit>) {
-        foundNickname.value = null
+        forgetFound()
         viewModelScope.launch {
             val result = addLock.withLock { step() }
             if (result is DataResult.Error) {
@@ -240,14 +241,26 @@ class PersonViewModel(
                 _message.value = if (taken) uiText(Res.string.nickname_taken) else result.throwable.refusalText(uiText(Res.string.people_could_not_save))
             }
             onDone(result is DataResult.Success)
-            if (result is DataResult.Success) foundNickname.value = lookFor(id, name.trim())
+            if (result is DataResult.Success) {
+                // The last one saved is the one that is told.
+                looking?.cancel()
+                looking = viewModelScope.launch { foundNickname.value = lookFor(id, name.trim().replace(spaces, " ")) }
+            }
         }
+    }
+
+    private var looking: Job? = null
+    private val spaces = Regex("\\s+")
+
+    private fun forgetFound() {
+        looking?.cancel()
+        foundNickname.value = null
     }
 
     /** Only an aside: a journal that can't be read says nothing here. */
     private suspend fun lookFor(id: Long, name: String): FoundNickname? {
         val found = oldNames?.named()?.catch { if (it is CancellationException) throw it }?.firstOrNull()?.firstOrNull { it.person.id == id } ?: return null
-        val turnedDown = oldNamesSettings?.turnedDown?.first() ?: return null
+        val turnedDown = oldNamesSettings?.turnedDown?.catch { if (it is CancellationException) throw it }?.firstOrNull() ?: return null
         val entries = found.entries.count { entry ->
             entry.sentence.substring(entry.name).equals(name, ignoreCase = true) && NotThem(entry.entryId, entry.createdAt, id) !in turnedDown
         }

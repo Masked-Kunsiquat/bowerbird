@@ -2,6 +2,7 @@ package com.lattice.core.data.search
 
 import com.lattice.core.data.tokens.RenderedToken
 import com.lattice.core.data.tokens.TokenKind
+import com.lattice.core.data.tokens.TokenParser
 import com.lattice.core.data.tokens.renderTokens
 
 /**
@@ -22,8 +23,15 @@ internal fun highlight(text: String, query: String, window: Int = 160): Highligh
  * [highlight] on the text as the timeline shows it ([renderTokens] with [names]): matches are found
  * in [raw] as the index finds them, then mapped onto the rendered text; a match touching a token
  * marks the whole token ("noor" marks "Noor Haddad"), and an excerpt never starts inside a token.
+ * [alsoNamed] is, for each handle, every name search finds its person by: "Nadia" marks a shown "Mom" too.
  */
-fun highlightRendered(raw: String, query: String, names: Map<String, String>, window: Int = 160): Highlighted {
+fun highlightRendered(
+    raw: String,
+    query: String,
+    names: Map<String, String>,
+    alsoNamed: Map<String, List<String>> = emptyMap(),
+    window: Int = 160,
+): Highlighted {
     val r = renderTokens(raw, names)
     // Matches and tokens both run in order, so each match looks only at the tokens from where the last one stopped.
     var next = 0
@@ -41,8 +49,11 @@ fun highlightRendered(raw: String, query: String, names: Map<String, String>, wi
     }
     // A person shown by a name the query touches is marked too: search found them by it (#143).
     val terms = foldedTerms(query)
-    val names = r.tokens.filter { t ->
-        t.kind == TokenKind.PERSON && indexWords(r.text.substring(t.range.first, t.range.last + 1)).let { w -> terms.any { (tw, p) -> containsTerm(w, tw, p) } }
+    val handles = TokenParser.scan(raw).map { raw.substring(it.start + 1, it.endExclusive).lowercase() }
+    val names = r.tokens.filterIndexed { i, t ->
+        t.kind == TokenKind.PERSON &&
+            (alsoNamed[handles[i]].orEmpty() + r.text.substring(t.range.first, t.range.last + 1))
+                .any { name -> indexWords(name).let { w -> terms.any { (tw, p) -> containsTerm(w, tw, p) } } }
     }.map { it.range }
     return excerpt(r.text, merge(mapped + names), r.tokens, window)
 }

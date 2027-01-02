@@ -20,6 +20,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import shared.base.result.DataResult
@@ -305,5 +306,19 @@ class SearchRepositoryTest {
             }
         }
         assertTrue(plan.none { it.startsWith("SCAN e") || it.startsWith("SCAN entries") }, plan.toString())
+    }
+
+    @Test fun aNicknameAndTheNameFindEachOther() = runBlocking {
+        val nadia = ok(f.people.create("Nadia Berg", "nadia"))
+        ok(f.people.addNickname(nadia, "Mom"))
+        ok(f.people.addNickname(nadia, "O'Brien"))
+        val long = entry("a word ".repeat(40) + "and then @Mom called")
+        val brien = entry("Lunch with @obrien", "2026-11-30T10:00:00Z")
+        val named = entry("Tea with @nadia", "2026-11-29T10:00:00Z")
+        for (typed in listOf("nadia", "mom", "o'brien")) assertEquals(listOf(long, brien, named), ids(SearchFilter(text = typed)), typed)
+
+        // The row shows where: by her name, the written "Mom" is marked, and in view.
+        val h = highlightRendered("a word ".repeat(40) + "and then @Mom called", "nadia", f.journal.handleNames().first(), f.journal.searchNames().first())
+        assertEquals(listOf("Mom"), h.ranges.map { h.text.substring(it.first, it.last + 1) })
     }
 }

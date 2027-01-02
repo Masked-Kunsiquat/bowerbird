@@ -208,7 +208,7 @@ class PeopleRepositoryTest {
         ok(people.addNickname(samId, "Mom"))
         assertTaken(people.addNickname(jo, "mom"))
         assertInvalid(people.addNickname(jo, " "), InputProblem.NAME_BLANK)
-        assertInvalid(people.addNickname(jo, "!!"), InputProblem.HANDLE_BLANK)
+        assertInvalid(people.addNickname(jo, "!!"), InputProblem.NICKNAME_BLANK)
         assertInvalid(people.addNickname(jo, "jo"), InputProblem.NICKNAME_KNOWN)
         assertInvalid(people.addNickname(jo, "Jo Park"), InputProblem.NICKNAME_KNOWN)
         assertEquals(emptyList(), nicknames(jo))
@@ -251,5 +251,22 @@ class PeopleRepositoryTest {
         assertEquals(listOf("Mom"), nicknames().map { it.name })
         ok(people.removeNickname(samId, "mom"))
         assertEquals("mom", people.page(samId).first()!!.handles.single { it.isPrimary }.handle)
+    }
+
+    @Test fun aSecondNicknameNeverReplacesTheFirst() = runTest {
+        ok(people.addNickname(samId, "Mom"))
+        ok(people.addNickname(samId, "Mama"))
+        assertInvalid(people.addNickname(samId, "M.O.M."), InputProblem.NICKNAME_KNOWN)
+        assertInvalid(people.changeNickname(samId, "mama", "Mom!"), InputProblem.NICKNAME_KNOWN)
+        assertEquals(setOf("Mom", "Mama"), nicknames().map { it.name }.toSet())
+        ok(people.changeNickname(samId, "mom", "Mom!"))
+        assertEquals(setOf("Mom!", "Mama"), nicknames().map { it.name }.toSet())
+    }
+
+    @Test fun aNicknameMayBeTheHandleTheyHaveOrAForeignCapital() = runTest {
+        ok(people.rename(samId, "Nadia Berg", "mom"))
+        ok(people.addNickname(samId, "Mom"))
+        ok(people.addNickname(samId, "İrem"))
+        assertEquals(setOf(Nickname("Mom", "mom"), Nickname("İrem", "irem")), nicknames().toSet())
     }
 }

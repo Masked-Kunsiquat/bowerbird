@@ -88,6 +88,7 @@ class SearchViewModel(
     // reuses them instead of highlighting every loaded row again. Only touched from [state]'s collector.
     private var excerptQuery: String? = null
     private var excerptNames: Map<String, String>? = null
+    private var excerptAlsoNamed: Map<String, List<String>> = emptyMap()
     private val excerpts = HashMap<String, Highlighted>()
 
     /** Bumped by every first-page load, so a page that loads for an older one is dropped. */
@@ -103,10 +104,16 @@ class SearchViewModel(
     /** Filters were handed back while away: they searched (or needed nothing), so the coming resume skips its refresh. */
     private var skipNextRefresh = false
 
-    val state: StateFlow<SearchUiState> = combine(filter, page, combine(people.people(), journal.handleNames(), ::Pair), places, trackers.all()) {
+    val state: StateFlow<SearchUiState> = combine(
+        filter,
+        page,
+        combine(people.people(), journal.handleNames(), journal.searchNames(), ::Triple),
+        places,
+        trackers.all(),
+    ) {
             f,
             loaded,
-            (everyone, names),
+            (everyone, names, alsoNamed),
             placeList,
             trackerList,
         ->
@@ -120,7 +127,7 @@ class SearchViewModel(
             filter = f,
             phase = p.phase,
             // Rows show tokens as the timeline does (#129): a handle as its person's name.
-            results = p.items.map { SearchResult(it, excerpt(it.text, f.text, names)) },
+            results = p.items.map { SearchResult(it, excerpt(it.text, f.text, names, alsoNamed)) },
             endReached = p.endReached,
             failed = p.failed,
             moreFailed = p.moreFailed,
@@ -147,13 +154,14 @@ class SearchViewModel(
 
     fun today(): LocalDate = clock.today()
 
-    private fun excerpt(text: String, query: String, names: Map<String, String>): Highlighted {
-        if (query != excerptQuery || names != excerptNames) {
+    private fun excerpt(text: String, query: String, names: Map<String, String>, alsoNamed: Map<String, List<String>>): Highlighted {
+        if (query != excerptQuery || names != excerptNames || alsoNamed != excerptAlsoNamed) {
             excerpts.clear()
             excerptQuery = query
             excerptNames = names
+            excerptAlsoNamed = alsoNamed
         }
-        return excerpts.getOrPut(text) { highlightRendered(text, query, names) }
+        return excerpts.getOrPut(text) { highlightRendered(text, query, names, alsoNamed) }
     }
 
     /** The search box's text; it is searched once typing pauses. */

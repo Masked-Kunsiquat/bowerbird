@@ -223,7 +223,7 @@ fun PersonContent(
         snackbar,
         state.foundNickname?.let { pluralStringResource(Res.plurals.nickname_found, it.entries, it.name, it.entries) },
         onShown = actions::foundNicknameShown,
-        inDialog = dialog != null,
+        inDialog = dialog != null || editing || confirmDelete || confirmRemovePhoto,
         action = stringResource(Res.string.nickname_look),
         onAction = {
             actions.foundNicknameShown()

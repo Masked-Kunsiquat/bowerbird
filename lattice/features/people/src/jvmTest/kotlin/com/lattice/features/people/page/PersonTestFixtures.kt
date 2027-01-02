@@ -282,6 +282,7 @@ private fun PersonPage(
                         onBack = {},
                         onManageLabels = { managed += "labels" },
                         onManageCategories = { managed += "categories" },
+                        onOldNames = { managed += "old names" },
                         dialogSaves = dialogSaves,
                         moodLine = moodLine,
                         onSearch = { searched += it },

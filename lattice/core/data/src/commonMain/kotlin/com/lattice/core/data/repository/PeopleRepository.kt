@@ -86,7 +86,7 @@ class PeopleRepository(
     suspend fun changeNickname(id: Long, handle: String, name: String): DataResult<Unit> = dataCall {
         db.writeTransaction {
             val old = ownNickname(id, handle)
-            if (writeNickname(id, name) != old.handle) dropNickname(old)
+            if (writeNickname(id, name, editing = old.handle) != old.handle) dropNickname(old)
         }
     }
 
@@ -98,14 +98,17 @@ class PeopleRepository(
         db.writeTransaction { dropNickname(ownNickname(id, handle)) }
     }
 
-    /** Returns the handle it is linked with. */
-    private suspend fun writeNickname(id: Long, typed: String): String {
+    /** Returns the handle it is linked with. [editing] is the handle of the nickname it replaces, if any. */
+    private suspend fun writeNickname(id: Long, typed: String, editing: String? = null): String {
         val name = validName(typed).split(whitespace).joinToString(" ")
-        val h = validHandle(nicknameHandle(name))
+        val h = nicknameHandle(name)
+        if (h.isEmpty()) throw AppError.ValidationError.Refused(InputProblem.NICKNAME_BLANK)
         val person = dao.getPerson(id) ?: throw AppError.DatabaseError.NotFound()
         if (namesOf(person.displayName).any { it.equals(name, ignoreCase = true) }) throw AppError.ValidationError.Refused(InputProblem.NICKNAME_KNOWN)
         val holder = dao.getHandle(h)
         if (holder != null && holder.personId != id) throw handleTaken(h)
+        // "M.O.M." has the handle of their "Mom", and must not replace it unasked.
+        if (holder?.nickname != null && h != editing) throw AppError.ValidationError.Refused(InputProblem.NICKNAME_KNOWN)
         if (holder == null) {
             dao.insertHandle(PersonHandleEntity(handle = h, personId = id, isPrimary = false, nickname = name))
             relinkMentions(h)
@@ -198,9 +201,9 @@ class PeopleRepository(
         return h
     }
 
-    /** "Aunt Nadi" is written `@aunt_nadi`; a mark no handle can have is left out. */
+    /** "Aunt Nadi" is written `@aunt_nadi`; a mark no handle can have is left out, also one that lowercasing adds ("İ"). */
     private fun nicknameHandle(name: String): String =
-        name.map { if (it == ' ' || it == '-') '_' else it }.filter { it == '_' || isTokenName(it.toString()) }.joinToString("").trim('_')
+        name.lowercase().map { if (it == ' ' || it == '-') '_' else it }.filter { it == '_' || isTokenName(it.toString()) }.joinToString("").trim('_')
 
     private val whitespace = Regex("\\s+")
 

@@ -147,4 +147,26 @@ class NamesInTextTest {
         assertEquals("Aunt_nadi", handle("Aunt nadi"))
         assertEquals("nadia", handle("Nadia"))
     }
+
+    @Test fun aCapitalAfterANicknameMayBeAnotherOne() {
+        val john = person("John Berg", "john").copy(nicknames = listOf(Nickname("Dad", "dad")))
+        assertEquals(listOf("Mom" to listOf("nadia"), "Dad" to listOf("john")), find("Told Mom Dad called", nadia, john))
+        assertEquals(emptyList(), find("Saw Will Smith", nadia))
+    }
+
+    @Test fun aNameInsideSomebodyElsesNicknameIsStillFound() {
+        val patel = person("Nadi Patel", "nadi")
+        assertEquals(listOf("Nadi" to listOf("nadi")), find("saw her Aunt Nadi", nadia, patel))
+    }
+
+    @Test fun aWordInCapitalsIsTheWord() {
+        listOf("I WILL GO", "WILL IT RAIN?").forEach { assertEquals(emptyList(), find(it, nadia), it) }
+    }
+
+    @Test fun aForeignCapitalIsFoundToo() {
+        val irem = person("Nadia Berg", "nadia").copy(nicknames = listOf(Nickname("İrem", "irem")))
+        for (text in listOf("İrem called", "my irem")) {
+            assertEquals("irem", NameFinder(listOf(irem)).unlinked(text).first().handleFor(irem, text), text)
+        }
+    }
 }

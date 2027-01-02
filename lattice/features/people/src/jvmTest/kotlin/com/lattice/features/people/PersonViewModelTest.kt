@@ -408,7 +408,7 @@ class PersonViewModelTest {
         }
         vm.open(sam)
         val saved = CompletableDeferred<Boolean>()
-        vm.addNickname("Mom") { saved.complete(it) }
+        vm.addNickname("  Mom ") { saved.complete(it) }
         assertTrue(await { saved.await() })
         assertEquals(FoundNickname("Mom", 2), await { vm.state.first { it.foundNickname != null } }.foundNickname)
         vm.foundNicknameShown()
