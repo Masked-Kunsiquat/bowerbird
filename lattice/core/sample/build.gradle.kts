@@ -36,8 +36,6 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":lattice:core:data"))
-            // The people replay asks the database itself for a reader.
-            implementation(libs.room.runtime)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
         }
@@ -47,6 +45,7 @@ kotlin {
         }
         jvmTest.dependencies {
             // The tests read rows straight from the in-memory database.
+            implementation(libs.room.runtime)
             implementation(libs.androidx.sqlite)
         }
     }

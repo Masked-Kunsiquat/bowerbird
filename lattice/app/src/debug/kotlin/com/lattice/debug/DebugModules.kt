@@ -12,6 +12,7 @@ import android.widget.Toast
 import com.lattice.core.data.db.LatticeDatabase
 import com.lattice.core.data.db.closeAndReset
 import com.lattice.core.data.photos.PhotoStore
+import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.time.AppClock
 import com.lattice.core.sample.SampleDataResult
 import com.lattice.core.sample.replayPeople
@@ -84,13 +85,13 @@ private class AndroidSampleDataHook(
     }
 }
 
-private class AndroidPeopleReplayHook(private val app: Context, private val db: LatticeDatabase) : PeopleReplayHook {
+private class AndroidPeopleReplayHook(private val app: Context, private val journal: JournalRepository) : PeopleReplayHook {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun start() {
         scope.launch {
             val message = try {
-                val r = replayPeople(db)
+                val r = replayPeople(journal)
                 Log.i(TAG, "asked ${r.asked}, first times ${r.firstTimes}, in the text ${r.linked}")
                 r.rules.forEach { Log.i(TAG, "${it.rule}: ${it.found} (better ${it.better}, worse ${it.worse})") }
                 "People replay done: ${r.asked} counted"

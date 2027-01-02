@@ -1,7 +1,9 @@
 package com.lattice.core.sample
 
 import com.lattice.core.data.db.testing.inMemoryLatticeDatabase
+import com.lattice.core.data.repository.JournalRepository
 import com.lattice.core.data.testing.InMemoryPhotoStore
+import com.lattice.core.data.time.FixedAppClock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -58,11 +60,13 @@ class PeopleReplayTest {
 
     @Test fun itReadsAWholeJournal() = runBlocking {
         val db = inMemoryLatticeDatabase()
+        val now = Instant.parse("2026-12-11T06:00:00Z")
+        val zone = TimeZoneContext.System.get("America/Chicago")
         try {
-            seedSampleData(db, InMemoryPhotoStore(), Instant.parse("2026-12-11T06:00:00Z"), TimeZoneContext.System.get("America/Chicago"), image = {
+            seedSampleData(db, InMemoryPhotoStore(), now, zone, image = {
                 byteArrayOf(1)
             })
-            val r = replayPeople(db)
+            val r = replayPeople(JournalRepository(db, FixedAppClock(now, zone), InMemoryPhotoStore()))
             assertTrue(r.asked > 0)
             assertTrue(r.rules.all { it.found in 0..r.asked && it.found - r.rules[0].found == it.better - it.worse })
         } finally {

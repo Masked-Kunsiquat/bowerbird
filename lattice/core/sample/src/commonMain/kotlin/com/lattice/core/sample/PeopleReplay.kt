@@ -1,7 +1,8 @@
 package com.lattice.core.sample
 
-import com.lattice.core.data.db.LatticeDatabase
+import com.lattice.core.data.repository.JournalRepository
 import kotlin.math.pow
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
@@ -80,13 +81,13 @@ internal fun replayPeople(entries: List<ReplayEntry>): ReplayResult {
 }
 
 /** Reads who was there and when, and only counts come out: no name, no text. Writes nothing. */
-suspend fun replayPeople(db: LatticeDatabase): ReplayResult {
-    val rows = db.backupDao()
-    val with = rows.contacts().groupBy({ it.entryId }, { it.personId })
-    val mentioned = rows.mentions().groupBy({ it.entryId }, { it.personId })
-    return replayPeople(
-        rows.entries().map {
-            ReplayEntry(it.occurredAt, LocalDate.parse(it.localDate), with[it.id].orEmpty().toSet(), mentioned[it.id].orEmpty().toSet())
-        },
-    )
-}
+suspend fun replayPeople(journal: JournalRepository): ReplayResult = replayPeople(
+    journal.timeline().first().map { entry ->
+        ReplayEntry(
+            at = entry.occurredAt.toEpochMilliseconds(),
+            date = entry.localDate,
+            with = entry.withPeople.mapTo(mutableSetOf()) { it.id },
+            mentioned = entry.mentioned.mapTo(mutableSetOf()) { it.id },
+        )
+    },
+)
