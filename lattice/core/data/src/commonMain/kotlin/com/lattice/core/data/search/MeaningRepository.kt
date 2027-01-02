@@ -69,8 +69,8 @@ class MeaningRepository(
 
     fun progress(): Flow<MeaningProgress> = state().map { MeaningProgress(it.total - it.unread.size, it.total) }.distinctUntilChanged()
 
-    /** The texts that wait to be read, each as a number that says nothing about it: another one means there is something new to read. */
-    fun waiting(): Flow<Set<Long>> = state().map { it.unread.values.toSet() }.distinctUntilChanged()
+    /** The entries that wait to be read, each with a number that says nothing about its text: another one means there is something new to read. */
+    fun waiting(): Flow<Map<Long, Long>> = state().map { it.unread }.distinctUntilChanged()
 
     /**
      * Reads every entry that isn't ready, the newest first, until none is left. What is read stays, also when this is stopped.

@@ -32,14 +32,15 @@ class MeaningReading(context: Context, private val meanings: MeaningRepository) 
         }
     }
 
-    private suspend fun watch() = meanings.waiting().collectLatest { texts ->
-        if (texts.isEmpty()) return@collectLatest
+    private suspend fun watch() = meanings.waiting().collectLatest { entries ->
+        if (entries.isEmpty()) return@collectLatest
         // Not while the journal is being saved and the screen changes, and not after each step of a worker that is reading.
         delay(SETTLE)
         val work = WorkManager.getInstance(context)
-        val isQueued = work.getWorkInfosForUniqueWorkFlow(WORK).first().any { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }
-        // One that waits will read everything. One that runs may be just ending, so the next one comes after it.
-        if (!isQueued) work.enqueueUniqueWork(WORK, ExistingWorkPolicy.APPEND_OR_REPLACE, OneTimeWorkRequestBuilder<MeaningWorker>().build())
+        // One that runs may be just ending, so this waits for its end. It isn't put behind it: if that one fails, Android fails both.
+        val last = work.getWorkInfosForUniqueWorkFlow(WORK).first { all -> all.none { it.state == WorkInfo.State.RUNNING } }
+        // One that waits will read everything.
+        if (last.all { it.state.isFinished }) work.enqueueUniqueWork(WORK, ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<MeaningWorker>().build())
     }
 
     private companion object {

@@ -190,10 +190,13 @@ class MeaningRepositoryTest {
         val id = write("The storm came")
         val first = meanings.waiting().first()
         ok(meanings.readNew())
-        assertEquals(emptySet(), meanings.waiting().first())
+        assertEquals(emptyMap(), meanings.waiting().first())
         write("So tired", id)
         assertEquals(1, meanings.waiting().first().size)
         assertTrue(meanings.waiting().first() != first)
+        // Another entry with the same words is something new too.
+        write("So tired")
+        assertEquals(2, meanings.waiting().first().size)
     }
 
     @Test fun anotherModelReadsEverythingAgain() = runTest {

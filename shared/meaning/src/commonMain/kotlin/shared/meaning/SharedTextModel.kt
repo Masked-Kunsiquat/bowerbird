@@ -2,6 +2,8 @@ package shared.meaning
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -18,12 +20,15 @@ class SharedTextModel(private val source: TextModelSource) {
         var using: TextModel? = null
         try {
             lock.withLock {
+                currentCoroutineContext().ensureActive()
                 // To the end, also when the user leaves meanwhile: a model that is open and that nobody holds would never be closed.
                 withContext(NonCancellable) {
                     using = (model ?: source.open()).also { model = it }
                     users++
                 }
             }
+            // Who left while it opened doesn't get it: nothing would stop them before their first pause.
+            currentCoroutineContext().ensureActive()
             return block(checkNotNull(using))
         } finally {
             using?.let { withContext(NonCancellable + Dispatchers.Default) { leave(it) } }

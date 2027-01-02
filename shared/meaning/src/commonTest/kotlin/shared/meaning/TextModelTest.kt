@@ -60,11 +60,13 @@ class TextModelTest {
         val source = Source()
         val model = SharedTextModel(source)
         source.opening = { delay(1000) }
-        val job = launch { model.use { } }
+        var used = false
+        val job = launch { model.use { used = true } }
         runCurrent()
         job.cancel()
         job.join()
         assertEquals(1 to 1, source.opened to source.closed)
+        assertEquals(false, used)
     }
 
     @Test fun itIsClosedAfterAFailureAndWhenItsUserLeaves() = runTest {
