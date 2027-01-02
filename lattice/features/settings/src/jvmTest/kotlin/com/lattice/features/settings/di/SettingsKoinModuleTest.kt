@@ -39,6 +39,7 @@ class SettingsKoinModuleTest {
                 com.lattice.core.data.settings.AppearanceSettings::class,
                 com.lattice.core.data.settings.OldNamesSettings::class,
                 com.lattice.core.data.repository.OldNamesRepository::class,
+                com.lattice.core.data.repository.NewNamesRepository::class,
                 com.lattice.core.data.repository.PeopleRepository::class,
                 NanoInitializer::class,
                 com.lattice.core.data.daylio.DaylioImporter::class,

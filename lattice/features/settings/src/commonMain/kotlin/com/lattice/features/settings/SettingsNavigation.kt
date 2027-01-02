@@ -24,6 +24,8 @@ import com.lattice.features.settings.home.SettingsHomeViewModel
 import com.lattice.features.settings.licenses.LicenseScreen
 import com.lattice.features.settings.licenses.LicenseSource
 import com.lattice.features.settings.licenses.LicensesScreen
+import com.lattice.features.settings.names.IgnoredNamesScreen
+import com.lattice.features.settings.names.NewNameScreen
 import com.lattice.features.settings.names.OldNamesScreen
 import com.lattice.features.settings.names.PersonOldNamesScreen
 import kotlinx.serialization.Serializable
@@ -53,9 +55,17 @@ object MoodFacesDestination
 @Serializable
 object OldNamesDestination
 
-/** The entries that may name one of them. */
+/** The entries that may name one of them, ticked at first where they say [ticked]. */
 @Serializable
-data class PersonOldNamesDestination(val personId: Long)
+data class PersonOldNamesDestination(val personId: Long, val ticked: String? = null)
+
+/** A name in the entries that nobody was added for (#419). */
+@Serializable
+data class NewNameDestination(val name: String)
+
+/** The names that were said to be no people. */
+@Serializable
+object IgnoredNamesDestination
 
 /** Gemini Nano suggestions. */
 @Serializable
@@ -128,11 +138,31 @@ fun NavGraphBuilder.settingsGraph(
     composable<OldNamesDestination> {
         OldNamesScreen(
             onPerson = { navController.navigate(PersonOldNamesDestination(it)) { launchSingleTop = true } },
+            onName = { navController.navigate(NewNameDestination(it)) { launchSingleTop = true } },
+            onIgnored = { navController.navigate(IgnoredNamesDestination) { launchSingleTop = true } },
             onBack = { navController.leave<OldNamesDestination>() },
         )
     }
+    composable<NewNameDestination> { entry ->
+        val name = entry.toRoute<NewNameDestination>().name
+        NewNameScreen(
+            name = name,
+            // In this page's place: Back leads to the list.
+            onPerson = {
+                navController.navigate(PersonOldNamesDestination(it, ticked = name)) {
+                    launchSingleTop = true
+                    popUpTo<NewNameDestination> { inclusive = true }
+                }
+            },
+            onBack = { navController.leave<NewNameDestination>() },
+        )
+    }
+    composable<IgnoredNamesDestination> {
+        IgnoredNamesScreen(onBack = { navController.leave<IgnoredNamesDestination>() })
+    }
     composable<PersonOldNamesDestination> { entry ->
-        PersonOldNamesScreen(entry.toRoute<PersonOldNamesDestination>().personId, onBack = { navController.leave<PersonOldNamesDestination>() })
+        val page = entry.toRoute<PersonOldNamesDestination>()
+        PersonOldNamesScreen(page.personId, page.ticked, onBack = { navController.leave<PersonOldNamesDestination>() })
     }
     composable<SuggestionsDestination> {
         SuggestionsScreen(onBack = { navController.leave<SuggestionsDestination>() })

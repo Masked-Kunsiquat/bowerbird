@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import com.lattice.core.data.db.entities.IgnoredNameEntity
 import com.lattice.core.data.db.entities.PersonEntity
 import com.lattice.core.data.db.entities.PersonHandleEntity
 import com.lattice.core.data.db.entities.PersonSummaryRow
@@ -42,6 +43,16 @@ interface PeopleDao {
 
     @Query("SELECT * FROM person_handles WHERE nickname IS NOT NULL ORDER BY handle")
     fun nicknames(): Flow<List<PersonHandleEntity>>
+
+    /** The last one ignored first. */
+    @Query("SELECT * FROM ignored_names ORDER BY ignored_at DESC, `key`")
+    fun ignoredNames(): Flow<List<IgnoredNameEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun ignoreName(row: IgnoredNameEntity): Long
+
+    @Query("DELETE FROM ignored_names WHERE `key` = :key")
+    suspend fun bringNameBack(key: String): Int
 
     @Query("DELETE FROM person_handles WHERE handle = :handle")
     suspend fun deleteHandle(handle: String): Int

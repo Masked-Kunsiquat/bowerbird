@@ -41,6 +41,7 @@ class BackupRepository(private val db: LatticeDatabase, private val clock: AppCl
             stayInTouch = dao.stayInTouch().map { it.toRow() },
             photos = dao.photos().map { it.toRow() },
             personPhotos = dao.personPhotos().map { it.toRow() },
+            ignoredNames = dao.ignoredNames().map { it.toRow() },
         )
     }
 
@@ -60,6 +61,7 @@ class BackupRepository(private val db: LatticeDatabase, private val clock: AppCl
         db.writeTransaction {
             dao.deletePhotos()
             dao.deletePersonPhotos()
+            dao.deleteIgnoredNames()
             dao.deleteSnoozes() // keyed by ids that are about to be replaced; not exported
             dao.deleteStayInTouch()
             dao.deletePersonLinks()
@@ -97,6 +99,7 @@ class BackupRepository(private val db: LatticeDatabase, private val clock: AppCl
             dao.insertPersonLabels(doc.personLabels.map { it.toEntity() })
             dao.insertPersonLinks(doc.personLinks.map { it.toEntity() })
             dao.insertStayInTouch(doc.stayInTouch.map { it.toEntity() })
+            dao.insertIgnoredNames(doc.ignoredNames.map { it.toEntity() })
             restoreMissingBuiltIns()
         }
     }

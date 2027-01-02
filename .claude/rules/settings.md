@@ -15,7 +15,10 @@ A radio row per `MoodFaceStyle`, with its five faces drawn in that style. A tap 
 
 ## Find people in old entries (#48)
 - `core/data`'s `OldNamesRepository.named()` runs `NameFinder` (#38) over every text, off the main thread; `link` is given what was shown, skips an entry whose text is no longer that, and writes the handle over the name's first place, one transaction for all ticked entries. It writes `entry_mentions` through the text rebuild, never contact. `undo` leaves an entry whose text is no longer what `link` wrote.
-- By person, nothing ticked at first, and no "tick all": one wrong guess would change many entries.
+- By person, nothing ticked at first: one wrong guess would change many entries. One button selects or deselects all.
+- **Not added yet** (#419): `NewNamesRepository.unknown()` offers the names in at least 3 entries that nobody has (`tokens/NewNames.kt`: plain rules, a capital and a clue that it is a person; "mom" and the like need neither). Names, nicknames and handles of everyone count as known, archived people's too. It only offers.
+- A tap opens `NewNameScreen`: add them (`PeopleRepository.createFound`; "Mom" is kept as a nickname too), another name for someone (a nickname), or not a person. The first two go on to `PersonOldNamesDestination(id, ticked = name)`, where the entries with that name start ticked.
+- "Not a person" writes `ignored_names`, in the database and the backup; "Ignored names" at the end of the list brings one back.
 - "Not <name>" is kept in `OldNamesSettings` (`NotThem`: entry id, its created time and person id; the app's `names/OldNamesStore`, DataStore `old_names`), not in the database and not exported. The row is hidden where that is unbound. The app doesn't know pronouns: never "her" or "him".
 
 ## Tracker board (#169)

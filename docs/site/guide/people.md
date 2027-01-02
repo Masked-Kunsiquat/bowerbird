@@ -34,15 +34,25 @@ Tap a nickname to change or remove it. Entries linked with a removed nickname st
 
 ## Find people in old entries
 
-Did you write about someone before you added them, or without the `@`? **Settings → Find people in old entries** lists everyone your entries name without a link.
+Did you write about someone before you added them, or without the `@`? **Settings → Find people in old entries** lists the names in your entries that have no link yet.
+
+**Added, but not linked** are people you already have:
 
 1. Tap a person to see each sentence with their name.
-2. Tick the ones that mean them.
+2. Tick the ones that mean them, or tap **Select all**.
 3. Tap **Link**. Lattice puts their `@handle` in those entries. **Undo** shows for a few seconds and puts the text back.
 
 If a name means somebody else, tick the entry and tap **Not** and their name, and Lattice won't ask about it again. When two people share a name, the entry is listed under both until you link one of them.
 
-A link made here is a mention. It never counts as time together. What you turned down is remembered on this phone only, so it isn't in your backups.
+**Not added yet** are names nobody was added for, once they are in at least three entries. Tap one and say who it is:
+
+- **Add** and the name adds a new person. You can change their name and handle later.
+- **Another name for someone…** saves it as a nickname of a person you have.
+- **Not a person** is for a pet, an app or a place, so Lattice won't offer it again. **Ignored names**, at the end of the list, brings it back.
+
+After the first two, the entries with that name are ticked already. Untick the ones that mean somebody else, then tap **Link**. Lattice finds these names with simple rules on your phone, so it misses some and offers a few that aren't people.
+
+A link made here is a mention. It never counts as time together. Entries you turned down with **Not** and a name are remembered on this phone only, so they aren't in your backups. Ignored names are.
 
 ## Their page
 

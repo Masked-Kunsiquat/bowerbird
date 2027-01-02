@@ -114,7 +114,7 @@ private fun isReadable(handle: String) = TokenParser.parse("@$handle").people.si
 private fun lower(name: String) = CharArray(name.length) { name[it].lowercaseChar() }.concatToString()
 
 /** The nickname at [at] is somebody else's: "her mom", "Anna's mom", "a mom". "My mom" and "it's Mom" are fine. */
-private fun isNotMine(text: String, at: Int): Boolean {
+internal fun isNotMine(text: String, at: Int): Boolean {
     var wordEnd = at
     while (wordEnd > 0 && text[wordEnd - 1].isWhitespace() && text[wordEnd - 1] != '\n') wordEnd--
     if (wordEnd == at) return false
@@ -145,7 +145,7 @@ internal fun namesOf(displayName: String): Set<String> {
 /** Words of a name that name nobody by themselves ("The neighbors", "Dr. Lee"). */
 private val NO_NAME = setOf("the", "my", "our", "a", "an", "mr", "mrs", "ms", "miss", "mx", "dr", "prof", "aunt", "uncle")
 
-private val MARKS = setOf(CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK)
+internal val MARKS = setOf(CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK)
 
 /** [name] stands at [at] as a word of its own: not in "Samuel", "Sam-Lee", "Sam.com" or, for a Don, "Don't". */
 private fun isWordAt(text: String, at: Int, name: String, ignoreCase: Boolean = false): Boolean {
@@ -161,8 +161,8 @@ private fun isWordAt(text: String, at: Int, name: String, ignoreCase: Boolean = 
 }
 
 private val MONTHS = setOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
-private val DAYS = MONTHS + setOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-private val ALSO_WORDS = MONTHS +
+internal val DAYS = MONTHS + setOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+internal val ALSO_WORDS = MONTHS +
     setOf("Will", "Mark", "Grace", "Hope", "Faith", "Joy", "Rose", "Art", "Bill", "Rich") +
     setOf("Pat", "Sue", "Drew", "Chase", "Skip", "Miles", "Dawn", "Summer", "Autumn") +
     setOf("A", "An", "Can", "Do", "Go", "He", "In", "My", "No", "On", "Or", "So", "To", "We")

@@ -51,19 +51,24 @@ data class OldNamesNotice(val id: Int, val text: UiText, val canUndo: Boolean)
 
 interface PersonOldNamesActions {
     fun tick(entryId: Long, on: Boolean)
+    fun tickAll(on: Boolean)
     fun link()
     fun turnDown()
     fun undo(noticeId: Int)
     fun noticeShown(noticeId: Int)
 }
 
-/** The entries that may name one person (#48): tick them, then link them together or say it is somebody else. */
+/**
+ * The entries that may name one person (#48): tick them, then link them together or say it is somebody else. They start
+ * ticked where the name is [ticked], which the owner just said is this person (#419).
+ */
 class PersonOldNamesViewModel(
     private val personId: Long,
     private val names: OldNamesRepository,
     people: PeopleRepository,
     private val settings: OldNamesSettings,
     private val clock: AppClock,
+    private val ticked: String? = null,
 ) : ViewModel(), PersonOldNamesActions {
     private sealed interface Done {
         val entries: Set<NameInEntry>
@@ -74,7 +79,8 @@ class PersonOldNamesViewModel(
 
     /** [handled] entries are off the page at once: reading a long journal again takes a moment, and a second tap would undo the Undo. */
     private data class Local(
-        val ticked: Set<Long> = emptySet(),
+        /** Null until the first tap: what the page starts with. */
+        val ticked: Set<Long>? = null,
         val handled: Set<NameInEntry> = emptySet(),
         val working: Boolean = false,
         val notice: OldNamesNotice? = null,
@@ -100,7 +106,7 @@ class PersonOldNamesViewModel(
             today = clock.today(),
             person = everyone.firstOrNull { it.id == personId },
             entries = entries,
-            ticked = local.ticked intersect entries.mapTo(HashSet()) { it.entryId },
+            ticked = local.ticked?.intersect(entries.mapTo(HashSet()) { it.entryId }) ?: startTicked(entries),
             working = local.working,
             notice = local.notice,
         )
@@ -111,8 +117,16 @@ class PersonOldNamesViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MS), PersonOldNamesUiState(clock.today()))
 
+    private fun startTicked(entries: List<NameInEntry>): Set<Long> =
+        if (ticked == null) emptySet() else entries.filter { it.sentence.substring(it.name).equals(ticked, ignoreCase = true) }.mapTo(HashSet()) { it.entryId }
+
     override fun tick(entryId: Long, on: Boolean) = local.update {
-        if (it.working) it else it.copy(ticked = if (on) it.ticked + entryId else it.ticked - entryId)
+        val now = it.ticked ?: startTicked(state.value.entries.orEmpty())
+        if (it.working) it else it.copy(ticked = if (on) now + entryId else now - entryId)
+    }
+
+    override fun tickAll(on: Boolean) = local.update {
+        if (it.working) it else it.copy(ticked = if (on) state.value.entries.orEmpty().mapTo(HashSet()) { e -> e.entryId } else emptySet())
     }
 
     override fun link() = withTicked { ticked ->
@@ -153,7 +167,9 @@ class PersonOldNamesViewModel(
     private fun withTicked(action: suspend (List<NameInEntry>) -> Unit) {
         // The ticks of this moment: the page's state may be one tap behind.
         val now = local.value
-        val ticked = state.value.entries.orEmpty().filter { it.entryId in now.ticked && it !in now.handled }
+        val entries = state.value.entries.orEmpty()
+        val on = now.ticked ?: startTicked(entries)
+        val ticked = entries.filter { it.entryId in on && it !in now.handled }
         if (ticked.isEmpty()) return
         run { action(ticked) }
     }

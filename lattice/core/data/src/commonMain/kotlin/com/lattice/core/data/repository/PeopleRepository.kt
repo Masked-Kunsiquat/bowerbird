@@ -8,6 +8,7 @@ import com.lattice.core.data.model.Nickname
 import com.lattice.core.data.model.PersonPage
 import com.lattice.core.data.model.PersonSummary
 import com.lattice.core.data.time.AppClock
+import com.lattice.core.data.tokens.FAMILY
 import com.lattice.core.data.tokens.TokenParser
 import com.lattice.core.data.tokens.namesOf
 import com.lattice.core.data.util.AppError
@@ -47,6 +48,26 @@ class PeopleRepository(
             if (dao.getHandle(h) != null) throw handleTaken(h)
             val id = dao.insertPerson(PersonEntity(displayName = name, createdAt = clock.now().toEpochMilliseconds()))
             dao.insertHandle(PersonHandleEntity(handle = h, personId = id, isPrimary = true))
+            relinkMentions(h)
+            id
+        }
+    }
+
+    /**
+     * Creates a person from a [name] found in the entries (#419), with a handle made from it: "Aunt Carol" is `@aunt_carol`,
+     * and `@aunt_carol2` if somebody has that. "Mom" is kept as a nickname too, so it is found without its capital, and
+     * stays one if the person is renamed.
+     */
+    suspend fun createFound(name: String): DataResult<Long> = dataCall {
+        val shown = validName(name)
+        val base = nicknameHandle(shown)
+        if (base.isEmpty()) throw AppError.ValidationError.Refused(InputProblem.NICKNAME_BLANK)
+        db.writeTransaction {
+            var h = base
+            var next = 2
+            while (dao.getHandle(h) != null) h = base + next++
+            val id = dao.insertPerson(PersonEntity(displayName = shown, createdAt = clock.now().toEpochMilliseconds()))
+            dao.insertHandle(PersonHandleEntity(handle = h, personId = id, isPrimary = true, nickname = shown.takeIf { it.lowercase() in FAMILY }))
             relinkMentions(h)
             id
         }

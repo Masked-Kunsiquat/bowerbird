@@ -8,8 +8,34 @@
     <!-- Find people in old entries (#48) -->
     <string name="old_names_title">Find people in old entries</string>
     <string name="old_names_summary">Link names you wrote without an @</string>
-    <string name="old_names_about">These people are named in entries that aren't linked to them yet. Tap someone to check the entries.</string>
+    <string name="old_names_about">Names in your entries that aren't linked to anyone yet. Tap one to check the entries.</string>
     <string name="old_names_none">No names left to link. Names in new entries will show up here.</string>
+    <string name="old_names_added">Added, but not linked</string>
+    <string name="old_names_not_added">Not added yet</string>
+    <string name="old_names_quote">“%1$s”</string>
+    <string name="old_names_select_all">Select all</string>
+    <string name="old_names_deselect_all">Deselect all</string>
+    <plurals name="new_name_about">
+        <item quantity="one">In %1$d entry. Is this someone you know?</item>
+        <item quantity="other">In %1$d entries. Is this someone you know?</item>
+    </plurals>
+    <string name="new_name_add">Add %1$s</string>
+    <string name="new_name_nickname">Another name for someone…</string>
+    <string name="new_name_not_a_person">Not a person</string>
+    <string name="new_name_who">Who is also called %1$s?</string>
+    <string name="new_name_find">Find someone</string>
+    <string name="new_name_nobody">Nobody found.</string>
+    <string name="new_name_cancel">Cancel</string>
+    <string name="new_name_taken">Somebody else is found by that name already.</string>
+    <string name="ignored_names_title">Ignored names</string>
+    <string name="ignored_names_about">You said these aren't people, so Lattice doesn't offer them. Bring one back to see it in the list again.</string>
+    <string name="ignored_names_none">No ignored names.</string>
+    <string name="ignored_names_bring_back">Bring back</string>
+    <string name="ignored_names_bring_back_description">Bring back %1$s</string>
+    <plurals name="ignored_names_count">
+        <item quantity="one">%1$d name</item>
+        <item quantity="other">%1$d names</item>
+    </plurals>
     <plurals name="old_names_count">
         <item quantity="one">%1$d entry</item>
         <item quantity="other">%1$d entries</item>

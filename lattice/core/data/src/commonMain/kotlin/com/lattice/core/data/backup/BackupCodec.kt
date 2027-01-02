@@ -158,16 +158,17 @@ object BackupCodec {
         return JsonObject(obj + ("personPhotos" to JsonArray(emptyList())))
     }
 
-    /** A format 2 file read as format 3: no handle is a nickname, and the version to match. */
+    /** A format 2 file read as format 3: no handle is a nickname, no name is ignored, and the version to match. */
     private fun upgradedFromTwo(obj: JsonObject): JsonObject {
+        if ("ignoredNames" in obj) throw BackupFormatException(BackupProblem.DAMAGED, "a version 2 file has ignored names")
         val handles = (obj["personHandles"] as? JsonArray)?.map { row ->
             if (row !is JsonObject) return@map row
             if ("nickname" in row) throw BackupFormatException(BackupProblem.DAMAGED, "a version 2 file has nicknames")
             JsonObject(row + ("nickname" to JsonNull))
         }
-        val version = "formatVersion" to JsonPrimitive(BACKUP_FORMAT_VERSION)
+        val added = mapOf("formatVersion" to JsonPrimitive(BACKUP_FORMAT_VERSION), "ignoredNames" to JsonArray(emptyList()))
         // A list that is missing, or is no list, is refused with the rest of the document.
-        return JsonObject(if (handles == null) obj + version else obj + version + ("personHandles" to JsonArray(handles)))
+        return JsonObject(if (handles == null) obj + added else obj + added + ("personHandles" to JsonArray(handles)))
     }
 
     /**
@@ -236,6 +237,8 @@ object BackupCodec {
         if (doc.contexts.toSet().size != doc.contexts.size) damaged("a context is repeated")
         for (r in doc.contexts) ref(r.entryId in entryIds, "a context points at a missing entry")
 
+        if (doc.ignoredNames.map { it.key }.toSet().size != doc.ignoredNames.size) damaged("an ignored name is repeated")
+        for (r in doc.ignoredNames) if (r.name.isBlank() || r.key != r.name.lowercase()) damaged("an ignored name is blank or has another key")
         validatePeopleMemory(doc, entryIds, personIds)
         validatePhotos(doc, entryIds)
         validatePersonPhotos(doc, personIds)

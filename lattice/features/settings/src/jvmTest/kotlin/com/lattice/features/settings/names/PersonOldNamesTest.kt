@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -14,6 +15,7 @@ import com.lattice.core.data.db.LatticeDatabase
 import com.lattice.core.data.db.testing.inMemoryLatticeDatabase
 import com.lattice.core.data.model.EntryDraft
 import com.lattice.core.data.repository.JournalRepository
+import com.lattice.core.data.repository.NewNamesRepository
 import com.lattice.core.data.repository.OldNamesRepository
 import com.lattice.core.data.repository.PeopleRepository
 import com.lattice.core.data.testing.InMemoryOldNamesSettings
@@ -66,8 +68,8 @@ class PersonOldNamesTest {
 
     private fun text(id: Long) = runBlocking { journal.item(id).first()!!.text }
 
-    private fun ComposeUiTest.open(): PersonOldNamesViewModel {
-        val vm = vms.track(PersonOldNamesViewModel(mira, names, people, settings, clock))
+    private fun ComposeUiTest.open(ticked: String? = null): PersonOldNamesViewModel {
+        val vm = vms.track(PersonOldNamesViewModel(mira, names, people, settings, clock, ticked))
         setContent {
             val state by vm.state.collectAsState()
             LatticeTheme { PersonOldNamesContent(state, vm, onBack = {}) }
@@ -179,15 +181,41 @@ class PersonOldNamesTest {
     }
 
     @Test fun theListCountsEachPersonsEntriesAndOpensThem() = runComposeUiTest {
-        val vm = vms.track(OldNamesViewModel(names, settings))
+        val vm = vms.track(OldNamesViewModel(names, NewNamesRepository(db, journal, people, clock), settings))
         val opened = mutableListOf<Long>()
         setContent {
             val state by vm.state.collectAsState()
-            LatticeTheme { OldNamesContent(state, onPerson = { opened += it }, onBack = {}) }
+            LatticeTheme { OldNamesContent(state, onPerson = { opened += it }, onName = {}, onIgnored = {}, onBack = {}) }
         }
-        shows("2 entries")
+        waitUntil(timeoutMillis = WAIT_MS) { runCatching { onNodeWithContentDescription("2 entries", useUnmergedTree = true).assertExists() }.isSuccess }
         onNodeWithTag("old-names-$mira").performClick()
         assertEquals(listOf(mira), opened)
+    }
+
+    @Test fun allAreTickedAndUntickedTogether() = runComposeUiTest {
+        open()
+        onNodeWithText("Select all").performClick()
+        shows("Link 2 entries")
+        tick(tea)
+        shows("Link 1 entry")
+        onNodeWithText("Select all").performClick()
+        onNodeWithText("Deselect all").performClick()
+        shows("Select all")
+        onNodeWithTag("old-names-link").assertIsNotEnabled()
+    }
+
+    /** As after "Add Mira" (#419). */
+    @Test fun aNameJustGivenStartsTicked() = runComposeUiTest {
+        open(ticked = "Mira")
+        shows("Link 2 entries")
+        tick(tea)
+        shows("Link 1 entry")
+        onNodeWithTag("old-names-link").performClick()
+        shows("Linked 1 entry")
+        assertEquals(listOf("Tea with Mira", "@mira called"), listOf(text(tea), text(call)))
+        // What was left out stays left out.
+        shows("Tea with Mira")
+        onNodeWithTag("old-names-link").assertIsNotEnabled()
     }
 
     private companion object {

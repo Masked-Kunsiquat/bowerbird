@@ -87,5 +87,7 @@ data class PersonPage(
     val mentionedIn: List<TimelineItem>,
     val lastWith: LocalDate?,
 ) {
-    val nicknames: List<Nickname> get() = handles.mapNotNull { h -> h.nickname?.let { Nickname(it, h.handle) } }
+    /** What they are called besides their name: someone added as "Mom" (#419) shows it only once they have another name. */
+    val nicknames: List<Nickname>
+        get() = handles.mapNotNull { h -> h.nickname?.let { Nickname(it, h.handle) } }.filterNot { it.name.equals(person.displayName, ignoreCase = true) }
 }
