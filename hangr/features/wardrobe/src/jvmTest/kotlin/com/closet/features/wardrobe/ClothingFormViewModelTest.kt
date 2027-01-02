@@ -102,6 +102,7 @@ class ClothingFormViewModelTest {
         coEvery {
             clothingRepository.insertItemWithAttributes(any(), any(), any(), any(), any(), any())
         } returns DataResult.Success(1L)
+        coEvery { clothingRepository.isPhotoUsed(any()) } returns DataResult.Success(false)
     }
 
     @AfterTest
@@ -625,6 +626,33 @@ class ClothingFormViewModelTest {
         viewModel.onCategorySelected(CategoryEntity(2, "Accessories", sortOrder = 2))
         viewModel.onSubcategorySelected(tshirt.copy(id = 12, name = "Scarf"))
         assertEquals(3L to null, size())
+    }
+
+    @Test
+    fun `a size that already fits the new category stays`() = runTest {
+        val viewModel = subscribed(buildViewModel())
+        viewModel.onCategorySelected(CategoryEntity(2, "Accessories", sortOrder = 2))
+        viewModel.onSubcategorySelected(SubcategoryEntity(id = 12, categoryId = 2, name = "Scarf", sortOrder = 1))
+        // A letter size by hand, and only then the right category.
+        val letter = viewModel.sizeSystems.value.first { it.name == "Letter" }.id
+        viewModel.onSizeSystemSelected(letter)
+        viewModel.onSizeValueSelected(40)
+        viewModel.onCategorySelected(CategoryEntity(1, "Tops", sortOrder = 1))
+        viewModel.onSubcategorySelected(SubcategoryEntity(id = 10, categoryId = 1, name = "T-Shirt", sortOrder = 1))
+        assertEquals(letter to 40L, viewModel.uiState.value.run { selectedSizeSystemId to selectedSizeValueId })
+    }
+
+    @Test
+    fun `discarding while the piece is being saved keeps its photo`() = runTest {
+        coEvery { clothingRepository.insertItemWithAttributes(any(), any(), any(), any(), any(), any()) } coAnswers { awaitCancellation() }
+        val viewModel = subscribed(buildViewModel())
+        viewModel.onNameChange("Shirt")
+        viewModel.onImageSelected("content://media/picked/1")
+        advanceUntilIdle()
+        viewModel.save()
+        viewModel.cancel()
+        advanceUntilIdle()
+        assertEquals(emptyList(), photos.deleted.toList())
     }
 
     @Test

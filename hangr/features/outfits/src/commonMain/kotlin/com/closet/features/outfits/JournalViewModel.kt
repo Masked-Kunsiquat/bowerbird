@@ -61,6 +61,7 @@ private val logger = Logger.withTag("JournalViewModel")
  * @param logs What was worn on [selectedDate]; null until it has been read.
  * @param pickerDate Non-null when the outfit picker sheet is open: the day it logs to.
  * @param editingLog Non-null when the log-edit sheet is open for this entry.
+ * @param editError Why the sheet's last save failed. It is shown in the sheet, which covers the screen's own messages.
  */
 data class JournalUiState(
     val currentYearMonth: YearMonth,
@@ -70,6 +71,7 @@ data class JournalUiState(
     val logs: List<JournalLog>? = null,
     val pickerDate: String? = null,
     val editingLog: OutfitLogWithMeta? = null,
+    val editError: UiText? = null,
     val todayForecast: DailyForecast? = null,
     val forecastDays: List<DailyForecast> = emptyList(),
     val showForecastSheet: Boolean = false,
@@ -129,6 +131,7 @@ class JournalViewModel(
     private val _currentYearMonth = MutableStateFlow(pickedDate.value?.let(::parseIsoDateOrNull)?.yearMonth ?: initialToday.yearMonth)
     private val _pickerDate = MutableStateFlow<String?>(null)
     private val _editingLog = MutableStateFlow<OutfitLogWithMeta?>(null)
+    private val _editError = MutableStateFlow<UiText?>(null)
     private val _showForecastSheet = MutableStateFlow(false)
 
     // Emits today's 7-day forecast whenever weather is enabled; empty list when disabled.
@@ -191,6 +194,8 @@ class JournalViewModel(
         state.copy(pickerDate = pickerDate)
     }.combine(_editingLog) { state, editingLog ->
         state.copy(editingLog = editingLog)
+    }.combine(_editError) { state, error ->
+        state.copy(editError = error)
     }.combine(forecastDays) { state, forecasts ->
         state.copy(forecastDays = forecasts)
     }.combine(_showForecastSheet) { state, show ->
@@ -306,6 +311,7 @@ class JournalViewModel(
 
     /** Opens the log-edit sheet for [log]. */
     fun openLogEdit(log: OutfitLogWithMeta) {
+        _editError.value = null
         _editingLog.value = log
     }
 
@@ -319,10 +325,11 @@ class JournalViewModel(
      */
     fun saveLogEdit(notes: String?, weatherCondition: WeatherCondition?) {
         val log = _editingLog.value ?: return
+        _editError.value = null
         viewModelScope.launch {
             val result = logRepository.updateNotesAndCondition(log.id, notes?.trim()?.ifEmpty { null }, weatherCondition)
             // After an error the sheet stays open, with what was typed.
-            if (result is DataResult.Error) handleActionError(result.throwable) else _editingLog.value = null
+            if (result is DataResult.Error) _editError.value = messageFor(result.throwable) else _editingLog.value = null
         }
     }
 
@@ -354,6 +361,8 @@ class JournalViewModel(
                 is DataResult.Success -> {
                     shortcutUsageReporter.reportUsed("log_fit")
                     _pickerDate.value = null
+                    // The day may be in last month by now: the picker stays open past midnight.
+                    _currentYearMonth.value = parsedDate.yearMonth
                     pick(date)
                 }
 
@@ -376,9 +385,10 @@ class JournalViewModel(
     fun resolveImagePath(path: String?): String? = path?.let { imagePathResolver.absolutePath(it) }
 
     private fun handleActionError(throwable: Throwable) {
-        val error = throwable as? AppError ?: AppError.Unexpected(throwable)
         viewModelScope.launch {
-            _actionError.emit(error.asUserMessage())
+            _actionError.emit(messageFor(throwable))
         }
     }
+
+    private fun messageFor(throwable: Throwable): UiText = (throwable as? AppError ?: AppError.Unexpected(throwable)).asUserMessage()
 }

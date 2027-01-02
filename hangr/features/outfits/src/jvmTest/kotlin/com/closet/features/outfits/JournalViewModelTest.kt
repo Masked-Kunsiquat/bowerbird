@@ -165,6 +165,22 @@ class JournalViewModelTest {
     }
 
     @Test
+    fun `an outfit logged for last month, in a picker left open past midnight, is shown`() = runTest(testDispatcher) {
+        val start = Instant.parse("2031-06-30T23:59:30Z")
+        val clock = object : AppClock {
+            override fun now() = start + testDispatcher.scheduler.currentTime.milliseconds
+            override fun timeZone() = TimeZone.UTC
+        }
+        val vm = buildViewModel(clock = clock)
+        backgroundScope.launch { vm.uiState.collect {} }
+        vm.openOutfitPicker()
+        testScheduler.advanceTimeBy(31.seconds)
+        vm.logOutfitOnDate(outfitId = 7L)
+        assertEquals(YearMonth(2031, 6) to "2031-06-30", vm.uiState.value.run { currentYearMonth to selectedDate })
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
     fun `logOutfitOnDate passes the selected day's forecast weather through`() = runTest {
         val vm = buildViewModel()
         backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
@@ -230,9 +246,12 @@ class JournalViewModelTest {
         assertEquals(3, errors.size)
         vm.openLogEdit(mockk<OutfitLogWithMeta>(relaxed = true))
         vm.saveLogEdit("Cold feet", null)
-        assertEquals(4, errors.size)
-        // The sheet stays open, with what was typed.
-        assertTrue(vm.uiState.value.editingLog != null)
+        // The sheet stays open and says so itself: it covers the screen's own message.
+        assertEquals(3, errors.size)
+        assertTrue(vm.uiState.value.editingLog != null && vm.uiState.value.editError != null)
+        vm.dismissLogEdit()
+        vm.openLogEdit(mockk<OutfitLogWithMeta>(relaxed = true))
+        assertEquals(null, vm.uiState.value.editError)
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.closet.features.wardrobe
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import com.closet.core.data.BuildFlags
 import com.closet.core.data.color.ExtractedColor
 import com.closet.core.data.color.ReferenceShade
@@ -431,7 +432,34 @@ class ClothingDetailViewModelTest {
         assertEquals(0 to emptyList(), left to photoProcessor.deleted.toList())
 
         coEvery { clothingRepository.deleteItem(42) } returns DataResult.Success(Unit)
+        coEvery { clothingRepository.isPhotoUsed("item.png") } returns DataResult.Success(false)
         viewModel.deleteItem { left++ }
         assertEquals(1 to listOf("item.png"), left to photoProcessor.deleted.toList())
+    }
+
+    @Test
+    fun `deleting one of two pieces with the same photo keeps it for the other`() = runTest {
+        givenItem()
+        coEvery { clothingRepository.deleteItem(42) } returns DataResult.Success(Unit)
+        coEvery { clothingRepository.isPhotoUsed("item.png") } returns DataResult.Success(true)
+        var left = 0
+        buildViewModel().deleteItem { left++ }
+        assertEquals(1 to emptyList(), left to photoProcessor.deleted.toList())
+    }
+
+    @Test
+    fun `leaving the screen while a piece is deleted still removes its photo`() = runTest {
+        givenItem()
+        val gate = CompletableDeferred<Unit>()
+        coEvery { clothingRepository.deleteItem(42) } coAnswers {
+            gate.await()
+            DataResult.Success(Unit)
+        }
+        coEvery { clothingRepository.isPhotoUsed("item.png") } returns DataResult.Success(false)
+        val viewModel = buildViewModel()
+        viewModel.deleteItem {}
+        viewModel.viewModelScope.cancel()
+        gate.complete(Unit)
+        assertEquals(listOf("item.png"), photoProcessor.deleted.toList())
     }
 }

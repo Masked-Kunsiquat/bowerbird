@@ -19,6 +19,7 @@ import com.closet.core.data.dao.ClothingDao
 import com.closet.core.data.dao.LookupDao
 import com.closet.core.data.repository.ClothingRepository
 import com.closet.core.data.repository.StorageRepository
+import com.closet.core.data.repository.isPhotoFree
 import com.closet.core.data.time.AppClock
 import com.closet.core.data.util.BitmapUtils
 import com.closet.core.data.util.toArgbPixels
@@ -171,7 +172,7 @@ class BatchSegmentationWorker(
                 }
 
                 // Delete the original file best-effort — a failure here is not fatal
-                runCatching { storageRepository.deleteImage(originalPath) }
+                runCatching { if (clothingRepository.isPhotoUsed(originalPath).isPhotoFree) storageRepository.deleteImage(originalPath) }
                     .onFailure { log.d("BatchSeg: failed to delete original $originalPath", it) }
             } catch (e: CancellationException) {
                 throw e

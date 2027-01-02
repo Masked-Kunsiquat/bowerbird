@@ -75,6 +75,21 @@ class SuggestionWearsTest {
     }
 
     @Test
+    fun `leaving the screen right after Undo still takes the outfit back`() = runTest {
+        var undone = false
+        coEvery { wearer.undo(5) } coAnswers {
+            delay(1.seconds)
+            undone = true
+            DataResult.Success(Unit)
+        }
+        val screen = TestScope(UnconfinedTestDispatcher(testScheduler))
+        SuggestionWears(wearer, clock, screen).undo(WearResult.Worn(outfit, today, 5))
+        screen.cancel()
+        testScheduler.advanceTimeBy(2.seconds)
+        assertTrue(undone)
+    }
+
+    @Test
     fun `an undo that fails says so, and the outfit still counts as worn`() = runTest {
         coEvery { wearer.undo(any()) } returns DataResult.Error(AppError.DatabaseError.QueryError(IllegalStateException()))
         val wears = wears()

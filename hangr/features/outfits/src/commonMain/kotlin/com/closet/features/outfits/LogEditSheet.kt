@@ -28,6 +28,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.closet.core.data.dao.OutfitLogWithMeta
@@ -47,12 +50,14 @@ import org.jetbrains.compose.resources.stringResource
  *
  * @param log The log entry being edited; used to initialise form state.
  * @param onDismiss Called when the sheet is dismissed without saving.
+ * @param error Why the last save failed, shown above the buttons and read out.
  * @param onSave Called with the updated (notes, weatherCondition) when the user saves.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun LogEditSheet(
     log: OutfitLogWithMeta,
+    error: String?,
     onDismiss: () -> Unit,
     onSave: (notes: String?, weatherCondition: WeatherCondition?) -> Unit,
     modifier: Modifier = Modifier,
@@ -135,6 +140,10 @@ internal fun LogEditSheet(
                         )
                     }
                 }
+            }
+
+            if (error != null) {
+                Text(error, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
 
             // Action buttons
