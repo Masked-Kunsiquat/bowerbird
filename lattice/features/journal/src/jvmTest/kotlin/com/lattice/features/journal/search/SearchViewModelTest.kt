@@ -177,6 +177,31 @@ class SearchViewModelTest {
         assertEquals(emptyList(), both)
     }
 
+    /** Hidden behind many results, related entries are forgotten: one that is deleted meanwhile never comes back. */
+    @Test fun aDeletedEntryDoesNotComeBackWithFewerResults() {
+        entry("Rainy afternoon")
+        val storm = entry("The storm soaked us", 5)
+        await { ok(meaning.readNew()) }
+        val v = vm()
+        v.onScreenResumed()
+        v.onText("rain")
+        v.settled { it.related.isNotEmpty() }
+        v.onScreenPaused()
+        val more = List(9) { entry("Rain $it", it + 10) }
+        v.onScreenResumed()
+        v.settled { it.results.size == 10 }
+        v.onScreenPaused()
+        await {
+            ok(journal.delete(more.first()))
+            ok(journal.delete(storm))
+        }
+        val related = mutableListOf<Long>()
+        v.state.onEach { s -> related += s.related.map { it.item.id } }.launchIn(scope)
+        v.onScreenResumed()
+        assertEquals(9, v.settled { it.results.size == 9 }.results.size)
+        assertEquals(emptyList(), related)
+    }
+
     @Test fun aLongBacklogIsCounted() {
         repeat(25) { entry("Day $it", it) }
         val v = vm()
@@ -187,16 +212,19 @@ class SearchViewModelTest {
 
     @Test fun theModelIsOpenOnlyWhileThereIsTextAndTheScreenIsInFront() {
         entry("Rainy afternoon")
+        entry("The storm soaked us", 5)
+        await { ok(meaning.readNew()) }
         val v = vm()
         v.onScreenResumed()
         assertEquals(0, model.open.value)
         v.onText("rain")
-        await { model.open.first { it == 1 } }
+        v.settled { it.related.isNotEmpty() }
         v.onScreenPaused()
         await { model.open.first { it == 0 } }
         // What changes meanwhile doesn't open it either.
+        val asked = model.asked.value
         entry("Another storm", 1)
-        assertEquals(1, model.asked.value)
+        assertEquals(null, await { withTimeoutOrNull(500) { model.asked.first { it > asked } } })
         v.onScreenResumed()
         await { model.open.first { it == 1 } }
         v.onText("...")

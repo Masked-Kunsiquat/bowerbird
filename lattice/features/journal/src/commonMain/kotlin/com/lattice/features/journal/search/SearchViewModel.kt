@@ -330,6 +330,8 @@ class SearchViewModel(
             is DataResult.Success -> Page(SearchUiState.Phase.DONE, f, r.data, endReached = r.data.size < asked, run = gen)
             else -> Page(SearchUiState.Phase.DONE, f, endReached = true, failed = true, run = gen)
         }
+        // None are looked for now, and the ones from before would come back with a later refresh, one of them perhaps deleted.
+        if (!mayHaveRelated(page.value)) related.value = null
     }
 
     private fun loadPlaces() {
