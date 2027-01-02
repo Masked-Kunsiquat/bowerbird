@@ -3,6 +3,7 @@ package com.lattice.features.journal.photos
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -139,7 +140,7 @@ class PhotoDisplayTest {
                 Read(all) { opened = it }
             } else {
                 val route = PhotoViewerDestination(entryId = 42, index = index)
-                LatticeTheme { PhotoViewerContent(all, route.index, onBack = {}, image = fake) }
+                LatticeTheme { PhotoViewerContent(all, route.index, onBack = {}, image = { photo, label, m, _ -> fake(photo, label, m) }) }
             }
         }
         onNodeWithTag("entry-photo-3").performScrollTo().performClick()
@@ -149,16 +150,43 @@ class PhotoDisplayTest {
     }
 
     @Test fun viewerSwipesBetweenPhotos() = runComposeUiTest {
-        setContent { LatticeTheme { PhotoViewerContent(photos(5), initialIndex = 1, onBack = {}, image = fake) } }
+        setContent { LatticeTheme { PhotoViewerContent(photos(5), initialIndex = 1, onBack = {}, image = { photo, label, m, _ -> fake(photo, label, m) }) } }
         onNodeWithContentDescription("Photo 2 of 5").assertIsDisplayed()
         onNodeWithTag("photo-viewer-pager").performTouchInput { swipeLeft() }
         waitForIdle()
         onNodeWithContentDescription("Photo 3 of 5").assertIsDisplayed()
     }
 
+    /** Only the second of these is an HDR photo. */
+    @Test fun theWindowShowsHdrOnlyWhileAnHdrPhotoIsOnScreen() = runComposeUiTest {
+        var hdr: Boolean? = null
+        setContent {
+            LatticeTheme {
+                PhotoViewerContent(
+                    photos(3),
+                    initialIndex = 0,
+                    onBack = {},
+                    image = { photo, label, m, onLoaded ->
+                        fake(photo, label, m)
+                        LaunchedEffect(photo) { onLoaded(photo.fileName == "p1") }
+                    },
+                    window = { hdr = it },
+                )
+            }
+        }
+        waitForIdle()
+        assertEquals(false, hdr)
+        onNodeWithTag("photo-viewer-pager").performTouchInput { swipeLeft() }
+        waitForIdle()
+        assertEquals(true, hdr)
+        onNodeWithTag("photo-viewer-pager").performTouchInput { swipeLeft() }
+        waitForIdle()
+        assertEquals(false, hdr)
+    }
+
     @Test fun aZoomedPhotoBlocksSwipingUntilItLeaves() = runComposeUiTest {
         var shown by mutableStateOf(photos(5))
-        setContent { LatticeTheme { PhotoViewerContent(shown, initialIndex = 1, onBack = {}, image = fake) } }
+        setContent { LatticeTheme { PhotoViewerContent(shown, initialIndex = 1, onBack = {}, image = { photo, label, m, _ -> fake(photo, label, m) }) } }
         onNodeWithTag("photo-viewer-pager").performTouchInput {
             pinch(center - Offset(20f, 0f), center - Offset(150f, 0f), center + Offset(20f, 0f), center + Offset(150f, 0f))
         }
@@ -177,7 +205,7 @@ class PhotoDisplayTest {
     }
 
     @Test fun viewerHasNoShareAction() = runComposeUiTest {
-        setContent { LatticeTheme { PhotoViewerContent(photos(2), initialIndex = 0, onBack = {}, image = fake) } }
+        setContent { LatticeTheme { PhotoViewerContent(photos(2), initialIndex = 0, onBack = {}, image = { photo, label, m, _ -> fake(photo, label, m) }) } }
         onNodeWithContentDescription("Photo 1 of 2").assertIsDisplayed()
         onNodeWithContentDescription("Back").assertExists()
         onAllNodes(hasText("Share", substring = true, ignoreCase = true)).assertCountEquals(0)

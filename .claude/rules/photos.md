@@ -18,6 +18,7 @@ paths:
 - The key is 32 random bytes wrapped by the Keystore AES-GCM alias `lattice_photo_wrap`, in `noBackupFilesDir/photo.key` (`PhotoKeyStore`). Never log it, a file name or photo bytes.
 - `BitmapPhotoProcessor` applies EXIF orientation, limits the longest edge to 2048 px (never enlarges), re-encodes JPEG at quality 85 without metadata and makes the thumbnail. It refuses a source over 50 MB or one that does not decode, and takes its sample size from a bounds-only pass.
 - `processRestored` does the same for a photo from a backup, but keeps the bytes of one that `isPlainJpeg` accepts (#247). That check reads only the file's structure and refuses every part it doesn't know, because anyone may have edited the backup: never loosen it to let metadata through.
+- **HDR photos (#370):** `Bitmap.compress` keeps the gain map of an Ultra HDR photo and writes it as fixed EXIF, XMP and index parts and a second JPEG. `isUltraHdr` accepts exactly what Android 17 writes (Skia's `SkJpegGainmapEncoder`): only the brightness numbers are free, and their binary copy must match the one in the XMP (or it is room for any bytes); sizes and positions must be true, and the gain map has no color profile. What another Android version writes differently is encoded again, as before. A new Android may change the format: `BitmapPhotoProcessorTest` on a phone shows it.
 
 ## Which files are in use
 - `PhotoDao.allFileNames` (both tables) is the one answer. Deleting, the sweep, import and start-up recovery all ask it, so none of them can delete a person's photo.
@@ -33,6 +34,7 @@ paths:
 ## Showing them
 - Coil (`core/ui/.../photos`: `PhotoImage`, `createPhotoImageLoader`) decrypts into memory only: no disk cache, a memory cache of at most 15% of app memory, no gif, video or network modules.
 - A failed load is retried 3 times (1, 2, 4 s apart) before "This photo can't be opened". With a `fallback` (a person's initials) it draws that instead of the words, and under the photo until it has loaded; entry photos pass none.
+- Only the full-screen viewer shows HDR: `HdrWindow` switches the window while the photo on screen has a gain map (`PhotoImage.onLoaded`), Android 14 and newer. Never in a list, where one glowing photo dims everything beside it.
 
 ## Picking them
 - `PhotoPickerIo` has two launchers, for `pick()` and `pickOne()`. Both deliver to the process-wide `PickedPhotoInbox` (a Koin single in `appModule`), which holds a result that arrives while the activity is recreated until the screen that asked is back (`rememberPhotoPicks`), and never hands it to another. Which screen asked is in the activity's saved state too, for a process killed behind the picker.

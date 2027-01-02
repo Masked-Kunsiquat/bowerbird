@@ -43,6 +43,8 @@ internal const val PHOTO_RETRIES = 3
  *
  * With a [fallback] (#128: a person's initials) it is drawn instead of the error text, and under
  * the photo until it has loaded, so a small face never holds words. Without one, nothing changes.
+ *
+ * [onLoaded] says, each time the photo has loaded, whether it is an HDR photo.
  */
 @Composable
 fun PhotoImage(
@@ -53,6 +55,7 @@ fun PhotoImage(
     contentScale: ContentScale = ContentScale.Crop,
     imageLoader: ImageLoader = koinInject(),
     fallback: (@Composable () -> Unit)? = null,
+    onLoaded: (hdr: Boolean) -> Unit = {},
 ) {
     val source = remember(photo.fileName, variant) { PhotoSource(photo.fileName, variant) }
     var failed by remember(source) { mutableStateOf(false) }
@@ -77,7 +80,10 @@ fun PhotoImage(
                     contentScale = contentScale,
                     onState = {
                         if (it is AsyncImagePainter.State.Error) failed = true
-                        if (it is AsyncImagePainter.State.Success) loaded = true
+                        if (it is AsyncImagePainter.State.Success) {
+                            loaded = true
+                            onLoaded(it.result.image.hasGainMap())
+                        }
                     },
                 )
             }
@@ -103,7 +109,10 @@ fun PhotoImage(
             imageLoader = imageLoader,
             modifier = modifier,
             contentScale = contentScale,
-            onState = { if (it is AsyncImagePainter.State.Error) failed = true },
+            onState = {
+                if (it is AsyncImagePainter.State.Error) failed = true
+                if (it is AsyncImagePainter.State.Success) onLoaded(it.result.image.hasGainMap())
+            },
         )
     }
 }

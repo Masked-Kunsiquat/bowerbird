@@ -6,7 +6,10 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorSpace
+import android.graphics.Gainmap
 import android.graphics.Paint
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.exifinterface.media.ExifInterface
 import androidx.test.core.app.ApplicationProvider
 import com.lattice.core.data.photos.BitmapPhotoProcessor
@@ -22,6 +25,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.junit.After
+import org.junit.Assume
 import org.junit.Test
 
 class BitmapPhotoProcessorTest {
@@ -132,6 +136,54 @@ class BitmapPhotoProcessorTest {
             // Its thumbnail is made from the kept photo, so a second restore changes nothing at all.
             assertContentEquals(restored.thumb, assertNotNull(processor.processRestored(restored.full)).thumb, space.name)
             assertEquals(ours.width to ours.height, restored.width to restored.height)
+        }
+    }
+
+    /** [width] x [height] with a gain map whose numbers are [red], [green] and [blue]: an invented HDR photo. */
+    @RequiresApi(34)
+    private fun hdrJpeg(width: Int, height: Int, colored: Boolean, red: Float, green: Float, blue: Float): ByteArray {
+        fun noise(w: Int, h: Int, config: Bitmap.Config) = Bitmap.createBitmap(w, h, config).also { bitmap ->
+            val canvas = Canvas(bitmap)
+            val random = Random(5)
+            if (config != Bitmap.Config.ALPHA_8) canvas.drawColor(Color.BLACK)
+            val paint = Paint()
+            repeat(300) {
+                paint.color = random.nextInt()
+                canvas.drawCircle(random.nextInt(w).toFloat(), random.nextInt(h).toFloat(), w / 20f, paint)
+            }
+        }
+        val photo = noise(width, height, Bitmap.Config.ARGB_8888)
+        photo.gainmap = Gainmap(noise(width / 4, height / 4, if (colored) Bitmap.Config.ARGB_8888 else Bitmap.Config.ALPHA_8)).apply {
+            setRatioMin(1f, 1f, 1f)
+            setRatioMax(red, green, blue)
+            setGamma(1f / red, 1f / green, 1f / blue)
+            setEpsilonSdr(0.015625f, 0.015625f, 0.015625f)
+            setEpsilonHdr(0.00001f, 0.00001f, 0.00001f)
+            displayRatioForFullHdr = 4.926108f
+        }
+        return ByteArrayOutputStream().also { photo.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
+    }
+
+    /** #370. From Android 17 on: how older ones write such a photo was not looked at, and it may be encoded again there. */
+    @Test
+    fun anHdrPhotoKeepsItsGainMapAndARestoreKeepsItsBytes() {
+        Assume.assumeTrue(Build.VERSION.SDK_INT >= 37)
+        fun gainMap(bytes: ByteArray) = BitmapFactory.decodeByteArray(bytes, 0, bytes.size).gainmap
+        for (source in listOf(
+            hdrJpeg(1600, 1200, colored = false, 4f, 4f, 4f),
+            hdrJpeg(1600, 1200, colored = false, 3.7321f, 3.7321f, 3.7321f),
+            hdrJpeg(1600, 1200, colored = true, 3.7321f, 4.1f, 2.9123457f),
+            hdrJpeg(4000, 3000, colored = true, 5.5f, 5.5f, 5.5f),
+        )) {
+            val ours = assertNotNull(processor.process(source))
+            assertNotNull(gainMap(ours.full))
+            assertContentEquals(ours.full, assertNotNull(processor.processRestored(ours.full)).full)
+            // With a place in its EXIF it is encoded again, and glows still.
+            val tagged = withExif(ours.full) { it.setLatLong(48.85, 2.35) }
+            val restored = assertNotNull(processor.processRestored(tagged)).full
+            assertNull(ExifInterface(ByteArrayInputStream(restored)).getAttribute(ExifInterface.TAG_GPS_LATITUDE))
+            assertNotNull(gainMap(restored))
+            assertContentEquals(restored, assertNotNull(processor.processRestored(restored)).full)
         }
     }
 
