@@ -25,6 +25,7 @@ import com.lattice.core.data.time.AppClock
 import com.lattice.core.ui.theme.LatticeTheme
 import com.lattice.data.DocumentIo
 import com.lattice.data.PhotoPickerIo
+import com.lattice.debug.PeopleReplayHook
 import com.lattice.debug.SampleDataHook
 import com.lattice.features.settings.PhoneBackup
 import com.lattice.recovery.KeyLostScreen
@@ -231,6 +232,7 @@ class MainActivity : ComponentActivity() {
      * - `... --ez sample_data true` fills an empty journal with 8 weeks of invented history, then
      *   restarts; on a journal with any entry or person it only says so. `--ei sample_days N` (7..3650)
      *   makes it N days long, for example 1400 to time Insights' All time view.
+     * - `... --ez people_replay true` compares ways to order the people on this journal (#64); only counts are logged.
      */
     private fun runDebugHooks(intent: Intent) {
         if (!BuildConfig.DEBUG) return
@@ -250,6 +252,7 @@ class MainActivity : ComponentActivity() {
             val days = intent.getIntExtra("sample_days", DEFAULT_SAMPLE_DAYS).coerceIn(7, 3650)
             getKoin().getOrNull<SampleDataHook>()?.start(days)
         }
+        if (intent.getBooleanExtra("people_replay", false)) getKoin().getOrNull<PeopleReplayHook>()?.start()
     }
 
     /**
